@@ -1,0 +1,69 @@
+"""Profile schemas. These defaults are the single source of truth for a new profile."""
+
+from datetime import date, datetime, time
+from typing import Literal
+from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import ConfigDict, Field, field_validator
+
+from app.core.schemas import Schema
+
+Theme = Literal["light", "dark", "system"]
+
+
+class Targets(Schema):
+    water: int = Field(default=8, ge=0, le=40, description="Glasses per day")
+    steps: int = Field(default=8000, ge=0, le=100_000)
+    sleep_hours: float = Field(default=7.5, ge=0, le=14)
+    pages_per_day: int = Field(default=20, ge=0, le=1000)
+    dsa_per_day: int = Field(default=2, ge=0, le=50)
+    hld_minutes: int = Field(default=60, ge=0, le=600)
+
+
+class PomodoroSettings(Schema):
+    focus_minutes: int = Field(default=25, ge=5, le=180)
+    short_break_minutes: int = Field(default=5, ge=1, le=60)
+    long_break_minutes: int = Field(default=15, ge=1, le=120)
+    sessions_before_long_break: int = Field(default=4, ge=1, le=12)
+
+
+class ProfileSettings(Schema):
+    """Everything the user can edit on the Settings page (PUT replaces it whole)."""
+
+    display_name: str = Field(default="", max_length=80)
+    city: str = Field(default="Ahmedabad", max_length=80)
+    lat: float = Field(default=23.0225, ge=-90, le=90)
+    lng: float = Field(default=72.5714, ge=-180, le=180)
+    timezone: str = "Asia/Kolkata"
+    currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
+    week_start: Literal[1, 7] = Field(default=1, description="ISO weekday: 1 = Monday, 7 = Sunday")
+    targets: Targets = Field(default_factory=Targets)
+    pomodoro: PomodoroSettings = Field(default_factory=PomodoroSettings)
+    digest_time: time = time(7, 0)
+    apply_target_date: date = date(2027, 3, 1)
+    focus_capacity_ratio: float = Field(default=0.7, ge=0.1, le=1.0)
+    best_hours_on: bool = False
+    theme: Theme = "system"
+
+    @field_validator("display_name", "city")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("timezone")
+    @classmethod
+    def _valid_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError(f"Unknown time zone: {value}") from exc
+        return value
+
+
+class Profile(ProfileSettings):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    created_at: datetime
+    updated_at: datetime

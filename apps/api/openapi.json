@@ -1,0 +1,581 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dinacharya API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "description": "Liveness check; needs no auth, database or Redis.",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Read Profile",
+        "description": "The signed-in user's profile, created with defaults on first use.",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Update Profile",
+        "operationId": "updateMe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "PomodoroSettings-Input": {
+        "properties": {
+          "focus_minutes": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 5.0,
+            "title": "Focus Minutes",
+            "default": 25
+          },
+          "short_break_minutes": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Short Break Minutes",
+            "default": 5
+          },
+          "long_break_minutes": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Long Break Minutes",
+            "default": 15
+          },
+          "sessions_before_long_break": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sessions Before Long Break",
+            "default": 4
+          }
+        },
+        "type": "object",
+        "title": "PomodoroSettings"
+      },
+      "PomodoroSettings-Output": {
+        "properties": {
+          "focus_minutes": {
+            "type": "integer",
+            "maximum": 180.0,
+            "minimum": 5.0,
+            "title": "Focus Minutes",
+            "default": 25
+          },
+          "short_break_minutes": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Short Break Minutes",
+            "default": 5
+          },
+          "long_break_minutes": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Long Break Minutes",
+            "default": 15
+          },
+          "sessions_before_long_break": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sessions Before Long Break",
+            "default": 4
+          }
+        },
+        "type": "object",
+        "required": [
+          "focus_minutes",
+          "short_break_minutes",
+          "long_break_minutes",
+          "sessions_before_long_break"
+        ],
+        "title": "PomodoroSettings"
+      },
+      "Profile": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Display Name",
+            "default": ""
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "City",
+            "default": "Ahmedabad"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "default": 23.0225
+          },
+          "lng": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lng",
+            "default": 72.5714
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "Asia/Kolkata"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "INR"
+          },
+          "week_start": {
+            "type": "integer",
+            "enum": [
+              1,
+              7
+            ],
+            "title": "Week Start",
+            "description": "ISO weekday: 1 = Monday, 7 = Sunday",
+            "default": 1
+          },
+          "targets": {
+            "$ref": "#/components/schemas/Targets-Output"
+          },
+          "pomodoro": {
+            "$ref": "#/components/schemas/PomodoroSettings-Output"
+          },
+          "digest_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Digest Time",
+            "default": "07:00:00"
+          },
+          "apply_target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Apply Target Date",
+            "default": "2027-03-01"
+          },
+          "focus_capacity_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.1,
+            "title": "Focus Capacity Ratio",
+            "default": 0.7
+          },
+          "best_hours_on": {
+            "type": "boolean",
+            "title": "Best Hours On",
+            "default": false
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "system"
+            ],
+            "title": "Theme",
+            "default": "system"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "display_name",
+          "city",
+          "lat",
+          "lng",
+          "timezone",
+          "currency",
+          "week_start",
+          "targets",
+          "pomodoro",
+          "digest_time",
+          "apply_target_date",
+          "focus_capacity_ratio",
+          "best_hours_on",
+          "theme",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Profile"
+      },
+      "ProfileSettings": {
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Display Name",
+            "default": ""
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "City",
+            "default": "Ahmedabad"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "default": 23.0225
+          },
+          "lng": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lng",
+            "default": 72.5714
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "Asia/Kolkata"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "INR"
+          },
+          "week_start": {
+            "type": "integer",
+            "enum": [
+              1,
+              7
+            ],
+            "title": "Week Start",
+            "description": "ISO weekday: 1 = Monday, 7 = Sunday",
+            "default": 1
+          },
+          "targets": {
+            "$ref": "#/components/schemas/Targets-Input"
+          },
+          "pomodoro": {
+            "$ref": "#/components/schemas/PomodoroSettings-Input"
+          },
+          "digest_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Digest Time",
+            "default": "07:00:00"
+          },
+          "apply_target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Apply Target Date",
+            "default": "2027-03-01"
+          },
+          "focus_capacity_ratio": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.1,
+            "title": "Focus Capacity Ratio",
+            "default": 0.7
+          },
+          "best_hours_on": {
+            "type": "boolean",
+            "title": "Best Hours On",
+            "default": false
+          },
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "system"
+            ],
+            "title": "Theme",
+            "default": "system"
+          }
+        },
+        "type": "object",
+        "title": "ProfileSettings",
+        "description": "Everything the user can edit on the Settings page (PUT replaces it whole)."
+      },
+      "Targets-Input": {
+        "properties": {
+          "water": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 0.0,
+            "title": "Water",
+            "description": "Glasses per day",
+            "default": 8
+          },
+          "steps": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Steps",
+            "default": 8000
+          },
+          "sleep_hours": {
+            "type": "number",
+            "maximum": 14.0,
+            "minimum": 0.0,
+            "title": "Sleep Hours",
+            "default": 7.5
+          },
+          "pages_per_day": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Pages Per Day",
+            "default": 20
+          },
+          "dsa_per_day": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Dsa Per Day",
+            "default": 2
+          },
+          "hld_minutes": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Hld Minutes",
+            "default": 60
+          }
+        },
+        "type": "object",
+        "title": "Targets"
+      },
+      "Targets-Output": {
+        "properties": {
+          "water": {
+            "type": "integer",
+            "maximum": 40.0,
+            "minimum": 0.0,
+            "title": "Water",
+            "description": "Glasses per day",
+            "default": 8
+          },
+          "steps": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Steps",
+            "default": 8000
+          },
+          "sleep_hours": {
+            "type": "number",
+            "maximum": 14.0,
+            "minimum": 0.0,
+            "title": "Sleep Hours",
+            "default": 7.5
+          },
+          "pages_per_day": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Pages Per Day",
+            "default": 20
+          },
+          "dsa_per_day": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Dsa Per Day",
+            "default": 2
+          },
+          "hld_minutes": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Hld Minutes",
+            "default": 60
+          }
+        },
+        "type": "object",
+        "required": [
+          "water",
+          "steps",
+          "sleep_hours",
+          "pages_per_day",
+          "dsa_per_day",
+          "hld_minutes"
+        ],
+        "title": "Targets"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

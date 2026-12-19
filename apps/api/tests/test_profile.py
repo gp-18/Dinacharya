@@ -1,0 +1,104 @@
+from collections.abc import Callable
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from httpx import AsyncClient
+
+pytestmark = pytest.mark.anyio
+
+Auth = Callable[..., dict[str, str]]
+
+
+async def test_first_read_creates_profile_with_defaults(client: AsyncClient, auth: Auth) -> None:
+    response = await client.get("/api/me", headers=auth())
+    assert response.status_code == 200
+    body = response.json()
+    assert body["timezone"] == "Asia/Kolkata"
+    assert body["currency"] == "INR"
+    assert body["week_start"] == 1
+    assert body["focus_capacity_ratio"] == 0.7
+    assert body["apply_target_date"] == "2027-03-01"
+    assert body["pomodoro"]["focus_minutes"] == 25
+
+
+async def test_update_round_trips(client: AsyncClient, auth: Auth) -> None:
+    headers = auth(str(uuid4()))
+    profile = (await client.get("/api/me", headers=headers)).json()
+    changes = {
+        "display_name": "  Parth ",
+        "city": "Pune",
+        "theme": "dark",
+        "targets": {**profile["targets"], "water": 10},
+    }
+    response = await client.put("/api/me", headers=headers, json={**profile, **changes})
+    assert response.status_code == 200
+    saved = response.json()
+    assert saved["display_name"] == "Parth"
+    assert saved["targets"]["water"] == 10
+    assert saved["id"] == profile["id"]
+    assert (await client.get("/api/me", headers=headers)).json()["city"] == "Pune"
+
+
+async def test_profiles_are_scoped_per_user(client: AsyncClient, auth: Auth) -> None:
+    alice, bob = auth(str(uuid4())), auth(str(uuid4()))
+    await client.put("/api/me", headers=alice, json={"display_name": "Alice"})
+    assert (await client.get("/api/me", headers=bob)).json()["display_name"] == ""
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"timezone": "Mars/Olympus"},
+        {"currency": "rupees"},
+        {"week_start": 3},
+        {"focus_capacity_ratio": 2},
+        {"theme": "neon"},
+        {"targets": {"water": -1}},
+    ],
+)
+async def test_invalid_updates_are_rejected(
+    client: AsyncClient, auth: Auth, patch: dict[str, Any]
+) -> None:
+    response = await client.put("/api/me", headers=auth(), json=patch)
+    assert response.status_code == 422
+
+
+class FakeRedis:
+    """Just enough of redis.asyncio for the rate limiter's pipeline."""
+
+    def __init__(self) -> None:
+        self.counts: dict[str, int] = {}
+
+    def pipeline(self, transaction: bool = False) -> "FakeRedis":
+        self._queued: list[str] = []
+        return self
+
+    async def __aenter__(self) -> "FakeRedis":
+        return self
+
+    async def __aexit__(self, *exc: object) -> None:
+        return None
+
+    def incr(self, key: str) -> None:
+        self._queued.append(key)
+
+    def expire(self, key: str, seconds: int, nx: bool = False) -> None:
+        return None
+
+    async def execute(self) -> list[Any]:
+        key = self._queued[0]
+        self.counts[key] = self.counts.get(key, 0) + 1
+        return [self.counts[key], True]
+
+
+async def test_writes_are_rate_limited(
+    client: AsyncClient, auth: Auth, redis_override: list[Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "write_rate_limit_per_minute", 2)
+    redis_override.append(FakeRedis())
+    headers = auth(str(uuid4()))
+    codes = [(await client.put("/api/me", headers=headers, json={})).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
