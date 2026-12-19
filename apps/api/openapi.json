@@ -1888,10 +1888,267 @@
           }
         }
       }
+    },
+    "/api/pomodoro/sessions": {
+      "post": {
+        "tags": [
+          "pomodoro"
+        ],
+        "summary": "Create Session",
+        "operationId": "createPomodoroSession",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "pomodoro"
+        ],
+        "summary": "List Sessions",
+        "operationId": "listPomodoroSessions",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to today",
+              "title": "Start"
+            },
+            "description": "Defaults to today"
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to start",
+              "title": "End"
+            },
+            "description": "Defaults to start"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Session"
+                  },
+                  "title": "Response Listpomodorosessions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/progress": {
+      "get": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "Get Progress",
+        "description": "Planned vs achieved for a day, week or month. Cached per user until the next write.",
+        "operationId": "getProgress",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "week",
+              "title": "Period"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any day in the period; defaults to today",
+              "title": "Date"
+            },
+            "description": "Any day in the period; defaults to today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AreaRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit",
+            "description": "\"min\" for times, \"\u20b9\" for money, else a count unit"
+          },
+          "done": {
+            "type": "number",
+            "title": "Done"
+          },
+          "planned": {
+            "type": "number",
+            "title": "Planned"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "lower_is_better": {
+            "type": "boolean",
+            "title": "Lower Is Better",
+            "description": "Spending: under plan is good",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "done",
+          "planned",
+          "percent",
+          "lower_is_better"
+        ],
+        "title": "AreaRow"
+      },
       "AttentionItem": {
         "properties": {
           "title": {
@@ -1932,6 +2189,55 @@
           "tone"
         ],
         "title": "AttentionItem"
+      },
+      "Bar": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "\"Mon\", \"9 am\" or \"Week 2\""
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "planned_minutes": {
+            "type": "integer",
+            "title": "Planned Minutes"
+          },
+          "achieved_minutes": {
+            "type": "integer",
+            "title": "Achieved Minutes"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent",
+            "description": "Achieved / planned; null with nothing planned"
+          },
+          "future": {
+            "type": "boolean",
+            "title": "Future",
+            "description": "Not happened yet: show planned only"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "start",
+          "planned_minutes",
+          "achieved_minutes",
+          "percent",
+          "future"
+        ],
+        "title": "Bar"
       },
       "Breakdown": {
         "properties": {
@@ -2166,6 +2472,58 @@
           "actual"
         ],
         "title": "ChartPoint"
+      },
+      "Commitment": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "top3",
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Level"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "on_track",
+              "behind",
+              "not_yet"
+            ],
+            "title": "Status"
+          },
+          "meta": {
+            "type": "string",
+            "title": "Meta"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "level",
+          "status",
+          "meta",
+          "href"
+        ],
+        "title": "Commitment"
       },
       "Countdown": {
         "properties": {
@@ -3154,6 +3512,102 @@
         ],
         "title": "Progress"
       },
+      "ProgressReport": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Period"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "achievement": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achievement",
+            "description": "Average of done/planned over the areas (capped at 100% each)"
+          },
+          "focus_done_minutes": {
+            "type": "integer",
+            "title": "Focus Done Minutes"
+          },
+          "focus_planned_minutes": {
+            "type": "integer",
+            "title": "Focus Planned Minutes"
+          },
+          "todos_done": {
+            "type": "integer",
+            "title": "Todos Done"
+          },
+          "todos_total": {
+            "type": "integer",
+            "title": "Todos Total"
+          },
+          "stats": {
+            "items": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "type": "array",
+            "title": "Stats",
+            "description": "Extra summary tiles from other areas (prep, mood)"
+          },
+          "bars": {
+            "items": {
+              "$ref": "#/components/schemas/Bar"
+            },
+            "type": "array",
+            "title": "Bars"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaRow"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "commitments": {
+            "items": {
+              "$ref": "#/components/schemas/Commitment"
+            },
+            "type": "array",
+            "title": "Commitments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "start",
+          "end",
+          "achievement",
+          "focus_done_minutes",
+          "focus_planned_minutes",
+          "todos_done",
+          "todos_total",
+          "stats",
+          "bars",
+          "areas",
+          "commitments"
+        ],
+        "title": "ProgressReport"
+      },
       "QuickAddPreview": {
         "properties": {
           "kind": {
@@ -3396,6 +3850,239 @@
         ],
         "title": "SearchHit"
       },
+      "Session": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "todo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todo Id"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "focus",
+              "short",
+              "long"
+            ],
+            "title": "Kind"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ended At"
+          },
+          "planned_min": {
+            "type": "integer",
+            "title": "Planned Min"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SessionStep-Output"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "sound": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rain",
+                  "cafe",
+                  "lofi"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sound"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "todo_id",
+          "goal_id",
+          "kind",
+          "started_at",
+          "ended_at",
+          "planned_min",
+          "completed",
+          "minutes",
+          "steps",
+          "sound"
+        ],
+        "title": "Session"
+      },
+      "SessionCreate": {
+        "properties": {
+          "todo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todo Id"
+          },
+          "goal_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "focus",
+              "short",
+              "long"
+            ],
+            "title": "Kind",
+            "default": "focus"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ended At"
+          },
+          "planned_min": {
+            "type": "integer",
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Planned Min"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed",
+            "default": true
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SessionStep-Input"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Steps"
+          },
+          "sound": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rain",
+                  "cafe",
+                  "lofi"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sound"
+          }
+        },
+        "type": "object",
+        "required": [
+          "started_at",
+          "ended_at",
+          "planned_min"
+        ],
+        "title": "SessionCreate"
+      },
+      "SessionStep-Input": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "SessionStep"
+      },
+      "SessionStep-Output": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "done"
+        ],
+        "title": "SessionStep"
+      },
       "Share": {
         "properties": {
           "value": {
@@ -3518,6 +4205,34 @@
           "first_date"
         ],
         "title": "Shloka"
+      },
+      "Stat": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "meta": {
+            "type": "string",
+            "title": "Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "meta"
+        ],
+        "title": "Stat"
       },
       "Step": {
         "properties": {

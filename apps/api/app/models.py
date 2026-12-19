@@ -4,6 +4,7 @@ from app.blocks.models import TimeBlockRow
 from app.gita.models import GitaReadRow
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.inbox.models import InboxItemRow
+from app.pomodoro.models import PomodoroSessionRow
 from app.profiles.models import ProfileRow
 from app.todos.models import TodoRow
 from app.trips.models import TripRow
@@ -15,6 +16,7 @@ __all__ = [
     "GoalStepRow",
     "GoalTargetRow",
     "InboxItemRow",
+    "PomodoroSessionRow",
     "ProfileRow",
     "TimeBlockRow",
     "TodoRow",

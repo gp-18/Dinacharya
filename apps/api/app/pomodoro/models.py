@@ -1,0 +1,29 @@
+import datetime as dt
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import DateTime, ForeignKey, SmallInteger, String
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.models import Base, UserOwned
+
+
+class PomodoroSessionRow(UserOwned, Base):
+    """A finished (or stopped) Pomodoro session (SPEC 6, 7): the client times it."""
+
+    __tablename__ = "pomodoro_sessions"
+
+    todo_id: Mapped[UUID | None] = mapped_column(ForeignKey("todos.id", ondelete="SET NULL"))
+    goal_id: Mapped[UUID | None] = mapped_column(ForeignKey("goals.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(5))
+    started_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    ended_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    planned_min: Mapped[int] = mapped_column(SmallInteger)
+    completed: Mapped[bool] = mapped_column(default=True)
+    steps: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    sound: Mapped[str | None] = mapped_column(String(10))
+
+    @property
+    def minutes(self) -> int:
+        return max(0, round((self.ended_at - self.started_at).total_seconds() / 60))

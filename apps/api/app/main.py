@@ -10,7 +10,9 @@ from app.core.config import get_settings
 from app.gita import router as gita
 from app.goals import router as goals
 from app.inbox import router as inbox
+from app.pomodoro import router as pomodoro
 from app.profiles import router as profiles
+from app.progress import router as progress
 from app.quick_add import router as quick_add
 from app.search import router as search
 from app.today import router as today
@@ -30,6 +32,8 @@ ROUTERS = [
     blocks.router,
     trips.router,
     calendar.router,
+    pomodoro.router,
+    progress.router,
 ]
 
 
