@@ -75,9 +75,11 @@ async def goals(session: AsyncSession, user_id: UUID, start: date, end: date) ->
 
 @calendar_source
 async def todos(session: AsyncSession, user_id: UUID, start: date, end: date) -> list[CalendarItem]:
+    """Own dated to-dos. Goal to-dos are left out: their goals are already there."""
     rows = await session.scalars(
         select(TodoRow).where(
             TodoRow.user_id == user_id,
+            TodoRow.source == "own",
             TodoRow.date.between(start, end),
             TodoRow.dismissed_at.is_(None),
         )
@@ -90,7 +92,7 @@ async def todos(session: AsyncSession, user_id: UUID, start: date, end: date) ->
             date=r.date,
             time=r.time,
             done=r.done_at is not None,
-            movable=r.source == "own",
+            movable=True,
         )
         for r in rows
     ]
