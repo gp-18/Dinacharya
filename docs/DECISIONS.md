@@ -2,6 +2,20 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-19: Phase 9 Habits, Journal, Health
+- **Habit frequency** is daily, chosen weekdays, or N times a week. Daily and weekday habits count streaks in days, skipping days that aren't scheduled; N-times-a-week habits count streaks in weeks (a week counts when it reaches N). Count habits (8 glasses) are done when the count reaches the target. Percent is completion over the last 12 weeks of scheduled days.
+- **Streak freezes are explicit:** 2 per user per calendar month, used with "Use a freeze" on a missed day in the last week of this month. A frozen day doesn't break or extend a streak. Rejected: auto-spending freezes, because it hides a miss without you deciding.
+- **"Don't miss twice"** is a chip on a habit that was missed yesterday and isn't done today. Not a separate page.
+- **Auto-habits:** a habit can take its source from reading, the shloka, a workout or the journal. Marking the shloka read, saving a journal entry with text, or ticking every exercise of a workout ticks that habit for the day (and unticks it if undone). Reading is wired in Phase 10 with the Library.
+- **The package is `app/wellbeing`** because `app/health.py` is already the liveness check; the URLs stay `/api/health/...`.
+- **Journal:** one entry per day (mood 1–5, the three prompts, free text). Saving an empty entry deletes it. Mood words: Low, Meh, Okay, Good, Great; averages round half up. "A note from you, a month ago" goes into Needs attention when one exists. The nightly journal reminder is fixed at 21:30 (no setting yet).
+- **Health:** water and steps are daily numbers against the profile targets; sleep is hours per night with a 7-night strip; the bedtime reminder goes 30 minutes before the new `bedtime` target; water reminders go at 11:00, 14:00, 17:00 and 20:00 only when you're behind pace. Steps have no 7-day chart yet.
+- **Workout:** a day's list of exercises (name, sets × reps or time), pre-filled from the last workout. Ticking all of them marks the workout done.
+- **Self-care** is a short checklist you own (a default four on first use), ticked per day; removing an item archives it so old ticks stay.
+- **Meal plan:** a week of breakfast/lunch/dinner slots, each "Dish: ingredient, ingredient". Groceries are computed from the week (deduped case-insensitively, first spelling kept, ×N for repeats) with "Copy list". Phase 10's shared lists can take them over.
+- **Pomodoro on Today:** the running timer lives in `localStorage` (survives reloads and tabs) and the server only stores finished sessions. A WebAudio chime plays at the end; no audio file. The Focus tile and the card share one query.
+- **Habits are not on the calendar** (simplest reading; Today and the Habits page are where they live). Quick add now saves habits ("Habit: read 20 pages every day") and notes.
+
 ## 2026-12-19: Phase 8 Notes
 - **Content is TipTap JSON** in `pages.content` (JSONB, 2 MB cap). On every save the API also stores the plain text, and a generated `tsvector` column (`simple` config, so Hindi and code words aren't stemmed away) with a GIN index serves search. Search matches word prefixes as you type and returns a `ts_headline` snippet with the hits in `[[ ]]`.
 - **Links are a side table** (`page_links`, rebuilt from the mentions on each save) rather than parsed at read time, so "Linked from" for a page, to-do, goal or person is one indexed query. Mentions store `kind` + `id` + `label`; a deleted target just leaves a dead label.
