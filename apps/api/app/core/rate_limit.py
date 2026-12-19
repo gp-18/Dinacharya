@@ -43,3 +43,7 @@ async def limit_writes(
             detail="Too many changes, try again in a minute",
             headers={"Retry-After": str(WINDOW_SECONDS)},
         )
+
+
+# Add to every route that writes: `@router.post(..., dependencies=WRITE)`.
+WRITE = [Depends(limit_writes)]

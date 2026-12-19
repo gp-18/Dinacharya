@@ -4,7 +4,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from httpx import AsyncClient
 
-from tests.conftest import make_token
+from tests.conftest import NewUser, make_token
 
 pytestmark = pytest.mark.anyio
 
@@ -36,5 +36,6 @@ async def test_bad_tokens_are_rejected(client: AsyncClient, token: str) -> None:
     assert await _get_me(client, token) == 401
 
 
-async def test_valid_token_is_accepted(client: AsyncClient) -> None:
-    assert await _get_me(client, make_token()) == 200
+async def test_valid_token_is_accepted(client: AsyncClient, new_user: NewUser) -> None:
+    response = await client.get("/api/me", headers=await new_user())
+    assert response.status_code == 200

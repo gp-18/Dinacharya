@@ -5,9 +5,9 @@ import asyncio
 from alembic import context
 from sqlalchemy.engine import Connection
 
+import app.models  # noqa: F401  (registers every table)
 from app.core.db import get_engine
 from app.core.models import Base
-from app.profiles import models as _profiles  # noqa: F401  (register tables)
 
 target_metadata = Base.metadata
 

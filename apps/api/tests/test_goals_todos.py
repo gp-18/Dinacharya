@@ -1,0 +1,312 @@
+"""Goals and to-dos against a real database (SPEC 3.4, 3.6)."""
+
+from datetime import date, timedelta
+from decimal import Decimal
+from typing import Any
+
+import pytest
+from httpx import AsyncClient
+
+from app.goals.breakdown import breakdown
+from tests.conftest import TODAY, Headers, NewUser
+
+pytestmark = pytest.mark.anyio
+
+DSA = {
+    "title": "60 DSA problems",
+    "period": "month",
+    "period_start": "2026-12-05",
+    "progress_mode": "target",
+    "target_value": 60,
+    "unit": "problems",
+}
+
+
+def share_on(total: int, day: date) -> float:
+    """The default breakdown's daily share for a December goal."""
+    rows = breakdown("month", date(2026, 12, 1), Decimal(total))
+    return float(next(r.value for r in rows if r.level == "day" and r.date == day))
+
+
+async def create_goal(client: AsyncClient, headers: Headers, **body: Any) -> dict[str, Any]:
+    response = await client.post("/api/goals", headers=headers, json=body)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def todos(client: AsyncClient, headers: Headers, day: date | None = None) -> list[Any]:
+    params = {"date": day.isoformat()} if day else {}
+    response = await client.get("/api/todos", headers=headers, params=params)
+    assert response.status_code == 200, response.text
+    return response.json()["items"]
+
+
+@pytest.fixture
+async def me(new_user: NewUser) -> Headers:
+    return await new_user()
+
+
+# ---------- goals ----------
+
+
+async def test_goal_is_stored_by_period_start(client: AsyncClient, me: Headers) -> None:
+    goal = await create_goal(client, me, **DSA)
+    assert goal["period_start"] == "2026-12-01"
+    assert goal["period_end"] == "2026-12-31"
+    assert goal["progress"] == {"done": 0, "total": 60, "percent": 0}
+
+    listed = (await client.get("/api/goals", headers=me)).json()
+    assert [g["id"] for g in listed] == [goal["id"]]
+    january = (await client.get("/api/goals?start=2027-01-01&end=2027-01-31", headers=me)).json()
+    assert january == []
+
+
+async def test_target_goal_needs_a_value(client: AsyncClient, me: Headers) -> None:
+    body = {**DSA, "target_value": None}
+    assert (await client.post("/api/goals", headers=me, json=body)).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("child", "parent_period", "message"),
+    [
+        ({"period": "month", "period_start": "2026-12-01"}, "month", "can't have a parent"),
+        ({"period": "week", "period_start": "2026-12-14"}, "week", "must be a month goal"),
+        ({"period": "week", "period_start": "2027-02-01"}, "month", "must overlap"),
+    ],
+)
+async def test_parent_rules(
+    client: AsyncClient, me: Headers, child: dict[str, str], parent_period: str, message: str
+) -> None:
+    parent = await create_goal(
+        client, me, title="Parent", period=parent_period, period_start="2026-12-14"
+    )
+    response = await client.post(
+        "/api/goals", headers=me, json={"title": "Child", **child, "parent_id": parent["id"]}
+    )
+    assert response.status_code == 422
+    assert message in response.json()["detail"]
+
+
+async def test_goals_are_private(client: AsyncClient, me: Headers, new_user: NewUser) -> None:
+    goal = await create_goal(client, me, **DSA)
+    other = await new_user()
+    assert (await client.get(f"/api/goals/{goal['id']}", headers=other)).status_code == 404
+    patch = await client.patch(f"/api/goals/{goal['id']}", headers=other, json={"title": "x"})
+    assert patch.status_code == 404
+    assert (await client.get("/api/goals", headers=other)).json() == []
+
+
+async def test_manual_logs_feed_target_goals_only(client: AsyncClient, me: Headers) -> None:
+    goal = await create_goal(client, me, **DSA)
+    logged = await client.post(f"/api/goals/{goal['id']}/logs", headers=me, json={"value": 15})
+    assert logged.json()["progress"]["percent"] == 25
+
+    manual = await create_goal(client, me, title="Calm", period="week", period_start="2026-12-14")
+    response = await client.post(f"/api/goals/{manual['id']}/logs", headers=me, json={"value": 1})
+    assert response.status_code == 422
+
+
+# ---------- goal-derived to-dos ----------
+
+
+async def test_todays_share_becomes_a_todo_once(client: AsyncClient, me: Headers) -> None:
+    goal = await create_goal(client, me, **DSA)
+    items = await todos(client, me)
+    assert len(items) == 1
+    todo = items[0]
+    assert (todo["source"], todo["title"], todo["date"]) == ("goal", DSA["title"], "2026-12-19")
+    assert todo["share"] == {"value": share_on(60, TODAY), "unit": "problems"}
+    assert [g["id"] for g in todo["chain"]] == [goal["id"]]
+    # Opening the day again makes nothing new.
+    assert [t["id"] for t in await todos(client, me)] == [todo["id"]]
+
+
+async def test_ticking_logs_progress_and_unticking_undoes_it(
+    client: AsyncClient, me: Headers
+) -> None:
+    goal = await create_goal(client, me, **DSA)
+    [todo] = await todos(client, me)
+    share = todo["share"]["value"]
+
+    ticked = await client.patch(f"/api/todos/{todo['id']}", headers=me, json={"done": True})
+    assert ticked.json()["done"] is True
+    progress = (await client.get(f"/api/goals/{goal['id']}", headers=me)).json()["progress"]
+    assert progress["done"] == share
+
+    await client.patch(f"/api/todos/{todo['id']}", headers=me, json={"done": False})
+    progress = (await client.get(f"/api/goals/{goal['id']}", headers=me)).json()["progress"]
+    assert progress["done"] == 0
+
+
+async def test_dismissed_goal_todo_is_not_made_again(client: AsyncClient, me: Headers) -> None:
+    await create_goal(client, me, **DSA)
+    [todo] = await todos(client, me)
+    assert (await client.delete(f"/api/todos/{todo['id']}", headers=me)).status_code == 204
+    assert await todos(client, me) == []
+
+
+async def test_changing_a_target_only_changes_future_days(
+    client: AsyncClient, me: Headers, today: list[date]
+) -> None:
+    goal = await create_goal(client, me, **DSA)
+    [todays] = await todos(client, me)
+    await client.patch(f"/api/goals/{goal['id']}", headers=me, json={"target_value": 120})
+
+    # Today's to-do keeps the share it was made with ...
+    [still] = await todos(client, me)
+    assert still["share"]["value"] == todays["share"]["value"] == share_on(60, TODAY)
+    # ... and tomorrow uses the new target.
+    tomorrow = TODAY + timedelta(days=1)
+    today[0] = tomorrow
+    [next_day] = await todos(client, me)
+    assert next_day["share"]["value"] == share_on(120, tomorrow)
+
+
+async def test_only_today_is_generated(client: AsyncClient, me: Headers) -> None:
+    await create_goal(client, me, **DSA)
+    assert await todos(client, me, TODAY + timedelta(days=1)) == []
+
+
+async def test_steps_and_day_goals_become_todos(client: AsyncClient, me: Headers) -> None:
+    month = await create_goal(
+        client, me, title="Ship planner v1", period="month", period_start="2026-12-01"
+    )
+    week = await create_goal(
+        client,
+        me,
+        title="Calendar and reminders",
+        period="week",
+        period_start="2026-12-14",
+        parent_id=month["id"],
+        progress_mode="tasks",
+    )
+    step = {"title": "Finish the recurring-task form", "planned_date": TODAY.isoformat()}
+    await client.post(f"/api/goals/{week['id']}/steps", headers=me, json=step)
+    await create_goal(client, me, title="Inbox zero", period="day", period_start=TODAY.isoformat())
+
+    items = {t["title"]: t for t in await todos(client, me)}
+    assert set(items) == {"Finish the recurring-task form", "Inbox zero"}
+    from_step = items["Finish the recurring-task form"]
+    assert [g["title"] for g in from_step["chain"]] == ["Calendar and reminders", "Ship planner v1"]
+
+    await client.patch(f"/api/todos/{from_step['id']}", headers=me, json={"done": True})
+    week_now = (await client.get(f"/api/goals/{week['id']}", headers=me)).json()
+    assert week_now["steps"][0]["done"] is True
+    assert week_now["progress"]["percent"] == 100
+
+
+async def test_ticking_a_step_ticks_its_todo(client: AsyncClient, me: Headers) -> None:
+    week = await create_goal(
+        client, me, title="Week", period="week", period_start="2026-12-14", progress_mode="tasks"
+    )
+    added = await client.post(
+        f"/api/goals/{week['id']}/steps",
+        headers=me,
+        json={"title": "Step", "planned_date": TODAY.isoformat()},
+    )
+    step_id = added.json()["steps"][0]["id"]
+    [todo] = await todos(client, me)
+    await client.patch(f"/api/goals/{week['id']}/steps/{step_id}", headers=me, json={"done": True})
+    assert (await todos(client, me))[0]["id"] == todo["id"]
+    assert (await todos(client, me))[0]["done"] is True
+
+
+async def test_deleting_a_goal_removes_its_unfinished_todos(
+    client: AsyncClient, me: Headers
+) -> None:
+    goal = await create_goal(client, me, **DSA)
+    await todos(client, me)
+    assert (await client.delete(f"/api/goals/{goal['id']}", headers=me)).status_code == 204
+    assert await todos(client, me) == []
+
+
+# ---------- own to-dos ----------
+
+
+async def test_own_todos(client: AsyncClient, me: Headers) -> None:
+    late = await client.post("/api/todos", headers=me, json={"title": "Call Dadi", "time": "19:30"})
+    assert late.status_code == 201
+    pinned = await client.post(
+        "/api/todos", headers=me, json={"title": "Order gift", "pinned": True}
+    )
+    early = await client.post("/api/todos", headers=me, json={"title": "Pay bill", "time": "09:00"})
+    titles = [t["title"] for t in await todos(client, me)]
+    assert titles == ["Order gift", "Pay bill", "Call Dadi"]  # pinned, then by time
+    assert pinned.json()["source"] == "own"
+    assert early.json()["date"] == TODAY.isoformat()
+
+
+async def test_moving_to_tomorrow_remembers_where_it_came_from(
+    client: AsyncClient, me: Headers
+) -> None:
+    todo = (await client.post("/api/todos", headers=me, json={"title": "Read"})).json()
+    tomorrow = (TODAY + timedelta(days=1)).isoformat()
+    moved = await client.patch(f"/api/todos/{todo['id']}", headers=me, json={"date": tomorrow})
+    assert moved.json()["moved_from_date"] == TODAY.isoformat()
+    assert await todos(client, me) == []
+    assert len(await todos(client, me, TODAY + timedelta(days=1))) == 1
+
+
+async def test_own_todo_delete_and_validation(
+    client: AsyncClient, me: Headers, new_user: NewUser
+) -> None:
+    todo = (await client.post("/api/todos", headers=me, json={"title": "Temp"})).json()
+    other = await new_user()
+    assert (await client.delete(f"/api/todos/{todo['id']}", headers=other)).status_code == 404
+    assert (
+        await client.patch(f"/api/todos/{todo['id']}", headers=me, json={"title": None})
+    ).status_code == 422
+    assert (await client.post("/api/todos", headers=me, json={"title": "   "})).status_code == 422
+    assert (await client.delete(f"/api/todos/{todo['id']}", headers=me)).status_code == 204
+    assert await todos(client, me) == []
+
+
+# ---------- quick add, inbox, search ----------
+
+
+async def test_quick_add_preview_saves_nothing(client: AsyncClient, me: Headers) -> None:
+    response = await client.post(
+        "/api/quick-add/parse", headers=me, json={"text": "Call Rahul 7pm"}
+    )
+    assert response.json()["kind"] == "todo"
+    assert response.json()["saves_as"] == "todo"
+    assert await todos(client, me) == []
+
+
+async def test_quick_add_saves_todos_and_parks_the_rest(client: AsyncClient, me: Headers) -> None:
+    saved = await client.post("/api/quick-add", headers=me, json={"text": "Call Rahul 7pm"})
+    assert saved.json()["saved_as"] == "todo"
+    [todo] = await todos(client, me)
+    assert (todo["title"], todo["time"]) == ("Call Rahul", "19:00:00")
+
+    habit = await client.post(
+        "/api/quick-add", headers=me, json={"text": "Gym every Mon Wed Fri 7am"}
+    )
+    assert habit.json()["saved_as"] == "inbox"
+    assert habit.json()["preview"]["kind"] == "habit"
+    inbox = (await client.get("/api/inbox", headers=me)).json()
+    assert [i["text"] for i in inbox] == ["Gym every Mon Wed Fri 7am"]
+    assert inbox[0]["source"] == "quick_add"
+
+
+async def test_inbox(client: AsyncClient, me: Headers, new_user: NewUser) -> None:
+    item = (await client.post("/api/inbox", headers=me, json={"text": "Idea"})).json()
+    other = await new_user()
+    assert (await client.get("/api/inbox", headers=other)).json() == []
+    assert (await client.delete(f"/api/inbox/{item['id']}", headers=other)).status_code == 404
+    assert (await client.delete(f"/api/inbox/{item['id']}", headers=me)).status_code == 204
+    assert (await client.get("/api/inbox", headers=me)).json() == []
+
+
+async def test_search(client: AsyncClient, me: Headers, new_user: NewUser) -> None:
+    await create_goal(client, me, **DSA)
+    await client.post("/api/todos", headers=me, json={"title": "Revise DSA graphs"})
+    await client.post("/api/inbox", headers=me, json={"text": "dsa_100% sheet"})
+    hits = (await client.get("/api/search", headers=me, params={"q": "dsa"})).json()
+    assert [h["kind"] for h in hits] == ["goal", "todo", "inbox"]
+    # LIKE wildcards are matched literally.
+    literal = (await client.get("/api/search", headers=me, params={"q": "_100%"})).json()
+    assert [h["kind"] for h in literal] == ["inbox"]
+    assert (
+        await client.get("/api/search", headers=await new_user(), params={"q": "dsa"})
+    ).json() == []

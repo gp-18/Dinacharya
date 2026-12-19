@@ -1,0 +1,82 @@
+import datetime as dt
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import Field, StringConstraints
+
+from app.core.schemas import Amount, Schema, Title
+from app.goals.periods import Period
+
+Tag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+Minutes = Annotated[int, Field(ge=1, le=1440)]
+Priority = Annotated[int, Field(ge=0, le=3, description="0 none, 1 low, 2 medium, 3 high")]
+Pomodoros = Annotated[int, Field(ge=0, le=20)]
+Notes = Annotated[str, Field(max_length=5000)]
+
+
+class GoalRef(Schema):
+    id: UUID
+    title: str
+    period: Period
+    period_start: dt.date
+
+
+class Share(Schema):
+    """Today's share of a target goal, e.g. 2 problems."""
+
+    value: Amount
+    unit: str | None
+
+
+class Todo(Schema):
+    id: UUID
+    title: str
+    notes: str
+    date: dt.date
+    time: dt.time | None
+    source: Literal["goal", "own"]
+    goal_id: UUID | None
+    est_minutes: int | None
+    actual_minutes: int
+    priority: int
+    tags: list[str]
+    pinned: bool
+    pomodoros_planned: int
+    done: bool
+    moved_from_date: dt.date | None
+    share: Share | None
+    chain: list[GoalRef] = Field(description="The goal it comes from, then its parents")
+
+
+class TodoDay(Schema):
+    date: dt.date
+    items: list[Todo]
+
+
+class TodoCreate(Schema):
+    title: Title
+    date: dt.date | None = Field(default=None, description="Defaults to today")
+    time: dt.time | None = None
+    notes: Notes = ""
+    est_minutes: Minutes | None = None
+    priority: Priority = 0
+    tags: list[Tag] = Field(default_factory=list, max_length=10)
+    pinned: bool = False
+    pomodoros_planned: Pomodoros = 0
+    goal_id: UUID | None = None
+
+
+class TodoUpdate(Schema):
+    """Only the fields sent are changed."""
+
+    title: Title | None = None
+    date: dt.date | None = None
+    time: dt.time | None = None
+    notes: Notes | None = None
+    est_minutes: Minutes | None = None
+    priority: Priority | None = None
+    tags: list[Tag] | None = Field(default=None, max_length=10)
+    pinned: bool | None = None
+    pomodoros_planned: Pomodoros | None = None
+    goal_id: UUID | None = None
+    done: bool | None = None

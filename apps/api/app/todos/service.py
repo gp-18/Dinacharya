@@ -1,0 +1,278 @@
+"""To-dos: today's goal-derived to-dos plus the user's own (SPEC 3.1, 3.6)."""
+
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from fastapi import Depends
+from sqlalchemy import delete, literal, nulls_last, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.auth import CurrentUser, get_current_user
+from app.core.db import get_session
+from app.core.errors import invalid, not_found
+from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
+from app.goals.service import set_step_done
+from app.profiles.deps import get_today
+from app.todos.models import TodoRow
+from app.todos.schemas import GoalRef, Share, Todo, TodoCreate, TodoDay, TodoUpdate
+
+GOAL_COLUMNS = ["user_id", "title", "date", "source", "goal_id"]
+NOT_NULL = {"title", "date", "notes", "priority", "tags", "pinned", "pomodoros_planned", "done"}
+MAX_CHAIN = 3  # day -> week -> month
+
+
+class TodoService:
+    def __init__(self, session: AsyncSession, user_id: UUID, today: date) -> None:
+        self.session = session
+        self.user_id = user_id
+        self.today = today
+
+    async def day(self, day: date) -> TodoDay:
+        if day == self.today:
+            await self.generate_goal_todos(day)
+        rows = list(
+            await self.session.scalars(
+                select(TodoRow)
+                .where(
+                    TodoRow.user_id == self.user_id,
+                    TodoRow.date == day,
+                    TodoRow.dismissed_at.is_(None),
+                )
+                .order_by(
+                    TodoRow.pinned.desc(),
+                    nulls_last(TodoRow.time.asc()),
+                    TodoRow.created_at,
+                    TodoRow.id,
+                )
+            )
+        )
+        return TodoDay(date=day, items=await self._to_todos(rows))
+
+    async def generate_goal_todos(self, day: date) -> None:
+        """Create the day's to-dos from goal day targets, goal steps and day goals.
+
+        Idempotent: unique indexes allow one to-do per target, per step and per
+        day goal, so running this on every open of the day is safe, and a
+        dismissed to-do is never made again.
+        """
+        active = (GoalRow.user_id == self.user_id) & (GoalRow.status == "active")
+        from_targets = (
+            select(
+                GoalTargetRow.user_id,
+                GoalRow.title,
+                GoalTargetRow.date,
+                literal("goal"),
+                GoalRow.id,
+                GoalTargetRow.id,
+            )
+            .join(GoalRow, GoalRow.id == GoalTargetRow.goal_id)
+            .where(
+                active,
+                GoalRow.progress_mode == "target",
+                GoalTargetRow.level == "day",
+                GoalTargetRow.date == day,
+                GoalTargetRow.target_value > 0,
+            )
+        )
+        from_steps = (
+            select(
+                GoalStepRow.user_id,
+                GoalStepRow.title,
+                GoalStepRow.planned_date,
+                literal("goal"),
+                GoalRow.id,
+                GoalStepRow.id,
+            )
+            .join(GoalRow, GoalRow.id == GoalStepRow.goal_id)
+            .where(active, GoalStepRow.planned_date == day, GoalStepRow.done_at.is_(None))
+        )
+        # A day goal that isn't target-based is itself today's to-do.
+        from_day_goals = select(
+            GoalRow.user_id, GoalRow.title, GoalRow.period_start, literal("goal"), GoalRow.id
+        ).where(
+            active,
+            GoalRow.period == "day",
+            GoalRow.period_start == day,
+            GoalRow.progress_mode != "target",
+        )
+        for columns, query in (
+            ([*GOAL_COLUMNS, "goal_target_id"], from_targets),
+            ([*GOAL_COLUMNS, "goal_step_id"], from_steps),
+            (GOAL_COLUMNS, from_day_goals),
+        ):
+            await self.session.execute(
+                insert(TodoRow).from_select(columns, query).on_conflict_do_nothing()
+            )
+
+    async def create(self, data: TodoCreate) -> Todo:
+        if data.goal_id:
+            await self._check_goal(data.goal_id)
+        row = TodoRow(
+            user_id=self.user_id,
+            **data.model_dump(exclude={"date"}),
+            date=data.date or self.today,
+            source="own",
+            actual_minutes=0,
+        )
+        self.session.add(row)
+        await self.session.flush()
+        return (await self._to_todos([row]))[0]
+
+    async def update(self, todo_id: UUID, data: TodoUpdate) -> Todo:
+        row = await self._todo(todo_id)
+        changes: dict[str, Any] = data.model_dump(exclude_unset=True)
+        if nulls := sorted(k for k, v in changes.items() if v is None and k in NOT_NULL):
+            raise invalid(f"These fields can't be empty: {', '.join(nulls)}")
+        if changes.get("goal_id"):
+            await self._check_goal(changes["goal_id"])
+        done = changes.pop("done", None)
+
+        new_date = changes.get("date")
+        if new_date and new_date != row.date and not row.done_at:
+            changes["moved_from_date"] = row.date
+        for key, value in changes.items():
+            setattr(row, key, value)
+        if done is not None and done != bool(row.done_at):
+            await self._set_done(row, done)
+        await self.session.flush()
+        return (await self._to_todos([row]))[0]
+
+    async def delete(self, todo_id: UUID) -> None:
+        row = await self._todo(todo_id)
+        if row.source == "goal":
+            # Keep the row so the goal doesn't make it again today.
+            row.dismissed_at = datetime.now(UTC)
+        else:
+            await self.session.delete(row)
+
+    # ---------- internals ----------
+
+    async def _set_done(self, row: TodoRow, done: bool) -> None:
+        """Ticking a goal to-do logs progress to its goal (SPEC 3.6); unticking undoes it."""
+        row.done_at = datetime.now(UTC) if done else None
+        if row.goal_step_id:
+            await set_step_done(self.session, row.goal_step_id, done=done)
+        if row.goal_target_id and row.goal_id:
+            if done:
+                share = await self.session.scalar(
+                    select(GoalTargetRow.target_value).where(GoalTargetRow.id == row.goal_target_id)
+                )
+                if share:
+                    await self.session.execute(
+                        insert(GoalLogRow)
+                        .values(
+                            user_id=self.user_id,
+                            goal_id=row.goal_id,
+                            date=row.date,
+                            value=share,
+                            source="task",
+                            todo_id=row.id,
+                        )
+                        .on_conflict_do_nothing()
+                    )
+            else:
+                await self.session.execute(delete(GoalLogRow).where(GoalLogRow.todo_id == row.id))
+
+    async def _todo(self, todo_id: UUID) -> TodoRow:
+        row = await self.session.scalar(
+            select(TodoRow).where(
+                TodoRow.id == todo_id,
+                TodoRow.user_id == self.user_id,
+                TodoRow.dismissed_at.is_(None),
+            )
+        )
+        if row is None:
+            raise not_found("To-do")
+        return row
+
+    async def _check_goal(self, goal_id: UUID) -> None:
+        exists = await self.session.scalar(
+            select(GoalRow.id).where(GoalRow.id == goal_id, GoalRow.user_id == self.user_id)
+        )
+        if exists is None:
+            raise invalid("Goal not found")
+
+    async def _to_todos(self, rows: list[TodoRow]) -> list[Todo]:
+        goals = await self._goals_with_parents({r.goal_id for r in rows if r.goal_id})
+        target_ids = [r.goal_target_id for r in rows if r.goal_target_id]
+        shares: dict[UUID, Decimal] = {}
+        if target_ids:
+            shares = {
+                target_id: value
+                for target_id, value in await self.session.execute(
+                    select(GoalTargetRow.id, GoalTargetRow.target_value).where(
+                        GoalTargetRow.id.in_(target_ids)
+                    )
+                )
+            }
+        todos = []
+        for r in rows:
+            chain = _chain(r.goal_id, goals)
+            share_value = shares.get(r.goal_target_id) if r.goal_target_id else None
+            todos.append(
+                Todo(
+                    id=r.id,
+                    title=r.title,
+                    notes=r.notes,
+                    date=r.date,
+                    time=r.time,
+                    source=r.source,
+                    goal_id=r.goal_id,
+                    est_minutes=r.est_minutes,
+                    actual_minutes=r.actual_minutes,
+                    priority=r.priority,
+                    tags=r.tags,
+                    pinned=r.pinned,
+                    pomodoros_planned=r.pomodoros_planned,
+                    done=r.done_at is not None,
+                    moved_from_date=r.moved_from_date,
+                    share=(
+                        Share(value=share_value, unit=goals[r.goal_id].unit)
+                        if share_value is not None and r.goal_id in goals
+                        else None
+                    ),
+                    chain=[
+                        GoalRef(
+                            id=g.id,
+                            title=g.title,
+                            period=g.period,
+                            period_start=g.period_start,
+                        )
+                        for g in chain
+                    ],
+                )
+            )
+        return todos
+
+    async def _goals_with_parents(self, ids: set[UUID]) -> dict[UUID, GoalRow]:
+        found: dict[UUID, GoalRow] = {}
+        for _ in range(MAX_CHAIN):
+            missing = ids - found.keys()
+            if not missing:
+                break
+            rows = await self.session.scalars(
+                select(GoalRow).where(GoalRow.id.in_(missing), GoalRow.user_id == self.user_id)
+            )
+            for row in rows:
+                found[row.id] = row
+            ids = {r.parent_id for r in found.values() if r.parent_id} | ids
+        return found
+
+
+def _chain(goal_id: UUID | None, goals: dict[UUID, GoalRow]) -> list[GoalRow]:
+    chain: list[GoalRow] = []
+    while goal_id and goal_id in goals and len(chain) < MAX_CHAIN:
+        chain.append(goals[goal_id])
+        goal_id = goals[goal_id].parent_id
+    return chain
+
+
+def get_todo_service(
+    user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    today: date = Depends(get_today),
+) -> TodoService:
+    return TodoService(session, user.id, today)

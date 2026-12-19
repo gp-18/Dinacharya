@@ -1,17 +1,17 @@
-from collections.abc import Callable
 from typing import Any
-from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
 
+from tests.conftest import NewUser
+
 pytestmark = pytest.mark.anyio
 
-Auth = Callable[..., dict[str, str]]
 
-
-async def test_first_read_creates_profile_with_defaults(client: AsyncClient, auth: Auth) -> None:
-    response = await client.get("/api/me", headers=auth())
+async def test_first_read_creates_profile_with_defaults(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    response = await client.get("/api/me", headers=await new_user())
     assert response.status_code == 200
     body = response.json()
     assert body["timezone"] == "Asia/Kolkata"
@@ -22,8 +22,8 @@ async def test_first_read_creates_profile_with_defaults(client: AsyncClient, aut
     assert body["pomodoro"]["focus_minutes"] == 25
 
 
-async def test_update_round_trips(client: AsyncClient, auth: Auth) -> None:
-    headers = auth(str(uuid4()))
+async def test_update_round_trips(client: AsyncClient, new_user: NewUser) -> None:
+    headers = await new_user()
     profile = (await client.get("/api/me", headers=headers)).json()
     changes = {
         "display_name": "  Parth ",
@@ -40,8 +40,8 @@ async def test_update_round_trips(client: AsyncClient, auth: Auth) -> None:
     assert (await client.get("/api/me", headers=headers)).json()["city"] == "Pune"
 
 
-async def test_profiles_are_scoped_per_user(client: AsyncClient, auth: Auth) -> None:
-    alice, bob = auth(str(uuid4())), auth(str(uuid4()))
+async def test_profiles_are_scoped_per_user(client: AsyncClient, new_user: NewUser) -> None:
+    alice, bob = await new_user(), await new_user()
     await client.put("/api/me", headers=alice, json={"display_name": "Alice"})
     assert (await client.get("/api/me", headers=bob)).json()["display_name"] == ""
 
@@ -58,9 +58,9 @@ async def test_profiles_are_scoped_per_user(client: AsyncClient, auth: Auth) -> 
     ],
 )
 async def test_invalid_updates_are_rejected(
-    client: AsyncClient, auth: Auth, patch: dict[str, Any]
+    client: AsyncClient, new_user: NewUser, patch: dict[str, Any]
 ) -> None:
-    response = await client.put("/api/me", headers=auth(), json=patch)
+    response = await client.put("/api/me", headers=await new_user(), json=patch)
     assert response.status_code == 422
 
 
@@ -93,12 +93,15 @@ class FakeRedis:
 
 
 async def test_writes_are_rate_limited(
-    client: AsyncClient, auth: Auth, redis_override: list[Any], monkeypatch: pytest.MonkeyPatch
+    client: AsyncClient,
+    new_user: NewUser,
+    redis_override: list[Any],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from app.core.config import get_settings
 
     monkeypatch.setattr(get_settings(), "write_rate_limit_per_minute", 2)
     redis_override.append(FakeRedis())
-    headers = auth(str(uuid4()))
+    headers = await new_user()
     codes = [(await client.put("/api/me", headers=headers, json={})).status_code for _ in range(3)]
     assert codes == [200, 200, 429]

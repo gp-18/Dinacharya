@@ -1,11 +1,37 @@
-"""Shared RLS helper for migrations: every user-owned table gets the same policy.
+"""Shared helpers for migrations: every user-owned table is built the same way.
 
 The API connects as the database owner and filters by user_id itself; RLS is
 the second line of defence for anything reaching Postgres through Supabase's
 own APIs with a user's JWT.
 """
 
+from typing import Any
+
+import sqlalchemy as sa
 from alembic import op
+
+
+def owned_table(name: str, *columns: Any) -> None:
+    """Create a table with id, user_id, created_at, updated_at, RLS and the updated_at trigger."""
+    op.create_table(
+        name,
+        sa.Column("id", sa.Uuid(), primary_key=True, server_default=sa.text("gen_random_uuid()")),
+        sa.Column(
+            "user_id",
+            sa.Uuid(),
+            sa.ForeignKey("auth.users.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
+        *columns,
+        sa.Column(
+            "created_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
+        sa.Column(
+            "updated_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
+        ),
+    )
+    enable_owner_rls(name)
+    create_updated_at_trigger(name)
 
 
 def enable_owner_rls(table: str) -> None:
