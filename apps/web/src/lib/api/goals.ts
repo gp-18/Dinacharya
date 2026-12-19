@@ -11,6 +11,7 @@ export function refreshPlans(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: goalsKey }),
     queryClient.invalidateQueries({ queryKey: ["todos"] }),
+    queryClient.invalidateQueries({ queryKey: ["calendar"] }),
   ]);
 }
 

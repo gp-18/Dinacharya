@@ -42,6 +42,13 @@
   --paper-muted: #6e5a2c;
   --paper-accent: #8a5a00;
   --paper-pill: #f6ead2;
+  /* Goal breakdown day cells (SPEC 3.4): hit / partly / missed / coming up. */
+  --cell-hit: #0a7a55;
+  --cell-partly: #ffc53d;
+  --cell-missed: #ff9fb2;
+  --cell-coming: #eef0f6;
+  --cell-on-hit: #ffffff;
+  --cell-on-mark: #0e1530;
   --navy: #0e1530;
   --nav-ink: #c9cfe6;
   --nav-muted: #aab3d6;
@@ -97,6 +104,12 @@
   --paper-muted: #d6c29a;
   --paper-accent: #f0b23a;
   --paper-pill: #33291a;
+  --cell-hit: #1f9e6f;
+  --cell-partly: #e0ac2c;
+  --cell-missed: #f08da3;
+  --cell-coming: #1f2742;
+  --cell-on-hit: #04140d;
+  --cell-on-mark: #0e1530;
   --navy: #0e1530;
   --nav-active: #1c2547;
 
@@ -138,6 +151,12 @@
   --color-paper-muted: var(--paper-muted);
   --color-paper-accent: var(--paper-accent);
   --color-paper-pill: var(--paper-pill);
+  --color-cell-hit: var(--cell-hit);
+  --color-cell-partly: var(--cell-partly);
+  --color-cell-missed: var(--cell-missed);
+  --color-cell-coming: var(--cell-coming);
+  --color-cell-on-hit: var(--cell-on-hit);
+  --color-cell-on-mark: var(--cell-on-mark);
   --color-navy: var(--navy);
   --color-nav-ink: var(--nav-ink);
   --color-nav-muted: var(--nav-muted);
@@ -390,4 +409,40 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* "The climb" (SPEC 3.4): a paper mountain that keeps its colours in both themes. */
+.climb {
+  --climb-sky-top: #d8ecff;
+  --climb-sky-bottom: #f4f9ff;
+  --climb-sun: #ffcf4a;
+  --climb-peak: #c9d8f5;
+  --climb-snow: #ffffff;
+  --climb-hill: #8ccf9f;
+  --climb-hill-near: #5fb582;
+  --climb-trail: #ffffff;
+  --climb-pole: #0e1530;
+  --climb-label: #ffffff;
+  --climb-ink: #0e1530;
+}
+
+/* Trip postcards: one small palette per scene. */
+.postcard {
+  --pc-sky: #d8efff; --pc-sun: #ffcf4a; --pc-far: #9fcfb0; --pc-near: #5fb582;
+  --pc-water: #7fc2ef; --pc-build: #fff4e4; --pc-foam: #ffffff;
+}
+.postcard[data-scene="beach"] {
+  --pc-sky: #ffe6c7; --pc-sun: #ff9f43; --pc-far: #f6d39b; --pc-near: #f1c27d; --pc-water: #4fb0e0;
+}
+.postcard[data-scene="city"] {
+  --pc-sky: #e3e8ff; --pc-sun: #ffb36b; --pc-far: #b8c2ea; --pc-near: #8792c4; --pc-build: #fff8ec;
+}
+.postcard[data-scene="desert"] {
+  --pc-sky: #ffe9c4; --pc-sun: #ff8f6b; --pc-far: #f2c38b; --pc-near: #e1a366;
+}
+.postcard[data-scene="lake"] {
+  --pc-sky: #ffd9b0; --pc-sun: #ff8f6b; --pc-far: #e9a98f; --pc-near: #d9927a; --pc-water: #7fb7e0;
+}
+.postcard[data-scene="snow"] {
+  --pc-sky: #e6f2ff; --pc-sun: #ffe08a; --pc-far: #c9d8f5; --pc-near: #ffffff; --pc-water: #a9cdf0;
 }

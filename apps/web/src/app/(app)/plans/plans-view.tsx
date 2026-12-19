@@ -1,14 +1,19 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Mountain, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, CornerDownRight, Mountain, Plus } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { GoalDialog } from "@/components/goals/goal-dialog";
 import { GoalTree } from "@/components/goals/goal-tree";
+import { BreakdownCard } from "@/components/plans/breakdown-card";
+import { ClimbCard } from "@/components/plans/climb-card";
+import { TripsSection } from "@/components/plans/trips";
+import { toast } from "@/components/ui/toast";
 import type { Goal } from "@/lib/api";
 import { useGoals } from "@/lib/api/goals";
+import { useCarryGoals } from "@/lib/api/plans";
 import { addMonths, daysBetween, formatMonth, monthEnd, monthStart } from "@/lib/format";
 import { useToday } from "@/lib/use-today";
 
@@ -25,6 +30,7 @@ export function PlansView() {
   const month = monthParam && MONTH_PARAM.test(monthParam) ? `${monthParam}-01` : today && monthStart(today);
   const { data: goals, isPending, isError } = useGoals(month, month && monthEnd(month));
   const [editing, setEditing] = useState<Editing>(null);
+  const carry = useCarryGoals();
 
   const wantsNew = params.get("new") === "1";
   const dialog: Editing = editing ?? (wantsNew ? { goal: null } : null);
@@ -48,6 +54,16 @@ export function PlansView() {
 
   const isThisMonth = today !== null && month === monthStart(today);
   const left = today && month && isThisMonth ? daysBetween(today, monthEnd(month)) : null;
+  const unfinished = (goals ?? []).filter((g) => g.period === "month" && g.status === "active" && g.progress.percent < 100);
+  const canCarry = today !== null && month !== null && month <= monthStart(today) && unfinished.length > 0;
+  const nextMonth = month ? formatMonth(addMonths(month, 1)).split(" ")[0] : "";
+  const carryOver = () =>
+    month &&
+    carry.mutate(month, {
+      onSuccess: (created) =>
+        toast(created.length ? `Carried ${created.length} ${created.length === 1 ? "goal" : "goals"} to ${nextMonth}` : `Already in ${nextMonth}`),
+      onError: (error) => toast(error.message, "error"),
+    });
 
   return (
     <>
@@ -101,13 +117,27 @@ export function PlansView() {
           Start with one monthly goal, then break it into weeks and days. Each day’s share shows up on Today as a to-do.
         </EmptyState>
       ) : (
-        <section className="card" aria-labelledby="tree-heading">
-          <h2 id="tree-heading" className="heading mb-1.5 text-[25px]">
-            Month → week → today
-          </h2>
-          <GoalTree goals={goals} today={today} onOpen={(goal) => setEditing({ goal })} />
-        </section>
+        <>
+          <div className="grid items-start gap-[18px] lg:grid-cols-[1.15fr_1fr]">
+            <ClimbCard goals={goals} month={month} />
+            <section className="card" aria-labelledby="tree-heading">
+              <h2 id="tree-heading" className="heading mb-1.5 text-[25px]">
+                Month → week → today
+              </h2>
+              <GoalTree goals={goals} today={today} onOpen={(goal) => setEditing({ goal })} />
+              {canCarry && (
+                <button type="button" className="btn btn-ghost mt-3 w-full" onClick={carryOver} disabled={carry.isPending}>
+                  <CornerDownRight size={16} aria-hidden />
+                  Carry unfinished goals to {nextMonth}
+                </button>
+              )}
+            </section>
+          </div>
+          <BreakdownCard goals={goals} today={today} />
+        </>
       )}
+
+      {today && <TripsSection today={today} />}
 
       {today && month && (
         <GoalDialog open={dialog !== null} onClose={closeDialog} goal={current} today={today} month={month} />

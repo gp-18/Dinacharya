@@ -21,6 +21,7 @@ function goal(id: string, over: Partial<Goal> = {}): Goal {
     status: "active",
     color: null,
     progress: { done: 0, total: null, percent: 0 },
+    work_days: [0, 1, 2, 3, 4, 5, 6],
     steps: [],
     ...over,
   };

@@ -140,6 +140,83 @@ export interface paths {
         patch: operations["updateGoalStep"];
         trace?: never;
     };
+    "/api/goals/carry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Carry Goals
+         * @description Copy a period's unfinished goals into the next period with what's left to do.
+         */
+        post: operations["carryGoals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/breakdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Breakdown
+         * @description Weeks, days and the planned-vs-actual line for a goal with a number target.
+         */
+        get: operations["getGoalBreakdown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Target */
+        put: operations["setGoalTarget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/replan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replan
+         * @description Spread any shortfall over the working days left.
+         */
+        post: operations["replanGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/todos": {
         parameters: {
             query?: never;
@@ -365,6 +442,65 @@ export interface paths {
         patch: operations["updateTimeBlock"];
         trace?: never;
     };
+    "/api/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trips
+         * @description Dated trips soonest first, then ideas without dates.
+         */
+        get: operations["listTrips"];
+        put?: never;
+        /** Create Trip */
+        post: operations["createTrip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trips/{trip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Trip */
+        delete: operations["deleteTrip"];
+        options?: never;
+        head?: never;
+        /** Update Trip */
+        patch: operations["updateTrip"];
+        trace?: never;
+    };
+    "/api/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Calendar
+         * @description Everything on the calendar between two days, in day and time order.
+         */
+        get: operations["listCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -388,6 +524,111 @@ export interface components {
              */
             tone: "coral" | "amber" | "green" | "violet" | "blue";
         };
+        /** Breakdown */
+        Breakdown: {
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /** Title */
+            title: string;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Target */
+            target: number;
+            /** Done */
+            done: number;
+            /**
+             * Expected
+             * @description What the plan says should be done by today
+             */
+            expected: number;
+            /** Work Days */
+            work_days: number[];
+            /** Weeks */
+            weeks: components["schemas"]["WeekCard"][];
+            /** Chart */
+            chart: components["schemas"]["ChartPoint"][];
+        };
+        /** CalendarItem */
+        CalendarItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "goal" | "todo" | "block" | "trip" | "event" | "birthday" | "anniversary" | "bill" | "review" | "habit" | "prep";
+            /**
+             * Ref Id
+             * Format: uuid
+             */
+            ref_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Time */
+            time: string | null;
+            /** End Time */
+            end_time: string | null;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+            /**
+             * Movable
+             * @default false
+             */
+            movable: boolean;
+            /** Href */
+            href: string | null;
+        };
+        /** CarryRequest */
+        CarryRequest: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "week" | "day";
+            /**
+             * Period Start
+             * Format: date
+             * @description Any day in the period to carry from
+             */
+            period_start: string;
+        };
+        /** ChartPoint */
+        ChartPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Planned
+             * @description Cumulative planned
+             */
+            planned: number;
+            /**
+             * Actual
+             * @description Cumulative done; null after today
+             */
+            actual: number | null;
+        };
         /** Countdown */
         Countdown: {
             /**
@@ -397,6 +638,26 @@ export interface components {
             target_date: string;
             /** Days Left */
             days_left: number;
+        };
+        /** DayCell */
+        DayCell: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Target
+             * @description Null on a day off
+             */
+            target: number | null;
+            /** Done */
+            done: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "hit" | "partly" | "missed" | "today" | "coming" | "off";
         };
         /** Goal */
         Goal: {
@@ -442,6 +703,8 @@ export interface components {
             status: "active" | "done" | "dropped";
             /** Color */
             color: string | null;
+            /** Work Days */
+            work_days: number[];
             progress: components["schemas"]["Progress"];
             /** Steps */
             steps: components["schemas"]["Step"][];
@@ -475,6 +738,11 @@ export interface components {
             unit?: string | null;
             /** Color */
             color?: string | null;
+            /**
+             * Work Days
+             * @description Days the daily targets fall on, 0 = Monday
+             */
+            work_days?: number[];
         };
         /** GoalRef */
         GoalRef: {
@@ -521,6 +789,8 @@ export interface components {
             status?: ("active" | "done" | "dropped") | null;
             /** Manual Progress */
             manual_progress?: number | null;
+            /** Work Days */
+            work_days?: number[] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -573,6 +843,26 @@ export interface components {
              * @description Defaults to today
              */
             date?: string | null;
+        };
+        /** PackingItem */
+        "PackingItem-Input": {
+            /** Text */
+            text: string;
+            /**
+             * Done
+             * @default false
+             */
+            done?: boolean;
+        };
+        /** PackingItem */
+        "PackingItem-Output": {
+            /** Text */
+            text: string;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
         };
         /** PomodoroSettings */
         "PomodoroSettings-Input": {
@@ -965,6 +1255,22 @@ export interface components {
             /** Sunset */
             sunset: string | null;
         };
+        /** TargetEdit */
+        TargetEdit: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "week" | "day";
+            /**
+             * Date
+             * Format: date
+             * @description The day, or the week's first day
+             */
+            date: string;
+            /** Value */
+            value: number | string;
+        };
         /** Targets */
         "Targets-Input": {
             /**
@@ -1261,6 +1567,81 @@ export interface components {
             /** Done */
             done?: boolean | null;
         };
+        /** Trip */
+        Trip: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Note */
+            note: string | null;
+            /** Start Date */
+            start_date: string | null;
+            /** End Date */
+            end_date: string | null;
+            /**
+             * Scene
+             * @enum {string}
+             */
+            scene: "hills" | "beach" | "city" | "desert" | "lake" | "snow";
+            /** Budget */
+            budget: number | null;
+            /** Booking */
+            booking: string | null;
+            /** Packing */
+            packing: components["schemas"]["PackingItem-Output"][];
+        };
+        /** TripCreate */
+        TripCreate: {
+            /** Title */
+            title: string;
+            /** Note */
+            note?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Scene
+             * @default hills
+             * @enum {string}
+             */
+            scene?: "hills" | "beach" | "city" | "desert" | "lake" | "snow";
+            /** Budget */
+            budget?: number | string | null;
+            /**
+             * Booking
+             * @description e.g. "Train booked"
+             */
+            booking?: string | null;
+            /** Packing */
+            packing?: components["schemas"]["PackingItem-Input"][];
+        };
+        /**
+         * TripUpdate
+         * @description Only the fields sent are changed; send the whole packing list to change it.
+         */
+        TripUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
+            /** Scene */
+            scene?: ("hills" | "beach" | "city" | "desert" | "lake" | "snow") | null;
+            /** Budget */
+            budget?: number | string | null;
+            /** Booking */
+            booking?: string | null;
+            /** Packing */
+            packing?: components["schemas"]["PackingItem-Input"][] | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1273,6 +1654,30 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeekCard */
+        WeekCard: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Target */
+            target: number;
+            /** Done */
+            done: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "hit" | "missed" | "in_progress" | "coming";
+            /** Days */
+            days: components["schemas"]["DayCell"][];
         };
     };
     responses: never;
@@ -1643,6 +2048,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    carryGoals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getGoalBreakdown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breakdown"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setGoalTarget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breakdown"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replanGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breakdown"];
                 };
             };
             /** @description Validation Error */
@@ -2196,6 +2731,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeBlock"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listTrips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"][];
+                };
+            };
+        };
+    };
+    createTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateTrip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Trip"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCalendar: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarItem"][];
                 };
             };
             /** @description Validation Error */

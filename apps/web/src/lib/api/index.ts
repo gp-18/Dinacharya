@@ -28,6 +28,14 @@ export type Shloka = Schemas["Shloka"];
 export type TimeBlock = Schemas["TimeBlock"];
 export type TimeBlockCreate = Schemas["TimeBlockCreate"];
 export type TimeBlockUpdate = Schemas["TimeBlockUpdate"];
+export type Breakdown = Schemas["Breakdown"];
+export type WeekCard = Schemas["WeekCard"];
+export type DayCell = Schemas["DayCell"];
+export type Trip = Schemas["Trip"];
+export type TripCreate = Schemas["TripCreate"];
+export type TripUpdate = Schemas["TripUpdate"];
+export type PackingItem = Schemas["PackingItem-Output"];
+export type CalendarItem = Schemas["CalendarItem"];
 
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({

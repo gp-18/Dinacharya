@@ -30,18 +30,18 @@ export const KIND_STYLE: Record<Kind, string> = {
   other: "border-border bg-surface-2 text-ink",
 };
 
-type Props = { editing: { block: TimeBlock | null } | null; today: IsoDate; onClose: () => void };
+type Props = { editing: { block: TimeBlock | null } | null; date: IsoDate; onClose: () => void };
 
-export function BlockDialog({ editing, today, onClose }: Props) {
+export function BlockDialog({ editing, date, onClose }: Props) {
   const block = editing?.block ?? null;
   return (
     <Dialog open={editing !== null} onClose={onClose} title={block ? "Edit block" : "New block"}>
-      {editing && <BlockForm key={block?.id ?? "new"} block={block} today={today} onDone={onClose} />}
+      {editing && <BlockForm key={block?.id ?? "new"} block={block} date={date} onDone={onClose} />}
     </Dialog>
   );
 }
 
-function BlockForm({ block, today, onDone }: { block: TimeBlock | null; today: IsoDate; onDone: () => void }) {
+function BlockForm({ block, date, onDone }: { block: TimeBlock | null; date: IsoDate; onDone: () => void }) {
   const [title, setTitle] = useState(block?.title ?? "");
   const [kind, setKind] = useState<Kind>(block?.kind ?? "focus");
   const [start, setStart] = useState(block?.start_time.slice(0, 5) ?? "09:00");
@@ -52,7 +52,7 @@ function BlockForm({ block, today, onDone }: { block: TimeBlock | null; today: I
   const submit = (e: FormEvent) => {
     e.preventDefault();
     save.mutate(
-      { id: block?.id, body: { title: title.trim(), kind, start_time: start, end_time: end, ...(block ? {} : { date: today }) } },
+      { id: block?.id, body: { title: title.trim(), kind, start_time: start, end_time: end, ...(block ? {} : { date }) } },
       { onSuccess: onDone },
     );
   };

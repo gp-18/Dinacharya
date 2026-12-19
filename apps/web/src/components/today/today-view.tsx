@@ -46,7 +46,7 @@ export function TodayView() {
       <div className="flex flex-wrap items-start gap-[18px]">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-[18px]">
           <GoalsCard />
-          <Timeline today={today} />
+          <Timeline date={today} />
           <TodosCard />
         </div>
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-[18px]">

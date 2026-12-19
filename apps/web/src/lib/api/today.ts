@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, type Shloka, type TimeBlock, type TimeBlockCreate, type TimeBlockUpdate } from ".";
 
@@ -38,6 +38,14 @@ export function useMarkShloka() {
 
 const blocksKey = (date: string) => ["time-blocks", date] as const;
 
+/** Blocks show on the timeline and the calendar. */
+function refreshBlocks(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["time-blocks"] }),
+    queryClient.invalidateQueries({ queryKey: ["calendar"] }),
+  ]);
+}
+
 export function useTimeBlocks(date: string | null) {
   return useQuery({
     queryKey: blocksKey(date ?? ""),
@@ -53,7 +61,7 @@ export function useSaveBlock() {
       id
         ? api.request("patch", "/api/time-blocks/{block_id}", { params: { block_id: id }, body: body as TimeBlockUpdate })
         : api.request("post", "/api/time-blocks", { body: body as TimeBlockCreate }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["time-blocks"] }),
+    onSettled: () => refreshBlocks(queryClient),
   });
 }
 
@@ -76,7 +84,7 @@ export function useMoveBlock() {
       return { key, previous };
     },
     onError: (_e, _v, context) => context?.previous && queryClient.setQueryData(context.key, context.previous),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["time-blocks"] }),
+    onSettled: () => refreshBlocks(queryClient),
   });
 }
 
@@ -84,6 +92,6 @@ export function useDeleteBlock() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.request("delete", "/api/time-blocks/{block_id}", { params: { block_id: id } }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["time-blocks"] }),
+    onSuccess: () => refreshBlocks(queryClient),
   });
 }

@@ -37,8 +37,8 @@ const keyboardSteps: KeyboardCoordinateGetter = (event, { currentCoordinates }) 
 type Editing = { block: TimeBlock | null } | null;
 
 /** "Your day" (SPEC 3.1): time blocks and free gaps, drag to move or resize, busy-hours bars above. */
-export function Timeline({ today }: { today: IsoDate | null }) {
-  const { data: blocks, isPending, isError } = useTimeBlocks(today);
+export function Timeline({ date, title = "Your day" }: { date: IsoDate | null; title?: string }) {
+  const { data: blocks, isPending, isError } = useTimeBlocks(date);
   const move = useMoveBlock();
   const [editing, setEditing] = useState<Editing>(null);
   const sensors = useSensors(
@@ -79,13 +79,13 @@ export function Timeline({ today }: { today: IsoDate | null }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="day-heading" className="heading text-[25px]">
-            Your day
+            {title}
           </h2>
           <p className="text-[12.5px] text-muted">
             Drag a block to move it, or its bottom edge to resize · {formatMinutes(plannedMinutes(spans))} planned
           </p>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={() => setEditing({ block: null })} disabled={!today}>
+        <button type="button" className="btn btn-ghost" onClick={() => setEditing({ block: null })} disabled={!date}>
           <Plus size={16} aria-hidden />
           Add block
         </button>
@@ -139,7 +139,7 @@ export function Timeline({ today }: { today: IsoDate | null }) {
         <p className="mt-2 text-center text-sm text-ink-2">Nothing planned yet. Add a block for focus, family or errands.</p>
       )}
 
-      {today && <BlockDialog editing={editing} today={today} onClose={() => setEditing(null)} />}
+      {date && <BlockDialog editing={editing} date={date} onClose={() => setEditing(null)} />}
     </section>
   );
 }
