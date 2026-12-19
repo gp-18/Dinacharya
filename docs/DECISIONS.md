@@ -2,6 +2,20 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-19: Accounts and Profile
+- **Email + password** is the main sign-in (Supabase Auth), with the emailed link kept as an option. Sign-up asks for a name, stored in the Supabase user's metadata; the API reads it from the JWT and names the profile on its first read. Passwords: at least 8 characters with letters and numbers (Supabase can enforce more in the dashboard).
+- Password reset: `/forgot-password` emails a link that goes through `/auth/callback` to `/reset-password`; after saving, the user signs in again. The callback also accepts `token_hash` links for custom email templates.
+- **Profile vs Settings:** Profile holds who you are (name, city, email, password, sessions); Settings keeps how the app behaves. Deleting an account needs the Supabase secret key on the server, so it's left to the dashboard for now.
+
+## 2026-12-19: Phase 5 Progress
+- **Registry again:** areas, summary tiles and commitments come from sources (`app/progress/registry.py`). Phase 5 registers focus time, to-dos, each number-target goal and the period's goals; habits, reading, gym, spending, savings, prep, mood and the top three register theirs later.
+- **The chart measures focus:** planned = focus-kind time blocks, achieved = finished Pomodoro focus sessions, bucketed by hour (day: 6 am-11 pm widened to fit), by day (week) or by SPEC's month weeks (month). Future buckets show planned only.
+- **Achievement %** = the average over areas of done / planned, each capped at 100%, so overdoing one area can't hide another. Areas where less is better (spending) are left out of it and coloured the other way round.
+- **Commitment status:** done; not yet (hasn't started, or day one with nothing done); on track when progress is within 10 points of the share of the period gone; otherwise behind.
+- **Pomodoro sessions** are stored now (table + POST/GET API) because Progress reads them; the timer and focus mode come in Phases 9 and 11. A finished focus session adds its minutes to the to-do's actual time and, when the goal counts hours or minutes, a goal log (`source = pomodoro`).
+- Cached per user like Today; the day view's key includes the hour because "future" moves with the clock.
+- Estimate vs actual and Best focus hours belong to Phase 11 and will join this page then.
+
 ## 2026-12-19: Phase 4 goal breakdown, Plans and Calendar
 - **Working days live on the goal** (`goals.work_days`, 0 = Monday, default every day). Daily targets only fall on those days and weeks share the month target by their number of working days. Changing them rewrites future days only, like any other target change.
 - **Editing targets:** a day's new target is stored as is and its week (monthly goals) becomes the sum of its days. A week's new target is shared out over its working days from today on; days already past keep theirs, so history stays honest. The goal's own total isn't changed by edits.
