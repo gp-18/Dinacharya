@@ -31,6 +31,11 @@
   --accent-coral: #e5486a;
   --accent-sky: #1d8fe1;
 
+  /* Accent text on tints (chips, labels): darker shades that keep 4.5:1. */
+  --violet-ink: #5b3fd9;
+  --blue-ink: #2238c2;
+  --green-ink: #0a7a55;
+
   --paper: #fff8ec;
   --navy: #0e1530;
   --nav-ink: #c9cfe6;
@@ -77,6 +82,10 @@
   --accent-coral: #ff7a93;
   --accent-sky: #4fb0f5;
 
+  --violet-ink: #c3b5ff;
+  --blue-ink: #a9b7ff;
+  --green-ink: #6fdcb0;
+
   --paper: #241f17;
   --navy: #0e1530;
   --nav-active: #1c2547;
@@ -110,6 +119,9 @@
   --color-amber: var(--accent-amber);
   --color-coral: var(--accent-coral);
   --color-sky: var(--accent-sky);
+  --color-violet-ink: var(--violet-ink);
+  --color-blue-ink: var(--blue-ink);
+  --color-green-ink: var(--green-ink);
   --color-paper: var(--paper);
   --color-navy: var(--navy);
   --color-nav-ink: var(--nav-ink);
@@ -247,6 +259,31 @@
   }
   .field:focus-visible {
     outline-offset: 0;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .dialog {
+    margin: auto;
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-float);
+  }
+  .dialog[open] {
+    animation: rise 0.3s var(--ease-out) both;
+  }
+  .dialog::backdrop {
+    background: color-mix(in srgb, var(--navy) 45%, transparent);
   }
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, createApiClient } from "./client";
+import { ApiError, buildUrl, createApiClient } from "./client";
 
 function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -22,7 +22,7 @@ describe("createApiClient", () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}));
     const api = createApiClient({ getToken: async () => null, fetch: fetchMock });
 
-    await api.request("put", "/api/me", { display_name: "Parth" });
+    await api.request("put", "/api/me", { body: { display_name: "Parth" } });
     const [, init] = fetchMock.mock.calls[0];
     expect(init.method).toBe("PUT");
     expect(init.headers["Content-Type"]).toBe("application/json");
@@ -34,7 +34,7 @@ describe("createApiClient", () => {
     const detail = [{ loc: ["body", "targets", "water"], msg: "Input should be >= 0" }];
     const api = createApiClient({ getToken: async () => null, fetch: vi.fn().mockResolvedValue(jsonResponse(422, { detail })) });
 
-    const error = await api.request("put", "/api/me", {}).catch((e: unknown) => e);
+    const error = await api.request("put", "/api/me", { body: {} }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 422, message: "targets.water: Input should be >= 0" });
   });
@@ -54,5 +54,23 @@ describe("createApiClient", () => {
   it("uses a generic message for non-JSON server errors", async () => {
     const api = createApiClient({ getToken: async () => null, fetch: vi.fn().mockResolvedValue(new Response("boom", { status: 502 })) });
     await expect(api.request("get", "/api/health")).rejects.toThrow("Something went wrong on our side");
+  });
+
+  it("fills path params and appends the query", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    const api = createApiClient({ getToken: async () => null, fetch: fetchMock });
+
+    await expect(api.request("delete", "/api/todos/{todo_id}", { params: { todo_id: "a b" } })).resolves.toBeUndefined();
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/todos/a%20b");
+  });
+});
+
+describe("buildUrl", () => {
+  it("skips empty query values", () => {
+    expect(buildUrl("/api/goals", { query: { start: "2026-12-01", end: null, x: "" } })).toBe("/api/goals?start=2026-12-01");
+  });
+
+  it("refuses a missing path param", () => {
+    expect(() => buildUrl("/api/goals/{goal_id}")).toThrow('Missing path parameter "goal_id"');
   });
 });

@@ -13,9 +13,38 @@ type SuccessOf<O> = O extends { responses: infer R }
       : void
   : never;
 type BodyOf<O> = O extends { requestBody: { content: { "application/json": infer B } } } ? B : never;
+type ParamsOf<O> = O extends { parameters: { path: infer P } } ? NonNullable<P> : never;
+type QueryOf<O> = O extends { parameters: { query?: infer Q } } ? NonNullable<Q> : never;
+
+/** Only the parts an operation has: path params and a body are required, a query is optional. */
+type OptionsOf<O> = ([ParamsOf<O>] extends [never] ? unknown : { params: ParamsOf<O> }) &
+  ([QueryOf<O>] extends [never] ? unknown : { query?: QueryOf<O> }) &
+  ([BodyOf<O>] extends [never] ? unknown : { body: BodyOf<O> });
 
 export type ApiResponse<P extends Path, M extends Method> = SuccessOf<Operation<P, M>>;
 export type ApiBody<P extends Path, M extends Method> = BodyOf<Operation<P, M>>;
+export type ApiOptions<P extends Path, M extends Method> = OptionsOf<Operation<P, M>>;
+
+type RequestInit = {
+  params?: Record<string, string>;
+  query?: Record<string, string | number | boolean | null | undefined>;
+  body?: unknown;
+};
+
+/** Fills `{name}` placeholders and appends the query, skipping empty values. */
+export function buildUrl(path: string, { params, query }: RequestInit = {}): string {
+  const filled = path.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = params?.[name];
+    if (value === undefined) throw new Error(`Missing path parameter "${name}" for ${path}`);
+    return encodeURIComponent(value);
+  });
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  }
+  const qs = search.toString();
+  return qs ? `${filled}?${qs}` : filled;
+}
 
 /** A failed API call. `message` is ready to show to the user. */
 export class ApiError extends Error {
@@ -43,17 +72,18 @@ export function createApiClient({ getToken, onUnauthorized, baseUrl = "", fetch:
   async function request<P extends Path, M extends Method>(
     method: M,
     path: P,
-    ...[body]: ApiBody<P, M> extends never ? [] : [ApiBody<P, M>]
+    ...[options]: object extends ApiOptions<P, M> ? [ApiOptions<P, M>?] : [ApiOptions<P, M>]
   ): Promise<ApiResponse<P, M>> {
+    const init = (options ?? {}) as RequestInit;
     const token = await getToken();
     const headers: Record<string, string> = { Accept: "application/json" };
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (init.body !== undefined) headers["Content-Type"] = "application/json";
 
-    const response = await fetchImpl(`${baseUrl}${String(path)}`, {
+    const response = await fetchImpl(`${baseUrl}${buildUrl(String(path), init)}`, {
       method: method.toUpperCase(),
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
 
     if (response.status === 401) onUnauthorized?.();

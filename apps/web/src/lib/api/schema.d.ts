@@ -45,10 +45,363 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Goals
+         * @description Goals whose month, week or day overlaps the range.
+         */
+        get: operations["listGoals"];
+        put?: never;
+        /** Create Goal */
+        post: operations["createGoal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Goal */
+        get: operations["getGoal"];
+        put?: never;
+        post?: never;
+        /** Delete Goal */
+        delete: operations["deleteGoal"];
+        options?: never;
+        head?: never;
+        /** Update Goal */
+        patch: operations["updateGoal"];
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log Progress
+         * @description Record an amount done towards a target goal (e.g. 2 hours).
+         */
+        post: operations["logGoalProgress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Step */
+        post: operations["addGoalStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{goal_id}/steps/{step_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Step */
+        delete: operations["deleteGoalStep"];
+        options?: never;
+        head?: never;
+        /** Update Step */
+        patch: operations["updateGoalStep"];
+        trace?: never;
+    };
+    "/api/todos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Todos
+         * @description A day's to-dos. Reading today makes today's to-dos from your goals first.
+         */
+        get: operations["listTodos"];
+        put?: never;
+        /** Create Todo */
+        post: operations["createTodo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/todos/{todo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Todo */
+        delete: operations["deleteTodo"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Todo
+         * @description Edit, move or tick a to-do. Ticking a goal to-do logs progress to its goal.
+         */
+        patch: operations["updateTodo"];
+        trace?: never;
+    };
+    "/api/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Inbox
+         * @description Items not sorted yet, newest first.
+         */
+        get: operations["listInbox"];
+        put?: never;
+        /** Create Inbox Item */
+        post: operations["createInboxItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Inbox Item */
+        delete: operations["deleteInboxItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quick-add/parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description What a sentence would become, without saving anything.
+         */
+        post: operations["previewQuickAdd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quick-add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quick Add */
+        post: operations["quickAdd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Goal */
+        Goal: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "week" | "day";
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /**
+             * Progress Mode
+             * @enum {string}
+             */
+            progress_mode: "manual" | "tasks" | "target";
+            /** Target Value */
+            target_value: number | null;
+            /** Unit */
+            unit: string | null;
+            /** Manual Progress */
+            manual_progress: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "done" | "dropped";
+            /** Color */
+            color: string | null;
+            progress: components["schemas"]["Progress"];
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+        };
+        /** GoalCreate */
+        GoalCreate: {
+            /** Title */
+            title: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "week" | "day";
+            /**
+             * Period Start
+             * Format: date
+             * @description Any day in the period; stored as its first day
+             */
+            period_start: string;
+            /** Parent Id */
+            parent_id?: string | null;
+            /**
+             * Progress Mode
+             * @default manual
+             * @enum {string}
+             */
+            progress_mode?: "manual" | "tasks" | "target";
+            /** Target Value */
+            target_value?: number | string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Color */
+            color?: string | null;
+        };
+        /** GoalRef */
+        GoalRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "week" | "day";
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+        };
+        /**
+         * GoalUpdate
+         * @description Only the fields sent are changed.
+         */
+        GoalUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Period */
+            period?: ("month" | "week" | "day") | null;
+            /** Period Start */
+            period_start?: string | null;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Progress Mode */
+            progress_mode?: ("manual" | "tasks" | "target") | null;
+            /** Target Value */
+            target_value?: number | string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Color */
+            color?: string | null;
+            /** Status */
+            status?: ("active" | "done" | "dropped") | null;
+            /** Manual Progress */
+            manual_progress?: number | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -62,6 +415,44 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** InboxItem */
+        InboxItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "typed" | "quick_add" | "telegram" | "focus_note";
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+        };
+        /** InboxItemCreate */
+        InboxItemCreate: {
+            /** Text */
+            text: string;
+        };
+        /** LogCreate */
+        LogCreate: {
+            /**
+             * Value
+             * @description Amount done; negative to correct an earlier log
+             */
+            value: number | string;
+            /**
+             * Date
+             * @description Defaults to today
+             */
+            date?: string | null;
         };
         /** PomodoroSettings */
         "PomodoroSettings-Input": {
@@ -267,6 +658,131 @@ export interface components {
              */
             theme?: "light" | "dark" | "system";
         };
+        /** Progress */
+        Progress: {
+            /**
+             * Done
+             * @description Logged amount, finished steps or finished to-dos
+             */
+            done: number;
+            /**
+             * Total
+             * @description Target, step count or to-do count; null if manual
+             */
+            total: number | null;
+            /** Percent */
+            percent: number;
+        };
+        /** QuickAddPreview */
+        QuickAddPreview: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "todo" | "inbox" | "habit" | "bill" | "event" | "expense" | "note";
+            /** Title */
+            title: string;
+            /** Date */
+            date: string | null;
+            /** Time */
+            time: string | null;
+            /** Amount */
+            amount: number | null;
+            /** Rrule */
+            rrule: string | null;
+            /** Weekdays */
+            weekdays: number[];
+            /** Day Of Month */
+            day_of_month: number | null;
+            /** Event Kind */
+            event_kind: ("birthday" | "anniversary" | "reminder") | null;
+            /** Method */
+            method: string | null;
+            /** Tags */
+            tags: string[];
+            /**
+             * Saves As
+             * @description What saving does now. Kinds whose pages aren't built yet go to the Inbox.
+             * @enum {string}
+             */
+            saves_as: "todo" | "inbox";
+        };
+        /** QuickAddResult */
+        QuickAddResult: {
+            preview: components["schemas"]["QuickAddPreview"];
+            /**
+             * Saved As
+             * @enum {string}
+             */
+            saved_as: "todo" | "inbox";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** QuickAddText */
+        QuickAddText: {
+            /** Text */
+            text: string;
+        };
+        /** SearchHit */
+        SearchHit: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "todo" | "goal" | "inbox";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Date */
+            date: string | null;
+        };
+        /**
+         * Share
+         * @description Today's share of a target goal, e.g. 2 problems.
+         */
+        Share: {
+            /** Value */
+            value: number;
+            /** Unit */
+            unit: string | null;
+        };
+        /** Step */
+        Step: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Planned Date */
+            planned_date: string | null;
+            /** Done */
+            done: boolean;
+        };
+        /** StepCreate */
+        StepCreate: {
+            /** Title */
+            title: string;
+            /** Planned Date */
+            planned_date?: string | null;
+        };
+        /** StepUpdate */
+        StepUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Planned Date */
+            planned_date?: string | null;
+            /** Done */
+            done?: boolean | null;
+        };
         /** Targets */
         "Targets-Input": {
             /**
@@ -334,6 +850,131 @@ export interface components {
              * @default 60
              */
             hld_minutes: number;
+        };
+        /** Todo */
+        Todo: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Notes */
+            notes: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Time */
+            time: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "goal" | "own";
+            /** Goal Id */
+            goal_id: string | null;
+            /** Est Minutes */
+            est_minutes: number | null;
+            /** Actual Minutes */
+            actual_minutes: number;
+            /** Priority */
+            priority: number;
+            /** Tags */
+            tags: string[];
+            /** Pinned */
+            pinned: boolean;
+            /** Pomodoros Planned */
+            pomodoros_planned: number;
+            /** Done */
+            done: boolean;
+            /** Moved From Date */
+            moved_from_date: string | null;
+            share: components["schemas"]["Share"] | null;
+            /**
+             * Chain
+             * @description The goal it comes from, then its parents
+             */
+            chain: components["schemas"]["GoalRef"][];
+        };
+        /** TodoCreate */
+        TodoCreate: {
+            /** Title */
+            title: string;
+            /**
+             * Date
+             * @description Defaults to today
+             */
+            date?: string | null;
+            /** Time */
+            time?: string | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes?: string;
+            /** Est Minutes */
+            est_minutes?: number | null;
+            /**
+             * Priority
+             * @description 0 none, 1 low, 2 medium, 3 high
+             * @default 0
+             */
+            priority?: number;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Pinned
+             * @default false
+             */
+            pinned?: boolean;
+            /**
+             * Pomodoros Planned
+             * @default 0
+             */
+            pomodoros_planned?: number;
+            /** Goal Id */
+            goal_id?: string | null;
+        };
+        /** TodoDay */
+        TodoDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Items */
+            items: components["schemas"]["Todo"][];
+        };
+        /**
+         * TodoUpdate
+         * @description Only the fields sent are changed.
+         */
+        TodoUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Time */
+            time?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Est Minutes */
+            est_minutes?: number | null;
+            /** Priority */
+            priority?: number | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Pinned */
+            pinned?: boolean | null;
+            /** Pomodoros Planned */
+            pomodoros_planned?: number | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Done */
+            done?: boolean | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -417,6 +1058,614 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listGoals: {
+        parameters: {
+            query?: {
+                /** @description Defaults to today */
+                start?: string | null;
+                /** @description Defaults to start */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateGoal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logGoalProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addGoalStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteGoalStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateGoalStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Goal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listTodos: {
+        parameters: {
+            query?: {
+                /** @description Defaults to today */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createTodo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TodoCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Todo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteTodo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                todo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateTodo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                todo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TodoUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Todo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listInbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItem"][];
+                };
+            };
+        };
+    };
+    createInboxItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteInboxItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previewQuickAdd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickAddText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickAddPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quickAdd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuickAddText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickAddResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchHit"][];
                 };
             };
             /** @description Validation Error */

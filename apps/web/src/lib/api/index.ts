@@ -11,6 +11,19 @@ export type Profile = components["schemas"]["Profile"];
 /** The editable part of a profile, complete (what the Settings form holds and PUTs). */
 export type ProfileSettings = Omit<Profile, "id" | "created_at" | "updated_at">;
 
+type Schemas = components["schemas"];
+export type Goal = Schemas["Goal"];
+export type GoalCreate = Schemas["GoalCreate"];
+export type GoalUpdate = Schemas["GoalUpdate"];
+export type GoalRef = Schemas["GoalRef"];
+export type Step = Schemas["Step"];
+export type Todo = Schemas["Todo"];
+export type TodoCreate = Schemas["TodoCreate"];
+export type TodoUpdate = Schemas["TodoUpdate"];
+export type InboxItem = Schemas["InboxItem"];
+export type QuickAddPreview = Schemas["QuickAddPreview"];
+export type SearchHit = Schemas["SearchHit"];
+
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({
   getToken: async () => (await getSupabase().auth.getSession()).data.session?.access_token ?? null,

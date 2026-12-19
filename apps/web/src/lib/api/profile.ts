@@ -13,7 +13,7 @@ export function useProfile() {
 export function useSaveProfile() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (settings: ProfileSettings) => api.request("put", "/api/me", settings),
+    mutationFn: (settings: ProfileSettings) => api.request("put", "/api/me", { body: settings }),
     onSuccess: (profile: Profile) => queryClient.setQueryData(profileKey, profile),
   });
 }
