@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:500 14px 'Geist',system-ui,sans-serif;cursor:pointer}
+.bar{height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.8)}
+.cloud{animation:drift 70s linear infinite}
+.slide{animation:fadein .5s ease-out}
+@keyframes fadein{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.slide{animation:none}}
+@keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+@media (prefers-reduced-motion: reduce){.cloud{animation:none}}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes burst{to{transform:translate(var(--dx),calc(var(--dy) + 30px)) rotate(var(--r)) scale(.6);opacity:0}}
+@keyframes word{0%{transform:translate(-50%,6px) scale(.7);opacity:0}20%{transform:translate(-50%,-8px) scale(1.05);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-36px);opacity:0}}
+@keyframes spark{to{transform:translateY(14px) scale(1.1) rotate(120deg);opacity:0}}
+.hop{animation:hop .6s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:bottom}@keyframes hop{40%{transform:translateY(-16px) rotate(-4deg)}}
+.fly{animation:fly 40s linear infinite}@keyframes fly{from{transform:translate(-120px,30px)}to{transform:translate(1320px,-40px)}}
+.glow{animation:glow 4s ease-in-out infinite}@keyframes glow{50%{opacity:.75}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="today" hint-size="100%,1000px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;padding:24px 28px 40px;display:flex;flex-direction:column;gap:18px">
+
+<section aria-label="Today’s sky" onMouseMove="{{sparkle}}" onClick="{{hopHouse}}" style="position:relative;border-radius:26px;overflow:hidden;height:300px;box-shadow:0 18px 40px -26px rgba(14,21,48,.45);cursor:crosshair">
+<svg width="100%" height="300" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paper landscape showing the time of day">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{skyTop}}"/><stop offset="1" stop-color="{{skyBottom}}"/></linearGradient>
+<filter id="paper" x="-5%" y="-20%" width="110%" height="140%"><feDropShadow dx="0" dy="-3" stdDeviation="4" flood-color="#0e1530" flood-opacity=".18"/></filter>
+</defs>
+<rect width="1200" height="300" fill="url(#sky)"/>
+<g opacity="{{stars}}" fill="#fff"><circle cx="120" cy="40" r="1.6"/><circle cx="260" cy="80" r="1.2"/><circle cx="410" cy="30" r="1.8"/><circle cx="560" cy="70" r="1.2"/><circle cx="700" cy="36" r="1.5"/><circle cx="1040" cy="50" r="1.4"/><circle cx="1130" cy="96" r="1.2"/><circle cx="330" cy="120" r="1"/></g>
+<circle cx="{{sunX}}" cy="{{sunY}}" r="46" fill="{{sunColor}}" opacity=".25" class="glow"/><circle cx="{{sunX}}" cy="{{sunY}}" r="34" fill="{{sunColor}}" filter="url(#paper)"/>
+<g class="fly" fill="none" stroke="{{tree}}" stroke-width="2" stroke-linecap="round"><path d="M0 60 q6 -6 12 0 q6 -6 12 0"/><path d="M30 74 q5 -5 10 0 q5 -5 10 0"/></g>
+<g class="cloud" fill="#fff" opacity="{{cloudOp}}"><ellipse cx="240" cy="78" rx="62" ry="18"/><ellipse cx="275" cy="66" rx="34" ry="20"/><ellipse cx="640" cy="54" rx="48" ry="14"/><ellipse cx="668" cy="45" rx="26" ry="15"/></g>
+<path d="M0 190 C160 120 300 150 420 170 S700 110 860 150 S1100 130 1200 150 V300 H0Z" fill="{{hill1}}" filter="url(#paper)"/>
+<path d="M0 220 C140 180 260 200 380 214 S620 170 800 200 S1060 186 1200 196 V300 H0Z" fill="{{hill2}}" filter="url(#paper)"/>
+<path d="M0 250 C180 220 340 236 520 244 S860 216 1200 238 V300 H0Z" fill="{{hill3}}" filter="url(#paper)"/>
+<g fill="{{tree}}" filter="url(#paper)"><path d="M930 232 l14 -40 l14 40z"/><path d="M956 236 l11 -30 l11 30z"/><path d="M180 246 l12 -34 l12 34z"/></g>
+<path d="M0 274 C220 258 420 270 640 266 S1000 256 1200 268 V300 H0Z" fill="{{hill4}}" filter="url(#paper)"/>
+<g filter="url(#paper)" class="{{hopClass}}"><rect x="1010" y="218" width="44" height="30" fill="#fff8ec"/><path d="M1004 220 L1032 196 L1060 220Z" fill="#e5486a"/><rect x="1026" y="232" width="10" height="16" fill="#3451e8"/></g>
+</svg>
+<div style="position:absolute;left:28px;top:24px;max-width:520px;color:{{heroInk}}">
+<div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.8">Saturday · 19 December 2026 · Ahmedabad, 27°</div>
+<h1 class="serif" style="font-size:50px;line-height:1.02;margin-top:6px">{{greeting}}, Parth</h1>
+<p style="margin:8px 0 0;font-size:14.5px;opacity:.85">{{doneCount}} of {{total}} done · 2 focus sessions · Mom’s birthday on Tuesday</p>
+</div>
+<div style="position:absolute;right:22px;top:22px;width:220px;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);border-radius:20px;padding:14px 16px 12px;color:#0e1530">
+<svg width="188" height="98" viewBox="0 0 188 98" role="img" aria-label="Day dial: 55% of daylight gone"><path d="M14 92 A80 80 0 0 1 174 92" fill="none" stroke="#e4e7f1" stroke-width="10" stroke-linecap="round"/><path d="M14 92 A80 80 0 0 1 174 92" fill="none" stroke="#ffb020" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="{{dialOff}}"/><circle cx="{{dialX}}" cy="{{dialY}}" r="9" fill="#fff" stroke="#ffb020" stroke-width="4"/><text x="94" y="80" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-size="30" fill="#0e1530">13:21</text></svg>
+<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#4a5272"><span>Sunrise 7:16</span><span>Sunset 18:00</span></div>
+<div style="font-size:12.5px;font-weight:600;margin-top:4px;text-align:center">4 h 39 m of daylight left</div>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:stretch">
+<section aria-labelledby="gita-h" style="flex:3 1 520px;min-width:0;background:#fff8ec;border:1px solid #f3e2c2;border-radius:22px;padding:22px 24px;box-shadow:0 16px 36px -22px rgba(14,21,48,.22)">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8a5a00">Shloka of the day · {{verseDay}}</div><h2 id="gita-h" class="serif" style="font-size:22px;margin-top:2px">Bhagavad Gita · {{verseRef}}</h2></div>
+<div style="display:flex;gap:6px;align-items:center">
+<div role="group" aria-label="Meaning language" style="display:flex;gap:4px;background:#f6ead2;border-radius:999px;padding:4px">
+<sc-for list="{{langs}}" as="l" hint-placeholder-count="2"><button type="button" onClick="{{l.pick}}" aria-pressed="{{l.on}}" style="height:32px;padding:0 12px;border:0;border-radius:999px;background:{{l.bg}};color:{{l.fg}};font:500 12.5px 'Geist',system-ui,sans-serif;cursor:pointer">{{l.label}}</button></sc-for>
+</div>
+<button type="button" onClick="{{prevVerse}}" disabled="{{prevVOff}}" aria-label="Earlier day’s shloka" style="width:36px;height:36px;border-radius:50%;border:1px solid #ecd9b5;background:#fff;color:#0e1530;cursor:pointer;opacity:{{prevVOp}};display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button type="button" onClick="{{nextVerse}}" disabled="{{nextVOff}}" aria-label="Later day’s shloka" style="width:36px;height:36px;border-radius:50%;border:1px solid #ecd9b5;background:#fff;color:#0e1530;cursor:pointer;opacity:{{nextVOp}};display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<p lang="sa" style="margin:16px 0 6px;font-family:'Noto Serif Devanagari',serif;font-size:21px;line-height:1.7;color:#3b2a10;white-space:pre-line">{{sanskrit}}</p>
+<p style="margin:0 0 14px;font-size:13px;font-style:italic;color:#6e5a2c;white-space:pre-line">{{translit}}</p>
+<div style="background:#fff;border-radius:16px;padding:14px 16px">
+<div style="font-size:12px;font-weight:600;color:#8a5a00;margin-bottom:4px">{{meaningLabel}}</div>
+<p lang="{{meaningLang}}" style="margin:0;font-size:15px;line-height:1.6;font-family:{{meaningFont}}">{{meaning}}</p>
+<div style="font-size:13px;color:#4a5272;margin-top:10px"><b style="color:#0e1530">For today:</b> {{apply}}</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap">
+<span style="font-size:12px;color:#6e5a2c">{{verseFoot}}</span>
+<button type="button" onClick="{{markRead}}" aria-pressed="{{verseRead}}" style="height:36px;padding:0 16px;border-radius:999px;border:1px solid {{readBorder}};background:{{readBg}};color:{{readFg}};font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer">{{readLabel}}</button>
+</div>
+</section>
+
+<section aria-labelledby="mot-h" style="flex:2 1 320px;min-width:0;background:#0e1530;color:#fff;border-radius:22px;padding:22px 24px;display:flex;flex-direction:column;box-shadow:0 16px 36px -22px rgba(14,21,48,.5)">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 id="mot-h" style="margin:0;font:600 11px 'Geist',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#aab3d6">Thought of the day</h2><span style="font-size:12px;color:#c9cfe6">{{thoughtDay}}</span></div>
+<div aria-live="polite" style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0">
+<p class="serif" style="font-size:30px;line-height:1.2;color:#fff">{{quote}}</p>
+<p style="margin:12px 0 0;font-size:13.5px;color:#c9cfe6;line-height:1.5">{{quoteNote}}</p>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;gap:6px;align-items:center"><sc-for list="{{dots}}" as="d" hint-placeholder-count="5"><button type="button" onClick="{{d.go}}" aria-label="{{d.aria}}" aria-current="{{d.cur}}" style="width:{{d.w}}px;height:8px;border-radius:999px;border:0;padding:0;background:{{d.bg}};cursor:pointer"></button></sc-for><span style="font-size:11.5px;color:#aab3d6;margin-left:6px">last 5 days · a new one every morning</span></div>
+<div style="display:flex;gap:6px">
+<button type="button" onClick="{{prevSlide}}" disabled="{{prevTOff}}" aria-label="Earlier day’s thought" style="width:40px;height:40px;border-radius:50%;border:1px solid #3a4568;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:{{prevTOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button type="button" onClick="{{nextSlide}}" disabled="{{nextTOff}}" aria-label="Later day’s thought" style="width:40px;height:40px;border-radius:50%;border:0;background:#3451e8;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:{{nextTOp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+</section>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a href="PlanDay.dc.html" style="flex:1 1 320px;min-width:0;display:flex;align-items:center;gap:14px;text-decoration:none;color:#0e1530;background:#fff;border:1px solid #e4e7f1;border-radius:20px;padding:14px 16px">
+<span style="width:44px;height:44px;border-radius:14px;background:#e8ecff;color:#2238c2;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18 12h3M16.3 7.7l2.1-2.1M7 17a5 5 0 0 1 10 0M3 21h18"/></svg></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">Plan my day · 2 minutes</span><span style="display:block;font-size:12.5px;color:#5d6480">Pick your top three, fit them into free time. Planned at 8:12 am</span></span>
+<span class="chip" style="background:#e0f6ec;color:#0a7a55">Planned</span>
+</a>
+<a href="Prep.dc.html" style="flex:1 1 320px;min-width:0;display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:#0e1530;border-radius:20px;padding:14px 16px">
+<span class="serif" style="font-size:38px;line-height:1;color:#ffc53d;flex-shrink:0">72</span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">days until you start applying · 1 Mar 2027</span><span style="display:block;height:6px;border-radius:999px;background:#262f4b;overflow:hidden;margin:8px 0 4px"><span class="fill" style="display:block;height:100%;width:46%;background:#ffc53d"></span></span><span style="display:block;font-size:12px;color:#c9cfe6">Interview readiness 46% · DSA 56/150 · System design 9/24</span></span>
+</a>
+</div>
+
+<section aria-label="Today at a glance" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="6">
+<a href="{{t.href}}" style="display:block;text-decoration:none;color:#0e1530;background:{{t.bg}};border-radius:20px;padding:14px 16px">
+<div style="font-size:12.5px;font-weight:600;color:{{t.fg}}">{{t.label}}</div>
+<div class="serif" style="font-size:30px;line-height:1.15;margin-top:4px">{{t.value}}</div>
+<div style="font-size:12px;color:#4a5272;margin-bottom:10px">{{t.sub}}</div>
+<div class="bar"><div style="height:100%;width:{{t.pct}}%;background:{{t.fill}};border-radius:999px"></div></div>
+</a>
+</sc-for>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px">
+
+<section class="card" aria-labelledby="g-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px">
+<h2 id="g-h" class="serif" style="font-size:25px">Goals, month to today</h2>
+<a href="Plans.dc.html" style="font-size:13px;font-weight:500">All goals</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+<div style="background:#f7f8fc;border-radius:16px;padding:14px"><span class="chip" style="background:#efeaff;color:#5b3fd9">Month · December</span><div style="font-weight:600;font-size:15px;margin:10px 0 12px;line-height:1.35">Ship my planner v1 and use it every day</div><div style="height:6px;border-radius:999px;background:#eef0f6;overflow:hidden"><div style="height:100%;width:62%;background:#7c5cff"></div></div><div style="font-size:12px;color:#5d6480;margin-top:6px">62% · 12 days left</div></div>
+<div style="background:#f7f8fc;border-radius:16px;padding:14px"><span class="chip" style="background:#e8ecff;color:#2238c2">Week 51 · 14–20 Dec</span><div style="font-weight:600;font-size:15px;margin:10px 0 12px;line-height:1.35">Calendar, recurring tasks and reminders</div><div style="height:6px;border-radius:999px;background:#eef0f6;overflow:hidden"><div style="height:100%;width:60%;background:#3451e8"></div></div><div style="font-size:12px;color:#5d6480;margin-top:6px">3 of 5 steps · feeds December</div></div>
+<div style="background:#f7f8fc;border-radius:16px;padding:14px"><span class="chip" style="background:#e0f6ec;color:#0a7a55">Today</span><div style="font-weight:600;font-size:15px;margin:10px 0 12px;line-height:1.35">Finish the recurring-task form</div><div style="height:6px;border-radius:999px;background:#eef0f6;overflow:hidden"><div style="height:100%;width:50%;background:#0e9f6e"></div></div><div style="font-size:12px;color:#5d6480;margin-top:6px">1 of 2 pomodoros · feeds week 51</div></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="tl-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+<h2 id="tl-h" class="serif" style="font-size:25px">Your day</h2>
+<span style="font-size:12.5px;color:#5d6480">Drag a block to move it · 5 h 30 m planned</span>
+</div>
+<div aria-label="Busy hours, 7 am to 10 pm" style="display:flex;align-items:flex-end;gap:4px;height:46px;margin:14px 0 4px">
+<sc-for list="{{busy}}" as="b" hint-placeholder-count="15"><div style="flex:1;height:{{b.h}}px;border-radius:5px 5px 2px 2px;background:{{b.c}}"></div></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:10.5px;color:#5d6480;margin-bottom:12px"><span>7 am</span><span>10 am</span><span>1 pm</span><span>4 pm</span><span>7 pm</span><span>10 pm</span></div>
+<sc-for list="{{blocks}}" as="k" hint-placeholder-count="8">
+<div style="display:flex;gap:12px;align-items:stretch">
+<div style="width:54px;flex-shrink:0;font-size:12px;color:#5d6480;padding-top:8px;text-align:right;font-variant-numeric:tabular-nums">{{k.time}}</div>
+<div style="flex:1;min-width:0;margin:3px 0;border-radius:14px;padding:8px 12px;background:{{k.bg}};border:1px {{k.border}} {{k.line}};display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:grab">
+<div style="min-width:0"><div style="font-weight:600;font-size:13.5px;color:{{k.fg}}">{{k.title}}</div><div style="font-size:11.5px;color:#4a5272">{{k.meta}}</div></div>
+<span style="font-size:11.5px;color:#4a5272;white-space:nowrap">{{k.len}}</span>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="t-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+<h2 id="t-h" class="serif" style="font-size:25px">Today’s to-dos</h2>
+<span style="font-size:12.5px;color:#5d6480">{{doneCount}} of {{total}} done</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 2px"><span style="font-size:11px;font-weight:600;letter-spacing:.12em;color:#5b3fd9">FROM YOUR GOALS</span><span style="font-size:11.5px;color:#5d6480">Made each morning from today’s share of your week and month targets</span></div>
+<sc-for list="{{goalTasks}}" as="t" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:8px;padding:2px 0;border-top:1px solid #eef0f6">
+<button type="button" onClick="{{t.toggle}}" aria-pressed="{{t.done}}" aria-label="{{t.aria}}" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0"><span class="{{t.pop}}" style="width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;border:1.5px solid {{t.border}};background:{{t.bg}};color:{{t.tick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></button>
+<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:500;color:{{t.color}};text-decoration:{{t.deco}}">{{t.title}}</div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;font-size:12px;color:#5d6480"><sc-if value="{{t.flag}}" hint-placeholder-val="{{ false }}"><span class="chip" style="background:#ffe8ee;color:#b3264a">Don’t miss twice</span></sc-if><span class="chip" style="background:#efeaff;color:#5b3fd9">{{t.goal}}</span><span>{{t.meta}}</span><span>· est {{t.est}}</span></div></div>
+<span style="font-size:12px;color:#5d6480;white-space:nowrap">{{t.time}}</span>
+</div>
+</sc-for>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 2px"><span style="font-size:11px;font-weight:600;letter-spacing:.12em;color:#2238c2">YOUR OWN</span><span style="font-size:11.5px;color:#5d6480">Anything else for today</span></div>
+<sc-for list="{{ownTasks}}" as="t" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:8px;padding:2px 0;border-top:1px solid #eef0f6">
+<button type="button" onClick="{{t.toggle}}" aria-pressed="{{t.done}}" aria-label="{{t.aria}}" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0"><span class="{{t.pop}}" style="width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;border:1.5px solid {{t.border}};background:{{t.bg}};color:{{t.tick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></button>
+<div style="flex:1;min-width:0;font-size:14.5px;font-weight:500;color:{{t.color}};text-decoration:{{t.deco}}">{{t.title}}</div>
+<span style="font-size:12px;color:#5d6480;white-space:nowrap">{{t.time}}</span>
+</div>
+</sc-for>
+<form onSubmit="{{addOwn}}" style="display:flex;gap:8px;margin-top:10px">
+<label style="flex:1;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Add a to-do for today</span><input value="{{draft}}" onChange="{{onDraft}}" placeholder="Add a to-do for today" style="width:100%;box-sizing:border-box;height:44px;border:1px solid #e4e7f1;border-radius:999px;padding:0 16px;font:14px 'Geist',system-ui,sans-serif;color:#0e1530"></label>
+<button class="btn" type="submit" style="background:#3451e8;color:#fff">Add</button>
+</form>
+</section>
+</div>
+
+<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<section class="card" aria-labelledby="f-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="f-h" class="serif" style="font-size:25px">Focus</h2><span style="font-size:12px;color:#5d6480">Pomodoro</span></div>
+<div role="group" aria-label="Timer mode" style="display:flex;gap:4px;background:#f2f4fa;border-radius:999px;padding:4px;margin-top:10px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="flex:1;height:36px;border:0;border-radius:999px;font:500 12.5px 'Geist',system-ui,sans-serif;cursor:pointer;background:{{m.bg}};color:{{m.fg}};box-shadow:{{m.shadow}}">{{m.label}}</button></sc-for>
+</div>
+<div style="position:relative;width:190px;height:190px;margin:16px auto 6px">
+<svg width="190" height="190" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#eef0f6" stroke-width="12"/><circle cx="100" cy="100" r="88" fill="none" stroke="{{ringColor}}" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="{{ringOff}}" transform="rotate(-90 100 100)"/></svg>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="serif" role="timer" aria-label="Time left" style="font-size:48px;line-height:1;font-variant-numeric:tabular-nums">{{clock}}</div><div style="font-size:12px;color:#5d6480;margin-top:4px">Session 3 of 4</div></div>
+</div>
+<div style="text-align:center;font-size:13px;color:#4a5272;margin-bottom:12px">On <b style="color:#0e1530">Finish the recurring-task form</b></div>
+<div style="display:flex;gap:8px"><button class="btn" type="button" onClick="{{toggleRun}}" style="flex:1;background:#3451e8;color:#fff">{{runLabel}}</button><button class="btn" type="button" onClick="{{reset}}" style="background:#fff;border-color:#e4e7f1;color:#0e1530">Reset</button></div>
+<a href="FocusMode.dc.html" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;height:44px;border-radius:999px;background:#0e1530;color:#fff;text-decoration:none;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full-screen focus mode</a>
+</section>
+
+<section class="card" aria-labelledby="n-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><h2 id="n-h" class="serif" style="font-size:25px">Needs attention</h2><span class="chip" style="background:#ffe8ee;color:#b3264a">5</span></div>
+<sc-for list="{{attention}}" as="a" hint-placeholder-count="5">
+<a href="{{a.href}}" style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #eef0f6;text-decoration:none;color:#0e1530">
+<span style="width:10px;height:10px;border-radius:50%;background:{{a.dot}};flex-shrink:0"></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:500;font-size:13.5px">{{a.title}}</span><span style="display:block;font-size:12px;color:#5d6480">{{a.meta}}</span></span>
+<span style="font-size:11.5px;color:#5d6480">{{a.from}}</span>
+</a>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="h-h">
+<h2 id="h-h" class="serif" style="font-size:25px;margin-bottom:6px">Habits</h2>
+<sc-for list="{{habits}}" as="h" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef0f6">
+<div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:500">{{h.name}}</div><div style="font-size:11.5px;color:#5d6480">{{h.streak}}</div></div>
+<div style="display:flex;gap:4px"><sc-for list="{{h.days}}" as="d" hint-placeholder-count="7"><span style="width:14px;height:14px;border-radius:5px;background:{{d.bg}}"></span></sc-for></div>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="m-h">
+<h2 id="m-h" class="serif" style="font-size:25px;margin-bottom:10px">Mood this week</h2>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:11px;color:#5d6480">
+<sc-for list="{{week}}" as="w" hint-placeholder-count="7"><div style="height:96px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center"><div style="height:{{w.h}}px;margin-bottom:6px;width:22px;border-radius:8px;background:{{w.c}}"></div>{{w.d}}</div></sc-for>
+</div>
+<div style="font-size:13px;margin:14px 0 8px">How is today going?</div>
+<div role="group" aria-label="Mood" style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{moods}}" as="m" hint-placeholder-count="5"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="flex:1;min-width:52px;height:36px;border-radius:999px;border:1px solid {{m.border}};background:{{m.bg}};color:{{m.fg}};font:500 12.5px 'Geist',system-ui,sans-serif;cursor:pointer">{{m.label}}</button></sc-for>
+</div>
+</section>
+</div>
+</div>
+<div aria-hidden="true">
+<sc-for list="{{sparks}}" as="k" hint-placeholder-count="0"><i style="position:fixed;z-index:80;left:{{k.x}}px;top:{{k.y}}px;width:{{k.s}}px;height:{{k.s}}px;margin:-6px 0 0 -6px;pointer-events:none;background:{{k.c}};clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spark .8s ease-out forwards"></i></sc-for>
+<sc-for list="{{bursts}}" as="b" hint-placeholder-count="0"><div style="position:fixed;z-index:80;left:{{b.x}}px;top:{{b.y}}px;width:0;height:0;pointer-events:none"><sc-for list="{{b.pieces}}" as="p"><i style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:2px;background:{{p.c}};--dx:{{p.dx}}px;--dy:{{p.dy}}px;--r:{{p.r}}deg;animation:burst .95s cubic-bezier(.22,1,.36,1) forwards"></i></sc-for><b style="position:absolute;left:0;top:-14px;white-space:nowrap;font:600 13px/1 'Geist',system-ui,sans-serif;color:#fff;background:#0e1530;padding:6px 10px;border-radius:999px;animation:word 1s cubic-bezier(.22,1,.36,1) forwards">{{b.word}}</b></div></sc-for>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["Sunrise","Day","Sunset","Night"],"default":"Day"},"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { done: { g5: true }, mode: 'focus', left: 1500, running: false, mood: 3, verse: 0, lang: 'en', read: false, slide: 0, sparks: [], bursts: [], hop: false, own: [['o1', 'Pay electricity bill · ₹1,450', 'Due today', true], ['o2', 'Order Mom’s birthday gift', 'Before 6 pm', false], ['o3', 'Call Dadi', '7:30 pm', false]], draft: '' };
+  }
+  componentWillUnmount() { clearInterval(this.iv); this.dead = true; }
+  calm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  burst(e, word) {
+    if (this.calm() || !e || e.clientX == null) return;
+    const colors = ['#3451e8', '#7c5cff', '#e5486a', '#ffc53d', '#0e9f6e', '#1d8fe1'];
+    const id = Date.now() + Math.random();
+    const pieces = Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; const d = 40 + (i % 3) * 22; return { dx: Math.round(Math.cos(a) * d), dy: Math.round(Math.sin(a) * d - 20), r: (i * 47) % 360, c: colors[i % colors.length] }; });
+    this.setState({ bursts: this.state.bursts.concat([{ id, x: e.clientX, y: e.clientY, pieces, word }]) });
+    setTimeout(() => { if (!this.dead) this.setState({ bursts: this.state.bursts.filter(b => b.id !== id) }); }, 1000);
+  }
+  stopTimer() { clearInterval(this.iv); this.iv = null; }
+  renderVals() {
+    const s = this.state;
+    const scenes = {
+      Sunrise: { skyTop: '#ffc9b5', skyBottom: '#fff0d4', sunX: 210, sunY: 160, sunColor: '#ff9f43', hills: ['#f6c7a9', '#9fd3a8', '#62b58a', '#3f9472'], tree: '#2f7a5c', ink: '#0e1530', stars: 0, cloud: .8, greet: 'Good morning' },
+      Day: { skyTop: '#a9d8ff', skyBottom: '#eaf6ff', sunX: 820, sunY: 70, sunColor: '#ffd23f', hills: ['#b9e2c5', '#8ccf9f', '#5fb582', '#3c9a6c'], tree: '#2c7d58', ink: '#0e1530', stars: 0, cloud: .9, greet: 'Good afternoon' },
+      Sunset: { skyTop: '#ff9a8b', skyBottom: '#ffd9a8', sunX: 1000, sunY: 175, sunColor: '#ff6f61', hills: ['#e7a39a', '#b98fb0', '#7f75a8', '#55548c'], tree: '#3f3d73', ink: '#0e1530', stars: 0, cloud: .6, greet: 'Good evening' },
+      Night: { skyTop: '#121a3d', skyBottom: '#2e3b74', sunX: 900, sunY: 70, sunColor: '#f4f1d0', hills: ['#2a3a6b', '#22325c', '#1a284b', '#121d39'], tree: '#0d1630', ink: '#ffffff', stars: 1, cloud: .12, greet: 'Good night' }
+    };
+    const verses = [
+      { ref: 'Chapter 2, Verse 47', no: 94,
+        sa: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥',
+        tr: 'karmaṇy evādhikāras te mā phaleṣu kadācana\nmā karma-phala-hetur bhūr mā te saṅgo ’stv akarmaṇi',
+        en: 'Your right is to your work alone, never to its results. Don’t let the result be the reason you act, and don’t let that turn you away from acting at all.',
+        hi: 'तुम्हारा अधिकार केवल कर्म पर है, उसके फल पर कभी नहीं। फल को कर्म का कारण मत बनाओ, और कर्म न करने में भी आसक्त मत हो।',
+        apply: 'Do today’s two pomodoros well. Whether the feature ships this week is not today’s job.' },
+      { ref: 'Chapter 6, Verse 5', no: 252,
+        sa: 'उद्धरेदात्मनात्मानं नात्मानमवसादयेत् ।\nआत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः ॥',
+        tr: 'uddhared ātmanātmānaṁ nātmānam avasādayet\nātmaiva hy ātmano bandhur ātmaiva ripur ātmanaḥ',
+        en: 'Lift yourself up by your own effort, and don’t let yourself sink. You alone are your own friend, and you alone can be your own enemy.',
+        hi: 'मनुष्य अपने प्रयास से स्वयं को ऊपर उठाए, स्वयं को गिरने न दे। मन ही अपना मित्र है और मन ही अपना शत्रु।',
+        apply: 'When you feel like skipping the DSA block, start the timer anyway. Five minutes is enough to begin.' },
+      { ref: 'Chapter 2, Verse 48', no: 95,
+        sa: 'योगस्थः कुरु कर्माणि सङ्गं त्यक्त्वा धनञ्जय ।\nसिद्ध्यसिद्ध्योः समो भूत्वा समत्वं योग उच्यते ॥',
+        tr: 'yoga-sthaḥ kuru karmāṇi saṅgaṁ tyaktvā dhanañjaya\nsiddhy-asiddhyoḥ samo bhūtvā samatvaṁ yoga ucyate',
+        en: 'Steady in yourself, do your work and let go of clinging to it. Stay the same in success and in failure; that evenness is called yoga.',
+        hi: 'हे धनंजय, आसक्ति छोड़कर, स्थिर मन से कर्म करो। सफलता और असफलता में समान रहो; यही समता योग कहलाती है।',
+        apply: 'A bad mock interview and a good one count the same: one more rep.' }
+    ];
+    const dayLabels = ['Today · Sat 19 Dec', 'Yesterday · Fri 18 Dec', 'Thu 17 Dec', 'Wed 16 Dec', 'Tue 15 Dec'];
+    const v = verses[s.verse];
+    const hi = s.lang === 'hi';
+    const quotes = [
+      ['Small steps every day beat big plans someday.', 'One problem, one page, one glass of water. Stack them.'],
+      ['You don’t need more motivation. You need a smaller first step.', 'Open the editor and write one line. The rest follows.'],
+      ['Discipline is choosing what you want most over what you want now.', 'Future you is the one who gets the offer letter.'],
+      ['Progress, not perfection.', 'A finished 70% beats a perfect plan that never started.'],
+      ['The days are long, but the streak is built one day at a time.', 'Don’t break the chain today. Tomorrow can wait.']
+    ];
+    const q = quotes[s.slide];
+    const sc = scenes[this.props.scene ?? 'Day'] || scenes.Day;
+    const frac = 0.55;
+    const ang = Math.PI * (1 - frac);
+    const lengths = { focus: 1500, short: 300, long: 900 };
+    const kinds = { rec: ['#e3f1ff', '#1667b0'], goal: ['#efeaff', '#5b3fd9'], bill: ['#fff3d1', '#8a5a00'], fam: ['#ffe8ee', '#b3264a'] };
+    const mk = (id, title, done, extra) => Object.assign({
+      title, done, aria: (done ? 'Mark not done: ' : 'Mark done: ') + title,
+      border: done ? '#0e9f6e' : '#cfd5e6', bg: done ? '#0e9f6e' : '#ffffff', tick: done ? '#ffffff' : 'transparent',
+      color: done ? '#6b7290' : '#0e1530', deco: done ? 'line-through' : 'none', pop: done ? 'pop' : ''
+    }, extra);
+    const gl = [
+      ['g0', 'Solve 1 DSA problem (smaller version)', 'Missed yesterday → 60 DSA problems', 'yesterday’s 2 problems were skipped', '9:00 am', '25 m', true],
+      ['g1', '1.5 h on the recurring-task form', 'Week 51 → Ship planner v1', '1 of 2 pomodoros done', '10:30 am', '1 h 30 m'],
+      ['g2', 'Solve 2 DSA problems · Sliding window', 'Month → 60 DSA problems', 'today’s share: 2', '4:00 pm', '50 m'],
+      ['g3', 'System design, 1 h · Rate limiter', 'Prep → 24 topics', 'daily target', '8:00 pm', '1 h'],
+      ['g4', 'Move ₹350 to the savings jar', 'Month → Save ₹10,000', '₹6,500 of ₹10,000', 'any time', '2 m'],
+      ['g5', 'Read 20 pages', 'Month → Read 2 books', 'DDIA, chapter 7', '8:00 am', '30 m']
+    ];
+    const goalTasks = gl.map(([id, title, goal, meta, time, est, flag]) => { const d = !!s.done[id]; return mk(id, title, d, { goal, meta, time, est, flag: !!flag, toggle: (e) => { this.setState({ done: { ...this.state.done, [id]: !d } }); if (!d) this.burst(e, flag ? 'Streak saved' : 'Nice!'); } }); });
+    const ownTasks = s.own.map(([id, title, time, d], i) => mk(id, title, d, { time, toggle: (e) => { this.setState({ own: this.state.own.map((o, j) => j === i ? [o[0], o[1], o[2], !o[3]] : o) }); if (!d) this.burst(e, 'Done!'); } }));
+    const tasks = goalTasks.concat(ownTasks);
+    const doneCount = tasks.filter(t => t.done).length;
+    const total = lengths[s.mode];
+    const modes = [['focus', 'Focus 25'], ['short', 'Break 5'], ['long', 'Long 15']].map(([key, label]) => ({
+      label, on: s.mode === key,
+      bg: s.mode === key ? '#ffffff' : 'transparent', fg: s.mode === key ? '#0e1530' : '#4a5272',
+      shadow: s.mode === key ? '0 1px 3px rgba(14,21,48,.12)' : 'none',
+      pick: () => { this.stopTimer(); this.setState({ mode: key, left: lengths[key], running: false }); }
+    }));
+    const toggleRun = () => {
+      if (this.state.running) { this.stopTimer(); this.setState({ running: false }); return; }
+      this.iv = setInterval(() => {
+        const l = this.state.left - 1;
+        if (l <= 0) { this.stopTimer(); this.setState({ left: 0, running: false }); } else this.setState({ left: l });
+      }, 1000);
+      this.setState({ running: true });
+    };
+    const busyMin = [30, 30, 0, 60, 60, 0, 60, 30, 60, 30, 45, 30, 15, 30, 0];
+    const blockKinds = {
+      health: ['#e0f6ec', '#0a7a55'], read: ['#efeaff', '#5b3fd9'], focus: ['#e8ecff', '#2238c2'],
+      family: ['#ffe8ee', '#b3264a'], errand: ['#fff3d1', '#8a5a00'], free: ['#ffffff', '#5d6480']
+    };
+    const blocks = [
+      ['7:00', 'Morning walk', 'Repeats daily', '30 m', 'health'],
+      ['8:00', 'Read · Designing Data-Intensive Applications', 'Library · 20 pages', '30 m', 'read'],
+      ['10:30', 'Planner: recurring-task form', 'Focus · 2 pomodoros', '1 h 30 m', 'focus'],
+      ['13:00', 'Lunch with family', 'Family', '1 h', 'family'],
+      ['14:00', 'Free', 'Nothing planned', '1 h', 'free'],
+      ['15:00', 'Grocery run', 'From the meal plan list', '1 h', 'errand'],
+      ['16:00', 'System design notes', 'Every weekday · 1 pomodoro', '30 m', 'focus'],
+      ['19:30', 'Call Dadi', 'Every Saturday', '30 m', 'family']
+    ].map(([time, title, meta, len, k]) => ({
+      time, title, meta, len, bg: blockKinds[k][0], fg: blockKinds[k][1],
+      border: k === 'free' ? 'dashed' : 'solid', line: k === 'free' ? '#cfd5e6' : 'transparent'
+    }));
+    const moodNames = ['Low', 'Meh', 'Okay', 'Good', 'Great'];
+    const moodColors = ['#e5486a', '#f0a04b', '#ffc53d', '#5cc28e', '#0e9f6e'];
+    const weekMood = [3, 2, 3, 4, 4, 3, s.mood];
+    const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => ({ d, h: 14 + weekMood[i] * 12, c: moodColors[weekMood[i]] }));
+    const dots = (p, c) => p.split('').map(x => ({ bg: x === '1' ? c : '#eef0f6' }));
+    return {
+      verseRef: v.ref, verseNo: v.no, sanskrit: v.sa, translit: v.tr,
+      meaning: hi ? v.hi : v.en, meaningLabel: hi ? 'अर्थ (सरल हिन्दी)' : 'Meaning in plain English', meaningLang: hi ? 'hi' : 'en',
+      meaningFont: hi ? "'Noto Serif Devanagari', serif" : "'Geist', system-ui, sans-serif", apply: v.apply,
+      langs: [['en', 'English'], ['hi', 'हिन्दी']].map(([k, label]) => ({ label, on: s.lang === k, bg: s.lang === k ? '#ffffff' : 'transparent', fg: s.lang === k ? '#0e1530' : '#6e5a2c', pick: () => this.setState({ lang: k }) })),
+      prevVerse: () => this.setState({ verse: Math.min(verses.length - 1, this.state.verse + 1) }),
+      nextVerse: () => this.setState({ verse: Math.max(0, this.state.verse - 1) }),
+      prevVOff: s.verse >= verses.length - 1, nextVOff: s.verse === 0, prevVOp: s.verse >= verses.length - 1 ? 0.4 : 1, nextVOp: s.verse === 0 ? 0.4 : 1,
+      verseDay: dayLabels[s.verse], verseFoot: s.verse === 0 ? 'Shloka ' + v.no + ' of 700 · a new one arrives tomorrow morning' : 'From ' + dayLabels[s.verse].toLowerCase() + ' · you read it',
+      verseRead: s.verse > 0 || s.read, readLabel: s.verse > 0 ? 'Read' : (s.read ? 'Read today' : 'Mark as read'),
+      readBg: (s.verse > 0 || s.read) ? '#0a7a55' : '#ffffff', readFg: (s.verse > 0 || s.read) ? '#ffffff' : '#0e1530', readBorder: (s.verse > 0 || s.read) ? '#0a7a55' : '#ecd9b5',
+      markRead: () => { if (this.state.verse === 0) this.setState({ read: !this.state.read }); },
+      quote: q[0], quoteNote: q[1], thoughtDay: dayLabels[s.slide],
+      dots: quotes.map((_, j) => { const i = quotes.length - 1 - j; return { w: i === s.slide ? 22 : 8, bg: i === s.slide ? '#ffffff' : '#3a4568', aria: 'Thought from ' + dayLabels[i], cur: i === s.slide ? 'true' : undefined, go: () => this.setState({ slide: i }) }; }),
+      prevSlide: () => this.setState({ slide: Math.min(quotes.length - 1, this.state.slide + 1) }),
+      nextSlide: () => this.setState({ slide: Math.max(0, this.state.slide - 1) }),
+      prevTOff: s.slide >= quotes.length - 1, nextTOff: s.slide === 0, prevTOp: s.slide >= quotes.length - 1 ? 0.4 : 1, nextTOp: s.slide === 0 ? 0.4 : 1,
+      skyTop: sc.skyTop, skyBottom: sc.skyBottom, sunX: sc.sunX, sunY: sc.sunY, sunColor: sc.sunColor,
+      hill1: sc.hills[0], hill2: sc.hills[1], hill3: sc.hills[2], hill4: sc.hills[3], tree: sc.tree,
+      heroInk: sc.ink, stars: sc.stars, cloudOp: sc.cloud, greeting: sc.greet,
+      dialOff: (251.3 * (1 - frac)).toFixed(1), dialX: (94 + 80 * Math.cos(ang)).toFixed(1), dialY: (92 - 80 * Math.sin(ang)).toFixed(1),
+      tiles: [
+        { label: 'Water', value: '5 / 8', sub: 'glasses · 3 to go', pct: 62, bg: '#e3f0ff', fg: '#1a5fa8', fill: '#1d8fe1', href: 'Health.dc.html' },
+        { label: 'Steps', value: '6,240', sub: 'of 8,000', pct: 78, bg: '#ddf5ea', fg: '#0a7a55', fill: '#0e9f6e', href: 'Health.dc.html' },
+        { label: 'Reading', value: '20 pages', sub: 'DDIA · p. 232 of 590', pct: 39, bg: '#eeeaff', fg: '#5b3fd9', fill: '#7c5cff', href: 'Library.dc.html' },
+        { label: 'Spent today', value: '₹640', sub: 'of ₹1,200 budget', pct: 53, bg: '#fff4d4', fg: '#8a5a00', fill: '#d48a00', href: 'Money.dc.html' },
+        { label: 'Focus', value: '50 min', sub: '2 of 4 pomodoros', pct: 50, bg: '#e8ecff', fg: '#2238c2', fill: '#3451e8', href: '#f-h' },
+        { label: 'Next trip', value: 'Udaipur', sub: 'in 7 days · 26–28 Dec', pct: 70, bg: '#ffe9ef', fg: '#b3264a', fill: '#e5486a', href: 'Plans.dc.html' }
+      ],
+      goalsHref: 'Plans.dc.html',
+      busy: busyMin.map(m => ({ h: 6 + m * 0.62, c: m >= 60 ? '#3451e8' : (m > 0 ? '#9fb0ff' : '#e4e7f1') })),
+      sparks: s.sparks, bursts: s.bursts, hopClass: s.hop ? 'hop' : '',
+      sparkle: (e) => {
+        if (this.calm()) return; const now = Date.now(); if (now - (this.lastSpark || 0) < 60) return; this.lastSpark = now;
+        const cs = ['#ffd23f', '#ffffff', '#ff9fb2', '#9fb0ff']; const id = now + Math.random();
+        this.setState({ sparks: this.state.sparks.slice(-12).concat([{ id, x: e.clientX, y: e.clientY, s: 8 + (now % 7), c: cs[now % cs.length] }]) });
+        setTimeout(() => { if (!this.dead) this.setState({ sparks: this.state.sparks.filter(k => k.id !== id) }); }, 800);
+      },
+      hopHouse: () => { if (this.calm()) return; this.setState({ hop: false }); setTimeout(() => { if (!this.dead) { this.setState({ hop: true }); setTimeout(() => { if (!this.dead) this.setState({ hop: false }); }, 650); } }, 10); },
+      blocks, goalTasks, ownTasks, doneCount, total: tasks.length, modes, toggleRun,
+      draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }),
+      addOwn: (e) => { e.preventDefault(); const t = this.state.draft.trim(); if (!t) return; this.setState({ own: this.state.own.concat([['o' + Date.now(), t, 'Today', false]]), draft: '' }); },
+      clock: String(Math.floor(s.left / 60)).padStart(2, '0') + ':' + String(s.left % 60).padStart(2, '0'),
+      ringColor: s.mode === 'focus' ? '#7c5cff' : '#0e9f6e',
+      ringOff: (552.92 * (1 - s.left / total)).toFixed(2),
+      runLabel: s.running ? 'Pause' : (s.left < total ? 'Resume' : 'Start focus'),
+      reset: () => { this.stopTimer(); this.setState({ left: lengths[this.state.mode], running: false }); },
+      attention: [
+        { title: 'Electricity bill · ₹1,450', meta: 'Due today', from: 'Money', dot: '#d48a00', href: 'Money.dc.html' },
+        { title: 'Mom’s birthday on Tuesday', meta: 'No gift on the list yet', from: 'Family', dot: '#e5486a', href: 'Family.dc.html' },
+        { title: 'Water the money plant', meta: '1 day late · every 3 days', from: 'Family', dot: '#0e9f6e', href: 'Family.dc.html' },
+        { title: 'Reading is 12 pages behind', meta: 'Weekly target 140 pages', from: 'Library', dot: '#7c5cff', href: 'Library.dc.html' },
+        { title: 'Weekly review tomorrow', meta: 'Plan week 52 goals', from: 'Plans', dot: '#3451e8', href: 'Plans.dc.html' }
+      ],
+      habits: [
+        { name: 'Read today’s shloka', streak: '23-day streak', days: dots('1111110', '#d48a00') },
+        { name: 'Stretch 5 min', streak: '12-day streak', days: dots('1111110', '#0e9f6e') },
+        { name: 'No sugar after 8 pm', streak: '4-day streak', days: dots('0011110', '#d48a00') },
+        { name: 'Screen off by 11 pm', streak: '2-day streak', days: dots('1001010', '#3451e8') }
+      ],
+      week,
+      moods: moodNames.map((label, i) => ({
+        label, on: s.mood === i,
+        bg: s.mood === i ? '#0e1530' : '#ffffff', fg: s.mood === i ? '#ffffff' : '#4a5272', border: s.mood === i ? '#0e1530' : '#e4e7f1',
+        pick: () => this.setState({ mood: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

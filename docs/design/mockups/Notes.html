@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.cb{display:flex;align-items:center;gap:10px;min-height:32px;font-size:15px}
+.cb input{width:18px;height:18px;accent-color:#3451e8;margin:0}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="notes" hint-size="100%,1080px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+
+<nav aria-label="Pages" style="flex:1 1 230px;max-width:280px;min-width:0;background:#fff;border:1px solid #e4e7f1;border-radius:20px;padding:14px">
+<label style="display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search notes</span><input placeholder="Search notes  ⌘K" style="width:100%;box-sizing:border-box;height:40px;border:1px solid #e4e7f1;border-radius:12px;padding:0 12px;font:13.5px 'Geist',system-ui,sans-serif;background:#f7f8fc"></label>
+<div style="font-size:11px;font-weight:600;letter-spacing:.12em;color:#5d6480;margin:16px 4px 6px">FAVOURITES</div>
+<sc-for list="{{favs}}" as="f" hint-placeholder-count="2"><button type="button" onClick="{{f.open}}" style="display:flex;width:100%;align-items:center;gap:8px;height:34px;padding:0 8px;border:0;border-radius:10px;background:{{f.bg}};color:#0e1530;font:500 13.5px 'Geist',system-ui,sans-serif;cursor:pointer;text-align:left"><span style="width:8px;height:8px;border-radius:3px;background:{{f.color}}"></span>{{f.title}}</button></sc-for>
+<div style="font-size:11px;font-weight:600;letter-spacing:.12em;color:#5d6480;margin:16px 4px 6px">ALL PAGES</div>
+<sc-for list="{{tree}}" as="t" hint-placeholder-count="12"><button type="button" onClick="{{t.open}}" style="display:flex;width:100%;align-items:center;gap:6px;height:34px;padding:0 8px 0 {{t.pad}}px;border:0;border-radius:10px;background:{{t.bg}};color:{{t.fg}};font:{{t.weight}} 13.5px 'Geist',system-ui,sans-serif;cursor:pointer;text-align:left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{t.icon}}"/></svg><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{t.title}}</span><span style="font-size:11px;color:#8a91ab">{{t.count}}</span></button></sc-for>
+<button type="button" style="display:flex;width:100%;align-items:center;gap:8px;height:38px;margin-top:10px;padding:0 10px;border:1px dashed #cfd5e6;border-radius:10px;background:transparent;color:#4a5272;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer">+ New page</button>
+<div style="font-size:11px;font-weight:600;letter-spacing:.12em;color:#5d6480;margin:16px 4px 6px">TEMPLATES</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 4px"><span class="chip" style="background:#edf1f8;color:#4a5272">Meeting notes</span><span class="chip" style="background:#edf1f8;color:#4a5272">Study notes</span><span class="chip" style="background:#edf1f8;color:#4a5272">Trip plan</span><span class="chip" style="background:#edf1f8;color:#4a5272">Reading notes</span></div>
+</nav>
+
+<article style="flex:999 1 480px;min-width:0;background:#fff;border:1px solid #e4e7f1;border-radius:20px;padding:28px 40px 40px;box-shadow:0 16px 36px -22px rgba(14,21,48,.22)">
+<div style="font-size:12.5px;color:#5d6480">{{crumb}}</div>
+<h1 class="serif" style="font-size:42px;line-height:1.1;margin-top:8px">{{title}}</h1>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px;font-size:12.5px;color:#5d6480"><sc-for list="{{tags}}" as="g" hint-placeholder-count="2"><span class="chip" style="background:#e8ecff;color:#2238c2">#{{g}}</span></sc-for><span>Edited {{edited}}</span></div>
+
+<sc-if value="{{isRate}}" hint-placeholder-val="{{ true }}">
+<div style="background:#fff8ec;border-radius:14px;padding:12px 16px;font-size:14.5px;display:flex;gap:10px"><b style="color:#8a5a00">Key idea</b><span>A rate limiter caps how many requests a client can make in a time window, to protect the service and keep it fair.</span></div>
+<h2 style="font:600 20px 'Geist',system-ui,sans-serif;margin:22px 0 8px">Algorithms</h2>
+<ul style="margin:0;padding-left:22px;font-size:15px;line-height:1.8">
+<li><b>Token bucket:</b> tokens refill at a fixed rate; each request spends one. Allows short bursts.</li>
+<li><b>Sliding window log:</b> keep timestamps per user; exact but memory heavy.</li>
+<li><b>Sliding window counter:</b> blend of two fixed windows; cheap and close enough.</li>
+</ul>
+<h2 style="font:600 20px 'Geist',system-ui,sans-serif;margin:22px 0 8px">Redis version I used in the planner</h2>
+<pre style="margin:0;background:#0e1530;color:#e4e7f1;border-radius:14px;padding:14px 16px;font:13px/1.6 'Geist Mono',ui-monospace,monospace;overflow-x:auto">key = f"rl:{user_id}:{minute}"
+count = redis.incr(key)
+redis.expire(key, 60)
+if count &gt; 30:
+    raise HTTPException(429)</pre>
+<h2 style="font:600 20px 'Geist',system-ui,sans-serif;margin:22px 0 8px">To do</h2>
+<label class="cb"><input type="checkbox" checked>Draw the architecture</label>
+<label class="cb"><input type="checkbox">Read about distributed rate limiting</label>
+<label class="cb"><input type="checkbox">Practice explaining it in 5 minutes</label>
+<div style="position:relative;margin-top:14px">
+<div style="font-size:15px;color:#8a91ab;padding:4px 0">/</div>
+<div role="menu" aria-label="Insert a block" style="position:absolute;left:0;top:30px;width:250px;background:#fff;border:1px solid #e4e7f1;border-radius:14px;box-shadow:0 18px 36px -16px rgba(14,21,48,.3);padding:6px;z-index:2">
+<div style="font-size:11px;font-weight:600;color:#5d6480;padding:6px 8px">INSERT A BLOCK</div>
+<sc-for list="{{slash}}" as="b" hint-placeholder-count="8"><div role="menuitem" style="display:flex;justify-content:space-between;padding:7px 8px;border-radius:8px;font-size:13.5px;background:{{b.bg}}"><span>{{b.name}}</span><span style="color:#8a91ab;font-size:12px">{{b.key}}</span></div></sc-for>
+</div>
+<div style="height:290px"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isOther}}" hint-placeholder-val="{{ false }}">
+<p style="font-size:15px;line-height:1.8;margin:0;white-space:pre-line">{{body}}</p>
+</sc-if>
+</article>
+
+<aside style="flex:1 1 230px;max-width:280px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<section style="background:#fff;border:1px solid #e4e7f1;border-radius:20px;padding:16px"><h2 style="font:600 13px 'Geist',system-ui,sans-serif;margin:0 0 8px">On this page</h2><sc-for list="{{outline}}" as="o" hint-placeholder-count="3"><div style="font-size:13px;color:#4a5272;padding:4px 0">{{o}}</div></sc-for></section>
+<section style="background:#fff;border:1px solid #e4e7f1;border-radius:20px;padding:16px"><h2 style="font:600 13px 'Geist',system-ui,sans-serif;margin:0 0 8px">Linked from</h2><sc-for list="{{backlinks}}" as="b" hint-placeholder-count="2"><a href="{{b.href}}" style="display:block;font-size:13px;padding:4px 0">{{b.t}}</a></sc-for></section>
+<section style="background:#fff;border:1px solid #e4e7f1;border-radius:20px;padding:16px"><h2 style="font:600 13px 'Geist',system-ui,sans-serif;margin:0 0 8px">Import from Notion</h2><div style="font-size:12.5px;color:#4a5272">Export your workspace from Notion as Markdown, then drop the zip here. Pages, nesting and checklists come across.</div><button type="button" style="margin-top:10px;width:100%;height:38px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer">Choose zip file</button></section>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(...a) { super(...a); this.state = { page: 'rate' }; }
+  renderVals() {
+    const P = {
+      plan: ['Planner project', 0, 'Notes', ['side-project'], '2 days ago', 'What I’m building and why.\nOne app for everything: tasks, goals, money, notes, habits.\nStack: Next.js, FastAPI, Supabase, Redis.'],
+      ideas: ['Ideas', 1, 'Notes / Planner project', ['side-project'], 'yesterday', 'Weekly email summary\nTelegram bot for quick add\nImport UPI statements\nVoice quick add'],
+      bugs: ['Bugs', 1, 'Notes / Planner project', ['side-project'], 'today', 'Recurring task shows twice when edited for one day\nTimer drifts when phone sleeps (fixed)'],
+      sd: ['System design', 0, 'Notes', ['prep'], 'today', 'All my system design notes, one page per topic.'],
+      rate: ['Rate limiters', 1, 'Notes / System design', ['prep', 'system-design'], '10 minutes ago', ''],
+      hash: ['Consistent hashing', 1, 'Notes / System design', ['prep', 'system-design'], '3 days ago', 'Hash ring, virtual nodes, what happens when a node joins or leaves.'],
+      url: ['URL shortener', 1, 'Notes / System design', ['prep', 'system-design'], '2 weeks ago', 'Base62 IDs, read-heavy, cache hot links, 301 vs 302.'],
+      dsa: ['DSA patterns', 0, 'Notes', ['prep'], 'yesterday', 'Sliding window: expand right, shrink left while invalid.\nTwo pointers: sorted input, move the side that can improve.'],
+      trip: ['Udaipur trip', 0, 'Notes', ['family', 'trip'], 'today', 'Train on 26th, 6:10 am.\nCity Palace, Lake Pichola boat, Sajjangarh at sunset.\nDinner for Mom and Dad’s anniversary on the 28th.'],
+      recipes: ['Recipes', 0, 'Notes', ['home'], 'last week', 'Mom’s dal dhokli\nPoha with peanuts'],
+      reading: ['Reading notes', 0, 'Notes', ['library'], '4 days ago', 'DDIA ch. 5: replication. Leader-follower, sync vs async, failover risks.']
+    };
+    const order = ['plan', 'ideas', 'bugs', 'sd', 'rate', 'hash', 'url', 'dsa', 'trip', 'recipes', 'reading'];
+    const cur = this.state.page;
+    const p = P[cur];
+    const doc = 'M6 3h9l4 4v14H6zM14 3v5h5';
+    return {
+      tree: order.map(id => ({ title: P[id][0], pad: 8 + P[id][1] * 18, icon: doc, count: id === 'plan' ? '2' : id === 'sd' ? '3' : '',
+        bg: id === cur ? '#e8ecff' : 'transparent', fg: id === cur ? '#2238c2' : '#0e1530', weight: id === cur ? 600 : 500,
+        open: () => this.setState({ page: id }) })),
+      favs: [['rate', '#3451e8'], ['trip', '#0e9f6e']].map(([id, color]) => ({ title: P[id][0], color, bg: id === cur ? '#f2f4fa' : 'transparent', open: () => this.setState({ page: id }) })),
+      title: p[0], crumb: p[2], tags: p[3], edited: p[4], body: p[5], isRate: cur === 'rate', isOther: cur !== 'rate',
+      outline: cur === 'rate' ? ['Key idea', 'Algorithms', 'Redis version I used', 'To do'] : ['Notes'],
+      backlinks: cur === 'rate' ? [{ t: 'Interview prep · System design', href: 'Prep.dc.html' }, { t: 'Task: System design notes (Today)', href: 'Main.dc.html' }] : [{ t: 'Today', href: 'Main.dc.html' }],
+      slash: [['Heading', '#'], ['Checklist', '[]'], ['Bulleted list', '-'], ['Toggle', '>'], ['Code', '```'], ['Table', ''], ['Link to a task or goal', '@'], ['Image', '']].map(([name, key], i) => ({ name, key, bg: i === 1 ? '#f2f4fa' : 'transparent' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

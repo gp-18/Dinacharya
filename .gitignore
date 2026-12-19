@@ -1,0 +1,13 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets: never commit real env files
+.env
+.env.*
+!.env.example
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Focus mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0f1e}
+a{color:#9fb0ff}a:hover{color:#fff}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.breathe{animation:breathe 6s ease-in-out infinite;transform-origin:center}
+@keyframes breathe{50%{transform:scale(1.04);opacity:.55}}
+.twinkle{animation:twinkle 3s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+.note{animation:slidein .4s cubic-bezier(.22,1,.36,1)}@keyframes slidein{from{opacity:0;transform:translateX(16px)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;border:1px solid #303b60;background:transparent;color:#fff;font:600 15px 'Geist',system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Geist',system-ui,sans-serif;color:#eef1fb;background:#0b0f1e;font-size:14px;line-height:1.5;padding:24px 28px 40px">
+<svg aria-hidden="true" width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><g fill="#fff"><circle class="twinkle" cx="120" cy="90" r="1.6"/><circle cx="300" cy="200" r="1.2" opacity=".5"/><circle class="twinkle" cx="520" cy="60" r="1.4" style="animation-delay:1s"/><circle cx="880" cy="140" r="1.2" opacity=".5"/><circle class="twinkle" cx="1180" cy="80" r="1.8" style="animation-delay:2s"/><circle cx="1320" cy="260" r="1.2" opacity=".5"/><circle class="twinkle" cx="200" cy="700" r="1.4" style="animation-delay:.5s"/><circle cx="1260" cy="760" r="1.4" opacity=".5"/></g></svg>
+
+<header style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a href="Main.dc.html" style="font-size:13.5px;font-weight:500;text-decoration:none">← Leave focus mode</a>
+<div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:#aab3d6"><span style="width:8px;height:8px;border-radius:50%;background:#2cc38e"></span>Notifications paused until this block ends</div>
+</header>
+
+<div style="position:relative;display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:center;margin-top:28px">
+<section aria-label="Timer" style="flex:1 1 420px;max-width:560px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<div style="font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#aab3d6">{{modeLabel}} · session 3 of 4</div>
+<h1 class="serif" style="font-size:36px;line-height:1.15;margin-top:8px;color:#fff">Finish the recurring-task form</h1>
+<div style="font-size:13px;color:#aab3d6;margin-top:4px">Week 51 → Ship planner v1 · estimate 1 h 30 m · 25 m logged so far</div>
+<div style="position:relative;width:340px;height:340px;margin:28px 0 24px">
+<svg width="340" height="340" viewBox="0 0 340 340" aria-hidden="true"><circle class="breathe" cx="170" cy="170" r="160" fill="#3451e8" opacity=".18"/><circle cx="170" cy="170" r="140" fill="#141a2e" stroke="#262f4b" stroke-width="14"/><circle cx="170" cy="170" r="140" fill="none" stroke="{{ring}}" stroke-width="14" stroke-linecap="round" stroke-dasharray="879.6" stroke-dashoffset="{{off}}" transform="rotate(-90 170 170)" style="transition:stroke-dashoffset 1s linear"/></svg>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="serif" role="timer" aria-label="Time left" style="font-size:84px;line-height:1;color:#fff;font-variant-numeric:tabular-nums">{{clock}}</div><div style="font-size:13px;color:#aab3d6;margin-top:8px">{{sub}}</div></div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+<button class="btn" type="button" onClick="{{toggle}}" style="background:#3451e8;border-color:#3451e8;min-width:170px">{{runLabel}}</button>
+<button class="btn" type="button" onClick="{{reset}}">Reset</button>
+<button class="btn" type="button" onClick="{{skip}}">{{skipLabel}}</button>
+</div>
+<div role="group" aria-label="Background sound" style="display:flex;gap:6px;margin-top:22px;flex-wrap:wrap;justify-content:center">
+<sc-for list="{{sounds}}" as="x" hint-placeholder-count="4"><button type="button" onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="height:34px;padding:0 14px;border-radius:999px;border:1px solid {{x.border}};background:{{x.bg}};color:{{x.fg}};font:500 12.5px 'Geist',system-ui,sans-serif;cursor:pointer">{{x.label}}</button></sc-for>
+</div>
+</section>
+
+<aside style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:16px">
+<section aria-labelledby="st-h" style="background:#141a2e;border:1px solid #262f4b;border-radius:22px;padding:18px">
+<h2 id="st-h" style="margin:0 0 8px;font:600 14px 'Geist',system-ui,sans-serif">Steps for this block</h2>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4"><label style="display:flex;gap:10px;align-items:center;min-height:38px;border-top:1px solid #262f4b;font-size:14px;color:{{s.fg}};text-decoration:{{s.deco}};cursor:pointer"><input type="checkbox" checked="{{s.done}}" onChange="{{s.toggle}}" style="width:18px;height:18px;accent-color:#2cc38e;margin:0">{{s.t}}</label></sc-for>
+</section>
+<section aria-labelledby="dn-h" style="background:#141a2e;border:1px solid #262f4b;border-radius:22px;padding:18px">
+<h2 id="dn-h" style="margin:0;font:600 14px 'Geist',system-ui,sans-serif">Distraction notes</h2>
+<p style="margin:4px 0 10px;font-size:12.5px;color:#aab3d6">A thought popped up? Write it here and keep going. It waits in your Inbox.</p>
+<form onSubmit="{{addNote}}" style="display:flex;gap:6px"><label style="flex:1;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Distraction note</span><input value="{{draft}}" onChange="{{onDraft}}" placeholder="e.g. reply to Rahul" style="width:100%;box-sizing:border-box;height:42px;border:1px solid #303b60;border-radius:999px;padding:0 14px;background:#0b0f1e;color:#fff;font:14px 'Geist',system-ui,sans-serif"></label><button type="submit" style="height:42px;padding:0 16px;border-radius:999px;border:0;background:#ffc53d;color:#0e1530;font:600 13px 'Geist',system-ui,sans-serif;cursor:pointer">Park it</button></form>
+<sc-for list="{{notes}}" as="n" hint-placeholder-count="2"><div class="note" style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #262f4b;margin-top:8px;font-size:13.5px"><span>{{n.t}}</span><span style="font-size:11.5px;color:#2cc38e;white-space:nowrap">In Inbox</span></div></sc-for>
+</section>
+<div style="font-size:12.5px;color:#aab3d6;text-align:center">Today: 2 sessions · 50 m focused · best hours 9 to 11 am</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { mode: 'focus', left: 1500, running: false, sound: 'Rain', notes: ['Book train seats for Udaipur'], draft: '', steps: { a: true, b: false, c: false, d: false } };
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  stop() { clearInterval(this.iv); this.iv = null; }
+  renderVals() {
+    const s = this.state;
+    const L = { focus: 1500, short: 300 };
+    const total = L[s.mode];
+    const clock = String(Math.floor(s.left / 60)).padStart(2, '0') + ':' + String(s.left % 60).padStart(2, '0');
+    return {
+      modeLabel: s.mode === 'focus' ? 'Focus' : 'Short break', clock, ring: s.mode === 'focus' ? '#7c5cff' : '#2cc38e',
+      off: (879.6 * (1 - s.left / total)).toFixed(1),
+      sub: s.running ? (s.mode === 'focus' ? 'Stay with it' : 'Stand up, drink water') : (s.left < total ? 'Paused' : 'Ready when you are'),
+      runLabel: s.running ? 'Pause' : (s.left < total ? 'Resume' : 'Start'),
+      toggle: () => {
+        if (this.state.running) { this.stop(); this.setState({ running: false }); return; }
+        this.iv = setInterval(() => { const l = this.state.left - 1; if (l <= 0) { this.stop(); this.setState({ left: 0, running: false }); } else this.setState({ left: l }); }, 1000);
+        this.setState({ running: true });
+      },
+      reset: () => { this.stop(); this.setState({ left: L[this.state.mode], running: false }); },
+      skipLabel: s.mode === 'focus' ? 'Take a break' : 'Back to focus',
+      skip: () => { this.stop(); const m = this.state.mode === 'focus' ? 'short' : 'focus'; this.setState({ mode: m, left: L[m], running: false }); },
+      sounds: ['Off', 'Rain', 'Café', 'Lo-fi'].map(label => ({ label, on: s.sound === label, bg: s.sound === label ? '#eef1fb' : 'transparent', fg: s.sound === label ? '#0e1530' : '#c9cfe6', border: s.sound === label ? '#eef1fb' : '#303b60', pick: () => this.setState({ sound: label }) })),
+      steps: [['a', 'Write the RRULE builder'], ['b', 'Preview the next 5 dates'], ['c', 'Validate with Pydantic'], ['d', 'Save and test one rule']].map(([id, t]) => ({ t, done: !!s.steps[id], fg: s.steps[id] ? '#8790b0' : '#eef1fb', deco: s.steps[id] ? 'line-through' : 'none', toggle: () => this.setState({ steps: { ...this.state.steps, [id]: !this.state.steps[id] } }) })),
+      notes: s.notes.map(t => ({ t })), draft: s.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      addNote: (e) => { e.preventDefault(); const t = this.state.draft.trim(); if (!t) return; this.setState({ notes: [t].concat(this.state.notes), draft: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

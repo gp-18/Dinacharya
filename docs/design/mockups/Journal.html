@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:500 14px 'Geist',system-ui,sans-serif;cursor:pointer}
+.in{width:100%;box-sizing:border-box;height:46px;border:1px solid #e4e7f1;border-radius:14px;padding:0 14px;font:15px 'Geist',system-ui,sans-serif;color:#0e1530}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="journal" hint-size="100%,1000px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:28px 28px 40px;display:flex;flex-direction:column;gap:18px">
+<header><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">Saturday · 19 December 2026</div><h1 class="serif" style="font-size:44px;line-height:1.05;margin-top:4px">Journal</h1></header>
+
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<section class="card" aria-labelledby="g-h" style="flex:1 1 460px;min-width:0;background:#fff8ec;border-color:#f3e2c2">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 id="g-h" class="serif" style="font-size:28px">Today’s journal</h2><span style="font-size:12.5px;color:#6e5a2c">Same five questions every night · about 5 minutes</span></div>
+<div style="font-size:13px;margin:14px 0 8px;color:#3b2a10;font-weight:600">How was today overall?</div>
+<div role="group" aria-label="Today’s mood" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+<sc-for list="{{moodPick}}" as="m" hint-placeholder-count="5"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="flex:1;min-width:58px;height:40px;border-radius:999px;border:1px solid {{m.border}};background:{{m.bg}};color:{{m.fg}};font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:{{m.dot}}"></i>{{m.label}}</button></sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{prompts}}" as="q" hint-placeholder-count="5">
+<label style="display:block"><span style="display:flex;gap:8px;align-items:baseline;font-size:13.5px;font-weight:600;color:#3b2a10"><span class="serif" style="font-size:22px;color:#8a5a00;width:16px">{{q.n}}</span>{{q.q}}</span>
+<textarea style="display:block;width:100%;box-sizing:border-box;min-height:58px;margin-top:6px;border:1px solid #ecd9b5;border-radius:14px;padding:10px 12px;font:14px/1.5 'Geist',system-ui,sans-serif;color:#0e1530;background:#fff;resize:vertical" placeholder="{{q.ph}}">{{q.a}}</textarea></label>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap"><span style="font-size:12px;color:#6e5a2c">Writing streak: 11 nights · reminder at 10:15 pm</span><button type="button" style="height:44px;padding:0 18px;border-radius:999px;border:0;background:#0e1530;color:#fff;font:500 14px 'Geist',system-ui,sans-serif;cursor:pointer">Save today’s entry</button></div>
+</section>
+
+<section class="card" aria-labelledby="m-h" style="flex:1 1 420px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="m-h" class="serif" style="font-size:28px">Mood, last 30 days</h2><span style="font-size:12.5px;color:#5d6480">Average: Good</span></div>
+<svg width="100%" viewBox="0 0 520 220" role="img" aria-label="Mood over the last 30 days, mostly Okay to Good with a dip on 7 December" style="display:block;margin-top:12px">
+<g font-family="Geist, system-ui, sans-serif" font-size="11" fill="#5d6480"><text x="0" y="24">Great</text><text x="0" y="64">Good</text><text x="0" y="104">Okay</text><text x="0" y="144">Meh</text><text x="0" y="184">Low</text></g>
+<g stroke="#eef0f6"><line x1="44" y1="20" x2="520" y2="20"/><line x1="44" y1="60" x2="520" y2="60"/><line x1="44" y1="100" x2="520" y2="100"/><line x1="44" y1="140" x2="520" y2="140"/><line x1="44" y1="180" x2="520" y2="180"/></g>
+<polyline points="{{pts}}" fill="none" stroke="#7c5cff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="{{lastX}}" cy="{{lastY}}" r="6" fill="#7c5cff" stroke="#fff" stroke-width="3"/>
+<g font-family="Geist, system-ui, sans-serif" font-size="11" fill="#5d6480"><text x="44" y="212">20 Nov</text><text x="282" y="212" text-anchor="middle">5 Dec</text><text x="520" y="212" text-anchor="end">Today</text></g>
+</svg>
+</section>
+</div>
+
+<section class="card" aria-labelledby="pe-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px"><h2 id="pe-h" class="serif" style="font-size:28px">Past entries</h2>
+<label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search entries</span><input placeholder="Search your journal" style="height:38px;width:240px;border:1px solid #e4e7f1;border-radius:999px;padding:0 14px;font:13.5px 'Geist',system-ui,sans-serif;background:#f7f8fc"></label></div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;align-items:flex-start">
+<div role="listbox" aria-label="Entries by date" style="flex:1 1 240px;max-width:320px;min-width:0;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{entries}}" as="e" hint-placeholder-count="7">
+<button type="button" role="option" onClick="{{e.open}}" aria-selected="{{e.on}}" style="display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid {{e.border}};background:{{e.bg}};cursor:pointer;font:inherit;color:#0e1530">
+<span style="width:12px;height:12px;border-radius:50%;background:{{e.dot}};flex-shrink:0"></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:13.5px">{{e.date}}</span><span style="display:block;font-size:12px;color:#5d6480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.preview}}</span></span>
+<span style="font-size:11.5px;color:#4a5272">{{e.mood}}</span>
+</button>
+</sc-for>
+<button type="button" style="height:38px;border-radius:999px;border:1px dashed #cfd5e6;background:transparent;font:500 13px 'Geist',system-ui,sans-serif;color:#4a5272;cursor:pointer;margin-top:4px">Show older · calendar view</button>
+</div>
+<article style="flex:2 1 420px;min-width:0;background:#fffdf8;border:1px solid #f3e2c2;border-radius:18px;padding:18px 20px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h3 class="serif" style="font-size:24px;margin:0">{{selDate}}</h3><span class="chip" style="background:{{selMoodBg}};color:#0e1530;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600">{{selMoodText}}</span></div>
+<sc-for list="{{selAnswers}}" as="a" hint-placeholder-count="5">
+<div style="padding:10px 0;border-top:1px solid #f3e2c2;margin-top:8px"><div style="font-size:12.5px;font-weight:600;color:#8a5a00">{{a.q}}</div><div style="font-size:14.5px;line-height:1.55;margin-top:2px">{{a.a}}</div></div>
+</sc-for>
+<div style="display:flex;gap:8px;margin-top:10px"><button type="button" onClick="{{older}}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid #ecd9b5;background:#fff;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer">Earlier day</button><button type="button" onClick="{{newer}}" style="height:36px;padding:0 14px;border-radius:999px;border:1px solid #ecd9b5;background:#fff;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer">Later day</button></div>
+</article>
+</div>
+</section>
+
+<section class="card" aria-labelledby="wm-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 id="wm-h" class="serif" style="font-size:28px">Weekly mood</h2><span style="font-size:12.5px;color:#5d6480">Worked out from your daily moods</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;margin-top:14px">
+<div style="flex:1 1 300px;min-width:0">
+<div style="font-size:12.5px;color:#4a5272">This week · 14–20 Dec</div>
+<div class="serif" style="font-size:40px;line-height:1.1;color:{{weekColor}}">{{weekWord}} <span style="font-size:22px;color:#5d6480">{{weekAvg}} / 5</span></div>
+<div style="display:flex;gap:8px;margin-top:12px">
+<sc-for list="{{weekDays}}" as="d" hint-placeholder-count="7"><div style="flex:1;text-align:center;font-size:11.5px;color:#5d6480"><div style="height:34px;border-radius:10px;background:{{d.bg}};border:1px {{d.style}} #cfd5e6;margin-bottom:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{d.fg}}">{{d.word}}</div>{{d.d}}</div></sc-for>
+</div>
+<div style="font-size:12.5px;color:#4a5272;margin-top:10px">{{weekNote}}</div>
+</div>
+<div style="flex:1 1 360px;min-width:0">
+<div style="font-size:12.5px;color:#4a5272;margin-bottom:6px">Last 8 weeks (average daily mood)</div>
+<div style="display:flex;align-items:flex-end;gap:10px;height:120px;border-bottom:1px solid #e4e7f1" role="img" aria-label="{{weeksAria}}">
+<sc-for list="{{weeks}}" as="w" hint-placeholder-count="8"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px"><span style="font-size:11px;color:#4a5272">{{w.v}}</span><div style="width:100%;max-width:34px;height:{{w.h}}px;border-radius:8px 8px 2px 2px;background:{{w.c}}"></div></div></sc-for>
+</div>
+<div style="display:flex;gap:10px;margin-top:4px"><sc-for list="{{weeks}}" as="w" hint-placeholder-count="8"><span style="flex:1;text-align:center;font-size:11px;color:#5d6480">{{w.l}}</span></sc-for></div>
+</div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="y-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px"><h2 id="y-h" class="serif" style="font-size:28px">2026 in pixels</h2>
+<div style="display:flex;gap:10px;font-size:12px;color:#4a5272;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:4px"><i style="width:12px;height:12px;border-radius:3px;background:#e5486a"></i>Low</span><span style="display:flex;align-items:center;gap:4px"><i style="width:12px;height:12px;border-radius:3px;background:#f0a04b"></i>Meh</span><span style="display:flex;align-items:center;gap:4px"><i style="width:12px;height:12px;border-radius:3px;background:#ffc53d"></i>Okay</span><span style="display:flex;align-items:center;gap:4px"><i style="width:12px;height:12px;border-radius:3px;background:#5cc28e"></i>Good</span><span style="display:flex;align-items:center;gap:4px"><i style="width:12px;height:12px;border-radius:3px;background:#0e9f6e"></i>Great</span></div></div>
+<div style="overflow-x:auto;margin-top:14px">
+<div style="min-width:860px;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{months}}" as="m" hint-placeholder-count="12">
+<div style="display:flex;align-items:center;gap:4px"><span style="width:36px;font-size:11.5px;color:#5d6480">{{m.name}}</span><sc-for list="{{m.days}}" as="d" hint-placeholder-count="31"><span style="width:22px;height:18px;border-radius:4px;background:{{d.c}}"></span></sc-for></div>
+</sc-for>
+</div>
+</div>
+</section>
+
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2380}}'>
+class Component extends DCLogic {
+  constructor(...a) { super(...a); this.state = { mood: 3, sel: 0 }; }
+  renderVals() {
+    const words = ['Low', 'Meh', 'Okay', 'Good', 'Great'];
+    const mc = ['#e5486a', '#f0a04b', '#ffc53d', '#5cc28e', '#0e9f6e'];
+    const daily = [3, 2, 3, 4, 4, 3, this.state.mood];
+    const avg = daily.reduce((a, b) => a + b, 0) / daily.length;
+    const avgShown = (avg + 1).toFixed(1);
+    const wIdx = Math.round(avg);
+    const past = [[3.1, '26 Oct'], [2.6, '2 Nov'], [3.4, '9 Nov'], [3.8, '16 Nov'], [3.2, '23 Nov'], [2.9, '30 Nov'], [3.6, '7 Dec']];
+    const allW = past.concat([[+(avg + 1).toFixed(1), 'This wk']]);
+    const Q = ['What good happened?', 'What bad happened?', 'What did I improve from the day before?', 'Thankful for', 'Note to my future self'];
+    const pastEntries = [
+      ['Yesterday · Fri 18 Dec', 3, ['Finished the calendar month view and it looked right the first time.', 'Slept late, so the morning walk didn’t happen.', 'Did the DSA block before opening YouTube.', 'Mom’s homemade dhokla.', 'The calendar felt impossible on Monday. It took four days, not forever.']],
+      ['Thu 17 Dec', 4, ['Mock DSA round with Rahul went well; solved both problems.', 'Spent ₹1,890 on shoes I didn’t plan for.', 'Explained my approach out loud before coding.', 'A friend who gives honest feedback.', 'Speaking first, then coding, works. Keep doing it.']],
+      ['Wed 16 Dec', 4, ['Gym, 3 pomodoros and 20 pages, all done.', 'Nothing really.', 'Planned the day the night before.', 'A quiet morning.', 'Good days come from good evenings.']],
+      ['Tue 15 Dec', 2, ['Got the recurring-task data model right.', 'Missed gym and felt low in the evening.', 'Drank 8 glasses of water.', 'Dadi’s call.', 'Low days pass. Don’t decide anything big on one.']],
+      ['Mon 14 Dec', 1, ['Planned week 51 goals.', 'Couldn’t focus at all; scrolled for two hours.', 'Nothing; it was a reset day.', 'That tomorrow is a new day.', 'Put the phone in another room during focus blocks.']],
+      ['Sun 13 Dec', 3, ['Weekly review done; week 50 was 82% of plan.', 'Skipped the Sunday walk.', 'Cooked lunch for the family.', 'Family time.', 'Reviews take 20 minutes and save a week.']]
+    ];
+    const sel = pastEntries[this.state.sel];
+    const extra = {
+      moodPick: words.map((label, i) => ({ label, on: this.state.mood === i, dot: mc[i], bg: this.state.mood === i ? '#0e1530' : '#ffffff', fg: this.state.mood === i ? '#ffffff' : '#3b2a10', border: this.state.mood === i ? '#0e1530' : '#ecd9b5', pick: () => this.setState({ mood: i }) })),
+      prompts: [
+        ['1', 'What good happened today?', 'Calendar view finally works with recurring tasks. Long lunch with the family.', 'Big or small'],
+        ['2', 'What bad happened today?', 'Skipped the DSA block in the morning and felt behind all day.', 'Say it plainly, no judging'],
+        ['3', 'What did I improve from yesterday to today?', 'Started the focus timer before checking my phone. Two pomodoros done by noon.', 'One thing is enough'],
+        ['4', 'What am I thankful for today?', 'Dadi’s call, and a quiet evening.', ''],
+        ['5', 'A note to my future self', 'You’ll forget how hard the first week of DSA felt. Keep going, it gets easier.', 'Read it again in a month']
+      ].map(([n, q, a, ph]) => ({ n, q, a, ph })),
+      entries: pastEntries.map(([date, m, a], i) => ({ date, mood: words[m], dot: mc[m], preview: a[0], on: this.state.sel === i,
+        bg: this.state.sel === i ? '#fff8ec' : '#ffffff', border: this.state.sel === i ? '#ecd9b5' : '#eef0f6', open: () => this.setState({ sel: i }) })),
+      selDate: sel[0], selMoodText: 'Mood: ' + words[sel[1]], selMoodBg: mc[sel[1]],
+      selAnswers: sel[2].map((a, i) => ({ q: Q[i], a })),
+      older: () => this.setState({ sel: Math.min(pastEntries.length - 1, this.state.sel + 1) }),
+      newer: () => this.setState({ sel: Math.max(0, this.state.sel - 1) }),
+      weekWord: words[wIdx], weekColor: ['#b3264a', '#8a5a00', '#8a5a00', '#0a7a55', '#0a7a55'][wIdx], weekAvg: avgShown,
+      weekDays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => ({ d, word: words[daily[i]], bg: mc[daily[i]], fg: '#0e1530', style: 'solid' })),
+      weekNote: 'Best day: Wednesday. Mood dipped on Monday, the day sleep was under 6.5 hours.',
+      weeks: allW.map(([v, l]) => { const i = Math.max(0, Math.min(4, Math.round(v - 1))); return { v: v.toFixed(1), l, h: Math.round(v / 5 * 100), c: mc[i] }; }),
+      weeksAria: 'Average weekly mood, last 8 weeks: ' + allW.map(([v, l]) => l + ' ' + v.toFixed(1)).join(', ')
+    };
+    const mood30 = [3, 3, 2, 3, 4, 4, 3, 3, 2, 3, 3, 4, 3, 3, 4, 2, 1, 2, 3, 3, 4, 4, 3, 3, 3, 4, 3, 4, 4, 3];
+    const x = i => 44 + i * (476 / 29);
+    const y = v => 180 - v * 40;
+    const pts = mood30.map((v, i) => x(i).toFixed(1) + ',' + y(v)).join(' ');
+    const colors = ['#e5486a', '#f0a04b', '#ffc53d', '#5cc28e', '#0e9f6e'];
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const lens = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let seed = 13;
+    const months = names.map((name, m) => ({
+      name,
+      days: Array.from({ length: 31 }, (_, d) => {
+        if (d >= lens[m]) return { c: 'transparent' };
+        if (m === 11 && d >= 19) return { c: '#eef0f6' };
+        seed = (seed * 31 + 17) % 97;
+        const r = seed % 10;
+        const lvl = r < 1 ? 0 : r < 2 ? 1 : r < 4 ? 2 : r < 8 ? 3 : 4;
+        return { c: colors[lvl] };
+      })
+    }));
+    return Object.assign(extra, { pts, lastX: x(29).toFixed(1), lastY: y(mood30[29]), months });
+  }
+}
+</script>
+</body>
+</html>

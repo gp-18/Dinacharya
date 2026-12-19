@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Habits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:500 13.5px 'Geist',system-ui,sans-serif;cursor:pointer}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="habits" hint-size="100%,1080px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:28px 28px 40px;display:flex;flex-direction:column;gap:18px">
+<header style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end">
+<div><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">{{doneToday}} of {{total}} done today · 2 streak freezes left this month</div><h1 class="serif" style="font-size:44px;line-height:1.05;margin-top:4px">Habits</h1></div>
+<button class="btn" type="button" style="background:#3451e8;border-color:#3451e8;color:#fff">New habit</button>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<section class="card" aria-labelledby="hl-h" style="flex:3 1 560px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="hl-h" class="serif" style="font-size:25px">Today</h2><span style="font-size:12.5px;color:#5d6480">Tap the circle to check in · pick a row to see its history</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) repeat(7,28px) 70px;gap:6px 6px;align-items:center;font-size:11px;color:#5d6480;margin:14px 0 4px;padding:0 8px 0 64px">
+<span></span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span style="color:#0e1530;font-weight:700">Sat</span><span style="text-align:right">Streak</span>
+</div>
+<sc-for list="{{habits}}" as="h" hint-placeholder-count="7">
+<div style="display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;background:{{h.rowBg}}">
+<button type="button" class="{{h.pop}}" onClick="{{h.check}}" aria-pressed="{{h.on}}" aria-label="{{h.aria}}" style="width:44px;height:44px;border-radius:50%;border:2px solid {{h.color}};background:{{h.fill}};color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{h.tick}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+<button type="button" onClick="{{h.select}}" style="flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) repeat(7,28px) 70px;gap:6px;align-items:center;border:0;background:transparent;text-align:left;cursor:pointer;padding:0;font:inherit;color:inherit">
+<span style="min-width:0"><span style="display:block;font-weight:600;font-size:14px">{{h.name}}</span><span style="display:block;font-size:12px;color:#5d6480">{{h.rule}}</span></span>
+<sc-for list="{{h.week}}" as="d" hint-placeholder-count="7"><span style="width:22px;height:22px;border-radius:7px;background:{{d.bg}};border:1px solid {{d.border}}"></span></sc-for>
+<span style="text-align:right;font-weight:600;font-size:13px">{{h.streak}}</span>
+</button>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="hd-h" style="flex:2 1 380px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="hd-h" class="serif" style="font-size:25px">{{selName}}</h2><span class="chip" style="background:{{selSoft}};color:#0e1530">{{selRule}}</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0">
+<div style="background:#f7f8fc;border-radius:14px;padding:10px 12px"><div class="serif" style="font-size:26px">{{selStreak}}</div><div style="font-size:12px;color:#5d6480">current streak</div></div>
+<div style="background:#f7f8fc;border-radius:14px;padding:10px 12px"><div class="serif" style="font-size:26px">{{selBest}}</div><div style="font-size:12px;color:#5d6480">best streak</div></div>
+<div style="background:#f7f8fc;border-radius:14px;padding:10px 12px"><div class="serif" style="font-size:26px">{{selRate}}</div><div style="font-size:12px;color:#5d6480">last 12 weeks</div></div>
+</div>
+<div style="font-size:12.5px;font-weight:600;color:#4a5272;margin-bottom:6px">Last 12 weeks</div>
+<div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px" aria-label="{{heatAria}}">
+<sc-for list="{{heat}}" as="c" hint-placeholder-count="84"><span style="aspect-ratio:1;border-radius:4px;background:{{c.bg}}"></span></sc-for>
+</div>
+<div style="font-size:12.5px;color:#4a5272;margin-top:14px;display:flex;flex-direction:column;gap:6px">
+<span><b style="color:#0e1530">Reminder:</b> {{selRemind}}</span>
+<span><b style="color:#0e1530">Linked to:</b> {{selLink}}</span>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(...a) { super(...a); this.state = { on: { read: true, stretch: true, gita: true }, sel: 'dsa' }; }
+  renderVals() {
+    const H = [
+      ['read', 'Read 20 pages', 'Every day', '#7c5cff', '#efeaff', '1111111', 9, 31, 'None (ticks itself when you log pages in Library)', 'Library · December goal: read 2 books'],
+      ['dsa', 'Solve 2 DSA problems', 'Every day', '#1d8fe1', '#e3f1ff', '1101110', 2, 14, '4:00 pm', 'Interview prep · 60 problems in December'],
+      ['hld', 'System design, 1 hour', 'Every day', '#3451e8', '#e8ecff', '1111100', 0, 16, '8:00 pm', 'Interview prep · 24 topics'],
+      ['gym', 'Gym', 'Mon, Wed, Fri', '#0e9f6e', '#e0f6ec', '-1-0-1-', 1, 8, '6:45 am on gym days', 'December goal: gym 12 times'],
+      ['stretch', 'Stretch 5 min', 'Every day', '#0e9f6e', '#e0f6ec', '1111110', 12, 18, '7:00 am', 'Self-care'],
+      ['gita', 'Read today’s shloka', 'Every day', '#d48a00', '#fff3d1', '1111110', 23, 23, 'Shown on Today each morning', 'Today page'],
+      ['sugar', 'No sugar after 8 pm', '5 days a week', '#e5486a', '#ffe8ee', '0011110', 4, 11, '8:00 pm', 'Health']
+    ];
+    const s = this.state;
+    const rows = H.map(([id, name, rule, color, soft, pat, streak, best, remind, link]) => {
+      const on = !!s.on[id];
+      const week = pat.split('').map((c, i) => {
+        const v = i === 6 ? (on ? '1' : '0') : c;
+        return { bg: v === '1' ? color : v === '-' ? '#ffffff' : '#eef0f6', border: v === '-' ? '#e4e7f1' : 'transparent' };
+      });
+      return { id, name, rule, color, soft, streak: (streak + (on && pat[6] !== '1' ? 1 : 0)) + ' d', rawStreak: streak, best, remind, link, on,
+        pop: on ? 'pop' : '', fill: on ? color : '#ffffff', tick: on ? '#ffffff' : '#cfd5e6', aria: (on ? 'Undo check-in: ' : 'Check in: ') + name, week,
+        rowBg: s.sel === id ? '#f2f4fa' : 'transparent',
+        check: () => this.setState({ on: { ...this.state.on, [id]: !on } }),
+        select: () => this.setState({ sel: id }) };
+    });
+    const sel = rows.find(r => r.id === s.sel);
+    let seed = sel.name.length * 7 + 3;
+    let hits = 0;
+    const heat = Array.from({ length: 84 }, (_, i) => {
+      seed = (seed * 41 + 13) % 97;
+      const hit = i >= 84 - sel.rawStreak || seed % 10 < 7;
+      if (hit) hits++;
+      return { bg: i === 83 ? (sel.on ? sel.color : '#eef0f6') : (hit ? sel.color : '#eef0f6') };
+    });
+    return {
+      habits: rows, total: rows.length, doneToday: rows.filter(r => r.on).length,
+      selName: sel.name, selRule: sel.rule, selSoft: sel.soft, selFg: sel.color, selStreak: sel.streak, selBest: sel.best + ' d',
+      selRate: Math.round(hits / 84 * 100) + '%', selRemind: sel.remind, selLink: sel.link, heat,
+      heatAria: sel.name + ': done on ' + hits + ' of the last 84 days'
+    };
+  }
+}
+</script>
+</body>
+</html>

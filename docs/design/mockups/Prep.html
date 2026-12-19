@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interview prep</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer}
+.cb{display:flex;align-items:center;gap:10px;min-height:38px;border-top:1px solid #eef0f6;font-size:13.5px}
+.cb input{width:20px;height:20px;accent-color:#3451e8;margin:0}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="prep" hint-size="100%,1080px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:28px 28px 40px;display:flex;flex-direction:column;gap:18px">
+<header style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end">
+<div><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">Goal: move to a product company · 1 h system design every day</div><h1 class="serif" style="font-size:44px;line-height:1.05;margin-top:4px">Interview prep</h1></div>
+<div style="display:flex;align-items:center;gap:14px;background:#0e1530;color:#fff;border-radius:18px;padding:10px 16px"><span class="serif" style="font-size:40px;line-height:1;color:#ffc53d">72</span><span style="font-size:12.5px;line-height:1.4">days until you start applying<br><span style="color:#c9cfe6">1 Mar 2027 · readiness 46%</span></span></div>
+<div style="display:flex;gap:8px"><button class="btn" type="button">Log a mock interview</button><button class="btn" type="button" style="background:#3451e8;border-color:#3451e8;color:#fff">Start a prep block</button></div>
+</header>
+
+<section aria-label="Tracks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+<sc-for list="{{tracks}}" as="t" hint-placeholder-count="5">
+<div style="background:{{t.bg}};border-radius:20px;padding:14px 16px">
+<div style="font-size:12.5px;font-weight:600;color:{{t.fg}}">{{t.name}}</div>
+<div class="serif" style="font-size:30px;line-height:1.15;margin-top:4px">{{t.value}}</div>
+<div style="font-size:12px;color:#4a5272;margin-bottom:10px">{{t.sub}}</div>
+<div style="height:6px;border-radius:999px;background:rgba(255,255,255,.8);overflow:hidden"><div style="height:100%;width:{{t.pct}}%;background:{{t.fill}}"></div></div>
+</div>
+</sc-for>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<section class="card" aria-labelledby="rv-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="rv-h" class="serif" style="font-size:25px">Revise today</h2><span style="font-size:12.5px;color:#5d6480">Problems come back 1, 3, 7 and 21 days after you solve them</span></div>
+<sc-for list="{{revisions}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eef0f6;flex-wrap:wrap">
+<div style="flex:1 1 220px;min-width:0"><div style="font-weight:600">{{r.title}}</div><div style="font-size:12px;color:#5d6480">{{r.meta}}</div></div>
+<span class="chip" style="background:#e3f1ff;color:#1667b0">{{r.round}}</span>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:6px"><button class="btn" type="button" onClick="{{r.easy}}" style="background:#e0f6ec;border-color:#e0f6ec;color:#0a7a55">Solved it</button><button class="btn" type="button" onClick="{{r.hard}}" style="background:#ffe8ee;border-color:#ffe8ee;color:#b3264a">Struggled</button></div>
+</sc-if>
+<sc-if value="{{r.closed}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;font-weight:600;color:{{r.resColor}}">{{r.result}}</span></sc-if>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="dsa-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 id="dsa-h" class="serif" style="font-size:25px">DSA by pattern · Top 150</h2><span style="font-size:12.5px;color:#5d6480">Learn the pattern, not the answer</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 24px;margin-top:10px">
+<sc-for list="{{patterns}}" as="p" hint-placeholder-count="18">
+<div style="padding:8px 0;border-top:1px solid #eef0f6">
+<div style="display:flex;justify-content:space-between;font-size:13.5px"><span style="font-weight:500">{{p.name}}</span><span style="color:#4a5272;font-variant-numeric:tabular-nums">{{p.done}} / {{p.total}}</span></div>
+<div style="height:6px;border-radius:999px;background:#eef0f6;overflow:hidden;margin-top:5px"><div style="height:100%;width:{{p.pct}}%;background:{{p.color}}"></div></div>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+
+<div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<section class="card" aria-labelledby="td-h" style="background:#e8ecff;border-color:#d7defc">
+<h2 id="td-h" class="serif" style="font-size:25px;margin-bottom:6px">Today’s prep</h2>
+<label class="cb" style="border-color:#d7defc"><input type="checkbox" checked>System design · Rate limiter (1 h)</label>
+<label class="cb" style="border-color:#d7defc"><input type="checkbox">2 problems · Sliding window</label>
+<label class="cb" style="border-color:#d7defc"><input type="checkbox">3 revisions due</label>
+<label class="cb" style="border-color:#d7defc"><input type="checkbox">LLD · Parking lot class diagram (30 m)</label>
+<div style="font-size:12px;color:#36507a;margin-top:10px">Missed yesterday’s DSA block, so it moved to 4 pm today</div>
+</section>
+
+<section class="card" aria-labelledby="hld-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="hld-h" class="serif" style="font-size:25px">System design</h2><span style="font-size:12.5px;color:#5d6480">9 of 24</span></div>
+<label class="cb"><input type="checkbox" checked>Scaling basics, load balancers</label>
+<label class="cb"><input type="checkbox" checked>Caching and CDNs</label>
+<label class="cb"><input type="checkbox" checked>Consistent hashing</label>
+<label class="cb"><input type="checkbox" checked>Design a URL shortener</label>
+<label class="cb"><input type="checkbox">Rate limiter (in progress)</label>
+<label class="cb"><input type="checkbox">Message queues and Kafka</label>
+<label class="cb"><input type="checkbox">Database sharding and replication</label>
+<label class="cb"><input type="checkbox">Design a chat app</label>
+<a href="Notes.dc.html" style="display:inline-block;margin-top:10px;font-size:13px;font-weight:500">Open my system design notes</a>
+</section>
+
+<section class="card" aria-labelledby="cs-h">
+<h2 id="cs-h" class="serif" style="font-size:25px;margin-bottom:8px">Core CS and LLD</h2>
+<sc-for list="{{core}}" as="c" hint-placeholder-count="5">
+<div style="padding:8px 0;border-top:1px solid #eef0f6"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span style="font-weight:500">{{c.name}}</span><span style="color:#4a5272">{{c.pct}}%</span></div><div style="height:6px;border-radius:999px;background:#eef0f6;overflow:hidden;margin-top:5px"><div style="height:100%;width:{{c.pct}}%;background:{{c.color}}"></div></div></div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="mk-h">
+<h2 id="mk-h" class="serif" style="font-size:25px;margin-bottom:6px">Mock interviews</h2>
+<div style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #eef0f6"><div style="flex:1"><div style="font-weight:500">DSA · with a friend</div><div style="font-size:12px;color:#5d6480">12 Dec · stuck on edge cases, explain approach earlier</div></div><span class="chip" style="background:#fff3d1;color:#8a5a00">3 / 5</span></div>
+<div style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #eef0f6"><div style="flex:1"><div style="font-weight:500">System design · URL shortener</div><div style="font-size:12px;color:#5d6480">5 Dec · good estimates, weak on sharding</div></div><span class="chip" style="background:#e0f6ec;color:#0a7a55">4 / 5</span></div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1580}}'>
+class Component extends DCLogic {
+  constructor(...a) { super(...a); this.state = { res: {} }; }
+  renderVals() {
+    const pats = [['Arrays and hashing', 9, 9], ['Two pointers', 5, 5], ['Sliding window', 4, 6], ['Stack', 5, 7], ['Binary search', 3, 7], ['Linked list', 6, 11], ['Trees', 8, 15], ['Tries', 0, 3], ['Heap / priority queue', 2, 7], ['Backtracking', 1, 9], ['Graphs', 3, 13], ['Advanced graphs', 0, 6], ['1-D dynamic programming', 2, 12], ['2-D dynamic programming', 0, 11], ['Greedy', 3, 8], ['Intervals', 2, 6], ['Math and geometry', 1, 8], ['Bit manipulation', 2, 7]];
+    const solved = pats.reduce((a, p) => a + p[1], 0);
+    const revs = [
+      ['r1', 'Longest substring without repeating characters', 'Sliding window · solved 18 Dec', 'Day 1'],
+      ['r2', 'Daily temperatures', 'Stack · solved 16 Dec', 'Day 3'],
+      ['r3', 'Search in rotated sorted array', 'Binary search · solved 12 Dec · struggled last time', 'Day 7']
+    ];
+    const res = this.state.res;
+    return {
+      tracks: [
+        { name: 'DSA problems', value: solved + ' / 150', sub: '9 this week · 3 revisions due', pct: Math.round(solved / 150 * 100), bg: '#e3f0ff', fg: '#1a5fa8', fill: '#1d8fe1' },
+        { name: 'System design', value: '9 / 24', sub: 'topics · 1 h a day', pct: 38, bg: '#e8ecff', fg: '#2238c2', fill: '#3451e8' },
+        { name: 'Core CS', value: '100%', sub: 'OS, CN, DBMS done', pct: 100, bg: '#ddf5ea', fg: '#0a7a55', fill: '#0e9f6e' },
+        { name: 'LLD', value: '4 / 20', sub: 'design problems', pct: 20, bg: '#eeeaff', fg: '#5b3fd9', fill: '#7c5cff' },
+        { name: 'Prep streak', value: '16 days', sub: 'best: 21 days', pct: 76, bg: '#fff4d4', fg: '#8a5a00', fill: '#d48a00' }
+      ],
+      revisions: revs.map(([id, title, meta, round]) => ({
+        title, meta, round, open: !res[id], closed: !!res[id],
+        result: res[id] === 'easy' ? 'Next revision in 3 days' : 'Back tomorrow',
+        resColor: res[id] === 'easy' ? '#0a7a55' : '#b3264a',
+        easy: () => this.setState({ res: { ...this.state.res, [id]: 'easy' } }),
+        hard: () => this.setState({ res: { ...this.state.res, [id]: 'hard' } })
+      })),
+      patterns: pats.map(([name, done, total]) => ({ name, done, total, pct: Math.round(done / total * 100), color: done === total ? '#0e9f6e' : '#1d8fe1' })),
+      core: [['Operating systems', 100, '#0e9f6e'], ['Computer networks', 100, '#0e9f6e'], ['DBMS', 100, '#0e9f6e'], ['Python OOP', 85, '#7c5cff'], ['LLD (design patterns + problems)', 20, '#7c5cff']].map(([name, pct, color]) => ({ name, pct, color }))
+    };
+  }
+}
+</script>
+</body>
+</html>

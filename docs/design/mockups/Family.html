@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.cb{display:flex;align-items:center;gap:10px;min-height:38px;border-top:1px solid #eef0f6;font-size:13.5px}
+.cb input{width:20px;height:20px;accent-color:#0e9f6e;margin:0}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="family" hint-size="100%,1000px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:28px 28px 40px;display:flex;flex-direction:column;gap:18px">
+<header style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end">
+<div><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">Home · 4 people</div><h1 class="serif" style="font-size:44px;line-height:1.05;margin-top:4px">Family</h1></div>
+<div style="display:flex" aria-label="Parth, Mom, Dad, Riya"><span class="av" style="background:#e8ecff;color:#2238c2;border:2px solid #f2f4fa">P</span><span class="av" style="background:#ffe8ee;color:#b3264a;border:2px solid #f2f4fa;margin-left:-8px">M</span><span class="av" style="background:#e0f6ec;color:#0a7a55;border:2px solid #f2f4fa;margin-left:-8px">D</span><span class="av" style="background:#fff3d1;color:#8a5a00;border:2px solid #f2f4fa;margin-left:-8px">R</span></div>
+</header>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start">
+<section class="card" aria-labelledby="t-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="t-h" class="serif" style="font-size:25px">Whose turn</h2><span style="font-size:12.5px;color:#5d6480">Rotates every Monday</span></div>
+<sc-for list="{{turns}}" as="t" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6">
+<span class="av" style="background:{{t.bg}};color:{{t.fg}}">{{t.initial}}</span>
+<div style="flex:1;min-width:0"><div style="font-weight:600">{{t.chore}}</div><div style="font-size:12px;color:#5d6480">{{t.who}} · next: {{t.next}}</div></div>
+<button class="btn" type="button">Done</button>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="b-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="b-h" class="serif" style="font-size:25px">Birthdays and anniversaries</h2></div>
+<sc-for list="{{dates}}" as="d" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6">
+<div style="width:52px;height:52px;border-radius:14px;background:{{d.soft}};display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:10.5px;font-weight:600;color:{{d.fg}}">{{d.mon}}</span><span class="serif" style="font-size:22px;line-height:1">{{d.day}}</span></div>
+<div style="flex:1;min-width:0"><div style="font-weight:600">{{d.title}}</div><div style="font-size:12px;color:#5d6480">{{d.meta}}</div></div>
+<span class="chip" style="background:{{d.soft}};color:{{d.fg}}">{{d.when}}</span>
+</div>
+</sc-for>
+<button class="btn" type="button" style="width:100%;margin-top:10px">Add birthday or anniversary</button>
+</section>
+
+<section class="card" aria-labelledby="l-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="l-h" class="serif" style="font-size:25px">Shared lists</h2><span class="chip" style="background:#e0f6ec;color:#0a7a55">From meal plan</span></div>
+<div role="tablist" aria-label="Lists" style="display:flex;gap:6px;margin:10px 0 6px"><button role="tab" aria-selected="true" type="button" class="btn" style="background:#0e1530;border-color:#0e1530;color:#fff">Groceries · 9</button><button role="tab" aria-selected="false" type="button" class="btn">Home · 3</button><button role="tab" aria-selected="false" type="button" class="btn">Udaipur trip · 7</button></div>
+<label class="cb"><input type="checkbox" checked>Poha, 1 kg</label>
+<label class="cb"><input type="checkbox" checked>Paneer, 400 g</label>
+<label class="cb"><input type="checkbox">Rajma, 500 g</label>
+<label class="cb"><input type="checkbox">Methi, 2 bunches</label>
+<label class="cb"><input type="checkbox">Curd, 1 kg</label>
+<label class="cb"><input type="checkbox">Pav, 2 packs</label>
+<label class="cb"><input type="checkbox">Tomatoes, 1 kg</label>
+<div style="display:flex;gap:8px;margin-top:10px"><label style="flex:1"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">New item</span><input placeholder="Add an item" style="width:100%;box-sizing:border-box;height:40px;border:1px solid #e4e7f1;border-radius:999px;padding:0 14px;font:14px 'Geist',system-ui,sans-serif"></label><button class="btn" type="button" style="height:40px;background:#3451e8;border-color:#3451e8;color:#fff">Add</button></div>
+</section>
+
+<section class="card" aria-labelledby="k-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="k-h" class="serif" style="font-size:25px">Keep in touch</h2></div>
+<sc-for list="{{touch}}" as="k" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6">
+<span class="av" style="background:{{k.bg}};color:{{k.fg}}">{{k.initial}}</span>
+<div style="flex:1;min-width:0"><div style="font-weight:600">{{k.name}}</div><div style="font-size:12px;color:#5d6480">{{k.rule}} · last {{k.last}}</div></div>
+<span class="chip" style="background:{{k.sbg}};color:{{k.sfg}}">{{k.status}}</span>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="p-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="p-h" class="serif" style="font-size:25px">Plants</h2><span style="font-size:12.5px;color:#5d6480">Watering turns: Mom</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px">
+<sc-for list="{{plants}}" as="p" hint-placeholder-count="4">
+<div style="background:{{p.bg}};border-radius:16px;padding:12px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M12 30h20l-3 12H15z" fill="#e5486a"/><path d="M22 30 C22 20 14 18 10 10 C18 12 22 18 22 24 C22 16 28 10 34 8 C32 16 26 20 22 30" fill="#0e9f6e"/></svg>
+<div style="font-weight:600;margin-top:4px">{{p.name}}</div>
+<div style="font-size:12px;color:#4a5272">{{p.rule}}</div>
+<div style="font-size:12px;font-weight:600;color:{{p.fg}};margin-top:4px">{{p.status}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = { P: ['#e8ecff', '#2238c2'], M: ['#ffe8ee', '#b3264a'], D: ['#e0f6ec', '#0a7a55'], R: ['#fff3d1', '#8a5a00'], N: ['#efeaff', '#5b3fd9'], A: ['#e3f1ff', '#1667b0'] };
+    const ok = ['#e0f6ec', '#0a7a55'], soon = ['#fff3d1', '#8a5a00'], late = ['#ffe8ee', '#b3264a'];
+    return {
+      turns: [
+        ['P', 'Dishes after dinner', 'Parth this week', 'Riya'],
+        ['M', 'Water the plants', 'Mom this week', 'Parth'],
+        ['D', 'Weekly groceries', 'Dad this week', 'Mom'],
+        ['R', 'Take out recycling', 'Riya this week', 'Dad']
+      ].map(([i, chore, who, next]) => ({ initial: i, chore, who, next, bg: P[i][0], fg: P[i][1] })),
+      dates: [
+        ['DEC', '22', 'Mom’s birthday', 'Remind 2 days before and on the day', 'In 3 days', '#ffe8ee', '#b3264a'],
+        ['DEC', '28', 'Mom and Dad’s anniversary', 'Every year · book dinner in Udaipur', 'In 9 days', '#ffe6f3', '#a12e6b'],
+        ['JAN', '12', 'Riya’s birthday', 'Remind 1 week before', 'In 24 days', '#ffe8ee', '#b3264a'],
+        ['FEB', '17', 'Rahul’s birthday', 'Friend from college', 'In 60 days', '#ffe8ee', '#b3264a'],
+        ['MAR', '3', 'Dadi’s birthday', 'Remind on the day', 'In 74 days', '#ffe8ee', '#b3264a']
+      ].map(([mon, day, title, meta, when, soft, fg]) => ({ mon, day, title, meta, when, soft, fg })),
+      touch: [
+        ['N', 'Dadi', 'Every Saturday', '6 days ago', 'Today', soon],
+        ['A', 'Rahul', 'Every 2 weeks', '19 days ago', 'Overdue', late],
+        ['N', 'Nanaji', 'Every month', '12 days ago', 'On track', ok],
+        ['A', 'Priya (cousin)', 'Every month', '40 days ago', 'Overdue', late]
+      ].map(([i, name, rule, last, status, c]) => ({ initial: name[0], name, rule, last, status, bg: P[i][0], fg: P[i][1], sbg: c[0], sfg: c[1] })),
+      plants: [
+        ['Money plant', 'Every 3 days', '1 day late', '#ffe9ef', '#b3264a'],
+        ['Tulsi', 'Every day', 'Watered this morning', '#ddf5ea', '#0a7a55'],
+        ['Snake plant', 'Every week', 'In 4 days', '#f7f8fc', '#4a5272'],
+        ['Aloe vera', 'Every 10 days', 'In 6 days', '#f7f8fc', '#4a5272']
+      ].map(([name, rule, status, bg, fg]) => ({ name, rule, status, bg, fg }))
+    };
+  }
+}
+</script>
+</body>
+</html>

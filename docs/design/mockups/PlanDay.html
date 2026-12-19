@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan my day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 22px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:600 14px 'Geist',system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px -12px rgba(52,81,232,.6)}
+.step{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.row{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .2s,border-color .2s}.row:hover{transform:translateX(4px)}
+.star{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}.on .star{transform:scale(1.2) rotate(-10deg)}
+.fill{transition:width .6s cubic-bezier(.22,1,.36,1),background-color .3s}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;box-sizing:border-box;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5;padding:28px 20px 48px">
+<div style="max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a href="Main.dc.html" style="font-size:13.5px;font-weight:500;text-decoration:none">← Back to Today</a>
+<ol aria-label="Steps" style="display:flex;gap:8px;list-style:none;margin:0;padding:0">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><li aria-current="{{s.cur}}" style="display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:{{s.bg}};color:{{s.fg}};font-size:13px;font-weight:600"><span style="width:20px;height:20px;border-radius:50%;background:{{s.dot}};color:{{s.dotFg}};display:flex;align-items:center;justify-content:center;font-size:11px">{{s.n}}</span>{{s.label}}</li></sc-for>
+</ol>
+</header>
+
+<div style="background:#fff;border:1px solid #e4e7f1;border-radius:26px;padding:28px 30px;box-shadow:0 24px 50px -30px rgba(14,21,48,.35)">
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<div class="step">
+<div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">Saturday · 19 December · 2-minute plan</div>
+<h1 class="serif" style="font-size:42px;line-height:1.08;margin-top:6px">What matters most today?</h1>
+<p style="margin:6px 0 18px;color:#4a5272">Star up to three. They become your top three on Today and get the best hours.</p>
+<sc-for list="{{cands}}" as="c" hint-placeholder-count="10">
+<button type="button" onClick="{{c.star}}" aria-pressed="{{c.on}}" class="row {{c.cls}}" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:10px 14px;margin-bottom:6px;border-radius:16px;border:1px solid {{c.border}};background:{{c.bg}};cursor:pointer;font:inherit;color:#0e1530">
+<svg class="star" width="22" height="22" viewBox="0 0 24 24" fill="{{c.fill}}" stroke="{{c.stroke}}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600">{{c.title}}</span><span style="display:block;font-size:12px;color:#5d6480">{{c.from}}</span></span>
+<span class="chip" style="background:{{c.tagBg}};color:{{c.tagFg}}">{{c.tag}}</span>
+<span style="font-size:12.5px;color:#4a5272;width:58px;text-align:right">{{c.est}}</span>
+</button>
+</sc-for>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;flex-wrap:wrap"><span style="font-size:13px;color:#4a5272">{{pickedText}}</span><button class="btn" type="button" onClick="{{toStep2}}" style="background:#3451e8;border-color:#3451e8;color:#fff">Next: fit it into my day</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div class="step">
+<h1 class="serif" style="font-size:42px;line-height:1.08">Will it fit?</h1>
+<p style="margin:6px 0 16px;color:#4a5272">You have 7 h 30 m free today. Realistic focus is about 70% of that: 5 h 15 m. Untick anything that can wait; it moves to tomorrow.</p>
+<div style="background:{{capBg}};border-radius:18px;padding:14px 16px;margin-bottom:16px">
+<div style="display:flex;justify-content:space-between;font-weight:600"><span>{{capText}}</span><span style="color:{{capColor}}">{{capVerdict}}</span></div>
+<div style="height:12px;border-radius:999px;background:rgba(255,255,255,.9);overflow:hidden;margin-top:8px;position:relative"><div class="fill" style="height:100%;width:{{capPct}}%;background:{{capColor}}"></div></div>
+</div>
+<sc-for list="{{today}}" as="t" hint-placeholder-count="10">
+<label class="row" style="display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:6px;border-radius:16px;border:1px solid #eef0f6;background:{{t.bg}};cursor:pointer">
+<input type="checkbox" checked="{{t.in}}" onChange="{{t.toggle}}" style="width:20px;height:20px;accent-color:#3451e8;margin:0">
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600;color:{{t.fg}};text-decoration:{{t.deco}}">{{t.title}}</span><span style="display:block;font-size:12px;color:#5d6480">{{t.slot}}</span></span>
+<sc-if value="{{t.top}}" hint-placeholder-val="{{ false }}"><span class="chip" style="background:#fff3d1;color:#8a5a00">Top three</span></sc-if>
+<span style="font-size:12.5px;color:#4a5272;width:58px;text-align:right">{{t.est}}</span>
+</label>
+</sc-for>
+<div style="display:flex;justify-content:space-between;margin-top:16px;gap:12px;flex-wrap:wrap"><button class="btn" type="button" onClick="{{toStep1}}">Back</button><button class="btn" type="button" onClick="{{toStep3}}" style="background:#3451e8;border-color:#3451e8;color:#fff">Place them in my day</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div class="step">
+<h1 class="serif" style="font-size:42px;line-height:1.08">You’re set for today</h1>
+<p style="margin:6px 0 16px;color:#4a5272">Hard work went into your best focus hours (9 to 11 am). {{movedText}}</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{placed}}" as="p" hint-placeholder-count="6">
+<div class="row" style="display:flex;gap:14px;align-items:stretch">
+<div style="width:64px;text-align:right;font-size:12.5px;color:#5d6480;padding-top:10px;font-variant-numeric:tabular-nums">{{p.time}}</div>
+<div style="flex:1;border-radius:14px;padding:10px 14px;background:{{p.bg}};display:flex;justify-content:space-between;gap:10px;align-items:center"><span style="font-weight:600;color:{{p.fg}}">{{p.title}}</span><span style="font-size:12px;color:#4a5272">{{p.est}}</span></div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:20px;gap:12px;flex-wrap:wrap"><a class="btn" href="Main.dc.html">Go to Today</a><a class="btn" href="FocusMode.dc.html" style="background:#0e1530;border-color:#0e1530;color:#fff">Start the first focus block</a></div>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(...a) { super(...a); this.state = { step: 1, top: ['g1', 'g2', 'g3'], out: { i1: true, i2: true } }; }
+  renderVals() {
+    const s = this.state;
+    const C = [
+      ['g0', 'Solve 1 DSA problem (smaller version)', 'Don’t miss twice · 60 DSA problems', 'Goal', 25],
+      ['g1', '1.5 h on the recurring-task form', 'Week 51 → Ship planner v1', 'Goal', 90],
+      ['g2', 'Solve 2 DSA problems · Sliding window', 'Month → 60 DSA problems', 'Goal', 50],
+      ['g3', 'System design, 1 h · Rate limiter', 'Prep → 24 topics', 'Goal', 60],
+      ['g5', 'Read 20 pages', 'Month → Read 2 books', 'Goal', 30],
+      ['g4', 'Move ₹350 to the savings jar', 'Month → Save ₹10,000', 'Goal', 2],
+      ['o2', 'Order Mom’s birthday gift', 'Your own', 'Own', 20],
+      ['o3', 'Call Dadi', 'Your own', 'Own', 30],
+      ['i1', 'Book train seats for Udaipur', 'Inbox · from Telegram', 'Inbox', 15],
+      ['i2', 'Reply to Rahul about the mock interview', 'Inbox · from focus notes', 'Inbox', 5]
+    ];
+    const tag = { Goal: ['#efeaff', '#5b3fd9'], Own: ['#e8ecff', '#2238c2'], Inbox: ['#fff3d1', '#8a5a00'] };
+    const fmt = m => m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' m' : '') : m + ' m';
+    const isTop = id => s.top.includes(id);
+    const cands = C.map(([id, title, from, kind, est]) => {
+      const on = isTop(id);
+      return { title, from, tag: kind, est: fmt(est), on, cls: on ? 'on' : '', tagBg: tag[kind][0], tagFg: tag[kind][1],
+        bg: on ? '#fff8ec' : '#ffffff', border: on ? '#ecd9b5' : '#eef0f6', fill: on ? '#ffc53d' : 'none', stroke: on ? '#d48a00' : '#8a91ab',
+        star: () => { const t = this.state.top; if (t.includes(id)) this.setState({ top: t.filter(x => x !== id) }); else if (t.length < 3) this.setState({ top: t.concat([id]) }); } };
+    });
+    const included = C.filter(c => !s.out[c[0]]);
+    const planned = included.reduce((a, c) => a + c[4], 0) + 60;
+    const cap = 315;
+    const over = planned > cap;
+    const slots = { g1: '9:00 – 10:30 am · best focus hours', g2: '10:45 – 11:35 am · best focus hours', g3: '4:00 – 5:00 pm', g0: '9:00 – 9:25 am', g5: '8:00 – 8:30 am', g4: 'Any time', o2: '3:00 pm', o3: '7:30 pm', i1: '3:20 pm', i2: '3:40 pm' };
+    const order = s.top.concat(C.map(c => c[0]).filter(id => !s.top.includes(id)));
+    const today = order.map(id => C.find(c => c[0] === id)).map(([id, title, from, kind, est]) => {
+      const inn = !s.out[id];
+      return { title, est: fmt(est), in: inn, top: isTop(id), slot: inn ? slots[id] : 'Moves to tomorrow', bg: inn ? '#ffffff' : '#f7f8fc', fg: inn ? '#0e1530' : '#8a91ab', deco: inn ? 'none' : 'line-through',
+        toggle: () => this.setState({ out: { ...this.state.out, [id]: inn } }) };
+    });
+    const placedList = [['8:00', 'g5'], ['9:00', 'g1'], ['10:45', 'g2'], ['3:00', 'o2'], ['3:20', 'i1'], ['3:40', 'i2'], ['4:00', 'g3'], ['7:30', 'o3'], ['Any', 'g4'], ['9:00', 'g0']]
+      .filter(([, id]) => !s.out[id] && id !== 'g0')
+      .map(([time, id]) => { const c = C.find(x => x[0] === id); const top = isTop(id); return { time, title: c[1], est: fmt(c[4]), bg: top ? '#e8ecff' : '#f7f8fc', fg: top ? '#2238c2' : '#0e1530' }; });
+    const moved = C.filter(c => s.out[c[0]]).length;
+    const labels = ['Pick your top three', 'Check the load', 'Your day'];
+    return {
+      s1: s.step === 1, s2: s.step === 2, s3: s.step === 3,
+      steps: labels.map((label, i) => { const n = i + 1; const cur = s.step === n; const done = s.step > n; return { n, label, cur: cur ? 'step' : undefined, bg: cur ? '#0e1530' : '#ffffff', fg: cur ? '#ffffff' : '#4a5272', dot: cur ? '#ffc53d' : done ? '#0e9f6e' : '#eef0f6', dotFg: cur ? '#0e1530' : done ? '#ffffff' : '#4a5272' }; }),
+      cands, pickedText: s.top.length + ' of 3 starred',
+      toStep1: () => this.setState({ step: 1 }), toStep2: () => this.setState({ step: 2 }), toStep3: () => this.setState({ step: 3 }),
+      today, capPct: Math.min(100, Math.round(planned / cap * 100)), capText: 'Planned ' + fmt(planned) + ' of ' + fmt(cap) + ' focus capacity (includes 1 h of habits)',
+      capVerdict: over ? 'Too much: untick ' + fmt(planned - cap) : 'Fits', capColor: over ? '#e5486a' : '#0e9f6e', capBg: over ? '#ffe8ee' : '#e0f6ec',
+      placed: placedList, movedText: moved ? moved + ' item' + (moved > 1 ? 's' : '') + ' moved to tomorrow.' : 'Nothing moved to tomorrow.'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Money</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:500 13.5px 'Geist',system-ui,sans-serif;cursor:pointer}
+.in{width:100%;box-sizing:border-box;height:44px;border:1px solid #e4e7f1;border-radius:12px;padding:0 12px;font:14px 'Geist',system-ui,sans-serif;color:#0e1530;margin-top:6px;background:#fff}
+.lbl{display:block;font-size:12.5px;font-weight:600;color:#4a5272}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="money" hint-size="100%,1080px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:28px 28px 40px;display:flex;flex-direction:column;gap:18px">
+<header style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end">
+<div><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">December 2026 · total balance {{totalBal}}</div><h1 class="serif" style="font-size:44px;line-height:1.05;margin-top:4px">Money</h1></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">Import bank statement</button><button class="btn" type="button">Split a bill</button><button class="btn" type="button">Export CSV</button></div>
+</header>
+
+<section aria-labelledby="acc-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><h2 id="acc-h" class="serif" style="font-size:25px">Accounts</h2><span style="font-size:12.5px;color:#5d6480">Balance = opening amount + income − expenses ± transfers</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+<sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
+<div style="background:#fff;border:1px solid #e4e7f1;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:{{a.soft}};color:{{a.fg}};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px">{{a.initial}}</span><span style="font-weight:600">{{a.name}}</span></div>
+<div class="serif" style="font-size:28px;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums">{{a.bal}}</div>
+<div style="font-size:11.5px;color:#5d6480">Opening {{a.open}} · {{a.count}} entries</div>
+</div>
+</sc-for>
+<form onSubmit="{{addAccount}}" style="border:1.5px dashed #cfd5e6;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600;font-size:13.5px">Add an account</div>
+<label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Account name</span><input value="{{newAccName}}" onChange="{{onAccName}}" placeholder="Name, e.g. HDFC" style="width:100%;box-sizing:border-box;height:36px;border:1px solid #e4e7f1;border-radius:10px;padding:0 10px;font:13.5px 'Geist',system-ui,sans-serif"></label>
+<div style="display:flex;gap:6px"><label style="flex:1;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Opening amount</span><input value="{{newAccAmt}}" onChange="{{onAccAmt}}" inputmode="decimal" placeholder="₹ amount" style="width:100%;box-sizing:border-box;height:36px;border:1px solid #e4e7f1;border-radius:10px;padding:0 10px;font:13.5px 'Geist',system-ui,sans-serif"></label><button type="submit" style="height:36px;padding:0 12px;border-radius:10px;border:0;background:#0e1530;color:#fff;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer">Add</button></div>
+</form>
+</div>
+</section>
+
+<section style="background:#0e1530;color:#fff;border-radius:22px;padding:20px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px" aria-label="This month">
+<div><div style="font-size:12.5px;color:#c9cfe6">Income this month</div><div class="serif" style="font-size:38px;line-height:1.1;color:#6fe3ad">{{incomeM}}</div></div>
+<div><div style="font-size:12.5px;color:#c9cfe6">Expenses this month</div><div class="serif" style="font-size:38px;line-height:1.1;color:#ff9fb2">{{expenseM}}</div><div style="font-size:12px;color:#c9cfe6">of ₹25,000 budget</div></div>
+<div><div style="font-size:12.5px;color:#c9cfe6">Saved so far</div><div class="serif" style="font-size:38px;line-height:1.1">{{savedM}}</div><div style="font-size:12px;color:#c9cfe6">{{savedPct}} of income</div></div>
+<div><div style="font-size:12.5px;color:#c9cfe6">Safe to spend</div><div class="serif" style="font-size:38px;line-height:1.1;color:#ffc53d">₹845</div><div style="font-size:12px;color:#c9cfe6">a day until 31 Dec</div></div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<section class="card" aria-labelledby="add-h">
+<h2 id="add-h" class="serif" style="font-size:25px;margin-bottom:12px">Add an entry</h2>
+<div role="tablist" aria-label="Entry type" style="display:flex;gap:4px;background:#f2f4fa;border-radius:999px;padding:4px;margin-bottom:14px">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="3"><button type="button" role="tab" onClick="{{k.pick}}" aria-selected="{{k.on}}" style="flex:1;height:38px;border:0;border-radius:999px;background:{{k.bg}};color:{{k.fg}};box-shadow:{{k.shadow}};font:600 13.5px 'Geist',system-ui,sans-serif;cursor:pointer">{{k.label}}</button></sc-for>
+</div>
+<form onSubmit="{{save}}">
+<label class="lbl">Amount (₹)<input class="in" value="{{amt}}" onChange="{{onAmt}}" inputmode="decimal" placeholder="0" style="font-size:22px;height:52px"></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
+<label class="lbl">{{fromLabel}}<select class="in" onChange="{{onFrom}}" value="{{from}}"><sc-for list="{{accOptions}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label>
+<sc-if value="{{isTransfer}}" hint-placeholder-val="{{ false }}"><label class="lbl">To account<select class="in" onChange="{{onTo}}" value="{{to}}"><sc-for list="{{accOptions}}" as="o" hint-placeholder-count="4"><option value="{{o.id}}">{{o.name}}</option></sc-for></select></label></sc-if>
+<sc-if value="{{notTransfer}}" hint-placeholder-val="{{ true }}"><label class="lbl">Date<input class="in" value="19 Dec 2026"></label></sc-if>
+</div>
+<sc-if value="{{notTransfer}}" hint-placeholder-val="{{ true }}">
+<div class="lbl" style="margin:14px 0 6px">{{catLabel}}</div>
+<div role="group" aria-label="Category" style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{catPick}}" as="c" hint-placeholder-count="8"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="height:34px;padding:0 12px;border-radius:999px;border:1px solid {{c.border}};background:{{c.bg}};color:{{c.fg}};font:500 12.5px 'Geist',system-ui,sans-serif;cursor:pointer">{{c.name}}</button></sc-for>
+</div>
+<div style="display:flex;gap:6px;margin-top:8px"><label style="flex:1;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">New category name</span><input value="{{newCat}}" onChange="{{onNewCat}}" placeholder="{{newCatPh}}" style="width:100%;box-sizing:border-box;height:36px;border:1px solid #e4e7f1;border-radius:999px;padding:0 12px;font:13px 'Geist',system-ui,sans-serif"></label><button type="button" onClick="{{addCat}}" style="height:36px;padding:0 12px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;font:500 13px 'Geist',system-ui,sans-serif;cursor:pointer">+ Category</button></div>
+</sc-if>
+<label class="lbl" style="margin-top:12px">Note<input class="in" value="{{note}}" onChange="{{onNote}}" placeholder="{{notePh}}"></label>
+<button type="submit" style="width:100%;margin-top:14px;height:46px;border-radius:999px;border:0;background:{{saveBg}};color:#fff;font:600 14px 'Geist',system-ui,sans-serif;cursor:pointer">{{saveLabel}}</button>
+</form>
+</section>
+
+<section class="card" aria-labelledby="cats-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="cats-h" class="serif" style="font-size:25px">Your categories</h2><span style="font-size:12.5px;color:#5d6480">Add, rename or set a monthly limit</span></div>
+<div style="font-size:12px;font-weight:600;color:#b3264a;margin:12px 0 6px">EXPENSE</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{expCats}}" as="c" hint-placeholder-count="8"><span class="chip" style="background:#ffe8ee;color:#8f1d3a;height:26px">{{c}}</span></sc-for></div>
+<div style="font-size:12px;font-weight:600;color:#0a7a55;margin:14px 0 6px">INCOME</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{incCats}}" as="c" hint-placeholder-count="5"><span class="chip" style="background:#e0f6ec;color:#075c40;height:26px">{{c}}</span></sc-for></div>
+</section>
+</div>
+
+<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<section class="card" aria-labelledby="tx-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h2 id="tx-h" class="serif" style="font-size:25px">Recent entries</h2>
+<div style="display:flex;gap:10px;font-size:12px;color:#4a5272"><span style="display:flex;gap:5px;align-items:center"><i style="width:10px;height:10px;border-radius:50%;background:#0e9f6e"></i>Income</span><span style="display:flex;gap:5px;align-items:center"><i style="width:10px;height:10px;border-radius:50%;background:#e5486a"></i>Expense</span><span style="display:flex;gap:5px;align-items:center"><i style="width:10px;height:10px;border-radius:50%;background:#3451e8"></i>Transfer</span></div></div>
+<sc-for list="{{txs}}" as="t" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6">
+<span style="width:36px;height:36px;border-radius:12px;background:{{t.soft}};color:{{t.fg}};display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">{{t.sign}}</span>
+<div style="flex:1;min-width:0"><div style="font-weight:500">{{t.title}}</div><div style="font-size:12px;color:#5d6480">{{t.meta}}</div></div>
+<b style="font-variant-numeric:tabular-nums;color:{{t.fg}}">{{t.amt}}</b>
+</div>
+</sc-for>
+</section>
+
+<section class="card" aria-labelledby="cat-h">
+<h2 id="cat-h" class="serif" style="font-size:25px;margin-bottom:12px">Spending by category</h2>
+<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 130px;gap:10px 12px;align-items:center;font-size:13px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+<span>{{c.name}}</span>
+<div style="height:10px;border-radius:999px;background:#eef0f6;overflow:hidden"><div style="height:100%;width:{{c.pct}}%;background:{{c.color}}"></div></div>
+<span style="text-align:right;font-variant-numeric:tabular-nums"><b>{{c.spent}}</b> <span style="color:#5d6480">/ {{c.limit}}</span></span>
+</sc-for>
+</div>
+</section>
+
+<section class="card" aria-labelledby="b-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="b-h" class="serif" style="font-size:25px">Bills and savings</h2><span style="font-size:12.5px;color:#5d6480">Paid bills leave the calendar</span></div>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6;margin-top:8px"><div style="flex:1"><div style="font-weight:500">Electricity · from Union Bank</div><div style="font-size:12px;color:#5d6480">Repeats monthly · due today</div></div><b>₹1,450</b><span class="chip" style="background:#fff3d1;color:#8a5a00">Due today</span></div>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6"><div style="flex:1"><div style="font-weight:500">Gym membership · from SBI</div><div style="font-size:12px;color:#5d6480">Repeats monthly · 28 Dec</div></div><b>₹1,200</b><span class="chip" style="background:#edf1f8;color:#4a5272">Upcoming</span></div>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6"><div style="flex:1"><div style="font-weight:500">Jar · Rishikesh trip</div><div style="font-size:12px;color:#5d6480">₹4,800 of ₹15,000</div></div><div style="width:120px;height:8px;border-radius:999px;background:#eef0f6;overflow:hidden"><div style="height:100%;width:32%;background:#0e9f6e"></div></div></div>
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f6"><div style="flex:1"><div style="font-weight:500">Friends owe you</div><div style="font-size:12px;color:#5d6480">Rahul ₹650 · Priya ₹500</div></div><b style="color:#0a7a55">₹1,150</b></div>
+</section>
+</div>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" class="pop" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:50;background:#0e1530;color:#fff;border-radius:999px;padding:12px 20px;font-weight:600;box-shadow:0 18px 36px -18px rgba(14,21,48,.6)">{{toast}}</div></sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = {
+      accounts: [{ id: 'union', name: 'Union Bank', open: 28000 }, { id: 'sbi', name: 'SBI', open: 12400 }, { id: 'kotak', name: 'Kotak', open: 9800 }, { id: 'cash', name: 'Cash', open: 1500 }],
+      expCats: ['Food', 'Groceries', 'Transport', 'Bills', 'Rent', 'Shopping', 'Health', 'Self-care', 'Gifts', 'Other'],
+      incCats: ['Salary', 'Freelance', 'Interest', 'Refund', 'Gift received'],
+      txs: [
+        { k: 'expense', amt: 340, acc: 'union', cat: 'Food', note: 'Lunch', when: 'Today, 1:15 pm' },
+        { k: 'transfer', amt: 2000, acc: 'union', to: 'cash', note: 'ATM withdrawal', when: 'Today, 11:40 am' },
+        { k: 'expense', amt: 210, acc: 'cash', cat: 'Food', note: 'Chai and snacks', when: 'Today, 11:00 am' },
+        { k: 'expense', amt: 90, acc: 'cash', cat: 'Transport', note: 'Auto to the market', when: 'Today, 9:40 am' },
+        { k: 'income', amt: 1200, acc: 'kotak', cat: 'Freelance', note: 'Logo fix for a friend', when: 'Yesterday' },
+        { k: 'expense', amt: 1890, acc: 'sbi', cat: 'Shopping', note: 'Shoes', when: '17 Dec' },
+        { k: 'income', amt: 52000, acc: 'union', cat: 'Salary', note: 'December salary', when: '1 Dec' }
+      ],
+      kind: 'expense', from: 'union', to: 'cash', cat: 'Food', amt: '', note: '', newCat: '', newAccName: '', newAccAmt: ''
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const fmt = n => (n < 0 ? '−₹' : '₹') + Math.abs(Math.round(n)).toLocaleString('en-IN');
+    const nameOf = id => (s.accounts.find(a => a.id === id) || {}).name || id;
+    const tone = [['#e8ecff', '#2238c2'], ['#efeaff', '#5b3fd9'], ['#e0f6ec', '#0a7a55'], ['#fff3d1', '#8a5a00'], ['#ffe8ee', '#b3264a'], ['#e3f1ff', '#1667b0']];
+    const accounts = s.accounts.map((a, i) => {
+      let bal = a.open, count = 0;
+      s.txs.forEach(t => {
+        if (t.acc === a.id) { count++; bal += t.k === 'income' ? t.amt : -t.amt; }
+        if (t.k === 'transfer' && t.to === a.id) { count++; bal += t.amt; }
+      });
+      return { name: a.name, initial: a.name[0].toUpperCase(), bal: fmt(bal), raw: bal, open: fmt(a.open), count, soft: tone[i % tone.length][0], fg: tone[i % tone.length][1] };
+    });
+    const inc = s.txs.filter(t => t.k === 'income').reduce((x, t) => x + t.amt, 0);
+    const exp = 14860 - 340 - 210 - 90 - 1890 + s.txs.filter(t => t.k === 'expense').reduce((x, t) => x + t.amt, 0);
+    const K = { expense: ['Expense', '#e5486a'], income: ['Income', '#0e9f6e'], transfer: ['Transfer', '#3451e8'] };
+    const cats = s.kind === 'income' ? s.incCats : s.expCats;
+    const set = (k) => (e) => this.setState({ [k]: e.target.value });
+    return {
+      hasToast: !!s.toast, toast: s.toast || '',
+      accounts, totalBal: fmt(accounts.reduce((x, a) => x + a.raw, 0)),
+      incomeM: fmt(inc), expenseM: fmt(exp), savedM: fmt(inc - exp), savedPct: inc ? Math.round((inc - exp) / inc * 100) + '%' : '—',
+      kinds: Object.keys(K).map(k => ({ label: K[k][0], on: s.kind === k, bg: s.kind === k ? K[k][1] : 'transparent', fg: s.kind === k ? '#ffffff' : '#4a5272', shadow: s.kind === k ? '0 2px 6px rgba(14,21,48,.18)' : 'none',
+        pick: () => this.setState({ kind: k, cat: k === 'income' ? this.state.incCats[0] : this.state.expCats[0] }) })),
+      isTransfer: s.kind === 'transfer', notTransfer: s.kind !== 'transfer',
+      fromLabel: s.kind === 'expense' ? 'Paid from' : s.kind === 'income' ? 'Received in' : 'From account',
+      catLabel: s.kind === 'income' ? 'Income category' : 'Expense category',
+      newCatPh: s.kind === 'income' ? 'New income category, e.g. Bonus' : 'New expense category, e.g. Pets',
+      notePh: s.kind === 'income' ? 'December salary' : s.kind === 'transfer' ? 'ATM withdrawal' : 'Lunch with Rahul',
+      accOptions: s.accounts.map(a => ({ id: a.id, name: a.name })),
+      from: s.from, to: s.to, amt: s.amt, note: s.note, newCat: s.newCat, newAccName: s.newAccName, newAccAmt: s.newAccAmt,
+      onFrom: set('from'), onTo: set('to'), onAmt: set('amt'), onNote: set('note'), onNewCat: set('newCat'), onAccName: set('newAccName'), onAccAmt: set('newAccAmt'),
+      catPick: cats.map(name => ({ name, on: s.cat === name, bg: s.cat === name ? '#0e1530' : '#ffffff', fg: s.cat === name ? '#ffffff' : '#4a5272', border: s.cat === name ? '#0e1530' : '#e4e7f1', pick: () => this.setState({ cat: name }) })),
+      addCat: () => {
+        const n = this.state.newCat.trim(); if (!n) return;
+        const key = this.state.kind === 'income' ? 'incCats' : 'expCats';
+        if (!this.state[key].includes(n)) this.setState({ [key]: this.state[key].concat([n]), cat: n, newCat: '' });
+      },
+      addAccount: (e) => {
+        e.preventDefault();
+        const n = this.state.newAccName.trim(); const v = parseFloat(this.state.newAccAmt.replace(/[^0-9.]/g, '')) || 0;
+        if (!n) return;
+        this.setState({ accounts: this.state.accounts.concat([{ id: 'a' + Date.now(), name: n, open: v }]), newAccName: '', newAccAmt: '' });
+      },
+      saveLabel: 'Save ' + K[s.kind][0].toLowerCase(), saveBg: K[s.kind][1],
+      save: (e) => {
+        e.preventDefault();
+        const v = parseFloat(String(this.state.amt).replace(/[^0-9.]/g, '')); if (!v) return;
+        const t = { k: this.state.kind, amt: v, acc: this.state.from, note: this.state.note || (this.state.kind === 'transfer' ? 'Transfer' : this.state.cat), when: 'Just now' };
+        if (t.k === 'transfer') { if (this.state.to === this.state.from) return; t.to = this.state.to; } else t.cat = this.state.cat;
+        this.setState({ txs: [t].concat(this.state.txs), amt: '', note: '', toast: 'Saved · ' + nameOf(t.acc) + ' balance updated' });
+        clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2200);
+      },
+      txs: s.txs.map(t => ({
+        title: t.note,
+        meta: t.k === 'transfer' ? nameOf(t.acc) + ' → ' + nameOf(t.to) + ' · ' + t.when : t.cat + ' · ' + nameOf(t.acc) + ' · ' + t.when,
+        amt: (t.k === 'income' ? '+' : t.k === 'expense' ? '−' : '') + '₹' + t.amt.toLocaleString('en-IN'),
+        sign: t.k === 'income' ? '+' : t.k === 'expense' ? '−' : '→',
+        soft: t.k === 'income' ? '#e0f6ec' : t.k === 'expense' ? '#ffe8ee' : '#e8ecff',
+        fg: t.k === 'income' ? '#0a7a55' : t.k === 'expense' ? '#b3264a' : '#2238c2'
+      })),
+      expCats: s.expCats, incCats: s.incCats,
+      cats: [['Food', 4920, 6000, '#e5486a'], ['Bills', 4350, 5000, '#d48a00'], ['Transport', 2180, 3000, '#1d8fe1'], ['Shopping', 1890, 3000, '#7c5cff'], ['Self-care', 960, 1500, '#0e9f6e'], ['Other', 560, 1500, '#8a91ab']]
+        .map(([name, sp, l, color]) => ({ name, spent: fmt(sp), limit: fmt(l), pct: Math.round(sp / l * 100), color }))
+    };
+  }
+}
+</script>
+</body>
+</html>

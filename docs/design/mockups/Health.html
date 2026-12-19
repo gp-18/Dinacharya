@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Health and self-care</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:500 13.5px 'Geist',system-ui,sans-serif;cursor:pointer}
+.cb{display:flex;align-items:center;gap:10px;min-height:40px;border-top:1px solid #eef0f6;font-size:13.5px}
+.cb input{width:20px;height:20px;accent-color:#0e9f6e;margin:0}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="health" hint-size="100%,1000px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:28px 28px 40px;display:flex;flex-direction:column;gap:18px">
+<header><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">Saturday · 19 December</div><h1 class="serif" style="font-size:44px;line-height:1.05;margin-top:4px">Health and self-care</h1></header>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start">
+<section class="card" aria-labelledby="w-h" style="background:#e3f0ff;border-color:#d3e6fb">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="w-h" class="serif" style="font-size:25px">Water</h2><span style="font-size:13px;color:#1a5fa8;font-weight:600">{{water}} of 8 glasses</span></div>
+<div style="display:flex;gap:8px;margin:18px 0" aria-hidden="true"><sc-for list="{{glasses}}" as="g" hint-placeholder-count="8"><span style="flex:1;height:44px;border-radius:6px 6px 12px 12px;border:2px solid #1d8fe1;background:{{g.bg}}"></span></sc-for></div>
+<div style="display:flex;gap:8px"><button class="btn" type="button" onClick="{{addWater}}" style="flex:1;background:#1d8fe1;border-color:#1d8fe1;color:#fff">Add a glass</button><button class="btn" type="button" onClick="{{undoWater}}">Undo</button></div>
+<div style="font-size:12px;color:#36507a;margin-top:10px">Reminder every 90 minutes until 9 pm</div>
+</section>
+
+<section class="card" aria-labelledby="s-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="s-h" class="serif" style="font-size:25px">Steps</h2><span class="chip" style="background:#e0f6ec;color:#0a7a55">78%</span></div>
+<div style="display:flex;align-items:center;gap:18px;margin-top:10px">
+<div style="position:relative;width:120px;height:120px;flex-shrink:0"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef0f6" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#0e9f6e" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="69.1" transform="rotate(-90 60 60)"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="serif" style="font-size:26px;line-height:1">6,240</div><div style="font-size:11px;color:#5d6480">of 8,000</div></div></div>
+<div style="flex:1;min-width:0"><div style="display:flex;align-items:flex-end;gap:6px;height:84px" aria-label="Steps this week"><sc-for list="{{steps}}" as="s" hint-placeholder-count="7"><div style="flex:1;height:{{s.h}}px;border-radius:6px 6px 2px 2px;background:{{s.c}}"></div></sc-for></div><div style="display:flex;gap:6px;font-size:10.5px;color:#5d6480;margin-top:4px"><sc-for list="{{steps}}" as="s" hint-placeholder-count="7"><span style="flex:1;text-align:center">{{s.d}}</span></sc-for></div></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="sl-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="sl-h" class="serif" style="font-size:25px">Sleep</h2><span style="font-size:13px;color:#5d6480">7 h 10 m last night</span></div>
+<div style="display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:14px" aria-label="Sleep, last 7 nights"><sc-for list="{{sleep}}" as="s" hint-placeholder-count="7"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><span style="font-size:10.5px;color:#5d6480">{{s.v}}</span><div style="width:100%;height:{{s.h}}px;border-radius:8px;background:{{s.c}}"></div></div></sc-for></div>
+<div style="display:flex;gap:8px;font-size:10.5px;color:#5d6480;margin-top:4px"><sc-for list="{{sleep}}" as="s" hint-placeholder-count="7"><span style="flex:1;text-align:center">{{s.d}}</span></sc-for></div>
+<div style="font-size:12px;color:#5d6480;margin-top:8px">Goal 8 h · bedtime reminder at 10:45 pm</div>
+</section>
+
+<section class="card" aria-labelledby="wo-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="wo-h" class="serif" style="font-size:25px">Today’s workout</h2><span class="chip" style="background:#ffe8ee;color:#b3264a">Push day · 35 min</span></div>
+<div style="margin-top:8px">
+<label class="cb"><input type="checkbox" checked>Warm-up, 5 min skipping</label>
+<label class="cb"><input type="checkbox" checked>Push-ups · 3 × 12</label>
+<label class="cb"><input type="checkbox">Dumbbell shoulder press · 3 × 10</label>
+<label class="cb"><input type="checkbox">Dips on a chair · 3 × 10</label>
+<label class="cb"><input type="checkbox">Plank · 3 × 45 s</label>
+</div>
+<div style="font-size:12px;color:#5d6480;margin-top:8px">Counts toward “Gym 12 times” · 9 of 12 this month</div>
+</section>
+
+<section class="card" aria-labelledby="sc-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="sc-h" class="serif" style="font-size:25px">Self-care</h2><span style="font-size:13px;color:#5d6480">3 of 6 today</span></div>
+<div style="margin-top:8px">
+<label class="cb"><input type="checkbox" checked>Stretch 5 min</label>
+<label class="cb"><input type="checkbox" checked>10 minutes outside in the sun</label>
+<label class="cb"><input type="checkbox" checked>No phone for the first 30 minutes</label>
+<label class="cb"><input type="checkbox">Skincare before bed</label>
+<label class="cb"><input type="checkbox">Message a friend</label>
+<label class="cb"><input type="checkbox">Screen off by 11 pm</label>
+</div>
+</section>
+</div>
+
+<section class="card" aria-labelledby="mp-h">
+<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px"><h2 id="mp-h" class="serif" style="font-size:25px">Meal plan · this week</h2><button class="btn" type="button" style="background:#0e9f6e;border-color:#0e9f6e;color:#fff">Add ingredients to the family shopping list</button></div>
+<div style="overflow-x:auto;margin-top:14px">
+<div style="min-width:820px;display:grid;grid-template-columns:90px repeat(7,minmax(0,1fr));gap:6px;font-size:12.5px">
+<span></span><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><span style="font-weight:600;padding:4px 8px;border-radius:8px;background:{{d.bg}};color:{{d.fg}}">{{d.name}}</span></sc-for>
+<sc-for list="{{meals}}" as="m" hint-placeholder-count="3">
+<span style="color:#5d6480;font-weight:600;padding-top:8px">{{m.label}}</span>
+<sc-for list="{{m.items}}" as="i" hint-placeholder-count="7"><span style="background:{{i.bg}};border-radius:10px;padding:8px;line-height:1.3">{{i.name}}</span></sc-for>
+</sc-for>
+</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(...a) { super(...a); this.state = { water: 5 }; }
+  renderVals() {
+    const w = this.state.water;
+    const dn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const stepVals = [8420, 5310, 9050, 7600, 8130, 6240, 0];
+    const sleepVals = [7.1, 6.5, 7.2, 6.1, 7.8, 6.9, 7.2];
+    const sleepDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const plan = {
+      Breakfast: ['Poha', 'Upma', 'Oats and fruit', 'Idli sambar', 'Methi thepla', 'Poha', 'Aloo paratha'],
+      Lunch: ['Dal rice', 'Rajma rice', 'Chole roti', 'Dal dhokli', 'Curd rice', 'Gujarati thali', 'Veg biryani'],
+      Dinner: ['Roti sabzi', 'Khichdi kadhi', 'Paneer bhurji', 'Veg pulao', 'Pav bhaji', 'Pasta', 'Tomato soup']
+    };
+    return {
+      water: w,
+      glasses: Array.from({ length: 8 }, (_, i) => ({ bg: i < w ? '#7cc4f5' : '#ffffff' })),
+      addWater: () => this.setState({ water: Math.min(8, this.state.water + 1) }),
+      undoWater: () => this.setState({ water: Math.max(0, this.state.water - 1) }),
+      steps: dn.map((d, i) => ({ d, h: Math.max(4, Math.round(stepVals[i] / 9050 * 80)), c: i === 5 ? '#0e9f6e' : (stepVals[i] >= 8000 ? '#5cc28e' : '#bfe8d2') })),
+      sleep: sleepDays.map((d, i) => ({ d, v: sleepVals[i] + 'h', h: Math.round(sleepVals[i] / 8 * 80), c: sleepVals[i] >= 7 ? '#7c5cff' : '#c9bcff' })),
+      days: dn.map((name, i) => ({ name, bg: i === 5 ? '#0e1530' : '#f2f4fa', fg: i === 5 ? '#ffffff' : '#0e1530' })),
+      meals: Object.keys(plan).map(label => ({ label, items: plan[label].map((name, i) => ({ name, bg: i === 5 ? '#e0f6ec' : '#f7f8fc' })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

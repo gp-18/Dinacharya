@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly planning</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 22px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:600 14px 'Geist',system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px -12px rgba(52,81,232,.6)}
+.step{animation:rise .5s cubic-bezier(.22,1,.36,1) both}@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.step>*:nth-child(2){animation:rise .5s .05s both}.step>*:nth-child(3){animation:rise .5s .1s both}
+.cell{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .2s}.cell:hover{transform:translateY(-2px)}
+.conf{animation:fall 2.6s linear infinite}@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(320px) rotate(300deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;box-sizing:border-box;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5;padding:28px 20px 48px">
+<div style="max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px">
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a href="Plans.dc.html" style="font-size:13.5px;font-weight:500;text-decoration:none">← Back to Plans</a>
+<ol aria-label="Steps" style="display:flex;gap:8px;list-style:none;margin:0;padding:0;flex-wrap:wrap">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4"><li aria-current="{{s.cur}}" style="display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:{{s.bg}};color:{{s.fg}};font-size:13px;font-weight:600"><span style="width:20px;height:20px;border-radius:50%;background:{{s.dot}};color:{{s.dotFg}};display:flex;align-items:center;justify-content:center;font-size:11px">{{s.n}}</span>{{s.label}}</li></sc-for>
+</ol>
+</header>
+
+<div style="position:relative;overflow:hidden;background:#fff;border:1px solid #e4e7f1;border-radius:26px;padding:28px 30px;box-shadow:0 24px 50px -30px rgba(14,21,48,.35)">
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<div class="step">
+<div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#5d6480">Sunday ritual · about 20 minutes</div>
+<h1 class="serif" style="font-size:42px;line-height:1.08;margin-top:6px">How did week 51 go?</h1>
+<div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0">
+<div style="background:#0e1530;color:#fff;border-radius:18px;padding:14px 16px"><div class="serif" style="font-size:34px;color:#ffc53d">71%</div><div style="font-size:12.5px;color:#c9cfe6">of what you planned</div></div>
+<div style="background:#e8ecff;border-radius:18px;padding:14px 16px"><div class="serif" style="font-size:34px">18 h 20 m</div><div style="font-size:12.5px;color:#4a5272">focused, of 27 h 30 m</div></div>
+<div style="background:#e0f6ec;border-radius:18px;padding:14px 16px"><div class="serif" style="font-size:34px">Good</div><div style="font-size:12.5px;color:#4a5272">average mood (4.1)</div></div>
+<div style="background:#fff3d1;border-radius:18px;padding:14px 16px"><div class="serif" style="font-size:34px">82%</div><div style="font-size:12.5px;color:#4a5272">estimate accuracy</div></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+<div style="background:#f7f8fc;border-radius:18px;padding:14px 16px"><div style="font-weight:600;color:#0a7a55;margin-bottom:6px">Wins (from your journal)</div><ul style="margin:0;padding-left:18px;line-height:1.8"><li>Calendar view shipped</li><li>Mock DSA round went well</li><li>23-day shloka streak</li></ul></div>
+<div style="background:#f7f8fc;border-radius:18px;padding:14px 16px"><div style="font-weight:600;color:#b3264a;margin-bottom:6px">Misses</div><ul style="margin:0;padding-left:18px;line-height:1.8"><li>DSA: 9 of 14 problems</li><li>Gym missed on Wednesday</li><li>Two late nights before low-mood days</li></ul></div>
+</div>
+<label style="display:block;font-size:13px;font-weight:600;color:#4a5272;margin-top:14px">One lesson to carry into next week<textarea style="display:block;width:100%;box-sizing:border-box;min-height:60px;margin-top:6px;border:1px solid #e4e7f1;border-radius:14px;padding:10px 12px;font:14px 'Geist',system-ui,sans-serif">Do DSA first thing, before the phone. Sleep by 11:30.</textarea></label>
+</div>
+<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" type="button" onClick="{{go2}}" style="background:#3451e8;border-color:#3451e8;color:#fff">Next: set this week’s targets</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div class="step">
+<h1 class="serif" style="font-size:42px;line-height:1.08">Week 52 targets</h1>
+<p style="margin:6px 0 16px;color:#4a5272">Suggested from what’s left of each monthly goal, spread over the weeks that remain. Adjust with − and +.</p>
+<div>
+<sc-for list="{{targets}}" as="t" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #eef0f6;flex-wrap:wrap">
+<div style="flex:1 1 260px;min-width:0"><div style="font-weight:600">{{t.name}}</div><div style="font-size:12.5px;color:#5d6480">{{t.left}} · suggested {{t.sugg}}</div></div>
+<div style="display:flex;align-items:center;gap:8px">
+<button type="button" onClick="{{t.dec}}" aria-label="{{t.decLabel}}" style="width:40px;height:40px;border-radius:50%;border:1px solid #e4e7f1;background:#fff;font:600 18px 'Geist',system-ui,sans-serif;cursor:pointer">−</button>
+<span class="serif" style="font-size:28px;min-width:110px;text-align:center">{{t.val}}</span>
+<button type="button" onClick="{{t.inc}}" aria-label="{{t.incLabel}}" style="width:40px;height:40px;border-radius:50%;border:1px solid #e4e7f1;background:#fff;font:600 18px 'Geist',system-ui,sans-serif;cursor:pointer">+</button>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:16px;gap:12px;flex-wrap:wrap"><button class="btn" type="button" onClick="{{go1}}">Back</button><button class="btn" type="button" onClick="{{go3}}" style="background:#3451e8;border-color:#3451e8;color:#fff">Next: split into days</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<div class="step">
+<h1 class="serif" style="font-size:42px;line-height:1.08">Split it into days</h1>
+<p style="margin:6px 0 12px;color:#4a5272">Tap a day to switch it off (trip, rest day). Targets re-spread over the days that are on.</p>
+<div style="overflow-x:auto">
+<div style="min-width:760px;display:grid;grid-template-columns:170px repeat(7,minmax(0,1fr));gap:6px;font-size:12.5px">
+<span></span>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button type="button" class="cell" onClick="{{d.toggle}}" aria-pressed="{{d.on}}" style="height:52px;border-radius:12px;border:1px solid {{d.border}};background:{{d.bg}};color:{{d.fg}};font:600 12.5px 'Geist',system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center"><span>{{d.name}}</span><span style="font-size:11px;font-weight:500">{{d.note}}</span></button></sc-for>
+<sc-for list="{{grid}}" as="r" hint-placeholder-count="4">
+<span style="font-weight:600;padding-top:10px">{{r.name}}</span>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="7"><span class="cell" style="border-radius:12px;padding:10px 4px;text-align:center;background:{{c.bg}};color:{{c.fg}};font-weight:600">{{c.v}}</span></sc-for>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:16px;gap:12px;flex-wrap:wrap"><button class="btn" type="button" onClick="{{go2}}">Back</button><button class="btn" type="button" onClick="{{go4}}" style="background:#0e1530;border-color:#0e1530;color:#fff">Lock in week 52</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s4}}" hint-placeholder-val="{{ false }}">
+<div class="step" style="text-align:center;padding:30px 0">
+<svg aria-hidden="true" width="100%" height="320" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" style="position:absolute;left:0;top:0;pointer-events:none"><g><rect class="conf" x="120" y="0" width="10" height="10" rx="2" fill="#3451e8"/><rect class="conf" x="260" y="-30" width="8" height="12" rx="2" fill="#e5486a" style="animation-delay:.4s"/><rect class="conf" x="420" y="-10" width="10" height="8" rx="2" fill="#ffc53d" style="animation-delay:.9s"/><rect class="conf" x="600" y="-20" width="9" height="9" rx="2" fill="#0e9f6e" style="animation-delay:.2s"/><rect class="conf" x="760" y="0" width="8" height="12" rx="2" fill="#7c5cff" style="animation-delay:1.3s"/><rect class="conf" x="880" y="-25" width="10" height="10" rx="2" fill="#1d8fe1" style="animation-delay:.7s"/></g></svg>
+<h1 class="serif" style="font-size:48px;line-height:1.08;position:relative">Week 52 is planned</h1>
+<p style="margin:8px auto 20px;max-width:520px;color:#4a5272;position:relative">Each morning, Today will turn these targets into to-dos. You’ll get a nudge on Telegram if a day slips, and the week’s score lands here next Sunday.</p>
+<div style="display:flex;gap:10px;justify-content:center;position:relative;flex-wrap:wrap"><a class="btn" href="Plans.dc.html">See Plans</a><a class="btn" href="Main.dc.html" style="background:#3451e8;border-color:#3451e8;color:#fff">Go to Today</a></div>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  constructor(...a) { super(...a); this.state = { step: 1, t: { ship: 8, dsa: 14, hld: 7, save: 2500 }, off: { 5: true, 6: true } }; }
+  renderVals() {
+    const s = this.state;
+    const G = [
+      ['ship', 'Ship planner v1', 'h', 1, '15 h left of 40 h', 8],
+      ['dsa', 'DSA problems', '', 1, '22 left of 60', 14],
+      ['hld', 'System design hours', 'h', 1, '8 h left this month', 7],
+      ['save', 'Save money', '₹', 250, '₹3,500 left of ₹10,000', 2500]
+    ];
+    const fmt = (u, v) => u === '₹' ? '₹' + Math.round(v).toLocaleString('en-IN') : (Math.round(v * 10) / 10) + (u ? ' ' + u : '');
+    const names = ['Mon 21', 'Tue 22', 'Wed 23', 'Thu 24', 'Fri 25', 'Sat 26', 'Sun 27'];
+    const notes = ['', 'Mom’s b’day', '', '', 'Christmas', 'Udaipur', 'Udaipur'];
+    const onDays = names.map((_, i) => !s.off[i]);
+    const nOn = onDays.filter(Boolean).length || 1;
+    const labels = ['Review', 'Targets', 'Days', 'Done'];
+    const go = n => () => this.setState({ step: n });
+    return {
+      s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4,
+      go1: go(1), go2: go(2), go3: go(3), go4: go(4),
+      steps: labels.map((label, i) => { const n = i + 1; const cur = s.step === n; const done = s.step > n; return { n, label, cur: cur ? 'step' : undefined, bg: cur ? '#0e1530' : '#ffffff', fg: cur ? '#ffffff' : '#4a5272', dot: cur ? '#ffc53d' : done ? '#0e9f6e' : '#eef0f6', dotFg: cur ? '#0e1530' : done ? '#ffffff' : '#4a5272' }; }),
+      targets: G.map(([id, name, u, step, left, sugg]) => ({ name, left, sugg: fmt(u, sugg), val: fmt(u, s.t[id]),
+        decLabel: 'Less ' + name, incLabel: 'More ' + name,
+        dec: () => this.setState({ t: { ...this.state.t, [id]: Math.max(0, this.state.t[id] - step) } }),
+        inc: () => this.setState({ t: { ...this.state.t, [id]: this.state.t[id] + step } }) })),
+      days: names.map((name, i) => ({ name, note: s.off[i] ? 'Off' : notes[i], on: !s.off[i], bg: s.off[i] ? '#f7f8fc' : '#e8ecff', fg: s.off[i] ? '#8a91ab' : '#2238c2', border: s.off[i] ? '#e4e7f1' : '#c9d3ff',
+        toggle: () => this.setState({ off: { ...this.state.off, [i]: !this.state.off[i] } }) })),
+      grid: G.map(([id, name, u]) => ({ name, cells: onDays.map(on => ({ v: on ? fmt(u, s.t[id] / nOn) : '—', bg: on ? '#f7f8fc' : '#ffffff', fg: on ? '#0e1530' : '#cfd5e6' })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

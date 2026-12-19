@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar with goals and reminders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f4fa}
+a{color:#3451e8}a:hover{color:#2238c2}
+.card{background:#fff;border:1px solid #e4e7f1;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(14,21,48,.04),0 16px 36px -22px rgba(14,21,48,.22)}
+.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #e4e7f1;background:#fff;color:#0e1530;font:500 13.5px 'Geist',system-ui,sans-serif;cursor:pointer}
+.bar{height:6px;border-radius:999px;overflow:hidden;background:#eef0f6}
+.card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-3px);border-color:#d9def0;box-shadow:0 1px 2px rgba(14,21,48,.04),0 24px 44px -24px rgba(52,81,232,.35)}
+main>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+main>*:nth-child(2){animation-delay:.06s}main>*:nth-child(3){animation-delay:.12s}main>*:nth-child(4){animation-delay:.18s}main>*:nth-child(5){animation-delay:.24s}main>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+main button,main a{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,color .2s}
+main button:hover:not(:disabled){transform:translateY(-2px)}main button:active:not(:disabled){transform:scale(.96)}
+.chip{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.chip:hover{transform:rotate(-3deg) scale(1.06)}
+.bar>div,.fill{animation:grow 1s cubic-bezier(.22,1,.36,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'Geist',system-ui,sans-serif;color:#0e1530;background:#f2f4fa;font-size:14px;line-height:1.5">
+<div style="flex:1 1 220px;background:#0e1530"><dc-import name="Sidebar" active="calendar" hint-size="100%,1000px"></dc-import></div>
+<main style="flex:999 1 560px;min-width:0;padding:28px 28px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+
+<header style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 class="serif" style="font-size:44px;line-height:1">December 2026</h1>
+<div style="display:flex;gap:4px">
+<button class="btn" type="button" aria-label="Previous month" style="width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button class="btn" type="button" aria-label="Next month" style="width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<div role="group" aria-label="View" style="display:flex;gap:4px;background:#e8ebf4;border-radius:999px;padding:4px">
+<button type="button" aria-pressed="true" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(14,21,48,.12);font:500 13px 'Geist',system-ui,sans-serif;color:#0e1530">Month</button>
+<button type="button" aria-pressed="false" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;font:500 13px 'Geist',system-ui,sans-serif;color:#4a5272">Week</button>
+<button type="button" aria-pressed="false" style="height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;font:500 13px 'Geist',system-ui,sans-serif;color:#4a5272">Day</button>
+</div>
+<button class="btn" type="button" style="background:#3451e8;border-color:#3451e8;color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button>
+</div>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:#4a5272">
+<span>Show:</span>
+<span class="chip" style="background:#efeaff;color:#5b3fd9">Goals</span>
+<span class="chip" style="background:#e3f1ff;color:#1667b0">Recurring tasks</span>
+<span class="chip" style="background:#e8ecff;color:#2238c2">Tasks</span>
+<span class="chip" style="background:#ffe8ee;color:#b3264a">Birthdays</span>
+<span class="chip" style="background:#ffe6f3;color:#a12e6b">Anniversaries</span>
+<span class="chip" style="background:#fff3d1;color:#8a5a00">Bills</span>
+<span class="chip" style="background:#e0f6ec;color:#0a7a55">Trips</span>
+<span style="margin-left:auto">Drag anything to another day to move it</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<section class="card" aria-label="Month grid" style="flex:999 1 640px;min-width:0;padding:0;overflow:hidden">
+<div style="overflow-x:auto">
+<div style="min-width:700px">
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #e4e7f1;background:#f7f8fc">
+<sc-for list="{{dows}}" as="w" hint-placeholder-count="7"><div style="padding:10px 12px;font-size:11px;font-weight:600;letter-spacing:.12em;color:#5d6480">{{w}}</div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr))">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+<div style="min-height:138px;padding:8px;border-right:1px solid #eef0f6;border-bottom:1px solid #eef0f6;background:{{d.cellBg}};display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:{{d.numBg}};color:{{d.numFg}}">{{d.num}}</span>
+<span style="font-size:10.5px;color:#5d6480">{{d.extra}}</span>
+</div>
+<sc-for list="{{d.items}}" as="e" hint-placeholder-count="1">
+<div style="font-size:11.5px;font-weight:500;line-height:1.25;padding:4px 6px;border-radius:7px;background:{{e.bg}};color:{{e.fg}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{e.label}}</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<aside style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section class="card" aria-labelledby="mg">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+<h2 id="mg" class="serif" style="font-size:24px">December goals</h2>
+<span class="chip" style="background:#efeaff;color:#5b3fd9">Monthly</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:500"><span>Ship planner v1</span><span style="color:#5d6480">62%</span></div><div class="bar" style="margin-top:6px"><div style="height:100%;width:62%;background:#7c5cff"></div></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:500"><span>Read 2 books</span><span style="color:#5d6480">1 of 2</span></div><div class="bar" style="margin-top:6px"><div style="height:100%;width:50%;background:#7c5cff"></div></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:500"><span>Save ₹10,000</span><span style="color:#5d6480">₹6,500</span></div><div class="bar" style="margin-top:6px"><div style="height:100%;width:65%;background:#7c5cff"></div></div></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="wg">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+<h2 id="wg" class="serif" style="font-size:24px">This week</h2>
+<span class="chip" style="background:#e8ecff;color:#2238c2">Week 51 · 14–20</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px">
+<div><div style="display:flex;justify-content:space-between"><span>Calendar + recurring tasks</span><span style="color:#5d6480">3 / 5</span></div><div style="font-size:11.5px;color:#5d6480">Feeds: Ship planner v1</div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Gym 3 times</span><span style="color:#5d6480">2 / 3</span></div><div style="font-size:11.5px;color:#5d6480">Mon · Wed · Fri, repeats weekly</div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Spend under ₹6,000</span><span style="color:#5d6480">₹4,210</span></div><div style="font-size:11.5px;color:#5d6480">Feeds: Save ₹10,000</div></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="dg">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+<h2 id="dg" class="serif" style="font-size:24px">Today, Sat 19</h2>
+<span class="chip" style="background:#e0f6ec;color:#0a7a55">Daily</span>
+</div>
+<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px">
+<li style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#0e9f6e"></span>Finish the recurring-task form</li>
+<li style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#0e9f6e"></span>8 glasses of water</li>
+<li style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#0e9f6e"></span>2 pomodoros on system design</li>
+</ul>
+<button class="btn" type="button" style="width:100%;margin-top:14px">Add a goal</button>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      goal: ['#efeaff', '#5b3fd9'], rec: ['#e3f1ff', '#1667b0'], task: ['#e8ecff', '#2238c2'],
+      bday: ['#ffe8ee', '#b3264a'], anniv: ['#ffe6f3', '#a12e6b'], bill: ['#fff3d1', '#8a5a00'], off: ['#edf1f8', '#4a5272'], trip: ['#e0f6ec', '#0a7a55']
+    };
+    const ev = {
+      1: [['goal', 'Set December goals']],
+      5: [['bill', 'Internet ₹999']],
+      7: [['goal', 'Week 50 goals']],
+      10: [['bill', 'Phone recharge ₹299']],
+      12: [['bday', 'Riya’s birthday']],
+      14: [['goal', 'Week 51 goals']],
+      17: [['task', 'Dentist 5:30 pm']],
+      19: [['task', 'Recurring-task form'], ['bill', 'Electricity ₹1,450']],
+      20: [['goal', 'Weekly review']],
+      21: [['goal', 'Week 52 goals']],
+      22: [['bday', 'Mom’s birthday']],
+      25: [['off', 'Christmas']],
+      26: [['trip', 'Trip: Udaipur']],
+      27: [['trip', 'Trip: Udaipur']],
+      28: [['trip', 'Trip: back home'], ['anniv', 'Parents’ anniversary']],
+      31: [['goal', 'Monthly review']]
+    };
+    const days = [];
+    for (let i = 0; i < 35; i++) {
+      // Grid starts Mon 30 Nov 2026.
+      const inMonth = i >= 1 && i <= 31;
+      const num = i === 0 ? 30 : (i <= 31 ? i : i - 31);
+      const dow = i % 7; // 0 = Mon
+      const items = [];
+      if (inMonth && (dow === 0 || dow === 2 || dow === 4)) items.push(['rec', 'Gym 7:00 am']);
+      if (inMonth && dow < 5) items.push(['rec', 'System design']);
+      (inMonth ? (ev[num] || []) : []).forEach(e => items.push(e));
+      const today = inMonth && num === 19;
+      days.push({
+        num, extra: today ? 'Today' : (!inMonth && i > 31 && num === 1 ? 'Jan' : ''),
+        cellBg: today ? '#f4f6ff' : (inMonth ? '#ffffff' : '#fafbfd'),
+        numBg: today ? '#3451e8' : 'transparent', numFg: today ? '#ffffff' : (inMonth ? '#0e1530' : '#6b7290'),
+        items: items.slice(0, 4).map(([k, label]) => ({ label, bg: T[k][0], fg: T[k][1] }))
+      });
+    }
+    return { dows: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], days };
+  }
+}
+</script>
+</body>
+</html>
