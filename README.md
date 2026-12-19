@@ -68,6 +68,15 @@ Production build of the web app: `npm run build && npm run start`.
 - Forgot password: `/forgot-password` emails a link that opens `/reset-password`.
 - The API never sees passwords: Supabase Auth issues a JWT, the web app sends it as `Authorization: Bearer ...`, and the API verifies it against Supabase's JWKS on every request.
 
+### Reminders, push and Telegram (optional)
+Everything else works without these; each channel switches on when its keys are set in `apps/api/.env`.
+- **Web push:** `npx web-push generate-vapid-keys`, then set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a `mailto:`). Turn it on in Settings → Notifications on each device. On iPhone, add the app to the Home Screen first.
+- **Telegram:** make a bot with @BotFather and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` and a random `TELEGRAM_WEBHOOK_SECRET`. Point Telegram at the API once:
+  `curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=<API_URL>/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>"`
+  Then Settings → Telegram → Link Telegram.
+- **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
+  `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`
+
 ### Troubleshooting
 | Symptom | Fix |
 |---|---|
@@ -94,4 +103,5 @@ After changing an API schema: `cd apps/api && uv run python -m scripts.export_op
 - **Phase 4 (breakdown, Plans, Calendar): done.** Plans: "the climb" (monthly goals as flags up a paper mountain), the month → week → today tree with "Carry unfinished goals to <next month>", the goal breakdown (month bar with the plan-says-today marker, four week cards with status, day cells hit / partly / missed / coming up with done / planned, tap any week or day to change its target, working-day toggles, Re-plan, cumulative planned-vs-actual chart) and trips as postcards with a packing list. Calendar: month, week and day views, filter chips, drag own to-dos and time blocks to another day, click an empty day to add, tap a day on the phone for its agenda, and the month / week / today goals panel.
 - **Accounts:** sign up, sign in (password or email link), forgot / reset password, and a Profile page (name, city, email, password, sign out here or everywhere).
 - **Phase 5 (Progress): done.** Day / week / month planned vs achieved: overall achievement %, focus time, to-dos, a planned-vs-achieved focus chart (by hour, day or week, % per bar, future periods planned only), By area (focus, to-dos, every number goal), and the period's goals with done / on track / behind / not yet. Pomodoro sessions are stored and feed the to-do, its goal (hour or minute goals) and focus time.
-- Phase 6 (reminders, push, PWA, cron, Telegram) next.
+- **Phase 6 (reminders, push, PWA, cron, Telegram): done.** Events, birthdays, anniversaries and reminders with repeats (daily / weekly / monthly / yearly, every N, until a date or N times) and reminder times, on the calendar (one-off events drag to move), in Today's Coming up (with trips) and Needs attention (birthdays within a week with no gift). Reminders for timed to-dos (10 min before), events and a morning digest go out once each by web push and Telegram from `POST /api/cron/reminders`, which Supabase pg_cron calls every 5 minutes (`supabase/cron.sql`). The app installs as a PWA (manifest, code-drawn icons, `sw.js`). Settings turns notifications on per device and links Telegram; the bot takes /today, /done N, /help and any sentence as quick add.
+- Phase 7 (Money) next.

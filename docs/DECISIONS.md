@@ -2,6 +2,18 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-19: Phase 6 reminders, push, PWA, cron and Telegram
+- **One `events` table for events, birthdays, anniversaries and reminders** (`kind`), with an optional RRULE body (`FREQ`, `INTERVAL`, `UNTIL`, `COUNT`, validated with python-dateutil and capped). Birthdays and anniversaries default to `FREQ=YEARLY`; their start date is the real birth or wedding date, so the age or years show on each occurrence. A 29 February birthday follows dateutil and shows only in leap years (simplest reading; noted for later).
+- **Reminder offsets** are minutes before the start for timed items, and before 9:00 local on the day for all-day items. Defaults: all-day on the day at 9:00, timed 30 minutes before; at most 5 offsets, up to 30 days. Timed to-dos remind 10 minutes before. The morning digest goes at the profile's `digest_time`.
+- **Exactly once:** every cron run looks back 10 minutes, and `notification_log` has a unique key (source, id, occurrence, offset) inserted with ON CONFLICT DO NOTHING before sending, so overlapping or retried runs never send twice. An optional Redis lock skips a run that overlaps another. One user's failure is logged and doesn't stop the others.
+- **Registries again:** areas add reminder sources (`@reminder_source`), Coming up sources (`@coming_source`), quick-add savers (`@saver(kind)`) and bot commands (`@command`) without touching the cron, Today or bot code. Money (Phase 7) will register bills and `/spent` this way.
+- **Cron also makes the day's goal to-dos** for each user's local today, so they can be reminded before the app is opened.
+- **Web push:** pywebpush with VAPID, run in a thread. 404/410 from the push service deletes that subscription. The public key comes from `GET /api/push`, so the web app needs no extra env var. Subscriptions are unique by endpoint; the same browser signing in as someone else moves to them.
+- **Telegram:** link with a one-time 8-character code (15 minutes, no 0/O/1/I) sent as `/start CODE` (the t.me deep link fills it in). The webhook requires `X-Telegram-Bot-Api-Secret-Token` (constant-time compare) and drops repeated `update_id`s through a `telegram_updates` table (RLS on, no policy). One chat per account and one account per chat (unique `telegram_chat_id`). Free text goes through the same quick add as the web, with source `telegram`.
+- **PWA icons are drawn in code** (`next/og` ImageResponse) instead of shipping PNGs. Images and the manifest can't read CSS variables, so `lib/app-icon.tsx` and `app/manifest.ts` repeat the light tokens' hex values, the one exception to "no hex in components". `sw.js` only handles push and notification clicks; offline caching is Phase 12.
+- **Event edit links:** calendar event chips link to `/calendar?view=day&date=…&event=<id>`, which opens the edit dialog, so the agenda, grid and any future link share one route. Only one-off events can be dragged; a repeating series is edited in the dialog.
+- **New API dependencies** (approved): python-dateutil, pywebpush and httpx (all in SPEC §2), plus openpyxl and python-multipart for Phase 7 imports.
+
 ## 2026-12-19: Accounts and Profile
 - **Email + password** is the main sign-in (Supabase Auth), with the emailed link kept as an option. Sign-up asks for a name, stored in the Supabase user's metadata; the API reads it from the JWT and names the profile on its first read. Passwords: at least 8 characters with letters and numbers (Supabase can enforce more in the dashboard).
 - Password reset: `/forgot-password` emails a link that goes through `/auth/callback` to `/reset-password`; after saving, the user signs in again. The callback also accepts `token_hash` links for custom email templates.
