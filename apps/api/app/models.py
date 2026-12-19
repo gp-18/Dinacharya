@@ -18,6 +18,7 @@ from app.money.models import (
     SplitShareRow,
     TransactionRow,
 )
+from app.notes.models import PageLinkRow, PageRow, PageVersionRow
 from app.people.models import PersonRow
 from app.pomodoro.models import PomodoroSessionRow
 from app.profiles.models import ProfileRow
@@ -43,6 +44,9 @@ __all__ = [
     "JarMoveRow",
     "JarRow",
     "NotificationLogRow",
+    "PageLinkRow",
+    "PageRow",
+    "PageVersionRow",
     "PersonRow",
     "PomodoroSessionRow",
     "ProfileRow",

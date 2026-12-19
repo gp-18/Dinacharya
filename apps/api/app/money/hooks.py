@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.calendar.schemas import CalendarItem
@@ -14,7 +14,7 @@ from app.cron.jobs import daily_job
 from app.money import maths
 from app.money.bills import BillService
 from app.money.entries import EntryService
-from app.money.models import AccountRow, BillRow
+from app.money.models import AccountRow, BillRow, TransactionRow
 from app.money.schemas import BillCreate, EntryCreate
 from app.money.summary import budget_for, spent
 from app.profiles.models import ProfileRow
@@ -24,6 +24,7 @@ from app.progress.schemas import AreaRow
 from app.quick_add.savers import SaveContext, saver
 from app.quick_add.schemas import QuickAddPreview
 from app.reminders.registry import Due, Tick, reminder_source
+from app.search.registry import PER_KIND, Query, SearchHit, search_source
 from app.telegram.commands import BotContext, command, handle_text
 from app.today.attention import attention_source
 from app.today.coming import coming_source
@@ -228,3 +229,35 @@ async def spending(w: Window) -> list[AreaRow]:
 @daily_job
 async def autopay(session: AsyncSession, profile: ProfileRow, today: date) -> None:
     await BillService(session, profile.user_id).autopay(today)
+
+
+@search_source
+async def entries(q: Query) -> list[SearchHit]:
+    rows = await q.session.execute(
+        select(
+            TransactionRow.id,
+            TransactionRow.merchant,
+            TransactionRow.note,
+            TransactionRow.amount,
+            TransactionRow.date,
+        )
+        .where(
+            TransactionRow.user_id == q.user_id,
+            or_(
+                TransactionRow.merchant.ilike(q.like, escape="\\"),
+                TransactionRow.note.ilike(q.like, escape="\\"),
+            ),
+        )
+        .order_by(TransactionRow.date.desc())
+        .limit(PER_KIND)
+    )
+    return [
+        SearchHit(
+            kind="entry",
+            id=i,
+            title=f"{m or n} · {_rupees(a)}",
+            date=d,
+            snippet=n if m and n else None,
+        )
+        for i, m, n, a, d in rows
+    ]

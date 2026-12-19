@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_jwks_url: str = ""
     jwt_audience: str = "authenticated"
+    # Server-side Storage uploads (Notion import images). Empty: images are skipped.
+    supabase_secret_key: str = ""
 
     # Optional: when unset, rate limiting and caching are no-ops.
     upstash_redis_url: str | None = None
