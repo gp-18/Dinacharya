@@ -103,8 +103,12 @@ class TodoService:
             ([*GOAL_COLUMNS, "goal_step_id"], from_steps),
             (GOAL_COLUMNS, from_day_goals),
         ):
+            # include_defaults=False: a Python default (the uuid4 id) would be evaluated
+            # once and shared by every selected row; let Postgres make each id.
             await self.session.execute(
-                insert(TodoRow).from_select(columns, query).on_conflict_do_nothing()
+                insert(TodoRow)
+                .from_select(columns, query, include_defaults=False)
+                .on_conflict_do_nothing()
             )
 
     async def create(self, data: TodoCreate) -> Todo:

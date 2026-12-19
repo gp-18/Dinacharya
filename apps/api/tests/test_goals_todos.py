@@ -310,3 +310,27 @@ async def test_search(client: AsyncClient, me: Headers, new_user: NewUser) -> No
     assert (
         await client.get("/api/search", headers=await new_user(), params={"q": "dsa"})
     ).json() == []
+
+
+async def test_first_open_makes_every_goal_todo(client: AsyncClient, me: Headers) -> None:
+    """Several targets and steps on one day are all made by the first open, not one per open."""
+    for title, total in (("60 DSA problems", 60), ("Save", 10000)):
+        await create_goal(
+            client,
+            me,
+            title=title,
+            period="month",
+            period_start="2026-12-01",
+            progress_mode="target",
+            target_value=total,
+        )
+    week = await create_goal(client, me, title="Week", period="week", period_start="2026-12-14")
+    for title in ("Step one", "Step two"):
+        await client.post(
+            f"/api/goals/{week['id']}/steps",
+            headers=me,
+            json={"title": title, "planned_date": str(TODAY)},
+        )
+    first = sorted(t["title"] for t in await todos(client, me))
+    assert first == ["60 DSA problems", "Save", "Step one", "Step two"]
+    assert sorted(t["title"] for t in await todos(client, me)) == first
