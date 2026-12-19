@@ -6,12 +6,14 @@ limiter is better than locking the only user out of their planner.
 
 import logging
 import time
+from collections.abc import AsyncIterator
 
 from fastapi import Depends, HTTPException, status
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from app.core.auth import CurrentUser, get_current_user
+from app.core.cache import invalidate
 from app.core.config import get_settings
 from app.core.redis import get_redis
 
@@ -45,5 +47,14 @@ async def limit_writes(
         )
 
 
+async def invalidate_after_write(
+    user: CurrentUser = Depends(get_current_user),
+    redis: Redis | None = Depends(get_redis),
+) -> AsyncIterator[None]:
+    """Drops the user's cached summaries once the write has gone through."""
+    yield
+    await invalidate(redis, user.id)
+
+
 # Add to every route that writes: `@router.post(..., dependencies=WRITE)`.
-WRITE = [Depends(limit_writes)]
+WRITE = [Depends(limit_writes), Depends(invalidate_after_write)]

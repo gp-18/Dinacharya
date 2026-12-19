@@ -1068,10 +1068,448 @@
           }
         }
       }
+    },
+    "/api/today": {
+      "get": {
+        "tags": [
+          "today"
+        ],
+        "summary": "Get Today Summary",
+        "description": "Everything on Today that isn't goals or to-dos. Cached per user and day.",
+        "operationId": "getToday",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodaySummary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/gita": {
+      "get": {
+        "tags": [
+          "gita"
+        ],
+        "summary": "Get Shloka",
+        "operationId": "getShloka",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to today",
+              "title": "Date"
+            },
+            "description": "Defaults to today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shloka"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gita/read": {
+      "post": {
+        "tags": [
+          "gita"
+        ],
+        "summary": "Mark Read",
+        "operationId": "markShlokaRead",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadMark"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shloka"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "gita"
+        ],
+        "summary": "Unmark Read",
+        "operationId": "unmarkShlokaRead",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shloka"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/time-blocks": {
+      "get": {
+        "tags": [
+          "time-blocks"
+        ],
+        "summary": "List Blocks",
+        "operationId": "listTimeBlocks",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to today",
+              "title": "Date"
+            },
+            "description": "Defaults to today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeBlock"
+                  },
+                  "title": "Response Listtimeblocks"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "time-blocks"
+        ],
+        "summary": "Create Block",
+        "operationId": "createTimeBlock",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeBlockCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeBlock"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/time-blocks/{block_id}": {
+      "patch": {
+        "tags": [
+          "time-blocks"
+        ],
+        "summary": "Update Block",
+        "operationId": "updateTimeBlock",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "block_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Block Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeBlockUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeBlock"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "time-blocks"
+        ],
+        "summary": "Delete Block",
+        "operationId": "deleteTimeBlock",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "block_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Block Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AttentionItem": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "meta": {
+            "type": "string",
+            "title": "Meta"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area",
+            "description": "The page it comes from, e.g. Money"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "coral",
+              "amber",
+              "green",
+              "violet",
+              "blue"
+            ],
+            "title": "Tone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "meta",
+          "area",
+          "href",
+          "tone"
+        ],
+        "title": "AttentionItem"
+      },
+      "Countdown": {
+        "properties": {
+          "target_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Target Date"
+          },
+          "days_left": {
+            "type": "integer",
+            "title": "Days Left"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_date",
+          "days_left"
+        ],
+        "title": "Countdown"
+      },
       "Goal": {
         "properties": {
           "id": {
@@ -2103,6 +2541,20 @@
         ],
         "title": "QuickAddText"
       },
+      "ReadMark": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "title": "ReadMark"
+      },
       "SearchHit": {
         "properties": {
           "kind": {
@@ -2170,6 +2622,103 @@
         ],
         "title": "Share",
         "description": "Today's share of a target goal, e.g. 2 problems."
+      },
+      "Shloka": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "chapter": {
+            "type": "integer",
+            "title": "Chapter"
+          },
+          "verse": {
+            "type": "integer",
+            "title": "Verse"
+          },
+          "sanskrit": {
+            "type": "string",
+            "title": "Sanskrit"
+          },
+          "transliteration": {
+            "type": "string",
+            "title": "Transliteration"
+          },
+          "meaning_en": {
+            "type": "string",
+            "title": "Meaning En"
+          },
+          "meaning_hi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning Hi"
+          },
+          "apply_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply En"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number",
+            "description": "Position in the current round of all verses, from 1"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak",
+            "description": "Days in a row with the shloka marked read"
+          },
+          "first_date": {
+            "type": "string",
+            "format": "date",
+            "title": "First Date",
+            "description": "The earliest day with a shloka (the arrows stop here)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "chapter",
+          "verse",
+          "sanskrit",
+          "transliteration",
+          "meaning_en",
+          "meaning_hi",
+          "apply_en",
+          "source",
+          "number",
+          "total",
+          "read",
+          "streak",
+          "first_date"
+        ],
+        "title": "Shloka"
       },
       "Step": {
         "properties": {
@@ -2277,6 +2826,41 @@
         "type": "object",
         "title": "StepUpdate"
       },
+      "Sun": {
+        "properties": {
+          "sunrise": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunrise",
+            "description": "Local time; null during polar night or midnight sun"
+          },
+          "sunset": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sunset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sunrise",
+          "sunset"
+        ],
+        "title": "Sun"
+      },
       "Targets-Input": {
         "properties": {
           "water": {
@@ -2382,6 +2966,287 @@
           "hld_minutes"
         ],
         "title": "Targets"
+      },
+      "Thought": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "text",
+          "note"
+        ],
+        "title": "Thought"
+      },
+      "TimeBlock": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Start Time"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "time",
+            "title": "End Time"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "focus",
+              "family",
+              "errands",
+              "health",
+              "reading",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "todo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todo Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "start_time",
+          "end_time",
+          "title",
+          "kind",
+          "todo_id"
+        ],
+        "title": "TimeBlock"
+      },
+      "TimeBlockCreate": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Start Time"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "time",
+            "title": "End Time"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "focus",
+              "family",
+              "errands",
+              "health",
+              "reading",
+              "other"
+            ],
+            "title": "Kind",
+            "default": "focus"
+          },
+          "todo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todo Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_time",
+          "end_time",
+          "title"
+        ],
+        "title": "TimeBlockCreate"
+      },
+      "TimeBlockUpdate": {
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "focus",
+                  "family",
+                  "errands",
+                  "health",
+                  "reading",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "todo_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Todo Id"
+          }
+        },
+        "type": "object",
+        "title": "TimeBlockUpdate"
+      },
+      "TodaySummary": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "sun": {
+            "$ref": "#/components/schemas/Sun"
+          },
+          "thoughts": {
+            "items": {
+              "$ref": "#/components/schemas/Thought"
+            },
+            "type": "array",
+            "title": "Thoughts",
+            "description": "Today's thought, then up to 4 earlier days"
+          },
+          "countdown": {
+            "$ref": "#/components/schemas/Countdown"
+          },
+          "attention": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionItem"
+            },
+            "type": "array",
+            "title": "Attention"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "city",
+          "sun",
+          "thoughts",
+          "countdown",
+          "attention"
+        ],
+        "title": "TodaySummary"
       },
       "Todo": {
         "properties": {

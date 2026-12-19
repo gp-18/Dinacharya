@@ -1,0 +1,41 @@
+import datetime as dt
+from typing import Literal
+
+from pydantic import Field
+
+from app.core.schemas import Schema
+
+
+class Sun(Schema):
+    sunrise: dt.time | None = Field(
+        description="Local time; null during polar night or midnight sun"
+    )
+    sunset: dt.time | None
+
+
+class Thought(Schema):
+    date: dt.date
+    text: str
+    note: str
+
+
+class Countdown(Schema):
+    target_date: dt.date
+    days_left: int
+
+
+class AttentionItem(Schema):
+    title: str
+    meta: str
+    area: str = Field(description="The page it comes from, e.g. Money")
+    href: str
+    tone: Literal["coral", "amber", "green", "violet", "blue"]
+
+
+class TodaySummary(Schema):
+    date: dt.date
+    city: str
+    sun: Sun
+    thoughts: list[Thought] = Field(description="Today's thought, then up to 4 earlier days")
+    countdown: Countdown
+    attention: list[AttentionItem]

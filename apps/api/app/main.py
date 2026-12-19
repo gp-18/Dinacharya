@@ -4,12 +4,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import health
+from app.blocks import router as blocks
 from app.core.config import get_settings
+from app.gita import router as gita
 from app.goals import router as goals
 from app.inbox import router as inbox
 from app.profiles import router as profiles
 from app.quick_add import router as quick_add
 from app.search import router as search
+from app.today import router as today
 from app.todos import router as todos
 
 ROUTERS = [
@@ -20,6 +23,9 @@ ROUTERS = [
     inbox.router,
     quick_add.router,
     search.router,
+    today.router,
+    gita.router,
+    blocks.router,
 ]
 
 
