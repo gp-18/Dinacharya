@@ -1,0 +1,20 @@
+import { Sidebar } from "@/components/shell/sidebar";
+import { TabBar } from "@/components/shell/tab-bar";
+import { ThemeSync } from "@/components/shell/theme-sync";
+
+/** Signed-in shell: side menu on desktop, bottom tab bar on phones. */
+export default function AppLayout({ children }: LayoutProps<"/">) {
+  return (
+    <div className="flex min-h-dvh">
+      <Sidebar />
+      <main
+        id="main"
+        className="stagger mx-auto flex w-full max-w-[1200px] min-w-0 flex-1 flex-col gap-5 px-4 pt-6 pb-28 md:px-8 md:pt-8 md:pb-10"
+      >
+        {children}
+      </main>
+      <TabBar />
+      <ThemeSync />
+    </div>
+  );
+}
