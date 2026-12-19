@@ -6,6 +6,7 @@ from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.inbox.models import InboxItemRow
 from app.profiles.models import ProfileRow
 from app.todos.models import TodoRow
+from app.trips.models import TripRow
 
 __all__ = [
     "GitaReadRow",
@@ -17,4 +18,5 @@ __all__ = [
     "ProfileRow",
     "TimeBlockRow",
     "TodoRow",
+    "TripRow",
 ]

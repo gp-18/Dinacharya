@@ -5,7 +5,18 @@ from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.errors import invalid
 from app.core.rate_limit import WRITE
-from app.goals.schemas import Goal, GoalCreate, GoalUpdate, LogCreate, StepCreate, StepUpdate
+from app.goals.plan import PlanService, get_plan_service
+from app.goals.schemas import (
+    Breakdown,
+    CarryRequest,
+    Goal,
+    GoalCreate,
+    GoalUpdate,
+    LogCreate,
+    StepCreate,
+    StepUpdate,
+    TargetEdit,
+)
 from app.goals.service import GoalService, get_goal_service
 
 router = APIRouter(prefix="/api/goals", tags=["goals"])
@@ -102,3 +113,43 @@ async def delete_step(
     goal_id: UUID, step_id: UUID, goals: GoalService = Depends(get_goal_service)
 ) -> Goal:
     return await goals.delete_step(goal_id, step_id)
+
+
+@router.post(
+    "/carry",
+    response_model=list[Goal],
+    status_code=status.HTTP_201_CREATED,
+    operation_id="carryGoals",
+    dependencies=WRITE,
+)
+async def carry_goals(
+    body: CarryRequest, plans: PlanService = Depends(get_plan_service)
+) -> list[Goal]:
+    """Copy a period's unfinished goals into the next period with what's left to do."""
+    return await plans.carry(body)
+
+
+@router.get("/{goal_id}/breakdown", response_model=Breakdown, operation_id="getGoalBreakdown")
+async def get_breakdown(goal_id: UUID, plans: PlanService = Depends(get_plan_service)) -> Breakdown:
+    """Weeks, days and the planned-vs-actual line for a goal with a number target."""
+    return await plans.breakdown(goal_id)
+
+
+@router.put(
+    "/{goal_id}/targets",
+    response_model=Breakdown,
+    operation_id="setGoalTarget",
+    dependencies=WRITE,
+)
+async def set_target(
+    goal_id: UUID, body: TargetEdit, plans: PlanService = Depends(get_plan_service)
+) -> Breakdown:
+    return await plans.edit_target(goal_id, body)
+
+
+@router.post(
+    "/{goal_id}/replan", response_model=Breakdown, operation_id="replanGoal", dependencies=WRITE
+)
+async def replan(goal_id: UUID, plans: PlanService = Depends(get_plan_service)) -> Breakdown:
+    """Spread any shortfall over the working days left."""
+    return await plans.replan(goal_id)

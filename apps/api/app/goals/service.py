@@ -31,8 +31,16 @@ from app.profiles.deps import get_today
 from app.todos.models import TodoRow
 
 PERIOD_ORDER = {"month": 0, "week": 1, "day": 2}
-NOT_NULL = {"title", "period", "period_start", "progress_mode", "status", "manual_progress"}
-TARGET_FIELDS = {"period", "period_start", "progress_mode", "target_value"}
+NOT_NULL = {
+    "title",
+    "period",
+    "period_start",
+    "progress_mode",
+    "status",
+    "manual_progress",
+    "work_days",
+}
+TARGET_FIELDS = {"period", "period_start", "progress_mode", "target_value", "work_days"}
 
 
 class GoalService:
@@ -64,8 +72,9 @@ class GoalService:
         await self._check_parent(data.period, start, data.parent_id, goal_id=None)
         row = GoalRow(
             user_id=self.user_id,
-            **data.model_dump(exclude={"period_start"}),
+            **data.model_dump(exclude={"period_start", "work_days"}),
             period_start=start,
+            work_days=sorted(set(data.work_days)),
             manual_progress=0,
             status="active",
         )
@@ -77,6 +86,8 @@ class GoalService:
     async def update(self, goal_id: UUID, data: GoalUpdate) -> Goal:
         row = await self._goal(goal_id)
         changes: dict[str, Any] = data.model_dump(exclude_unset=True)
+        if changes.get("work_days") is not None:
+            changes["work_days"] = sorted(set(changes["work_days"]))
         if nulls := sorted(k for k, v in changes.items() if v is None and k in NOT_NULL):
             raise invalid(f"These fields can't be empty: {', '.join(nulls)}")
 
@@ -229,7 +240,7 @@ class GoalService:
                 "date": t.date,
                 "target_value": t.value,
             }
-            for t in breakdown(row.period, start, row.target_value)  # type: ignore[arg-type]
+            for t in breakdown(row.period, start, row.target_value, row.work_days)  # type: ignore[arg-type]
         ]
         await self.session.execute(insert(GoalTargetRow).values(values).on_conflict_do_nothing())
 
@@ -286,6 +297,7 @@ class GoalService:
                     manual_progress=r.manual_progress,
                     status=r.status,
                     color=r.color,
+                    work_days=list(r.work_days),
                     progress=compute_progress(
                         mode=r.progress_mode,
                         status=r.status,

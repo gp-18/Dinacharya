@@ -1,7 +1,7 @@
 import datetime as dt
 from datetime import date
 from decimal import Decimal
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
@@ -10,6 +10,10 @@ from app.core.schemas import Amount, Label, Schema, Title
 from app.goals.periods import Period
 
 ProgressMode = Literal["manual", "tasks", "target"]
+WorkDays = Annotated[
+    list[Annotated[int, Field(ge=0, le=6)]],
+    Field(max_length=7, description="Days the daily targets fall on, 0 = Monday"),
+]
 GoalStatus = Literal["active", "done", "dropped"]
 
 
@@ -22,6 +26,7 @@ class GoalCreate(Schema):
     target_value: Amount | None = Field(default=None, gt=0)
     unit: Label | None = None
     color: Label | None = None
+    work_days: WorkDays = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6])
 
     @model_validator(mode="after")
     def _target_needs_value(self) -> Self:
@@ -43,6 +48,7 @@ class GoalUpdate(Schema):
     color: Label | None = None
     status: GoalStatus | None = None
     manual_progress: int | None = Field(default=None, ge=0, le=100)
+    work_days: WorkDays | None = None
 
 
 class Progress(Schema):
@@ -82,6 +88,7 @@ class Goal(Schema):
     manual_progress: int
     status: GoalStatus
     color: str | None
+    work_days: list[int]
     progress: Progress
     steps: list[Step]
 
@@ -95,3 +102,50 @@ class LogCreate(Schema):
         if self.value == Decimal(0):
             raise ValueError("value must not be zero")
         return self
+
+
+class TargetEdit(Schema):
+    level: Literal["week", "day"]
+    date: dt.date = Field(description="The day, or the week's first day")
+    value: Amount = Field(ge=0)
+
+
+class DayCell(Schema):
+    date: dt.date
+    target: Amount | None = Field(description="Null on a day off")
+    done: Amount
+    status: Literal["hit", "partly", "missed", "today", "coming", "off"]
+
+
+class WeekCard(Schema):
+    start: dt.date
+    end: dt.date
+    target: Amount
+    done: Amount
+    status: Literal["hit", "missed", "in_progress", "coming"]
+    days: list[DayCell]
+
+
+class ChartPoint(Schema):
+    date: dt.date
+    planned: Amount = Field(description="Cumulative planned")
+    actual: Amount | None = Field(description="Cumulative done; null after today")
+
+
+class Breakdown(Schema):
+    goal_id: UUID
+    title: str
+    unit: str | None
+    period_start: dt.date
+    period_end: dt.date
+    target: Amount
+    done: Amount
+    expected: Amount = Field(description="What the plan says should be done by today")
+    work_days: list[int]
+    weeks: list[WeekCard]
+    chart: list[ChartPoint]
+
+
+class CarryRequest(Schema):
+    period: Period
+    period_start: dt.date = Field(description="Any day in the period to carry from")

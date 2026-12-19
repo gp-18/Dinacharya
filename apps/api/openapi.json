@@ -607,6 +607,213 @@
         }
       }
     },
+    "/api/goals/carry": {
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Carry Goals",
+        "description": "Copy a period's unfinished goals into the next period with what's left to do.",
+        "operationId": "carryGoals",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CarryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Goal"
+                  },
+                  "type": "array",
+                  "title": "Response Carrygoals"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/goals/{goal_id}/breakdown": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Get Breakdown",
+        "description": "Weeks, days and the planned-vs-actual line for a goal with a number target.",
+        "operationId": "getGoalBreakdown",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breakdown"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/goals/{goal_id}/targets": {
+      "put": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Set Target",
+        "operationId": "setGoalTarget",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breakdown"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/goals/{goal_id}/replan": {
+      "post": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Replan",
+        "description": "Spread any shortfall over the working days left.",
+        "operationId": "replanGoal",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breakdown"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/todos": {
       "get": {
         "tags": [
@@ -1446,6 +1653,241 @@
           }
         }
       }
+    },
+    "/api/trips": {
+      "get": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "List Trips",
+        "description": "Dated trips soonest first, then ideas without dates.",
+        "operationId": "listTrips",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Trip"
+                  },
+                  "type": "array",
+                  "title": "Response Listtrips"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Create Trip",
+        "operationId": "createTrip",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trip"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/trips/{trip_id}": {
+      "patch": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Update Trip",
+        "operationId": "updateTrip",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trip Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Trip"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "trips"
+        ],
+        "summary": "Delete Trip",
+        "operationId": "deleteTrip",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trip Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calendar": {
+      "get": {
+        "tags": [
+          "calendar"
+        ],
+        "summary": "List Calendar",
+        "description": "Everything on the calendar between two days, in day and time order.",
+        "operationId": "listCalendar",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarItem"
+                  },
+                  "title": "Response Listcalendar"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1491,6 +1933,240 @@
         ],
         "title": "AttentionItem"
       },
+      "Breakdown": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "target": {
+            "type": "number",
+            "title": "Target"
+          },
+          "done": {
+            "type": "number",
+            "title": "Done"
+          },
+          "expected": {
+            "type": "number",
+            "title": "Expected",
+            "description": "What the plan says should be done by today"
+          },
+          "work_days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Work Days"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekCard"
+            },
+            "type": "array",
+            "title": "Weeks"
+          },
+          "chart": {
+            "items": {
+              "$ref": "#/components/schemas/ChartPoint"
+            },
+            "type": "array",
+            "title": "Chart"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "title",
+          "unit",
+          "period_start",
+          "period_end",
+          "target",
+          "done",
+          "expected",
+          "work_days",
+          "weeks",
+          "chart"
+        ],
+        "title": "Breakdown"
+      },
+      "CalendarItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "goal",
+              "todo",
+              "block",
+              "trip",
+              "event",
+              "birthday",
+              "anniversary",
+              "bill",
+              "review",
+              "habit",
+              "prep"
+            ],
+            "title": "Kind"
+          },
+          "ref_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Ref Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          },
+          "movable": {
+            "type": "boolean",
+            "title": "Movable",
+            "default": false
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "ref_id",
+          "title",
+          "date",
+          "time",
+          "end_time",
+          "done",
+          "movable",
+          "href"
+        ],
+        "title": "CalendarItem"
+      },
+      "CarryRequest": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "month",
+              "week",
+              "day"
+            ],
+            "title": "Period"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start",
+            "description": "Any day in the period to carry from"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "period_start"
+        ],
+        "title": "CarryRequest"
+      },
+      "ChartPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "planned": {
+            "type": "number",
+            "title": "Planned",
+            "description": "Cumulative planned"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual",
+            "description": "Cumulative done; null after today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "planned",
+          "actual"
+        ],
+        "title": "ChartPoint"
+      },
       "Countdown": {
         "properties": {
           "target_date": {
@@ -1509,6 +2185,51 @@
           "days_left"
         ],
         "title": "Countdown"
+      },
+      "DayCell": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target",
+            "description": "Null on a day off"
+          },
+          "done": {
+            "type": "number",
+            "title": "Done"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "hit",
+              "partly",
+              "missed",
+              "today",
+              "coming",
+              "off"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "target",
+          "done",
+          "status"
+        ],
+        "title": "DayCell"
       },
       "Goal": {
         "properties": {
@@ -1607,6 +2328,13 @@
             ],
             "title": "Color"
           },
+          "work_days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Work Days"
+          },
           "progress": {
             "$ref": "#/components/schemas/Progress"
           },
@@ -1632,6 +2360,7 @@
           "manual_progress",
           "status",
           "color",
+          "work_days",
           "progress",
           "steps"
         ],
@@ -1722,6 +2451,17 @@
               }
             ],
             "title": "Color"
+          },
+          "work_days": {
+            "items": {
+              "type": "integer",
+              "maximum": 6.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Work Days",
+            "description": "Days the daily targets fall on, 0 = Monday"
           }
         },
         "type": "object",
@@ -1907,6 +2647,24 @@
               }
             ],
             "title": "Manual Progress"
+          },
+          "work_days": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer",
+                  "maximum": 6.0,
+                  "minimum": 0.0
+                },
+                "type": "array",
+                "maxItems": 7,
+                "description": "Days the daily targets fall on, 0 = Monday"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Days"
           }
         },
         "type": "object",
@@ -2025,6 +2783,47 @@
           "value"
         ],
         "title": "LogCreate"
+      },
+      "PackingItem-Input": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "PackingItem"
+      },
+      "PackingItem-Output": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "done"
+        ],
+        "title": "PackingItem"
       },
       "PomodoroSettings-Input": {
         "properties": {
@@ -2861,6 +3660,43 @@
         ],
         "title": "Sun"
       },
+      "TargetEdit": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "week",
+              "day"
+            ],
+            "title": "Level"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "The day, or the week's first day"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "date",
+          "value"
+        ],
+        "title": "TargetEdit"
+      },
       "Targets-Input": {
         "properties": {
           "water": {
@@ -3661,6 +4497,329 @@
         "title": "TodoUpdate",
         "description": "Only the fields sent are changed."
       },
+      "Trip": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "scene": {
+            "type": "string",
+            "enum": [
+              "hills",
+              "beach",
+              "city",
+              "desert",
+              "lake",
+              "snow"
+            ],
+            "title": "Scene"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking"
+          },
+          "packing": {
+            "items": {
+              "$ref": "#/components/schemas/PackingItem-Output"
+            },
+            "type": "array",
+            "title": "Packing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "note",
+          "start_date",
+          "end_date",
+          "scene",
+          "budget",
+          "booking",
+          "packing"
+        ],
+        "title": "Trip"
+      },
+      "TripCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "scene": {
+            "type": "string",
+            "enum": [
+              "hills",
+              "beach",
+              "city",
+              "desert",
+              "lake",
+              "snow"
+            ],
+            "title": "Scene",
+            "default": "hills"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking",
+            "description": "e.g. \"Train booked\""
+          },
+          "packing": {
+            "items": {
+              "$ref": "#/components/schemas/PackingItem-Input"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Packing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "TripCreate"
+      },
+      "TripUpdate": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "scene": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hills",
+                  "beach",
+                  "city",
+                  "desert",
+                  "lake",
+                  "snow"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking"
+          },
+          "packing": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PackingItem-Input"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packing"
+          }
+        },
+        "type": "object",
+        "title": "TripUpdate",
+        "description": "Only the fields sent are changed; send the whole packing list to change it."
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -3700,6 +4859,55 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WeekCard": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "target": {
+            "type": "number",
+            "title": "Target"
+          },
+          "done": {
+            "type": "number",
+            "title": "Done"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "hit",
+              "missed",
+              "in_progress",
+              "coming"
+            ],
+            "title": "Status"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayCell"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "target",
+          "done",
+          "status",
+          "days"
+        ],
+        "title": "WeekCard"
       }
     },
     "securitySchemes": {

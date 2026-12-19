@@ -2,7 +2,7 @@ import datetime as dt
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, Numeric, SmallInteger, String
+from sqlalchemy import ARRAY, DateTime, ForeignKey, Numeric, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.models import Base, UserOwned
@@ -21,6 +21,9 @@ class GoalRow(UserOwned, Base):
     manual_progress: Mapped[int] = mapped_column(SmallInteger, default=0)
     status: Mapped[str] = mapped_column(String(7), default="active")
     color: Mapped[str | None] = mapped_column(String(30))
+    work_days: Mapped[list[int]] = mapped_column(
+        ARRAY(SmallInteger), default=lambda: [0, 1, 2, 3, 4, 5, 6]
+    )
 
 
 class GoalTargetRow(UserOwned, Base):
