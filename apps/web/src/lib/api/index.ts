@@ -40,6 +40,27 @@ export type CalEvent = Schemas["Event"];
 export type EventCreate = Schemas["EventCreate"];
 export type EventUpdate = Schemas["EventUpdate"];
 export type ComingItem = Schemas["ComingItem"];
+export type Account = Schemas["Account"];
+export type AccountCreate = Schemas["AccountCreate"];
+export type AccountUpdate = Schemas["AccountUpdate"];
+export type Category = Schemas["Category"];
+export type CategoryCreate = Schemas["CategoryCreate"];
+export type CategoryUpdate = Schemas["CategoryUpdate"];
+export type Entry = Schemas["Entry"];
+export type EntryCreate = Schemas["EntryCreate"];
+export type EntryUpdate = Schemas["EntryUpdate"];
+export type MonthSummary = Schemas["MonthSummary"];
+export type CategorySpend = Schemas["CategorySpend"];
+export type Bill = Schemas["Bill"];
+export type BillCreate = Schemas["BillCreate"];
+export type Jar = Schemas["Jar"];
+export type SplitsOverview = Schemas["SplitsOverview"];
+export type SplitCreate = Schemas["SplitCreate"];
+export type ImportMapping = Schemas["ImportMapping"];
+export type ImportPreview = Schemas["ImportPreview"];
+export type ImportResult = Schemas["ImportResult"];
+export type MoneyReport = Schemas["Report"];
+export type Rule = Schemas["Rule"];
 
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({

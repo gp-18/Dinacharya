@@ -92,7 +92,20 @@ export function createApiClient({ getToken, onUnauthorized, baseUrl = "", fetch:
     return (await response.json()) as ApiResponse<P, M>;
   }
 
-  return { request };
+  /** Untyped calls for what JSON can't carry: file uploads (FormData) and downloads. */
+  async function send(method: Method, url: string, body?: FormData): Promise<Response> {
+    const token = await getToken();
+    const response = await fetchImpl(`${baseUrl}${url}`, {
+      method: method.toUpperCase(),
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body,
+    });
+    if (response.status === 401) onUnauthorized?.();
+    if (!response.ok) throw new ApiError(response.status, await errorMessage(response));
+    return response;
+  }
+
+  return { request, send };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;

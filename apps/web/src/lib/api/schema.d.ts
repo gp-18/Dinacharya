@@ -743,6 +743,447 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/money/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["getMoneySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Budget */
+        put: operations["setBudget"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report */
+        get: operations["getMoneyReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Accounts */
+        get: operations["listAccounts"];
+        put?: never;
+        /** Create Account */
+        post: operations["createAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Account */
+        delete: operations["deleteAccount"];
+        options?: never;
+        head?: never;
+        /** Update Account */
+        patch: operations["updateAccount"];
+        trace?: never;
+    };
+    "/api/money/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["listCategories"];
+        put?: never;
+        /** Create Category */
+        post: operations["createCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Category */
+        delete: operations["deleteCategory"];
+        options?: never;
+        head?: never;
+        /** Update Category */
+        patch: operations["updateCategory"];
+        trace?: never;
+    };
+    "/api/money/categories/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder Categories */
+        put: operations["reorderCategories"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rules */
+        get: operations["listRules"];
+        put?: never;
+        /** Create Rule */
+        post: operations["createRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Rule */
+        delete: operations["deleteRule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Entries */
+        get: operations["listEntries"];
+        put?: never;
+        /** Create Entry */
+        post: operations["createEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/entries/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Entries
+         * @description All matching entries as CSV.
+         */
+        get: operations["exportEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Entry */
+        delete: operations["deleteEntry"];
+        options?: never;
+        head?: never;
+        /** Update Entry */
+        patch: operations["updateEntry"];
+        trace?: never;
+    };
+    "/api/money/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Preview */
+        post: operations["previewImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Statement */
+        post: operations["importStatement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Bills */
+        get: operations["listBills"];
+        put?: never;
+        /** Create Bill */
+        post: operations["createBill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/bills/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bill Dues */
+        get: operations["listBillDues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/bills/{bill_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Bill */
+        delete: operations["deleteBill"];
+        options?: never;
+        head?: never;
+        /** Update Bill */
+        patch: operations["updateBill"];
+        trace?: never;
+    };
+    "/api/money/bills/{bill_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Bill */
+        post: operations["payBill"];
+        /** Unpay Bill */
+        delete: operations["unpayBill"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/jars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Jars */
+        get: operations["listJars"];
+        put?: never;
+        /** Create Jar */
+        post: operations["createJar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/jars/{jar_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Jar */
+        delete: operations["deleteJar"];
+        options?: never;
+        head?: never;
+        /** Update Jar */
+        patch: operations["updateJar"];
+        trace?: never;
+    };
+    "/api/money/jars/{jar_id}/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Jar */
+        post: operations["moveJar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/splits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Splits */
+        get: operations["getSplits"];
+        put?: never;
+        /** Create Split */
+        post: operations["createSplit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/splits/{split_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Split */
+        delete: operations["deleteSplit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/splits/settle/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Settle */
+        post: operations["settleUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cron/reminders": {
         parameters: {
             query?: never;
@@ -764,6 +1205,72 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Account */
+        Account: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bank" | "cash" | "card" | "wallet";
+            /** Opening Balance */
+            opening_balance: number;
+            /** Due Day */
+            due_day: number | null;
+            /** Archived */
+            archived: boolean;
+            /** Sort Order */
+            sort_order: number;
+            /**
+             * Balance
+             * @description Opening + income - expenses ± transfers
+             */
+            balance: number;
+            /** Entries */
+            entries: number;
+        };
+        /** AccountCreate */
+        AccountCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @default bank
+             * @enum {string}
+             */
+            kind?: "bank" | "cash" | "card" | "wallet";
+            /**
+             * Opening Balance
+             * @default 0
+             */
+            opening_balance?: number | string;
+            /**
+             * Due Day
+             * @description Cards: the bill's due day
+             */
+            due_day?: number | null;
+        };
+        /** AccountUpdate */
+        AccountUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Kind */
+            kind?: ("bank" | "cash" | "card" | "wallet") | null;
+            /** Opening Balance */
+            opening_balance?: number | string | null;
+            /** Due Day */
+            due_day?: number | null;
+            /** Archived */
+            archived?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
+        };
         /** AreaRow */
         AreaRow: {
             /** Key */
@@ -807,6 +1314,21 @@ export interface components {
              */
             tone: "coral" | "amber" | "green" | "violet" | "blue";
         };
+        /** Balance */
+        Balance: {
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /** Person */
+            person: string;
+            /**
+             * Net
+             * @description Positive: they owe you. Negative: you owe them.
+             */
+            net: number;
+        };
         /** Bar */
         Bar: {
             /**
@@ -833,6 +1355,164 @@ export interface components {
              * @description Not happened yet: show planned only
              */
             future: boolean;
+        };
+        /** Bill */
+        Bill: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Amount */
+            amount: number;
+            /** Account Id */
+            account_id: string | null;
+            /** Category Id */
+            category_id: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Rrule */
+            rrule: string | null;
+            /** Autopay */
+            autopay: boolean;
+            /** Remind Offsets */
+            remind_offsets: number[];
+            /** Archived */
+            archived: boolean;
+            /**
+             * Next Due
+             * @description The earliest unpaid due date
+             */
+            next_due: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "paid" | "overdue" | "due_today" | "upcoming";
+        };
+        /** BillCreate */
+        BillCreate: {
+            /** Title */
+            title: string;
+            /** Amount */
+            amount: number | string;
+            /** Account Id */
+            account_id?: string | null;
+            /** Category Id */
+            category_id?: string | null;
+            /**
+             * Start Date
+             * Format: date
+             * @description The first due date
+             */
+            start_date: string;
+            /**
+             * Rrule
+             * @description None for a one-off bill
+             * @default FREQ=MONTHLY
+             */
+            rrule?: string | null;
+            /**
+             * Autopay
+             * @default false
+             */
+            autopay?: boolean;
+            /** Remind Offsets */
+            remind_offsets?: number[];
+        };
+        /** BillDue */
+        BillDue: {
+            /**
+             * Bill Id
+             * Format: uuid
+             */
+            bill_id: string;
+            /** Title */
+            title: string;
+            /** Amount */
+            amount: number;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "paid" | "overdue" | "due_today" | "upcoming";
+        };
+        /** BillPay */
+        BillPay: {
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /**
+             * Amount
+             * @description Defaults to the bill's amount
+             */
+            amount?: number | string | null;
+            /** Account Id */
+            account_id?: string | null;
+            /**
+             * Date
+             * @description When it was paid; defaults to today
+             */
+            date?: string | null;
+        };
+        /** BillUpdate */
+        BillUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Amount */
+            amount?: number | string | null;
+            /** Account Id */
+            account_id?: string | null;
+            /** Category Id */
+            category_id?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** Rrule */
+            rrule?: string | null;
+            /** Autopay */
+            autopay?: boolean | null;
+            /** Remind Offsets */
+            remind_offsets?: number[] | null;
+            /** Archived */
+            archived?: boolean | null;
+        };
+        /** Body_importStatement */
+        Body_importStatement: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /**
+             * Mapping
+             * @description ImportMapping as JSON
+             */
+            mapping: string;
+        };
+        /** Body_previewImport */
+        Body_previewImport: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** Breakdown */
         Breakdown: {
@@ -870,6 +1550,20 @@ export interface components {
             weeks: components["schemas"]["WeekCard"][];
             /** Chart */
             chart: components["schemas"]["ChartPoint"][];
+        };
+        /** BudgetSet */
+        BudgetSet: {
+            /**
+             * Month
+             * Format: date
+             * @description Any day of the month it starts from
+             */
+            month: string;
+            /**
+             * Amount
+             * @description None removes the budget from this month on
+             */
+            amount: number | string | null;
         };
         /** CalendarItem */
         CalendarItem: {
@@ -920,6 +1614,79 @@ export interface components {
              * @description Any day in the period to carry from
              */
             period_start: string;
+        };
+        /** Category */
+        Category: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income";
+            /** Parent Id */
+            parent_id: string | null;
+            /** Color */
+            color: string | null;
+            /** Monthly Limit */
+            monthly_limit: number | null;
+            /** Archived */
+            archived: boolean;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** CategoryCreate */
+        CategoryCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @default expense
+             * @enum {string}
+             */
+            kind?: "expense" | "income";
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Color */
+            color?: string | null;
+            /** Monthly Limit */
+            monthly_limit?: number | string | null;
+        };
+        /** CategoryOrder */
+        CategoryOrder: {
+            /** Ids */
+            ids: string[];
+        };
+        /** CategorySpend */
+        CategorySpend: {
+            /** Category Id */
+            category_id: string | null;
+            /** Name */
+            name: string;
+            /** Spent */
+            spent: number;
+            /** Limit */
+            limit: number | null;
+        };
+        /** CategoryUpdate */
+        CategoryUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Color */
+            color?: string | null;
+            /** Monthly Limit */
+            monthly_limit?: number | string | null;
+            /** Archived */
+            archived?: boolean | null;
+            /** Sort Order */
+            sort_order?: number | null;
         };
         /** ChartPoint */
         ChartPoint: {
@@ -1018,6 +1785,129 @@ export interface components {
              * @enum {string}
              */
             status: "hit" | "partly" | "missed" | "today" | "coming" | "off";
+        };
+        /** DaySpend */
+        DaySpend: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Spent */
+            spent: number;
+        };
+        /** Entry */
+        Entry: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income" | "transfer";
+            /** Amount */
+            amount: number;
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Account */
+            account: string;
+            /** To Account Id */
+            to_account_id: string | null;
+            /** To Account */
+            to_account: string | null;
+            /** Category Id */
+            category_id: string | null;
+            /** Category */
+            category: string | null;
+            /** Merchant */
+            merchant: string;
+            /** Note */
+            note: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Time */
+            time: string | null;
+            /** Bill Id */
+            bill_id: string | null;
+            /** Receipt Path */
+            receipt_path: string | null;
+        };
+        /** EntryCreate */
+        EntryCreate: {
+            /** Amount */
+            amount: number | string;
+            /**
+             * Account Id
+             * Format: uuid
+             * @description Paid from, received in, or transferred from
+             */
+            account_id: string;
+            /**
+             * To Account Id
+             * @description Transfers only
+             */
+            to_account_id?: string | null;
+            /** Category Id */
+            category_id?: string | null;
+            /**
+             * Merchant
+             * @default
+             */
+            merchant?: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Time */
+            time?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "expense" | "income" | "transfer";
+        };
+        /** EntryPage */
+        EntryPage: {
+            /** Items */
+            items: components["schemas"]["Entry"][];
+            /** Total */
+            total: number;
+        };
+        /** EntryUpdate */
+        EntryUpdate: {
+            /** Amount */
+            amount?: number | string | null;
+            /** Account Id */
+            account_id?: string | null;
+            /** To Account Id */
+            to_account_id?: string | null;
+            /** Category Id */
+            category_id?: string | null;
+            /** Merchant */
+            merchant?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Date */
+            date?: string | null;
+            /** Time */
+            time?: string | null;
+            /** Receipt Path */
+            receipt_path?: string | null;
         };
         /** Event */
         Event: {
@@ -1294,6 +2184,71 @@ export interface components {
              */
             status: "ok";
         };
+        /** ImportMapping */
+        ImportMapping: {
+            /**
+             * Date
+             * @description Column index
+             */
+            date: number | null;
+            /** Description */
+            description: number | null;
+            /**
+             * Amount
+             * @description One signed column (negative = spent)
+             */
+            amount: number | null;
+            /**
+             * Debit
+             * @description Or separate money-out / money-in columns
+             */
+            debit: number | null;
+            /** Credit */
+            credit: number | null;
+            /**
+             * Category
+             * @description Old app exports: a category name
+             */
+            category: number | null;
+            /**
+             * Kind
+             * @description Old app exports: 'expense' / 'income'
+             */
+            kind: number | null;
+            /**
+             * Date Format
+             * @default auto
+             * @enum {string}
+             */
+            date_format: "auto" | "dmy" | "mdy" | "ymd";
+        };
+        /** ImportPreview */
+        ImportPreview: {
+            /** Headers */
+            headers: string[];
+            /**
+             * Rows
+             * @description Up to 10 sample rows
+             */
+            rows: string[][];
+            /** Total Rows */
+            total_rows: number;
+            guess: components["schemas"]["ImportMapping"];
+        };
+        /** ImportResult */
+        ImportResult: {
+            /** Added */
+            added: number;
+            /** Duplicates */
+            duplicates: number;
+            /**
+             * Skipped
+             * @description Rows without a readable date or amount
+             */
+            skipped: number;
+            /** Categorised */
+            categorised: number;
+        };
         /** InboxItem */
         InboxItem: {
             /**
@@ -1318,6 +2273,65 @@ export interface components {
         InboxItemCreate: {
             /** Text */
             text: string;
+        };
+        /** Jar */
+        Jar: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Target */
+            target: number;
+            /** Saved */
+            saved: number;
+            /** Goal Id */
+            goal_id: string | null;
+            /** Trip Id */
+            trip_id: string | null;
+            /** Archived */
+            archived: boolean;
+        };
+        /** JarCreate */
+        JarCreate: {
+            /** Name */
+            name: string;
+            /** Target */
+            target: number | string;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Trip Id */
+            trip_id?: string | null;
+        };
+        /** JarMove */
+        JarMove: {
+            /**
+             * Amount
+             * @description Positive puts money in, negative takes it out
+             */
+            amount: number | string;
+            /** Date */
+            date?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+        };
+        /** JarUpdate */
+        JarUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Target */
+            target?: number | string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /** Trip Id */
+            trip_id?: string | null;
+            /** Archived */
+            archived?: boolean | null;
         };
         /** Keys */
         Keys: {
@@ -1350,6 +2364,62 @@ export interface components {
              * @description Defaults to today
              */
             date?: string | null;
+        };
+        /** MerchantSpend */
+        MerchantSpend: {
+            /** Merchant */
+            merchant: string;
+            /** Spent */
+            spent: number;
+            /** Count */
+            count: number;
+        };
+        /** MonthSummary */
+        MonthSummary: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Total Balance */
+            total_balance: number;
+            /** Income */
+            income: number;
+            /** Expenses */
+            expenses: number;
+            /** Saved */
+            saved: number;
+            /** Saved Percent */
+            saved_percent: number | null;
+            /** Budget */
+            budget: number | null;
+            /** Budget Left */
+            budget_left: number | null;
+            /** Today Spent */
+            today_spent: number;
+            /** Daily Budget */
+            daily_budget: number | null;
+            /**
+             * Safe Per Day
+             * @description (budget - spent) / days left, from today
+             */
+            safe_per_day: number | null;
+            /** Days Left */
+            days_left: number;
+            /** By Category */
+            by_category: components["schemas"]["CategorySpend"][];
+        };
+        /** MonthTotals */
+        MonthTotals: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Income */
+            income: number;
+            /** Expenses */
+            expenses: number;
         };
         /** PackingItem */
         "PackingItem-Input": {
@@ -1705,6 +2775,52 @@ export interface components {
              */
             date: string;
         };
+        /** Report */
+        Report: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** By Category */
+            by_category: components["schemas"]["CategorySpend"][];
+            /** Daily */
+            daily: components["schemas"]["DaySpend"][];
+            /** Merchants */
+            merchants: components["schemas"]["MerchantSpend"][];
+            /**
+             * Months
+             * @description The last 6 months, oldest first
+             */
+            months: components["schemas"]["MonthTotals"][];
+        };
+        /** Rule */
+        Rule: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Match Text */
+            match_text: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /** Category */
+            category: string;
+        };
+        /** RuleCreate */
+        RuleCreate: {
+            /** Match Text */
+            match_text: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+        };
         /** SearchHit */
         SearchHit: {
             /**
@@ -1813,15 +2929,21 @@ export interface components {
              */
             done: boolean;
         };
-        /**
-         * Share
-         * @description Today's share of a target goal, e.g. 2 problems.
-         */
-        Share: {
-            /** Value */
-            value: number;
-            /** Unit */
-            unit: string | null;
+        /** ShareIn */
+        ShareIn: {
+            /**
+             * Person
+             * @description A name; new names are added
+             */
+            person: string;
+            /** Amount */
+            amount: number | string;
+            /**
+             * Owed By
+             * @default them
+             * @enum {string}
+             */
+            owed_by?: "them" | "me";
         };
         /** Shloka */
         Shloka: {
@@ -1866,6 +2988,47 @@ export interface components {
              * @description The earliest day with a shloka (the arrows stop here)
              */
             first_date: string;
+        };
+        /** Split */
+        Split: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Transaction Id */
+            transaction_id: string | null;
+            /** Shares */
+            shares: components["schemas"]["app__money__schemas__Share"][];
+        };
+        /** SplitCreate */
+        SplitCreate: {
+            /** Title */
+            title: string;
+            /** Date */
+            date?: string | null;
+            /** Transaction Id */
+            transaction_id?: string | null;
+            /** Shares */
+            shares: components["schemas"]["ShareIn"][];
+        };
+        /** SplitsOverview */
+        SplitsOverview: {
+            /** Owed To You */
+            owed_to_you: number;
+            /** You Owe */
+            you_owe: number;
+            /** People */
+            people: components["schemas"]["Balance"][];
+            /** Splits */
+            splits: components["schemas"]["Split"][];
         };
         /** Stat */
         Stat: {
@@ -2174,7 +3337,7 @@ export interface components {
             done: boolean;
             /** Moved From Date */
             moved_from_date: string | null;
-            share: components["schemas"]["Share"] | null;
+            share: components["schemas"]["app__todos__schemas__Share"] | null;
             /**
              * Chain
              * @description The goal it comes from, then its parents
@@ -2374,6 +3537,40 @@ export interface components {
             status: "hit" | "missed" | "in_progress" | "coming";
             /** Days */
             days: components["schemas"]["DayCell"][];
+        };
+        /** Share */
+        app__money__schemas__Share: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Person Id
+             * Format: uuid
+             */
+            person_id: string;
+            /** Person */
+            person: string;
+            /** Amount */
+            amount: number;
+            /**
+             * Owed By
+             * @enum {string}
+             */
+            owed_by: "them" | "me";
+            /** Settled On */
+            settled_on: string | null;
+        };
+        /**
+         * Share
+         * @description Today's share of a target goal, e.g. 2 problems.
+         */
+        app__todos__schemas__Share: {
+            /** Value */
+            value: number;
+            /** Unit */
+            unit: string | null;
         };
     };
     responses: never;
@@ -4030,6 +5227,1169 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getMoneySummary: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetSet"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getMoneyReport: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"][];
+                };
+            };
+        };
+    };
+    createAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
+    createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorderCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rule"][];
+                };
+            };
+        };
+    };
+    createRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rule"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listEntries: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                start?: string | null;
+                end?: string | null;
+                kind?: ("expense" | "income" | "transfer") | null;
+                account_id?: string | null;
+                category_id?: string | null;
+                q?: string | null;
+                min_amount?: number | string | null;
+                max_amount?: number | string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportEntries: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+                kind?: ("expense" | "income" | "transfer") | null;
+                account_id?: string | null;
+                category_id?: string | null;
+                q?: string | null;
+                min_amount?: number | string | null;
+                max_amount?: number | string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previewImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_previewImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    importStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_importStatement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listBills: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"][];
+                };
+            };
+        };
+    };
+    createBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listBillDues: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDue"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    payBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillPay"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Entry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unpayBill: {
+        parameters: {
+            query: {
+                due_date: string;
+            };
+            header?: never;
+            path: {
+                bill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listJars: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Jar"][];
+                };
+            };
+        };
+    };
+    createJar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JarCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Jar"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteJar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateJar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JarUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Jar"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moveJar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JarMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Jar"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getSplits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SplitsOverview"];
+                };
+            };
+        };
+    };
+    createSplit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SplitCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Split"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteSplit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                split_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    settleUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SplitsOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

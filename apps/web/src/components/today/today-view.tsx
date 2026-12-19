@@ -42,7 +42,7 @@ export function TodayView() {
         <ThoughtCard summary={summary} />
       </div>
       <Strips summary={summary} />
-      <Tiles />
+      <Tiles today={today} />
       <div className="flex flex-wrap items-start gap-[18px]">
         <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-[18px]">
           <GoalsCard />

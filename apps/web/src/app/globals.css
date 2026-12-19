@@ -50,6 +50,11 @@
   --cell-on-hit: #ffffff;
   --cell-on-mark: #0e1530;
   --navy: #0e1530;
+  /* Numbers on the navy money band (SPEC 3.10): bright enough for 4.5:1 on navy. */
+  --on-navy: #ffffff;
+  --on-navy-green: #5fe3b0;
+  --on-navy-coral: #ff9bb0;
+  --on-navy-amber: #ffc83d;
   --nav-ink: #c9cfe6;
   --nav-muted: #aab3d6;
   --nav-badge: #8f98bf;
@@ -111,6 +116,11 @@
   --cell-on-hit: #04140d;
   --cell-on-mark: #0e1530;
   --navy: #0e1530;
+  /* Numbers on the navy money band (SPEC 3.10): bright enough for 4.5:1 on navy. */
+  --on-navy: #ffffff;
+  --on-navy-green: #5fe3b0;
+  --on-navy-coral: #ff9bb0;
+  --on-navy-amber: #ffc83d;
   --nav-active: #1c2547;
 
   --danger: #ff7a93;
@@ -158,6 +168,10 @@
   --color-cell-on-hit: var(--cell-on-hit);
   --color-cell-on-mark: var(--cell-on-mark);
   --color-navy: var(--navy);
+  --color-on-navy: var(--on-navy);
+  --color-on-navy-green: var(--on-navy-green);
+  --color-on-navy-coral: var(--on-navy-coral);
+  --color-on-navy-amber: var(--on-navy-amber);
   --color-nav-ink: var(--nav-ink);
   --color-nav-muted: var(--nav-muted);
   --color-nav-badge: var(--nav-badge);
