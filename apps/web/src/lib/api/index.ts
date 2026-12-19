@@ -23,6 +23,11 @@ export type TodoUpdate = Schemas["TodoUpdate"];
 export type InboxItem = Schemas["InboxItem"];
 export type QuickAddPreview = Schemas["QuickAddPreview"];
 export type SearchHit = Schemas["SearchHit"];
+export type TodaySummary = Schemas["TodaySummary"];
+export type Shloka = Schemas["Shloka"];
+export type TimeBlock = Schemas["TimeBlock"];
+export type TimeBlockCreate = Schemas["TimeBlockCreate"];
+export type TimeBlockUpdate = Schemas["TimeBlockUpdate"];
 
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({

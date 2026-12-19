@@ -274,10 +274,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Today Summary
+         * @description Everything on Today that isn't goals or to-dos. Cached per user and day.
+         */
+        get: operations["getToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gita": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Shloka */
+        get: operations["getShloka"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gita/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Read */
+        post: operations["markShlokaRead"];
+        /** Unmark Read */
+        delete: operations["unmarkShlokaRead"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Blocks */
+        get: operations["listTimeBlocks"];
+        put?: never;
+        /** Create Block */
+        post: operations["createTimeBlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-blocks/{block_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Block */
+        delete: operations["deleteTimeBlock"];
+        options?: never;
+        head?: never;
+        /** Update Block */
+        patch: operations["updateTimeBlock"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AttentionItem */
+        AttentionItem: {
+            /** Title */
+            title: string;
+            /** Meta */
+            meta: string;
+            /**
+             * Area
+             * @description The page it comes from, e.g. Money
+             */
+            area: string;
+            /** Href */
+            href: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "coral" | "amber" | "green" | "violet" | "blue";
+        };
+        /** Countdown */
+        Countdown: {
+            /**
+             * Target Date
+             * Format: date
+             */
+            target_date: string;
+            /** Days Left */
+            days_left: number;
+        };
         /** Goal */
         Goal: {
             /**
@@ -726,6 +846,14 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** ReadMark */
+        ReadMark: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
         /** SearchHit */
         SearchHit: {
             /**
@@ -752,6 +880,50 @@ export interface components {
             value: number;
             /** Unit */
             unit: string | null;
+        };
+        /** Shloka */
+        Shloka: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Chapter */
+            chapter: number;
+            /** Verse */
+            verse: number;
+            /** Sanskrit */
+            sanskrit: string;
+            /** Transliteration */
+            transliteration: string;
+            /** Meaning En */
+            meaning_en: string;
+            /** Meaning Hi */
+            meaning_hi: string | null;
+            /** Apply En */
+            apply_en: string | null;
+            /** Source */
+            source: string;
+            /**
+             * Number
+             * @description Position in the current round of all verses, from 1
+             */
+            number: number;
+            /** Total */
+            total: number;
+            /** Read */
+            read: boolean;
+            /**
+             * Streak
+             * @description Days in a row with the shloka marked read
+             */
+            streak: number;
+            /**
+             * First Date
+             * Format: date
+             * @description The earliest day with a shloka (the arrows stop here)
+             */
+            first_date: string;
         };
         /** Step */
         Step: {
@@ -782,6 +954,16 @@ export interface components {
             planned_date?: string | null;
             /** Done */
             done?: boolean | null;
+        };
+        /** Sun */
+        Sun: {
+            /**
+             * Sunrise
+             * @description Local time; null during polar night or midnight sun
+             */
+            sunrise: string | null;
+            /** Sunset */
+            sunset: string | null;
         };
         /** Targets */
         "Targets-Input": {
@@ -850,6 +1032,109 @@ export interface components {
              * @default 60
              */
             hld_minutes: number;
+        };
+        /** Thought */
+        Thought: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Text */
+            text: string;
+            /** Note */
+            note: string;
+        };
+        /** TimeBlock */
+        TimeBlock: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "focus" | "family" | "errands" | "health" | "reading" | "other";
+            /** Todo Id */
+            todo_id: string | null;
+        };
+        /** TimeBlockCreate */
+        TimeBlockCreate: {
+            /** Date */
+            date?: string | null;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @default focus
+             * @enum {string}
+             */
+            kind?: "focus" | "family" | "errands" | "health" | "reading" | "other";
+            /** Todo Id */
+            todo_id?: string | null;
+        };
+        /** TimeBlockUpdate */
+        TimeBlockUpdate: {
+            /** Date */
+            date?: string | null;
+            /** Start Time */
+            start_time?: string | null;
+            /** End Time */
+            end_time?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Kind */
+            kind?: ("focus" | "family" | "errands" | "health" | "reading" | "other") | null;
+            /** Todo Id */
+            todo_id?: string | null;
+        };
+        /** TodaySummary */
+        TodaySummary: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** City */
+            city: string;
+            sun: components["schemas"]["Sun"];
+            /**
+             * Thoughts
+             * @description Today's thought, then up to 4 earlier days
+             */
+            thoughts: components["schemas"]["Thought"][];
+            countdown: components["schemas"]["Countdown"];
+            /** Attention */
+            attention: components["schemas"]["AttentionItem"][];
         };
         /** Todo */
         Todo: {
@@ -1666,6 +1951,251 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchHit"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getToday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodaySummary"];
+                };
+            };
+        };
+    };
+    getShloka: {
+        parameters: {
+            query?: {
+                /** @description Defaults to today */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shloka"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markShlokaRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadMark"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shloka"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmarkShlokaRead: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shloka"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listTimeBlocks: {
+        parameters: {
+            query?: {
+                /** @description Defaults to today */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeBlock"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createTimeBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeBlockCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeBlock"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteTimeBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateTimeBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeBlockUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeBlock"];
                 };
             };
             /** @description Validation Error */

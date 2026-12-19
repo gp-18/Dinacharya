@@ -37,6 +37,11 @@
   --green-ink: #0a7a55;
 
   --paper: #fff8ec;
+  --paper-border: #f3e2c2;
+  --paper-ink: #3b2a10;
+  --paper-muted: #6e5a2c;
+  --paper-accent: #8a5a00;
+  --paper-pill: #f6ead2;
   --navy: #0e1530;
   --nav-ink: #c9cfe6;
   --nav-muted: #aab3d6;
@@ -87,6 +92,11 @@
   --green-ink: #6fdcb0;
 
   --paper: #241f17;
+  --paper-border: #3d3322;
+  --paper-ink: #f5e6c8;
+  --paper-muted: #d6c29a;
+  --paper-accent: #f0b23a;
+  --paper-pill: #33291a;
   --navy: #0e1530;
   --nav-active: #1c2547;
 
@@ -123,6 +133,11 @@
   --color-blue-ink: var(--blue-ink);
   --color-green-ink: var(--green-ink);
   --color-paper: var(--paper);
+  --color-paper-border: var(--paper-border);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-muted: var(--paper-muted);
+  --color-paper-accent: var(--paper-accent);
+  --color-paper-pill: var(--paper-pill);
   --color-navy: var(--navy);
   --color-nav-ink: var(--nav-ink);
   --color-nav-muted: var(--nav-muted);
@@ -314,6 +329,59 @@
   0% { transform: scale(0.5); }
   100% { transform: scale(1); }
 }
+
+
+/* ---------- Today's hero scene (SPEC 5: it keeps its own colours in both themes) ---------- */
+.scene {
+  --scene-house: #fff8ec;
+  --scene-roof: #e5486a;
+  --scene-door: #3451e8;
+  --scene-cloud: #ffffff;
+  --scene-star: #ffffff;
+  --scene-shadow: #0e1530;
+  --scene-dial-track: #e4e7f1;
+  --scene-dial: #ffb020;
+}
+.scene[data-phase="sunrise"] {
+  --sky-top: #ffc9b5; --sky-bottom: #fff0d4; --sun: #ff9f43;
+  --hill-1: #f6c7a9; --hill-2: #9fd3a8; --hill-3: #62b58a; --hill-4: #3f9472; --tree: #2f7a5c;
+  --scene-ink: #0e1530; --scene-stars: 0; --scene-clouds: 0.8;
+}
+.scene[data-phase="day"] {
+  --sky-top: #a9d8ff; --sky-bottom: #eaf6ff; --sun: #ffd23f;
+  --hill-1: #b9e2c5; --hill-2: #8ccf9f; --hill-3: #5fb582; --hill-4: #3c9a6c; --tree: #2c7d58;
+  --scene-ink: #0e1530; --scene-stars: 0; --scene-clouds: 0.9;
+}
+.scene[data-phase="sunset"] {
+  --sky-top: #ff9a8b; --sky-bottom: #ffd9a8; --sun: #ff6f61;
+  --hill-1: #e7a39a; --hill-2: #b98fb0; --hill-3: #7f75a8; --hill-4: #55548c; --tree: #3f3d73;
+  --scene-ink: #0e1530; --scene-stars: 0; --scene-clouds: 0.6;
+}
+.scene[data-phase="night"] {
+  --sky-top: #121a3d; --sky-bottom: #2e3b74; --sun: #f4f1d0;
+  --hill-1: #2a3a6b; --hill-2: #22325c; --hill-3: #1a284b; --hill-4: #121d39; --tree: #0d1630;
+  --scene-ink: #ffffff; --scene-stars: 1; --scene-clouds: 0.12;
+}
+.scene-cloud { animation: drift 70s linear infinite alternate; }
+.scene-birds { animation: fly 40s linear infinite; }
+.scene-glow { animation: glow 4s ease-in-out infinite; }
+.scene-hop { animation: hop 0.6s var(--ease-spring); transform-box: fill-box; transform-origin: bottom; }
+.scene-spark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: var(--scene-star);
+  box-shadow: 0 0 8px var(--sun);
+  animation: spark 0.7s var(--ease-out) forwards;
+}
+@keyframes drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+@keyframes fly { from { transform: translate(-120px, 30px); } to { transform: translate(1320px, -40px); } }
+@keyframes glow { 50% { opacity: 0.75; } }
+@keyframes hop { 40% { transform: translateY(-16px) rotate(-4deg); } }
+@keyframes spark { to { transform: translateY(14px) scale(0.4) rotate(120deg); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *,
