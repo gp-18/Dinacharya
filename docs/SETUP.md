@@ -33,7 +33,7 @@ Create a Redis database in the region closest to Mumbai and copy the `rediss://`
 cd apps/api
 cp .env.example .env        # fill in values
 uv sync
-uv run alembic upgrade head   # creates public.profiles with RLS
+uv run alembic upgrade head   # creates profiles, goals, to-dos and inbox tables with RLS
 uv run uvicorn app.main:app --reload --port 8000
 # http://localhost:8000/api/health  ->  {"status":"ok"}
 # http://localhost:8000/api/docs    ->  interactive API docs
@@ -44,7 +44,9 @@ cp .env.example .env.local  # API_ORIGIN=http://localhost:8000
 npm install
 npm run dev                 # http://localhost:3000 -> /login
 ```
-Sign in with your email, open the link on the same device, and you land on `/today`. Settings (`/settings`, or More → Settings on the phone) loads and saves your profile through the API.
+Sign in with your email, open the link on the same device, and you land on `/today`. Settings (`/settings`, or More → Settings on the phone) loads and saves your profile through the API. Set your timezone there first: "today" (and so today's goal to-dos) follows it.
+
+Tests: `cd apps/api && uv run pytest` starts its own throwaway Postgres (pgserver), so it needs no Supabase project or `.env`. To use an existing server instead, set `TEST_DATABASE_URL` (it creates and drops a `dinacharya_test` database there).
 
 Migrations run from your laptop (or CI) against Supabase, never from Vercel: `cd apps/api && uv run alembic upgrade head` after pulling a change that adds one.
 
