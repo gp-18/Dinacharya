@@ -77,6 +77,9 @@ Everything else works without these; each channel switches on when its keys are 
 - **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`
 
+### Receipt photos (optional)
+Run `supabase/storage.sql` once in the Supabase SQL editor. It makes a private `receipts` bucket where each user can only reach their own folder.
+
 ### Troubleshooting
 | Symptom | Fix |
 |---|---|
@@ -104,4 +107,5 @@ After changing an API schema: `cd apps/api && uv run python -m scripts.export_op
 - **Accounts:** sign up, sign in (password or email link), forgot / reset password, and a Profile page (name, city, email, password, sign out here or everywhere).
 - **Phase 5 (Progress): done.** Day / week / month planned vs achieved: overall achievement %, focus time, to-dos, a planned-vs-achieved focus chart (by hour, day or week, % per bar, future periods planned only), By area (focus, to-dos, every number goal), and the period's goals with done / on track / behind / not yet. Pomodoro sessions are stored and feed the to-do, its goal (hour or minute goals) and focus time.
 - **Phase 6 (reminders, push, PWA, cron, Telegram): done.** Events, birthdays, anniversaries and reminders with repeats (daily / weekly / monthly / yearly, every N, until a date or N times) and reminder times, on the calendar (one-off events drag to move), in Today's Coming up (with trips) and Needs attention (birthdays within a week with no gift). Reminders for timed to-dos (10 min before), events and a morning digest go out once each by web push and Telegram from `POST /api/cron/reminders`, which Supabase pg_cron calls every 5 minutes (`supabase/cron.sql`). The app installs as a PWA (manifest, code-drawn icons, `sw.js`). Settings turns notifications on per device and links Telegram; the bot takes /today, /done N, /help and any sentence as quick add.
-- Phase 7 (Money) next.
+- **Phase 7 (Money): done.** Accounts with balances (opening + income − expenses ± transfers); expense, income and transfer entries in three taps, with your own categories (sub-categories, monthly limits, reorder, archive, add inline); the month band (income, expenses vs budget, saved %, safe to spend per day); bills that repeat, remind, show on the calendar and in Needs attention, and record the expense when paid (or by autopay); savings jars (linked to a trip or a ₹ goal); split a bill and settle up; CSV/XLSX statement import with column mapping, duplicate detection and merchant rules; receipt photos; filters and CSV export; reports (daily spend, 6 months, merchants, categories). Quick add saves "Spent 340 on lunch upi" and "Pay internet on 5th every month 999"; Telegram takes /spent; Progress shows Spending against the budget.
+- Phase 8 (Notes) next.
