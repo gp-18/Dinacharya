@@ -282,10 +282,16 @@ async def test_quick_add_saves_todos_and_parks_the_rest(client: AsyncClient, me:
     habit = await client.post(
         "/api/quick-add", headers=me, json={"text": "Gym every Mon Wed Fri 7am"}
     )
-    assert habit.json()["saved_as"] == "inbox"
-    assert habit.json()["preview"]["kind"] == "habit"
+    assert habit.json()["saved_as"] == "habit"
+    [gym] = (await client.get("/api/habits", headers=me)).json()["habits"]
+    assert (gym["name"], gym["frequency"], gym["weekdays"]) == ("Gym", "weekdays", [1, 3, 5])
+
+    idea = await client.post(
+        "/api/quick-add", headers=me, json={"text": "Look into a standing desk"}
+    )
+    assert idea.json()["saved_as"] == "inbox"
     inbox = (await client.get("/api/inbox", headers=me)).json()
-    assert [i["text"] for i in inbox] == ["Gym every Mon Wed Fri 7am"]
+    assert [i["text"] for i in inbox] == ["Look into a standing desk"]
     assert inbox[0]["source"] == "quick_add"
 
 

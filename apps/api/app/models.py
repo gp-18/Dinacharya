@@ -4,7 +4,9 @@ from app.blocks.models import TimeBlockRow
 from app.events.models import EventRow
 from app.gita.models import GitaReadRow
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
+from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow
 from app.inbox.models import InboxItemRow
+from app.journal.models import JournalEntryRow
 from app.money.models import (
     AccountRow,
     BillPaymentRow,
@@ -27,6 +29,7 @@ from app.reminders.models import NotificationLogRow
 from app.telegram.models import TelegramLinkCodeRow, TelegramUpdateRow
 from app.todos.models import TodoRow
 from app.trips.models import TripRow
+from app.wellbeing.models import DailyLogRow, MealRow, SelfCareItemRow, SelfCareLogRow, WorkoutRow
 
 __all__ = [
     "AccountRow",
@@ -34,15 +37,21 @@ __all__ = [
     "BillRow",
     "BudgetRow",
     "CategoryRow",
+    "DailyLogRow",
     "EventRow",
     "GitaReadRow",
     "GoalLogRow",
     "GoalRow",
     "GoalStepRow",
     "GoalTargetRow",
+    "HabitFreezeRow",
+    "HabitLogRow",
+    "HabitRow",
     "InboxItemRow",
     "JarMoveRow",
     "JarRow",
+    "JournalEntryRow",
+    "MealRow",
     "NotificationLogRow",
     "PageLinkRow",
     "PageRow",
@@ -52,6 +61,8 @@ __all__ = [
     "ProfileRow",
     "PushSubscriptionRow",
     "RuleRow",
+    "SelfCareItemRow",
+    "SelfCareLogRow",
     "SplitRow",
     "SplitShareRow",
     "TelegramLinkCodeRow",
@@ -60,4 +71,5 @@ __all__ = [
     "TodoRow",
     "TransactionRow",
     "TripRow",
+    "WorkoutRow",
 ]

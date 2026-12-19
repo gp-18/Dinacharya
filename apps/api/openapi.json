@@ -3435,7 +3435,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EntryPage"
+                  "$ref": "#/components/schemas/app__money__schemas__EntryPage"
                 }
               }
             }
@@ -5387,6 +5387,1167 @@
         }
       }
     },
+    "/api/habits": {
+      "get": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Board",
+        "description": "Every habit with streaks, this week's check-ins and today's count.",
+        "operationId": "habitBoard",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Archived"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitBoard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Create",
+        "operationId": "createHabit",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/habits/order": {
+      "put": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Order",
+        "operationId": "orderHabits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitBoard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/habits/import": {
+      "post": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Import Csv",
+        "operationId": "importHabits",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_importHabits"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitImportResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/habits/{habit_id}/history": {
+      "get": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "History",
+        "description": "The 12-week heatmap.",
+        "operationId": "habitHistory",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "habit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Habit Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/habits/{habit_id}": {
+      "patch": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Update",
+        "operationId": "updateHabit",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "habit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Habit Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Delete",
+        "operationId": "deleteHabit",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "habit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Habit Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/habits/{habit_id}/check": {
+      "put": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Check In",
+        "description": "Set a day's count; 0 undoes the check-in.",
+        "operationId": "checkInHabit",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "habit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Habit Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/habits/{habit_id}/freeze": {
+      "post": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Freeze",
+        "operationId": "freezeHabit",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "habit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Habit Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FreezeDay"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/journal/entries": {
+      "get": {
+        "tags": [
+          "journal"
+        ],
+        "summary": "Entries",
+        "description": "Earlier days, newest first; `q` searches every answer.",
+        "operationId": "journalEntries",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__journal__schemas__EntryPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/journal/mood": {
+      "get": {
+        "tags": [
+          "journal"
+        ],
+        "summary": "Mood",
+        "operationId": "moodOverview",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 2100,
+                  "minimum": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoodOverview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/journal/day/{day}": {
+      "get": {
+        "tags": [
+          "journal"
+        ],
+        "summary": "Get Day",
+        "operationId": "journalDay",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "journal"
+        ],
+        "summary": "Write Day",
+        "description": "Save answers or the mood; an entry left empty is removed.",
+        "operationId": "writeJournal",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JournalWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalEntry"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/day/{day}": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Get Day",
+        "operationId": "healthDay",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Write Day",
+        "description": "Water, steps, sleep or energy; send only what changed.",
+        "operationId": "writeHealthDay",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthLogWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/workout/{day}": {
+      "put": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Write Workout",
+        "operationId": "writeWorkout",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/self-care": {
+      "post": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Add Item",
+        "operationId": "addSelfCare",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfCareCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/health/self-care/{item_id}": {
+      "patch": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Update Item",
+        "operationId": "updateSelfCare",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfCareUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Delete Item",
+        "operationId": "deleteSelfCare",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/self-care/{item_id}/day/{day}": {
+      "put": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Tick Item",
+        "operationId": "tickSelfCare",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Done"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/meals": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Meals",
+        "description": "The week's plan (any day of the week works) and its groceries.",
+        "operationId": "mealWeek",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "week",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealWeek"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Write Meal",
+        "operationId": "writeMeal",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealWeek"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cron/reminders": {
       "post": {
         "tags": [
@@ -6260,6 +7421,21 @@
         "type": "object",
         "title": "BillUpdate"
       },
+      "Body_importHabits": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_importHabits"
+      },
       "Body_importNotion": {
         "properties": {
           "file": {
@@ -6865,6 +8041,28 @@
         ],
         "title": "ChartPoint"
       },
+      "CheckIn": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Count",
+            "description": "0 removes the check-in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "count"
+        ],
+        "title": "CheckIn"
+      },
       "ComingItem": {
         "properties": {
           "title": {
@@ -7066,6 +8264,58 @@
         ],
         "title": "DayCell"
       },
+      "DayCount": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "count"
+        ],
+        "title": "DayCount"
+      },
+      "DayMood": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "mood": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "mood"
+        ],
+        "title": "DayMood"
+      },
       "DaySpend": {
         "properties": {
           "date": {
@@ -7084,6 +8334,19 @@
           "spent"
         ],
         "title": "DaySpend"
+      },
+      "Done": {
+        "properties": {
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "done"
+        ],
+        "title": "Done"
       },
       "Entry": {
         "properties": {
@@ -7322,26 +8585,43 @@
         ],
         "title": "EntryCreate"
       },
-      "EntryPage": {
+      "EntrySummary": {
         "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/Entry"
-            },
-            "type": "array",
-            "title": "Items"
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
           },
-          "total": {
-            "type": "integer",
-            "title": "Total"
+          "mood": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "first_line": {
+            "type": "string",
+            "title": "First Line"
           }
         },
         "type": "object",
         "required": [
-          "items",
-          "total"
+          "date",
+          "mood",
+          "first_line"
         ],
-        "title": "EntryPage"
+        "title": "EntrySummary"
       },
       "EntryUpdate": {
         "properties": {
@@ -7814,6 +9094,76 @@
         "type": "object",
         "title": "EventUpdate"
       },
+      "Exercise-Input": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Detail",
+            "description": "e.g. \"3 x 12\"",
+            "default": ""
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "Exercise"
+      },
+      "Exercise-Output": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Detail",
+            "description": "e.g. \"3 x 12\"",
+            "default": ""
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "detail",
+          "done"
+        ],
+        "title": "Exercise"
+      },
+      "FreezeDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "title": "FreezeDay"
+      },
       "GiftMark": {
         "properties": {
           "year": {
@@ -8274,6 +9624,25 @@
         "title": "GoalUpdate",
         "description": "Only the fields sent are changed."
       },
+      "Grocery": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "meals": {
+            "type": "integer",
+            "title": "Meals",
+            "description": "How many planned meals need it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "meals"
+        ],
+        "title": "Grocery"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -8286,6 +9655,543 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Habit": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "violet",
+              "sky",
+              "green",
+              "amber",
+              "coral",
+              "blue"
+            ],
+            "title": "Color",
+            "default": "violet"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekdays",
+              "weekly_count"
+            ],
+            "title": "Frequency",
+            "default": "daily"
+          },
+          "times_per_week": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Times Per Week",
+            "default": 3
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Weekdays",
+            "description": "ISO weekdays, 1 = Monday"
+          },
+          "target_count": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Target Count",
+            "description": "e.g. 8 glasses",
+            "default": 1
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "remind_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind At"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "reading",
+              "shloka",
+              "workout",
+              "journal"
+            ],
+            "title": "Source",
+            "description": "Auto-habits tick themselves from that area",
+            "default": "manual"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "archived": {
+            "type": "boolean",
+            "title": "Archived"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak"
+          },
+          "best_streak": {
+            "type": "integer",
+            "title": "Best Streak"
+          },
+          "streak_unit": {
+            "type": "string",
+            "enum": [
+              "d",
+              "w"
+            ],
+            "title": "Streak Unit"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent",
+            "description": "Check-ins made over the last 12 weeks"
+          },
+          "today_count": {
+            "type": "integer",
+            "title": "Today Count"
+          },
+          "done_today": {
+            "type": "boolean",
+            "title": "Done Today"
+          },
+          "missed_yesterday": {
+            "type": "boolean",
+            "title": "Missed Yesterday",
+            "description": "Don't miss twice"
+          },
+          "frozen_yesterday": {
+            "type": "boolean",
+            "title": "Frozen Yesterday"
+          },
+          "week": {
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            },
+            "type": "array",
+            "title": "Week",
+            "description": "This week's counts, Monday first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "color",
+          "frequency",
+          "times_per_week",
+          "weekdays",
+          "target_count",
+          "unit",
+          "remind_at",
+          "source",
+          "id",
+          "archived",
+          "sort_order",
+          "start_date",
+          "streak",
+          "best_streak",
+          "streak_unit",
+          "percent",
+          "today_count",
+          "done_today",
+          "missed_yesterday",
+          "frozen_yesterday",
+          "week"
+        ],
+        "title": "Habit"
+      },
+      "HabitBoard": {
+        "properties": {
+          "habits": {
+            "items": {
+              "$ref": "#/components/schemas/Habit"
+            },
+            "type": "array",
+            "title": "Habits"
+          },
+          "done_today": {
+            "type": "integer",
+            "title": "Done Today"
+          },
+          "due_today": {
+            "type": "integer",
+            "title": "Due Today"
+          },
+          "freezes_left": {
+            "type": "integer",
+            "title": "Freezes Left",
+            "description": "Of the two a month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "habits",
+          "done_today",
+          "due_today",
+          "freezes_left"
+        ],
+        "title": "HabitBoard"
+      },
+      "HabitCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "violet",
+              "sky",
+              "green",
+              "amber",
+              "coral",
+              "blue"
+            ],
+            "title": "Color",
+            "default": "violet"
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekdays",
+              "weekly_count"
+            ],
+            "title": "Frequency",
+            "default": "daily"
+          },
+          "times_per_week": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Times Per Week",
+            "default": 3
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Weekdays",
+            "description": "ISO weekdays, 1 = Monday"
+          },
+          "target_count": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Target Count",
+            "description": "e.g. 8 glasses",
+            "default": 1
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "remind_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind At"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "reading",
+              "shloka",
+              "workout",
+              "journal"
+            ],
+            "title": "Source",
+            "description": "Auto-habits tick themselves from that area",
+            "default": "manual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "HabitCreate"
+      },
+      "HabitHistory": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            },
+            "type": "array",
+            "title": "Days",
+            "description": "The last 12 weeks, oldest first (logged days only)"
+          },
+          "frozen": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Frozen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "frozen"
+        ],
+        "title": "HabitHistory"
+      },
+      "HabitImportResult": {
+        "properties": {
+          "habits_created": {
+            "type": "integer",
+            "title": "Habits Created"
+          },
+          "days_logged": {
+            "type": "integer",
+            "title": "Days Logged"
+          },
+          "skipped_rows": {
+            "type": "integer",
+            "title": "Skipped Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "habits_created",
+          "days_logged",
+          "skipped_rows"
+        ],
+        "title": "HabitImportResult"
+      },
+      "HabitOrder": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "HabitOrder"
+      },
+      "HabitUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "violet",
+                  "sky",
+                  "green",
+                  "amber",
+                  "coral",
+                  "blue"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "frequency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "daily",
+                  "weekdays",
+                  "weekly_count"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency"
+          },
+          "times_per_week": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 7.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Times Per Week"
+          },
+          "weekdays": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array",
+                "maxItems": 7
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekdays"
+          },
+          "target_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Count"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "remind_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind At"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "reading",
+                  "shloka",
+                  "workout",
+                  "journal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          }
+        },
+        "type": "object",
+        "title": "HabitUpdate"
       },
       "Health": {
         "properties": {
@@ -8301,6 +10207,190 @@
           "status"
         ],
         "title": "Health"
+      },
+      "HealthDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "water": {
+            "type": "integer",
+            "title": "Water"
+          },
+          "steps": {
+            "type": "integer",
+            "title": "Steps"
+          },
+          "sleep_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Hours"
+          },
+          "energy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/HealthTargets"
+          },
+          "workout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Workout"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_exercises": {
+            "items": {
+              "$ref": "#/components/schemas/Exercise-Output"
+            },
+            "type": "array",
+            "title": "Last Exercises",
+            "description": "The last workout's exercises, to start from"
+          },
+          "self_care": {
+            "items": {
+              "$ref": "#/components/schemas/SelfCareItem"
+            },
+            "type": "array",
+            "title": "Self Care"
+          },
+          "sleep_week": {
+            "items": {
+              "$ref": "#/components/schemas/SleepNight"
+            },
+            "type": "array",
+            "title": "Sleep Week",
+            "description": "The 7 nights up to this day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "water",
+          "steps",
+          "sleep_hours",
+          "energy",
+          "targets",
+          "workout",
+          "last_exercises",
+          "self_care",
+          "sleep_week"
+        ],
+        "title": "HealthDay"
+      },
+      "HealthLogWrite": {
+        "properties": {
+          "water": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 40.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water"
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steps"
+          },
+          "sleep_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 24.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep Hours"
+          },
+          "energy": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy"
+          }
+        },
+        "type": "object",
+        "title": "HealthLogWrite"
+      },
+      "HealthTargets": {
+        "properties": {
+          "water": {
+            "type": "integer",
+            "title": "Water"
+          },
+          "steps": {
+            "type": "integer",
+            "title": "Steps"
+          },
+          "sleep_hours": {
+            "type": "number",
+            "title": "Sleep Hours"
+          },
+          "bedtime": {
+            "type": "string",
+            "format": "time",
+            "title": "Bedtime"
+          }
+        },
+        "type": "object",
+        "required": [
+          "water",
+          "steps",
+          "sleep_hours",
+          "bedtime"
+        ],
+        "title": "HealthTargets"
       },
       "ImportMapping": {
         "properties": {
@@ -8791,6 +10881,154 @@
         "type": "object",
         "title": "JarUpdate"
       },
+      "JournalEntry": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "exists": {
+            "type": "boolean",
+            "title": "Exists"
+          },
+          "mood": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "good": {
+            "type": "string",
+            "title": "Good"
+          },
+          "bad": {
+            "type": "string",
+            "title": "Bad"
+          },
+          "improved": {
+            "type": "string",
+            "title": "Improved"
+          },
+          "thankful": {
+            "type": "string",
+            "title": "Thankful"
+          },
+          "future_note": {
+            "type": "string",
+            "title": "Future Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "exists",
+          "mood",
+          "good",
+          "bad",
+          "improved",
+          "thankful",
+          "future_note"
+        ],
+        "title": "JournalEntry"
+      },
+      "JournalWrite": {
+        "properties": {
+          "mood": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "good": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good"
+          },
+          "bad": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bad"
+          },
+          "improved": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Improved"
+          },
+          "thankful": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thankful"
+          },
+          "future_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Future Note"
+          }
+        },
+        "type": "object",
+        "title": "JournalWrite",
+        "description": "Send only what changed; the rest of the day's entry stays."
+      },
       "Keys": {
         "properties": {
           "p256dh": {
@@ -8870,6 +11108,125 @@
           "value"
         ],
         "title": "LogCreate"
+      },
+      "MealSlot": {
+        "properties": {
+          "day": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Day",
+            "description": "ISO weekday"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ],
+            "title": "Meal"
+          },
+          "dish": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Dish",
+            "description": "Empty clears the slot"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Ingredients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "meal",
+          "dish",
+          "ingredients"
+        ],
+        "title": "MealSlot"
+      },
+      "MealWeek": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/MealSlot"
+            },
+            "type": "array",
+            "title": "Meals"
+          },
+          "groceries": {
+            "items": {
+              "$ref": "#/components/schemas/Grocery"
+            },
+            "type": "array",
+            "title": "Groceries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_start",
+          "meals",
+          "groceries"
+        ],
+        "title": "MealWeek"
+      },
+      "MealWrite": {
+        "properties": {
+          "day": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Day",
+            "description": "ISO weekday"
+          },
+          "meal": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ],
+            "title": "Meal"
+          },
+          "dish": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Dish",
+            "description": "Empty clears the slot"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Ingredients"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "meal",
+          "dish",
+          "week_start"
+        ],
+        "title": "MealWrite"
       },
       "Mention": {
         "properties": {
@@ -9065,6 +11422,132 @@
           "expenses"
         ],
         "title": "MonthTotals"
+      },
+      "MoodOverview": {
+        "properties": {
+          "week": {
+            "$ref": "#/components/schemas/MoodPeriod"
+          },
+          "month": {
+            "$ref": "#/components/schemas/MoodPeriod"
+          },
+          "last30": {
+            "items": {
+              "$ref": "#/components/schemas/DayMood"
+            },
+            "type": "array",
+            "title": "Last30"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekMood"
+            },
+            "type": "array",
+            "title": "Weeks",
+            "description": "The last 8 weeks, oldest first"
+          },
+          "year": {
+            "items": {
+              "$ref": "#/components/schemas/DayMood"
+            },
+            "type": "array",
+            "title": "Year",
+            "description": "Days of `year` with a mood"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak"
+          },
+          "written_days": {
+            "type": "integer",
+            "title": "Written Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week",
+          "month",
+          "last30",
+          "weeks",
+          "year",
+          "streak",
+          "written_days"
+        ],
+        "title": "MoodOverview"
+      },
+      "MoodPeriod": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "word": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Word"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayMood"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "best": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayMood"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worst": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayMood"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "average",
+          "word",
+          "days",
+          "best",
+          "worst"
+        ],
+        "title": "MoodPeriod"
       },
       "NoteHit": {
         "properties": {
@@ -10288,6 +12771,75 @@
         ],
         "title": "SearchHit"
       },
+      "SelfCareCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SelfCareCreate"
+      },
+      "SelfCareItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "done"
+        ],
+        "title": "SelfCareItem"
+      },
+      "SelfCareUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          }
+        },
+        "type": "object",
+        "title": "SelfCareUpdate"
+      },
       "Session": {
         "properties": {
           "id": {
@@ -10655,6 +13207,32 @@
           "first_date"
         ],
         "title": "Shloka"
+      },
+      "SleepNight": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "hours"
+        ],
+        "title": "SleepNight"
       },
       "Split": {
         "properties": {
@@ -11062,6 +13640,13 @@
             "minimum": 0.0,
             "title": "Hld Minutes",
             "default": 60
+          },
+          "bedtime": {
+            "type": "string",
+            "format": "time",
+            "title": "Bedtime",
+            "description": "A reminder goes 30 minutes before",
+            "default": "23:00:00"
           }
         },
         "type": "object",
@@ -11111,6 +13696,13 @@
             "minimum": 0.0,
             "title": "Hld Minutes",
             "default": 60
+          },
+          "bedtime": {
+            "type": "string",
+            "format": "time",
+            "title": "Bedtime",
+            "description": "A reminder goes 30 minutes before",
+            "default": "23:00:00"
           }
         },
         "type": "object",
@@ -11120,7 +13712,8 @@
           "sleep_hours",
           "pages_per_day",
           "dsa_per_day",
-          "hld_minutes"
+          "hld_minutes",
+          "bedtime"
         ],
         "title": "Targets"
       },
@@ -12324,6 +14917,137 @@
           "days"
         ],
         "title": "WeekCard"
+      },
+      "WeekMood": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "average"
+        ],
+        "title": "WeekMood"
+      },
+      "Workout": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "default": "Workout"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/Exercise-Output"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Exercises"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "exercises",
+          "done"
+        ],
+        "title": "Workout"
+      },
+      "WorkoutWrite": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "default": "Workout"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/Exercise-Input"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Exercises"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercises"
+        ],
+        "title": "WorkoutWrite"
+      },
+      "app__journal__schemas__EntryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EntrySummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_before": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Before",
+            "description": "Pass as `before` for older entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_before"
+        ],
+        "title": "EntryPage"
+      },
+      "app__money__schemas__EntryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "EntryPage"
       },
       "app__money__schemas__Share": {
         "properties": {

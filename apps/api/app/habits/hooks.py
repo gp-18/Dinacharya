@@ -1,0 +1,117 @@
+"""Habits in other areas: reminders, Progress, quick add ("Gym every Mon Wed Fri 7am")."""
+
+from datetime import datetime
+from uuid import UUID
+
+from sqlalchemy import func, select
+
+from app.habits import stats
+from app.habits.models import HabitLogRow, HabitRow
+from app.habits.service import rule_of
+from app.progress.maths import percent
+from app.progress.registry import Window, area_source
+from app.progress.schemas import AreaRow
+from app.quick_add.savers import SaveContext, saver
+from app.quick_add.schemas import QuickAddPreview
+from app.reminders.registry import Due, Tick, reminder_source
+
+
+@reminder_source
+async def habit_reminders(tick: Tick) -> list[Due]:
+    today = tick.hi.astimezone(tick.tz).date()
+    rows = (
+        await tick.session.scalars(
+            select(HabitRow).where(
+                HabitRow.user_id == tick.user_id,
+                HabitRow.archived.is_(False),
+                HabitRow.remind_at.is_not(None),
+            )
+        )
+    ).all()
+    if not rows:
+        return []
+    counts = dict(
+        (
+            await tick.session.execute(
+                select(HabitLogRow.habit_id, HabitLogRow.count).where(
+                    HabitLogRow.user_id == tick.user_id, HabitLogRow.log_date == today
+                )
+            )
+        ).all()
+    )
+    out = []
+    for row in rows:
+        assert row.remind_at is not None  # noqa: S101  (filtered above)
+        if not rule_of(row).scheduled(today) or counts.get(row.id, 0) >= row.target_count:
+            continue
+        due = Due(
+            source="habit",
+            source_id=row.id,
+            occurrence=datetime.combine(today, row.remind_at, tick.tz),
+            offset=0,
+            title=row.name,
+            body="A quick check-in keeps the streak going.",
+            url="/habits",
+        )
+        if tick.fires(due):
+            out.append(due)
+    return out
+
+
+@area_source
+async def habits_area(w: Window) -> list[AreaRow]:
+    rows = (
+        await w.session.scalars(
+            select(HabitRow).where(HabitRow.user_id == w.user_id, HabitRow.archived.is_(False))
+        )
+    ).all()
+    if not rows:
+        return []
+    upto = min(w.end, w.today)
+    planned = sum(stats.planned_between(rule_of(r), w.start, w.end) for r in rows)
+    targets = {r.id: r.target_count for r in rows}
+    logs = await w.session.execute(
+        select(HabitLogRow.habit_id, func.count())
+        .where(
+            HabitLogRow.user_id == w.user_id,
+            HabitLogRow.habit_id.in_(targets),
+            HabitLogRow.log_date >= w.start,
+            HabitLogRow.log_date <= upto,
+            HabitLogRow.count
+            >= select(HabitRow.target_count)
+            .where(HabitRow.id == HabitLogRow.habit_id)
+            .scalar_subquery(),
+        )
+        .group_by(HabitLogRow.habit_id)
+    )
+    done = sum(n for _, n in logs)
+    return [
+        AreaRow(
+            key="habits",
+            label="Habits",
+            unit="check-ins",
+            done=done,
+            planned=planned,
+            percent=percent(done, planned),
+        )
+    ]
+
+
+@saver("habit")
+async def save_habit(ctx: SaveContext, p: QuickAddPreview) -> UUID | None:
+    weekly = bool(p.weekdays) and len(p.weekdays) < 7
+    row = HabitRow(
+        user_id=ctx.user_id,
+        name=p.title[:80] or "New habit",
+        frequency="weekdays" if weekly else "daily",
+        weekdays=sorted(p.weekdays) if weekly else [],
+        remind_at=p.time,
+        start_date=ctx.today,
+        sort_order=await ctx.session.scalar(
+            select(func.count()).where(HabitRow.user_id == ctx.user_id)
+        )
+        or 0,
+    )
+    ctx.session.add(row)
+    await ctx.session.flush()
+    return row.id

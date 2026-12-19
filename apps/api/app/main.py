@@ -11,7 +11,9 @@ from app.cron import router as cron
 from app.events import router as events
 from app.gita import router as gita
 from app.goals import router as goals
+from app.habits import router as habits
 from app.inbox import router as inbox
+from app.journal import router as journal
 from app.money import router as money
 from app.notes import router as notes
 from app.pomodoro import router as pomodoro
@@ -24,6 +26,7 @@ from app.telegram import router as telegram
 from app.today import router as today
 from app.todos import router as todos
 from app.trips import router as trips
+from app.wellbeing import router as wellbeing
 
 ROUTERS = [
     health.router,
@@ -45,6 +48,9 @@ ROUTERS = [
     telegram.router,
     money.router,
     notes.router,
+    habits.router,
+    journal.router,
+    wellbeing.router,
     cron.router,
 ]
 

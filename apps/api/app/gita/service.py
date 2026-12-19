@@ -12,6 +12,7 @@ from app.core.errors import invalid
 from app.gita.content import sequence, verse_for
 from app.gita.models import GitaReadRow
 from app.gita.schemas import Shloka
+from app.habits.service import auto_tick
 from app.profiles.deps import get_profile, get_today, start_date
 from app.profiles.schemas import Profile
 
@@ -83,6 +84,7 @@ class GitaService:
                     GitaReadRow.user_id == self.user_id, GitaReadRow.read_on == day
                 )
             )
+        await auto_tick(self.session, self.user_id, "shloka", day, done=read)
         return await self.day(day)
 
 
