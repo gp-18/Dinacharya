@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+
+import { clock, finished, nextKind, pause, remainingMs, resume, spentMinutes, start } from "./pomodoro";
+
+describe("pomodoro timer", () => {
+  it("counts down from the clock, pauses and resumes", () => {
+    const t = start("focus", 25, 0, "todo-1");
+    expect(remainingMs(t, 60_000)).toBe(24 * 60_000);
+    const p = pause(t, 5 * 60_000);
+    expect(remainingMs(p, 99 * 60_000)).toBe(20 * 60_000); // time stands still while paused
+    const r = resume(p, 10 * 60_000);
+    expect(remainingMs(r, 15 * 60_000)).toBe(15 * 60_000);
+    expect(finished(r, 30 * 60_000)).toBe(true);
+    expect(spentMinutes(p, 0)).toBe(5);
+  });
+
+  it("picks the next session and formats the clock", () => {
+    expect(nextKind("focus", 4, 4)).toBe("long");
+    expect(nextKind("focus", 3, 4)).toBe("short");
+    expect(nextKind("short", 3, 4)).toBe("focus");
+    expect(clock(25 * 60_000)).toBe("25:00");
+    expect(clock(61_500)).toBe("01:02");
+  });
+});

@@ -11,7 +11,9 @@ type Targets = ProfileSettings["targets"];
 type Pomodoro = ProfileSettings["pomodoro"];
 type NumberField<K extends string> = { key: K; label: string; unit: string; min: number; max: number; step?: number };
 
-const TARGET_FIELDS: NumberField<keyof Targets>[] = [
+type NumericTarget = Exclude<keyof Targets, "bedtime">;
+
+const TARGET_FIELDS: NumberField<NumericTarget>[] = [
   { key: "water", label: "Water", unit: "glasses", min: 0, max: 40 },
   { key: "steps", label: "Steps", unit: "steps", min: 0, max: 100000, step: 500 },
   { key: "sleep_hours", label: "Sleep", unit: "hours", min: 0, max: 14, step: 0.5 },
@@ -55,7 +57,7 @@ function Form({ initial }: { initial: ProfileSettings }) {
 
   const set = <K extends keyof ProfileSettings>(key: K, value: ProfileSettings[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
-  const setTarget = (key: keyof Targets, value: number) =>
+  const setTarget = (key: NumericTarget, value: number) =>
     setDraft((d) => ({ ...d, targets: { ...d.targets, [key]: value } }));
   const setPomodoro = (key: keyof Pomodoro, value: number) =>
     setDraft((d) => ({ ...d, pomodoro: { ...d.pomodoro, [key]: value } }));
@@ -115,6 +117,15 @@ function Form({ initial }: { initial: ProfileSettings }) {
         {TARGET_FIELDS.map((f) => (
           <NumberInput key={f.key} field={f} value={draft.targets[f.key]} onChange={(v) => setTarget(f.key, v)} />
         ))}
+        <Field label="Bedtime">
+          <input
+            className="field"
+            type="time"
+            required
+            value={(draft.targets.bedtime ?? "23:00").slice(0, 5)}
+            onChange={(e) => setDraft((d) => ({ ...d, targets: { ...d.targets, bedtime: e.target.value } }))}
+          />
+        </Field>
       </Section>
 
       <Section title="Pomodoro">

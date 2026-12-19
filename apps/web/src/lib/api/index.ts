@@ -71,6 +71,21 @@ export type NoteHit = Schemas["NoteHit"];
 export type PageVersion = Schemas["Version"];
 export type ImportSummary = Schemas["ImportSummary"];
 export type TemplateKey = Schemas["TemplateInfo"]["key"];
+export type Habit = Schemas["Habit"];
+export type HabitBoard = Schemas["HabitBoard"];
+export type HabitCreate = Schemas["HabitCreate"];
+export type HabitUpdate = Schemas["HabitUpdate"];
+export type HabitHistory = Schemas["HabitHistory"];
+export type JournalEntry = Schemas["JournalEntry"];
+export type JournalWrite = Schemas["JournalWrite"];
+export type MoodOverview = Schemas["MoodOverview"];
+export type MoodPeriod = Schemas["MoodPeriod"];
+export type HealthDay = Schemas["HealthDay"];
+export type HealthLogWrite = Schemas["HealthLogWrite"];
+export type WorkoutWrite = Schemas["WorkoutWrite"];
+export type Exercise = Schemas["Exercise-Output"];
+export type MealWeek = Schemas["MealWeek"];
+export type MealWrite = Schemas["MealWrite"];
 
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({

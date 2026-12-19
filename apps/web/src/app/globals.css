@@ -43,6 +43,11 @@
   --paper-accent: #8a5a00;
   --paper-pill: #f6ead2;
   /* Goal breakdown day cells (SPEC 3.4): hit / partly / missed / coming up. */
+  --mood-1: #e5486a;
+  --mood-2: #f08a3c;
+  --mood-3: #f2c12e;
+  --mood-4: #5cc49a;
+  --mood-5: #0e9f6e;
   --cell-hit: #0a7a55;
   --cell-partly: #ffc53d;
   --cell-missed: #ff9fb2;
@@ -109,6 +114,11 @@
   --paper-muted: #d6c29a;
   --paper-accent: #f0b23a;
   --paper-pill: #33291a;
+  --mood-1: #ff7a93;
+  --mood-2: #f59a55;
+  --mood-3: #e8c14a;
+  --mood-4: #5fcf9f;
+  --mood-5: #2fb383;
   --cell-hit: #1f9e6f;
   --cell-partly: #e0ac2c;
   --cell-missed: #f08da3;
@@ -161,6 +171,11 @@
   --color-paper-muted: var(--paper-muted);
   --color-paper-accent: var(--paper-accent);
   --color-paper-pill: var(--paper-pill);
+  --color-mood-1: var(--mood-1);
+  --color-mood-2: var(--mood-2);
+  --color-mood-3: var(--mood-3);
+  --color-mood-4: var(--mood-4);
+  --color-mood-5: var(--mood-5);
   --color-cell-hit: var(--cell-hit);
   --color-cell-partly: var(--cell-partly);
   --color-cell-missed: var(--cell-missed);

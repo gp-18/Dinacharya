@@ -3,7 +3,9 @@
 import Link from "next/link";
 
 import type { Trip } from "@/lib/api";
+import { useHealthDay } from "@/lib/api/health";
 import { useMoneySummary } from "@/lib/api/money";
+import { useFocusToday } from "@/lib/api/pomodoro";
 import { useTrips } from "@/lib/api/plans";
 import { daysBetween, formatDay, type IsoDate, monthStart } from "@/lib/format";
 import { rupees } from "@/lib/money";
@@ -17,10 +19,28 @@ export function Tiles({ today }: { today: IsoDate | null }) {
   const { data: money } = useMoneySummary(today ? monthStart(today) : null);
   const { data: trips } = useTrips(today !== null);
   const trip = today ? nextTrip(trips ?? [], today) : null;
+  const { data: health } = useHealthDay(today);
+  const focus = useFocusToday(today);
 
   const tiles: Tile[] = [
-    PENDING("Water", "/health", "bg-tint-sky", "text-blue-ink", 9),
-    PENDING("Steps", "/health", "bg-tint-sage", "text-green-ink", 9),
+    {
+      label: "Water",
+      href: "/health",
+      tint: "bg-tint-sky",
+      ink: "text-blue-ink",
+      value: health ? `${health.water}/${health.targets.water}` : undefined,
+      note: "glasses",
+      percent: health?.targets.water ? (health.water / health.targets.water) * 100 : undefined,
+    },
+    {
+      label: "Steps",
+      href: "/health",
+      tint: "bg-tint-sage",
+      ink: "text-green-ink",
+      value: health ? health.steps.toLocaleString("en-IN") : undefined,
+      note: health ? `of ${health.targets.steps.toLocaleString("en-IN")}` : "",
+      percent: health?.targets.steps ? (health.steps / health.targets.steps) * 100 : undefined,
+    },
     PENDING("Reading", "/library", "bg-tint-lavender", "text-violet-ink", 10),
     {
       label: "Spent today",
@@ -31,7 +51,14 @@ export function Tiles({ today }: { today: IsoDate | null }) {
       note: money?.daily_budget ? `of ${rupees(money.daily_budget)} a day` : "No budget set",
       percent: money?.daily_budget ? (money.today_spent / money.daily_budget) * 100 : undefined,
     },
-    PENDING("Focus", "/focus", "bg-tint-sky", "text-blue-ink", 9),
+    {
+      label: "Focus",
+      href: "/focus",
+      tint: "bg-tint-sky",
+      ink: "text-blue-ink",
+      value: focus.sessions.data ? `${focus.minutes} min` : undefined,
+      note: `${focus.count} ${focus.count === 1 ? "session" : "sessions"}`,
+    },
     {
       label: "Next trip",
       href: "/plans",

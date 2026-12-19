@@ -94,16 +94,3 @@ export function ComingUpCard({ summary }: { summary: TodaySummary | undefined })
     </section>
   );
 }
-
-/** Placeholder cards until Habits and the Journal exist (phase 9). */
-export function PlaceholderCard({ title, href, children }: { title: string; href: string; children: React.ReactNode }) {
-  return (
-    <section className="card card-lift" aria-label={title}>
-      <h2 className="heading text-[25px]">{title}</h2>
-      <p className="mt-1 text-sm text-ink-2">{children}</p>
-      <Link href={href} className="mt-2 inline-block text-[13px] font-medium text-primary hover:text-primary-hover">
-        Open {title.toLowerCase()}
-      </Link>
-    </section>
-  );
-}

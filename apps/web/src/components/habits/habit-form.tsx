@@ -1,0 +1,188 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
+
+import { Dialog } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { toast } from "@/components/ui/toast";
+import type { Habit, HabitCreate } from "@/lib/api";
+import { useDeleteHabit, useSaveHabit } from "@/lib/api/habits";
+import { HABIT_COLORS } from "@/lib/wellbeing";
+
+type Color = keyof typeof HABIT_COLORS;
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const SOURCES: { value: NonNullable<HabitCreate["source"]>; label: string }[] = [
+  { value: "manual", label: "I tick it myself" },
+  { value: "shloka", label: "When today's shloka is marked read" },
+  { value: "journal", label: "When the journal is written" },
+  { value: "workout", label: "When today's workout is done" },
+  { value: "reading", label: "When reading pages are logged" },
+];
+
+type Props = { habit: Habit | null; open: boolean; onClose: () => void };
+
+/** New or edit habit (SPEC 3.8): frequency, count target, colour, reminder, auto-tick. */
+export function HabitForm({ habit, open, onClose }: Props) {
+  return (
+    <Dialog open={open} onClose={onClose} title={habit ? "Edit habit" : "New habit"}>
+      <Form key={habit?.id ?? "new"} habit={habit} onClose={onClose} />
+    </Dialog>
+  );
+}
+
+function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) {
+  const save = useSaveHabit();
+  const remove = useDeleteHabit();
+  const [name, setName] = useState(habit?.name ?? "");
+  const [color, setColor] = useState<Color>(habit?.color ?? "violet");
+  const [frequency, setFrequency] = useState<NonNullable<HabitCreate["frequency"]>>(habit?.frequency ?? "daily");
+  const [weekdays, setWeekdays] = useState<number[]>(habit?.weekdays ?? [1, 3, 5]);
+  const [times, setTimes] = useState(habit?.times_per_week ?? 3);
+  const [target, setTarget] = useState(habit?.target_count ?? 1);
+  const [unit, setUnit] = useState(habit?.unit ?? "");
+  const [remind, setRemind] = useState(habit?.remind_at?.slice(0, 5) ?? "");
+  const [source, setSource] = useState<NonNullable<HabitCreate["source"]>>(habit?.source ?? "manual");
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const body: HabitCreate = {
+      name: name.trim(),
+      color,
+      frequency,
+      weekdays: frequency === "weekdays" ? weekdays : [],
+      times_per_week: times,
+      target_count: target,
+      unit: unit.trim() || null,
+      remind_at: remind || null,
+      source,
+    };
+    save.mutate(
+      { id: habit?.id ?? null, body },
+      {
+        onSuccess: () => {
+          toast(habit ? "Habit saved" : "Habit added");
+          onClose();
+        },
+        onError: (error) => toast(error.message, "error"),
+      },
+    );
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <Field label="Name">
+        <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus placeholder="Read 20 pages" />
+      </Field>
+
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-sm font-medium text-ink-2">Colour</legend>
+        <div className="flex gap-2">
+          {(Object.keys(HABIT_COLORS) as Color[]).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-label={c}
+              aria-pressed={color === c}
+              onClick={() => setColor(c)}
+              className={`grid size-11 place-items-center rounded-full ${color === c ? "ring-2 ring-ink ring-offset-2 ring-offset-surface" : ""}`}
+            >
+              <span className={`size-7 rounded-full ${HABIT_COLORS[c].bg}`} />
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium text-ink-2">How often</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {(
+            [
+              ["daily", "Every day"],
+              ["weekdays", "Chosen days"],
+              ["weekly_count", "Times a week"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={frequency === value}
+              onClick={() => setFrequency(value)}
+              className={`chip min-h-10 px-4 ${frequency === value ? "bg-ink text-surface" : "bg-surface-2 text-ink-2"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {frequency === "weekdays" && (
+          <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Days">
+            {DAYS.map((d, i) => {
+              const on = weekdays.includes(i + 1);
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setWeekdays(on ? weekdays.filter((x) => x !== i + 1) : [...weekdays, i + 1].sort())}
+                  className={`grid size-11 place-items-center rounded-full text-[13px] font-medium ${on ? "bg-primary text-on-primary" : "bg-surface-2 text-ink-2"}`}
+                >
+                  {d.slice(0, 2)}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {frequency === "weekly_count" && (
+          <label className="mt-2 flex items-center gap-2 text-sm text-ink-2">
+            <input type="number" min={1} max={7} value={times} onChange={(e) => setTimes(Number(e.target.value))} className="field w-20" />
+            times a week
+          </label>
+        )}
+      </fieldset>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Each day, at least">
+          <input type="number" min={1} max={100} value={target} onChange={(e) => setTarget(Number(e.target.value))} className="field" />
+        </Field>
+        <Field label="Unit (optional)">
+          <input value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={20} className="field" placeholder="glasses" />
+        </Field>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Reminder (optional)">
+          <input type="time" value={remind} onChange={(e) => setRemind(e.target.value)} className="field" />
+        </Field>
+        <Field label="Ticks itself">
+          <select value={source} onChange={(e) => setSource(e.target.value as NonNullable<HabitCreate["source"]>)} className="field">
+            {SOURCES.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <div className="flex flex-wrap justify-between gap-2 pt-1">
+        {habit ? (
+          <button
+            type="button"
+            className="btn btn-ghost text-danger"
+            onClick={() =>
+              window.confirm(`Delete “${habit.name}” and all its check-ins?`) &&
+              remove.mutate(habit.id, { onSuccess: onClose, onError: (e) => toast(e.message, "error") })
+            }
+          >
+            Delete
+          </button>
+        ) : (
+          <span />
+        )}
+        <button type="submit" className="btn btn-primary" disabled={save.isPending || !name.trim()}>
+          {habit ? "Save" : "Add habit"}
+        </button>
+      </div>
+    </form>
+  );
+}

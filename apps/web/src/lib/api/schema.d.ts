@@ -1453,6 +1453,305 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/habits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Board
+         * @description Every habit with streaks, this week's check-ins and today's count.
+         */
+        get: operations["habitBoard"];
+        put?: never;
+        /** Create */
+        post: operations["createHabit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/habits/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Order */
+        put: operations["orderHabits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/habits/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Csv */
+        post: operations["importHabits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/habits/{habit_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * History
+         * @description The 12-week heatmap.
+         */
+        get: operations["habitHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/habits/{habit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["deleteHabit"];
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["updateHabit"];
+        trace?: never;
+    };
+    "/api/habits/{habit_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Check In
+         * @description Set a day's count; 0 undoes the check-in.
+         */
+        put: operations["checkInHabit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/habits/{habit_id}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Freeze */
+        post: operations["freezeHabit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/journal/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Entries
+         * @description Earlier days, newest first; `q` searches every answer.
+         */
+        get: operations["journalEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/journal/mood": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mood */
+        get: operations["moodOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/journal/day/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Day */
+        get: operations["journalDay"];
+        /**
+         * Write Day
+         * @description Save answers or the mood; an entry left empty is removed.
+         */
+        put: operations["writeJournal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/day/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Day */
+        get: operations["healthDay"];
+        /**
+         * Write Day
+         * @description Water, steps, sleep or energy; send only what changed.
+         */
+        put: operations["writeHealthDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/workout/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write Workout */
+        put: operations["writeWorkout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/self-care": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Item */
+        post: operations["addSelfCare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/self-care/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Item */
+        delete: operations["deleteSelfCare"];
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["updateSelfCare"];
+        trace?: never;
+    };
+    "/api/health/self-care/{item_id}/day/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tick Item */
+        put: operations["tickSelfCare"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meals
+         * @description The week's plan (any day of the week works) and its groceries.
+         */
+        get: operations["mealWeek"];
+        /** Write Meal */
+        put: operations["writeMeal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cron/reminders": {
         parameters: {
             query?: never;
@@ -1772,6 +2071,14 @@ export interface components {
             /** Archived */
             archived?: boolean | null;
         };
+        /** Body_importHabits */
+        Body_importHabits: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_importNotion */
         Body_importNotion: {
             /**
@@ -1999,6 +2306,19 @@ export interface components {
              */
             actual: number | null;
         };
+        /** CheckIn */
+        CheckIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Count
+             * @description 0 removes the check-in
+             */
+            count: number;
+        };
         /** ComingItem */
         ComingItem: {
             /** Title */
@@ -2089,6 +2409,26 @@ export interface components {
              */
             status: "hit" | "partly" | "missed" | "today" | "coming" | "off";
         };
+        /** DayCount */
+        DayCount: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Count */
+            count: number;
+        };
+        /** DayMood */
+        DayMood: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Mood */
+            mood: (1 | 2 | 3 | 4 | 5) | null;
+        };
         /** DaySpend */
         DaySpend: {
             /**
@@ -2098,6 +2438,11 @@ export interface components {
             date: string;
             /** Spent */
             spent: number;
+        };
+        /** Done */
+        Done: {
+            /** Done */
+            done: boolean;
         };
         /** Entry */
         Entry: {
@@ -2184,12 +2529,17 @@ export interface components {
              */
             kind: "expense" | "income" | "transfer";
         };
-        /** EntryPage */
-        EntryPage: {
-            /** Items */
-            items: components["schemas"]["Entry"][];
-            /** Total */
-            total: number;
+        /** EntrySummary */
+        EntrySummary: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Mood */
+            mood: (1 | 2 | 3 | 4 | 5) | null;
+            /** First Line */
+            first_line: string;
         };
         /** EntryUpdate */
         EntryUpdate: {
@@ -2333,6 +2683,46 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** Exercise */
+        "Exercise-Input": {
+            /** Name */
+            name: string;
+            /**
+             * Detail
+             * @description e.g. "3 x 12"
+             * @default
+             */
+            detail?: string;
+            /**
+             * Done
+             * @default false
+             */
+            done?: boolean;
+        };
+        /** Exercise */
+        "Exercise-Output": {
+            /** Name */
+            name: string;
+            /**
+             * Detail
+             * @description e.g. "3 x 12"
+             * @default
+             */
+            detail: string;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+        };
+        /** FreezeDay */
+        FreezeDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
         /** GiftMark */
         GiftMark: {
             /** Year */
@@ -2473,10 +2863,213 @@ export interface components {
             /** Work Days */
             work_days?: number[] | null;
         };
+        /** Grocery */
+        Grocery: {
+            /** Name */
+            name: string;
+            /**
+             * Meals
+             * @description How many planned meals need it
+             */
+            meals: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Habit */
+        Habit: {
+            /** Name */
+            name: string;
+            /**
+             * Color
+             * @default violet
+             * @enum {string}
+             */
+            color: "violet" | "sky" | "green" | "amber" | "coral" | "blue";
+            /**
+             * Frequency
+             * @default daily
+             * @enum {string}
+             */
+            frequency: "daily" | "weekdays" | "weekly_count";
+            /**
+             * Times Per Week
+             * @default 3
+             */
+            times_per_week: number;
+            /**
+             * Weekdays
+             * @description ISO weekdays, 1 = Monday
+             */
+            weekdays: number[];
+            /**
+             * Target Count
+             * @description e.g. 8 glasses
+             * @default 1
+             */
+            target_count: number;
+            /** Unit */
+            unit: string | null;
+            /** Remind At */
+            remind_at: string | null;
+            /**
+             * Source
+             * @description Auto-habits tick themselves from that area
+             * @default manual
+             * @enum {string}
+             */
+            source: "manual" | "reading" | "shloka" | "workout" | "journal";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Archived */
+            archived: boolean;
+            /** Sort Order */
+            sort_order: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Streak */
+            streak: number;
+            /** Best Streak */
+            best_streak: number;
+            /**
+             * Streak Unit
+             * @enum {string}
+             */
+            streak_unit: "d" | "w";
+            /**
+             * Percent
+             * @description Check-ins made over the last 12 weeks
+             */
+            percent: number | null;
+            /** Today Count */
+            today_count: number;
+            /** Done Today */
+            done_today: boolean;
+            /**
+             * Missed Yesterday
+             * @description Don't miss twice
+             */
+            missed_yesterday: boolean;
+            /** Frozen Yesterday */
+            frozen_yesterday: boolean;
+            /**
+             * Week
+             * @description This week's counts, Monday first
+             */
+            week: components["schemas"]["DayCount"][];
+        };
+        /** HabitBoard */
+        HabitBoard: {
+            /** Habits */
+            habits: components["schemas"]["Habit"][];
+            /** Done Today */
+            done_today: number;
+            /** Due Today */
+            due_today: number;
+            /**
+             * Freezes Left
+             * @description Of the two a month
+             */
+            freezes_left: number;
+        };
+        /** HabitCreate */
+        HabitCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Color
+             * @default violet
+             * @enum {string}
+             */
+            color?: "violet" | "sky" | "green" | "amber" | "coral" | "blue";
+            /**
+             * Frequency
+             * @default daily
+             * @enum {string}
+             */
+            frequency?: "daily" | "weekdays" | "weekly_count";
+            /**
+             * Times Per Week
+             * @default 3
+             */
+            times_per_week?: number;
+            /**
+             * Weekdays
+             * @description ISO weekdays, 1 = Monday
+             */
+            weekdays?: number[];
+            /**
+             * Target Count
+             * @description e.g. 8 glasses
+             * @default 1
+             */
+            target_count?: number;
+            /** Unit */
+            unit?: string | null;
+            /** Remind At */
+            remind_at?: string | null;
+            /**
+             * Source
+             * @description Auto-habits tick themselves from that area
+             * @default manual
+             * @enum {string}
+             */
+            source?: "manual" | "reading" | "shloka" | "workout" | "journal";
+        };
+        /** HabitHistory */
+        HabitHistory: {
+            /**
+             * Days
+             * @description The last 12 weeks, oldest first (logged days only)
+             */
+            days: components["schemas"]["DayCount"][];
+            /** Frozen */
+            frozen: string[];
+        };
+        /** HabitImportResult */
+        HabitImportResult: {
+            /** Habits Created */
+            habits_created: number;
+            /** Days Logged */
+            days_logged: number;
+            /** Skipped Rows */
+            skipped_rows: number;
+        };
+        /** HabitOrder */
+        HabitOrder: {
+            /** Ids */
+            ids: string[];
+        };
+        /** HabitUpdate */
+        HabitUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Color */
+            color?: ("violet" | "sky" | "green" | "amber" | "coral" | "blue") | null;
+            /** Frequency */
+            frequency?: ("daily" | "weekdays" | "weekly_count") | null;
+            /** Times Per Week */
+            times_per_week?: number | null;
+            /** Weekdays */
+            weekdays?: number[] | null;
+            /** Target Count */
+            target_count?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Remind At */
+            remind_at?: string | null;
+            /** Source */
+            source?: ("manual" | "reading" | "shloka" | "workout" | "journal") | null;
+            /** Archived */
+            archived?: boolean | null;
         };
         /** Health */
         Health: {
@@ -2486,6 +3079,61 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** HealthDay */
+        HealthDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Water */
+            water: number;
+            /** Steps */
+            steps: number;
+            /** Sleep Hours */
+            sleep_hours: number | null;
+            /** Energy */
+            energy: number | null;
+            targets: components["schemas"]["HealthTargets"];
+            workout: components["schemas"]["Workout"] | null;
+            /**
+             * Last Exercises
+             * @description The last workout's exercises, to start from
+             */
+            last_exercises: components["schemas"]["Exercise-Output"][];
+            /** Self Care */
+            self_care: components["schemas"]["SelfCareItem"][];
+            /**
+             * Sleep Week
+             * @description The 7 nights up to this day
+             */
+            sleep_week: components["schemas"]["SleepNight"][];
+        };
+        /** HealthLogWrite */
+        HealthLogWrite: {
+            /** Water */
+            water?: number | null;
+            /** Steps */
+            steps?: number | null;
+            /** Sleep Hours */
+            sleep_hours?: number | string | null;
+            /** Energy */
+            energy?: (1 | 2 | 3 | 4 | 5) | null;
+        };
+        /** HealthTargets */
+        HealthTargets: {
+            /** Water */
+            water: number;
+            /** Steps */
+            steps: number;
+            /** Sleep Hours */
+            sleep_hours: number;
+            /**
+             * Bedtime
+             * Format: time
+             */
+            bedtime: string;
         };
         /** ImportMapping */
         ImportMapping: {
@@ -2647,6 +3295,46 @@ export interface components {
             /** Archived */
             archived?: boolean | null;
         };
+        /** JournalEntry */
+        JournalEntry: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Exists */
+            exists: boolean;
+            /** Mood */
+            mood: (1 | 2 | 3 | 4 | 5) | null;
+            /** Good */
+            good: string;
+            /** Bad */
+            bad: string;
+            /** Improved */
+            improved: string;
+            /** Thankful */
+            thankful: string;
+            /** Future Note */
+            future_note: string;
+        };
+        /**
+         * JournalWrite
+         * @description Send only what changed; the rest of the day's entry stays.
+         */
+        JournalWrite: {
+            /** Mood */
+            mood?: (1 | 2 | 3 | 4 | 5) | null;
+            /** Good */
+            good?: string | null;
+            /** Bad */
+            bad?: string | null;
+            /** Improved */
+            improved?: string | null;
+            /** Thankful */
+            thankful?: string | null;
+            /** Future Note */
+            future_note?: string | null;
+        };
         /** Keys */
         Keys: {
             /** P256Dh */
@@ -2678,6 +3366,63 @@ export interface components {
              * @description Defaults to today
              */
             date?: string | null;
+        };
+        /** MealSlot */
+        MealSlot: {
+            /**
+             * Day
+             * @description ISO weekday
+             */
+            day: number;
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "lunch" | "dinner";
+            /**
+             * Dish
+             * @description Empty clears the slot
+             */
+            dish: string;
+            /** Ingredients */
+            ingredients: string[];
+        };
+        /** MealWeek */
+        MealWeek: {
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /** Meals */
+            meals: components["schemas"]["MealSlot"][];
+            /** Groceries */
+            groceries: components["schemas"]["Grocery"][];
+        };
+        /** MealWrite */
+        MealWrite: {
+            /**
+             * Day
+             * @description ISO weekday
+             */
+            day: number;
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "lunch" | "dinner";
+            /**
+             * Dish
+             * @description Empty clears the slot
+             */
+            dish: string;
+            /** Ingredients */
+            ingredients?: string[];
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** Mention */
         Mention: {
@@ -2751,6 +3496,48 @@ export interface components {
             income: number;
             /** Expenses */
             expenses: number;
+        };
+        /** MoodOverview */
+        MoodOverview: {
+            week: components["schemas"]["MoodPeriod"];
+            month: components["schemas"]["MoodPeriod"];
+            /** Last30 */
+            last30: components["schemas"]["DayMood"][];
+            /**
+             * Weeks
+             * @description The last 8 weeks, oldest first
+             */
+            weeks: components["schemas"]["WeekMood"][];
+            /**
+             * Year
+             * @description Days of `year` with a mood
+             */
+            year: components["schemas"]["DayMood"][];
+            /** Streak */
+            streak: number;
+            /** Written Days */
+            written_days: number;
+        };
+        /** MoodPeriod */
+        MoodPeriod: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Average */
+            average: number | null;
+            /** Word */
+            word: string | null;
+            /** Days */
+            days: components["schemas"]["DayMood"][];
+            best: components["schemas"]["DayMood"] | null;
+            worst: components["schemas"]["DayMood"] | null;
         };
         /** NoteHit */
         NoteHit: {
@@ -3299,6 +4086,30 @@ export interface components {
             /** Snippet */
             snippet: string | null;
         };
+        /** SelfCareCreate */
+        SelfCareCreate: {
+            /** Name */
+            name: string;
+        };
+        /** SelfCareItem */
+        SelfCareItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Done */
+            done: boolean;
+        };
+        /** SelfCareUpdate */
+        SelfCareUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Archived */
+            archived?: boolean | null;
+        };
         /** Session */
         Session: {
             /**
@@ -3449,6 +4260,16 @@ export interface components {
              * @description The earliest day with a shloka (the arrows stop here)
              */
             first_date: string;
+        };
+        /** SleepNight */
+        SleepNight: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Hours */
+            hours: number | null;
         };
         /** Split */
         Split: {
@@ -3605,6 +4426,13 @@ export interface components {
              * @default 60
              */
             hld_minutes?: number;
+            /**
+             * Bedtime
+             * Format: time
+             * @description A reminder goes 30 minutes before
+             * @default 23:00:00
+             */
+            bedtime?: string;
         };
         /** Targets */
         "Targets-Output": {
@@ -3639,6 +4467,13 @@ export interface components {
              * @default 60
              */
             hld_minutes: number;
+            /**
+             * Bedtime
+             * Format: time
+             * @description A reminder goes 30 minutes before
+             * @default 23:00:00
+             */
+            bedtime: string;
         };
         /** TelegramStatus */
         TelegramStatus: {
@@ -4023,6 +4858,55 @@ export interface components {
             status: "hit" | "missed" | "in_progress" | "coming";
             /** Days */
             days: components["schemas"]["DayCell"][];
+        };
+        /** WeekMood */
+        WeekMood: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Average */
+            average: number | null;
+        };
+        /** Workout */
+        Workout: {
+            /**
+             * Title
+             * @default Workout
+             */
+            title: string;
+            /** Exercises */
+            exercises: components["schemas"]["Exercise-Output"][];
+            /** Done */
+            done: boolean;
+        };
+        /** WorkoutWrite */
+        WorkoutWrite: {
+            /**
+             * Title
+             * @default Workout
+             */
+            title?: string;
+            /** Exercises */
+            exercises: components["schemas"]["Exercise-Input"][];
+        };
+        /** EntryPage */
+        app__journal__schemas__EntryPage: {
+            /** Items */
+            items: components["schemas"]["EntrySummary"][];
+            /**
+             * Next Before
+             * @description Pass as `before` for older entries
+             */
+            next_before: string | null;
+        };
+        /** EntryPage */
+        app__money__schemas__EntryPage: {
+            /** Items */
+            items: components["schemas"]["Entry"][];
+            /** Total */
+            total: number;
         };
         /** Share */
         app__money__schemas__Share: {
@@ -6186,7 +7070,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EntryPage"];
+                    "application/json": components["schemas"]["app__money__schemas__EntryPage"];
                 };
             };
             /** @description Validation Error */
@@ -7370,6 +8254,729 @@ export interface operations {
                 };
                 content: {
                     "text/markdown": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    habitBoard: {
+        parameters: {
+            query?: {
+                archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitBoard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orderHabits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitBoard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    importHabits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_importHabits"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitImportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    habitHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HabitHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HabitUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkInHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    freezeHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreezeDay"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    journalEntries: {
+        parameters: {
+            query?: {
+                before?: string | null;
+                q?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__journal__schemas__EntryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moodOverview: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoodOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    journalDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    writeJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JournalEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    healthDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    writeHealthDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthLogWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    writeWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkoutWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addSelfCare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfCareCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteSelfCare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateSelfCare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelfCareUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tickSelfCare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Done"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mealWeek: {
+        parameters: {
+            query: {
+                week: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealWeek"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    writeMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealWeek"];
                 };
             };
             /** @description Validation Error */

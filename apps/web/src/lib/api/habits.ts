@@ -1,0 +1,89 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api, type HabitBoard, type HabitCreate, type HabitUpdate } from ".";
+
+const BOARD = ["habits", "board"] as const;
+
+export const useHabitBoard = (archived = false) =>
+  useQuery({
+    queryKey: [...BOARD, archived],
+    queryFn: () => api.request("get", "/api/habits", { query: { archived } }),
+  });
+
+export const useHabitHistory = (id: string | null) =>
+  useQuery({
+    queryKey: ["habits", "history", id],
+    queryFn: () => api.request("get", "/api/habits/{habit_id}/history", { params: { habit_id: id! } }),
+    enabled: id !== null,
+  });
+
+/** Habits show on Today and feed Progress. */
+function useHabitMutation<V, R>(fn: (vars: V) => Promise<R>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () =>
+      Promise.all(["habits", "progress", "today"].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+  });
+}
+
+export const useSaveHabit = () =>
+  useHabitMutation(({ id, body }: { id: string | null; body: HabitCreate | HabitUpdate }) =>
+    id
+      ? api.request("patch", "/api/habits/{habit_id}", { params: { habit_id: id }, body: body as HabitUpdate })
+      : api.request("post", "/api/habits", { body: body as HabitCreate }),
+  );
+
+export const useDeleteHabit = () =>
+  useHabitMutation((id: string) => api.request("delete", "/api/habits/{habit_id}", { params: { habit_id: id } }));
+
+export const useFreezeHabit = () =>
+  useHabitMutation(({ id, date }: { id: string; date: string }) =>
+    api.request("post", "/api/habits/{habit_id}/freeze", { params: { habit_id: id }, body: { date } }),
+  );
+
+export const useOrderHabits = () =>
+  useHabitMutation((ids: string[]) => api.request("put", "/api/habits/order", { body: { ids } }));
+
+/** Check-ins update the board in place first, so the tap feels instant. `today` is the profile's day. */
+export function useCheckIn() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, date, count }: { id: string; date: string; count: number; today: string }) =>
+      api.request("put", "/api/habits/{habit_id}/check", { params: { habit_id: id }, body: { date, count } }),
+    onMutate: async ({ id, date, count, today }) => {
+      await queryClient.cancelQueries({ queryKey: BOARD });
+      queryClient.setQueriesData<HabitBoard>({ queryKey: BOARD }, (board) =>
+        board
+          ? {
+              ...board,
+              habits: board.habits.map((h) =>
+                h.id !== id
+                  ? h
+                  : {
+                      ...h,
+                      today_count: date === today ? count : h.today_count,
+                      done_today: date === today ? count >= h.target_count : h.done_today,
+                      week: h.week.map((d) => (d.date === date ? { ...d, count } : d)),
+                    },
+              ),
+            }
+          : board,
+      );
+    },
+    onSettled: () =>
+      Promise.all(["habits", "progress", "today"].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))),
+  });
+}
+
+export async function importHabits(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return (await api.send("post", "/api/habits/import", form)).json() as Promise<{
+    habits_created: number;
+    days_logged: number;
+    skipped_rows: number;
+  }>;
+}

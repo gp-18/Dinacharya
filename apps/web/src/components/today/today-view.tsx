@@ -11,11 +11,13 @@ import { useToday } from "@/lib/use-today";
 
 import { Hero } from "./hero";
 import { ShlokaCard } from "./shloka-card";
-import { AttentionCard, ComingUpCard, PlaceholderCard } from "./side-cards";
+import { PomodoroCard } from "./pomodoro-card";
+import { AttentionCard, ComingUpCard } from "./side-cards";
 import { Strips } from "./strips";
 import { ThoughtCard } from "./thought-card";
 import { Tiles } from "./tiles";
 import { Timeline } from "./timeline";
+import { HabitsCard, MoodCard } from "./wellbeing-cards";
 
 /** Today (SPEC 3.1): the whole day on one calm screen. */
 export function TodayView() {
@@ -52,12 +54,9 @@ export function TodayView() {
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-[18px]">
           <AttentionCard summary={summary} />
           <ComingUpCard summary={summary} />
-          <PlaceholderCard title="Habits" href="/habits">
-            Streaks and one-tap check-ins arrive in phase 9. Marking today’s shloka read will tick “Read today’s shloka”.
-          </PlaceholderCard>
-          <PlaceholderCard title="Mood this week" href="/journal">
-            Pick how today is going and see the week at a glance, with the Journal in phase 9.
-          </PlaceholderCard>
+          {today && <PomodoroCard today={today} />}
+          {today && <HabitsCard today={today} />}
+          {today && <MoodCard today={today} />}
         </div>
       </div>
     </>
