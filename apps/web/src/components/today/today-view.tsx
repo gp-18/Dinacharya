@@ -11,7 +11,7 @@ import { useToday } from "@/lib/use-today";
 
 import { Hero } from "./hero";
 import { ShlokaCard } from "./shloka-card";
-import { AttentionCard, ComingCard } from "./side-cards";
+import { AttentionCard, ComingUpCard, PlaceholderCard } from "./side-cards";
 import { Strips } from "./strips";
 import { ThoughtCard } from "./thought-card";
 import { Tiles } from "./tiles";
@@ -51,12 +51,13 @@ export function TodayView() {
         </div>
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-[18px]">
           <AttentionCard summary={summary} />
-          <ComingCard title="Habits" href="/habits">
+          <ComingUpCard summary={summary} />
+          <PlaceholderCard title="Habits" href="/habits">
             Streaks and one-tap check-ins arrive in phase 9. Marking today’s shloka read will tick “Read today’s shloka”.
-          </ComingCard>
-          <ComingCard title="Mood this week" href="/journal">
+          </PlaceholderCard>
+          <PlaceholderCard title="Mood this week" href="/journal">
             Pick how today is going and see the week at a glance, with the Journal in phase 9.
-          </ComingCard>
+          </PlaceholderCard>
         </div>
       </div>
     </>

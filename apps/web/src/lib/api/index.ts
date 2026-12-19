@@ -36,6 +36,10 @@ export type TripCreate = Schemas["TripCreate"];
 export type TripUpdate = Schemas["TripUpdate"];
 export type PackingItem = Schemas["PackingItem-Output"];
 export type CalendarItem = Schemas["CalendarItem"];
+export type CalEvent = Schemas["Event"];
+export type EventCreate = Schemas["EventCreate"];
+export type EventUpdate = Schemas["EventUpdate"];
+export type ComingItem = Schemas["ComingItem"];
 
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({

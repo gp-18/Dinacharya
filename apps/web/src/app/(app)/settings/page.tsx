@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/page-header";
+import { NotificationsCard } from "@/components/settings/notifications-card";
+import { TelegramCard } from "@/components/settings/telegram-card";
 import { SignOutButton } from "@/components/sign-out-button";
 
 import { SettingsForm } from "./settings-form";
@@ -12,6 +14,10 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Settings" subtitle="Your profile, targets and how the app behaves." />
       <SettingsForm />
+      <div className="grid gap-[18px] md:grid-cols-2">
+        <NotificationsCard />
+        <TelegramCard />
+      </div>
       <SignOutButton />
     </>
   );

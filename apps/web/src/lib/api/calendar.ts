@@ -16,13 +16,15 @@ export function useCalendar(start: string | null, end: string | null) {
   });
 }
 
-/** Drops a to-do or block on another day; it moves at once and goes back if the save fails. */
+/** Drops a to-do, block or one-off event on another day; it moves at once and goes back if the save fails. */
 export function useMoveItem(start: string, end: string) {
   const queryClient = useQueryClient();
   const key = calendarKey(start, end);
   return useMutation({
     mutationFn: async ({ item, date }: { item: CalendarItem; date: string }) => {
-      if (item.kind === "block") {
+      if (item.kind === "event") {
+        await api.request("patch", "/api/events/{event_id}", { params: { event_id: item.ref_id }, body: { start_date: date } });
+      } else if (item.kind === "block") {
         await api.request("patch", "/api/time-blocks/{block_id}", { params: { block_id: item.ref_id }, body: { date } });
       } else {
         await api.request("patch", "/api/todos/{todo_id}", { params: { todo_id: item.ref_id }, body: { date } });
@@ -38,6 +40,9 @@ export function useMoveItem(start: string, end: string) {
     },
     onError: (_e, _v, context) => context?.previous && queryClient.setQueryData(key, context.previous),
     onSettled: () =>
-      Promise.all([refreshPlans(queryClient), queryClient.invalidateQueries({ queryKey: ["time-blocks"] })]),
+      Promise.all([
+        refreshPlans(queryClient),
+        ...["time-blocks", "events", "today"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })),
+      ]),
   });
 }

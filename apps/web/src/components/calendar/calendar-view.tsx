@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import type { CalendarItem } from "@/lib/api";
 import { useCalendar, useMoveItem } from "@/lib/api/calendar";
+import { useEvents } from "@/lib/api/events";
 import { useCreateTodo } from "@/lib/api/todos";
 import { byDate, type CalendarView as View, days, type ItemKind, KINDS, monthGrid, step, viewRange } from "@/lib/calendar";
 import { formatDay, formatLongDay, formatMonth, formatRange, formatTime, type IsoDate } from "@/lib/format";
@@ -18,6 +19,7 @@ import { useQueryParams } from "@/lib/use-query-params";
 import { useToday } from "@/lib/use-today";
 
 import { CalendarGrid } from "./calendar-grid";
+import { EventDialog } from "./event-dialog";
 import { GoalsPanel } from "./side-panel";
 
 const VIEWS: View[] = ["month", "week", "day"];
@@ -38,6 +40,11 @@ export function CalendarView() {
   const [selected, setSelected] = useState<IsoDate | null>(null);
   const [creating, setCreating] = useState<IsoDate | null>(null);
   const [blockOn, setBlockOn] = useState<IsoDate | null>(null);
+  const [eventOn, setEventOn] = useState<IsoDate | null>(null);
+  // Event chips link here with ?event=<id>; the dialog edits that event.
+  const eventId = params.get("event");
+  const { data: events } = useEvents(eventId !== null);
+  const openEvent = eventId ? events?.find((e) => e.id === eventId) : undefined;
 
 
   const all = items ?? [];
@@ -132,7 +139,7 @@ export function CalendarView() {
             </button>
           ))}
         </div>
-        <p className="hidden text-[12.5px] text-muted md:block">Drag a task or block to another day to move it</p>
+        <p className="hidden text-[12.5px] text-muted md:block">Drag a task, block or one-off event to another day</p>
       </div>
 
       {isError && <p className="card text-sm text-danger">Couldn’t load the calendar. Try reloading.</p>}
@@ -177,6 +184,14 @@ export function CalendarView() {
           setCreating(null);
           setBlockOn(date);
         }}
+        onEvent={(date) => {
+          setCreating(null);
+          setEventOn(date);
+        }}
+      />
+      <EventDialog
+        editing={eventOn ? { event: null, date: eventOn } : openEvent ? { event: openEvent, date: openEvent.start_date } : null}
+        onClose={() => (eventOn ? setEventOn(null) : navigate({ event: null }))}
       />
       {blockOn && <BlockDialog editing={{ block: null }} date={blockOn} onClose={() => setBlockOn(null)} />}
     </>
@@ -226,15 +241,17 @@ function Agenda({ date, items, onAdd }: { date: IsoDate; items: CalendarItem[]; 
   );
 }
 
-function NewItemDialog({ date, onClose, onBlock }: { date: IsoDate | null; onClose: () => void; onBlock: (date: IsoDate) => void }) {
+type NewProps = { date: IsoDate | null; onClose: () => void; onBlock: (date: IsoDate) => void; onEvent: (date: IsoDate) => void };
+
+function NewItemDialog({ date, onClose, onBlock, onEvent }: NewProps) {
   return (
     <Dialog open={date !== null} onClose={onClose} title={date ? `New on ${formatDay(date)}` : "New"}>
-      {date && <NewTodoForm key={date} date={date} onDone={onClose} onBlock={() => onBlock(date)} />}
+      {date && <NewTodoForm key={date} date={date} onDone={onClose} onBlock={() => onBlock(date)} onEvent={() => onEvent(date)} />}
     </Dialog>
   );
 }
 
-function NewTodoForm({ date, onDone, onBlock }: { date: IsoDate; onDone: () => void; onBlock: () => void }) {
+function NewTodoForm({ date, onDone, onBlock, onEvent }: { date: IsoDate; onDone: () => void; onBlock: () => void; onEvent: () => void }) {
   const [title, setTitle] = useState("");
   const [time, setTime] = useState("");
   const create = useCreateTodo();
@@ -256,8 +273,11 @@ function NewTodoForm({ date, onDone, onBlock }: { date: IsoDate; onDone: () => v
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-ghost" onClick={onEvent}>
+          Event or birthday
+        </button>
         <button type="button" className="btn btn-ghost" onClick={onBlock}>
-          Plan a time block instead
+          Time block
         </button>
         <button type="submit" className="btn btn-primary ml-auto" disabled={create.isPending || !title.trim()}>
           Add to-do

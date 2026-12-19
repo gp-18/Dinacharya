@@ -1,9 +1,10 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { ApiError } from "@/lib/api/client";
+import { registerServiceWorker } from "@/lib/push";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -20,5 +21,7 @@ function makeQueryClient() {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(makeQueryClient);
+  // The service worker shows reminders; registering early keeps it ready.
+  useEffect(() => void registerServiceWorker(), []);
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }

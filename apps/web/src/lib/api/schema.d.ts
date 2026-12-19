@@ -539,6 +539,227 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Occurrences
+         * @description Each time an event happens between two days, repeats expanded.
+         */
+        get: operations["listEventOccurrences"];
+        put?: never;
+        /** Create Event */
+        post: operations["createEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["listEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Event */
+        delete: operations["deleteEvent"];
+        options?: never;
+        head?: never;
+        /** Update Event */
+        patch: operations["updateEvent"];
+        trace?: never;
+    };
+    "/api/events/{event_id}/gift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark Gift
+         * @description Birthdays: tick "gift sorted" for one year (it clears itself the next year).
+         */
+        put: operations["markGift"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Push Status */
+        get: operations["getPushStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/push/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subscribe
+         * @description Save this device. The same endpoint signing in as someone else moves to them.
+         */
+        post: operations["subscribePush"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/push/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unsubscribe */
+        post: operations["unsubscribePush"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Push
+         * @description Send a test notification to every device of mine.
+         */
+        post: operations["testPush"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Telegram Status */
+        get: operations["getTelegramStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telegram/link-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Link Code
+         * @description A code to send the bot (/start CODE). It works once, for 15 minutes.
+         */
+        post: operations["createTelegramLinkCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/telegram/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink */
+        delete: operations["unlinkTelegram"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cron/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Reminders */
+        post: operations["runReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -718,6 +939,25 @@ export interface components {
              */
             actual: number | null;
         };
+        /** ComingItem */
+        ComingItem: {
+            /** Title */
+            title: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Meta */
+            meta: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "event" | "birthday" | "anniversary" | "reminder" | "trip" | "bill";
+            /** Href */
+            href: string;
+        };
         /** Commitment */
         Commitment: {
             /** Title */
@@ -747,6 +987,18 @@ export interface components {
             /** Days Left */
             days_left: number;
         };
+        /** CronResult */
+        CronResult: {
+            /** Users */
+            users: number;
+            /** Sent */
+            sent: number;
+            /**
+             * Skipped
+             * @default false
+             */
+            skipped: boolean;
+        };
         /** DayCell */
         DayCell: {
             /**
@@ -766,6 +1018,134 @@ export interface components {
              * @enum {string}
              */
             status: "hit" | "partly" | "missed" | "today" | "coming" | "off";
+        };
+        /** Event */
+        Event: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "event" | "birthday" | "anniversary" | "reminder";
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Time */
+            time: string | null;
+            /** Rrule */
+            rrule: string | null;
+            /** Remind Offsets */
+            remind_offsets: number[];
+            /** Note */
+            note: string;
+        };
+        /** EventCreate */
+        EventCreate: {
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @default event
+             * @enum {string}
+             */
+            kind?: "event" | "birthday" | "anniversary" | "reminder";
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Time */
+            time?: string | null;
+            /**
+             * Rrule
+             * @description RRULE body, e.g. FREQ=YEARLY. Birthdays default to yearly.
+             */
+            rrule?: string | null;
+            /**
+             * Remind Offsets
+             * @description Defaults: all-day on the day at 9 am, timed 30 minutes before
+             */
+            remind_offsets?: number[] | null;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+        };
+        /** EventOccurrence */
+        EventOccurrence: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "event" | "birthday" | "anniversary" | "reminder";
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Time */
+            time: string | null;
+            /** Rrule */
+            rrule: string | null;
+            /** Remind Offsets */
+            remind_offsets: number[];
+            /** Note */
+            note: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Years
+             * @description Age or years married on this date, when known
+             */
+            years: number | null;
+            /**
+             * Gift Sorted
+             * @description Birthdays: a gift is sorted for this year
+             */
+            gift_sorted: boolean;
+        };
+        /** EventUpdate */
+        EventUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Kind */
+            kind?: ("event" | "birthday" | "anniversary" | "reminder") | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** Time */
+            time?: string | null;
+            /** Rrule */
+            rrule?: string | null;
+            /** Remind Offsets */
+            remind_offsets?: number[] | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** GiftMark */
+        GiftMark: {
+            /** Year */
+            year: number;
+            /** Sorted */
+            sorted: boolean;
         };
         /** Goal */
         Goal: {
@@ -938,6 +1318,25 @@ export interface components {
         InboxItemCreate: {
             /** Text */
             text: string;
+        };
+        /** Keys */
+        Keys: {
+            /** P256Dh */
+            p256dh: string;
+            /** Auth */
+            auth: string;
+        };
+        /** LinkCode */
+        LinkCode: {
+            /** Code */
+            code: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Bot Username */
+            bot_username: string;
         };
         /** LogCreate */
         LogCreate: {
@@ -1233,6 +1632,18 @@ export interface components {
             /** Commitments */
             commitments: components["schemas"]["Commitment"][];
         };
+        /** PushStatus */
+        PushStatus: {
+            /** Configured */
+            configured: boolean;
+            /**
+             * Public Key
+             * @description VAPID public key for PushManager.subscribe
+             */
+            public_key: string;
+            /** Devices */
+            devices: number;
+        };
         /** QuickAddPreview */
         QuickAddPreview: {
             /**
@@ -1262,10 +1673,10 @@ export interface components {
             tags: string[];
             /**
              * Saves As
-             * @description What saving does now. Kinds whose pages aren't built yet go to the Inbox.
+             * @description What saving does now. Kinds without a saver yet go to the Inbox.
              * @enum {string}
              */
-            saves_as: "todo" | "inbox";
+            saves_as: "todo" | "event" | "habit" | "bill" | "expense" | "note" | "inbox";
         };
         /** QuickAddResult */
         QuickAddResult: {
@@ -1274,7 +1685,7 @@ export interface components {
              * Saved As
              * @enum {string}
              */
-            saved_as: "todo" | "inbox";
+            saved_as: "todo" | "event" | "habit" | "bill" | "expense" | "note" | "inbox";
             /**
              * Id
              * Format: uuid
@@ -1497,6 +1908,20 @@ export interface components {
             /** Done */
             done?: boolean | null;
         };
+        /**
+         * Subscription
+         * @description The browser's PushSubscription.toJSON().
+         */
+        Subscription: {
+            /** Endpoint */
+            endpoint: string;
+            keys: components["schemas"]["Keys"];
+            /**
+             * User Agent
+             * @default
+             */
+            user_agent?: string;
+        };
         /** Sun */
         Sun: {
             /**
@@ -1590,6 +2015,15 @@ export interface components {
              * @default 60
              */
             hld_minutes: number;
+        };
+        /** TelegramStatus */
+        TelegramStatus: {
+            /** Configured */
+            configured: boolean;
+            /** Linked */
+            linked: boolean;
+            /** Bot Username */
+            bot_username: string;
         };
         /** Thought */
         Thought: {
@@ -1693,6 +2127,11 @@ export interface components {
             countdown: components["schemas"]["Countdown"];
             /** Attention */
             attention: components["schemas"]["AttentionItem"][];
+            /**
+             * Coming
+             * @description The next two weeks
+             */
+            coming: components["schemas"]["ComingItem"][];
         };
         /** Todo */
         Todo: {
@@ -1893,6 +2332,11 @@ export interface components {
             booking?: string | null;
             /** Packing */
             packing?: components["schemas"]["PackingItem-Input"][] | null;
+        };
+        /** Unsubscribe */
+        Unsubscribe: {
+            /** Endpoint */
+            endpoint: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -3232,6 +3676,381 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listEventOccurrences: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOccurrence"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"][];
+                };
+            };
+        };
+    };
+    deleteEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markGift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiftMark"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPushStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushStatus"];
+                };
+            };
+        };
+    };
+    subscribePush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Subscription"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribePush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Unsubscribe"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    testPush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushStatus"];
+                };
+            };
+        };
+    };
+    getTelegramStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramStatus"];
+                };
+            };
+        };
+    };
+    createTelegramLinkCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkCode"];
+                };
+            };
+        };
+    };
+    unlinkTelegram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    runReminders: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CronResult"];
                 };
             };
             /** @description Validation Error */

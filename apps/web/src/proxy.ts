@@ -53,6 +53,6 @@ function redirectKeepingCookies(
 }
 
 export const config = {
-  // Skip the API (it has its own auth), Next internals and static files.
-  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico|txt|xml|js|json)$).*)"],
+  // Skip the API (it has its own auth), Next internals, static files and the PWA files.
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|manifest.webmanifest|icon|apple-icon|pwa-icon/|.*\\.(?:svg|png|jpg|jpeg|webp|ico|txt|xml|js|json)$).*)"],
 };

@@ -46,6 +46,7 @@ async def calendar(
             date=o.date,
             time=o.time,
             movable=o.rrule is None,
+            href=f"/calendar?view=day&date={o.date}&event={o.id}",
         )
         for o in await EventService(session, user_id).between(start, end)
     ]

@@ -2085,6 +2085,552 @@
           }
         }
       }
+    },
+    "/api/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "List Occurrences",
+        "description": "Each time an event happens between two days, repeats expanded.",
+        "operationId": "listEventOccurrences",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventOccurrence"
+                  },
+                  "title": "Response Listeventoccurrences"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Create Event",
+        "operationId": "createEvent",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/all": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "List Events",
+        "operationId": "listEvents",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  "type": "array",
+                  "title": "Response Listevents"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/events/{event_id}": {
+      "patch": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Update Event",
+        "operationId": "updateEvent",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Delete Event",
+        "operationId": "deleteEvent",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{event_id}/gift": {
+      "put": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Mark Gift",
+        "description": "Birthdays: tick \"gift sorted\" for one year (it clears itself the next year).",
+        "operationId": "markGift",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftMark"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push": {
+      "get": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Push Status",
+        "operationId": "getPushStatus",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/push/subscriptions": {
+      "post": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Subscribe",
+        "description": "Save this device. The same endpoint signing in as someone else moves to them.",
+        "operationId": "subscribePush",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Subscription"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/push/unsubscribe": {
+      "post": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Unsubscribe",
+        "operationId": "unsubscribePush",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Unsubscribe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/push/test": {
+      "post": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Test Push",
+        "description": "Send a test notification to every device of mine.",
+        "operationId": "testPush",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/telegram": {
+      "get": {
+        "tags": [
+          "telegram"
+        ],
+        "summary": "Telegram Status",
+        "operationId": "getTelegramStatus",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/telegram/link-code": {
+      "post": {
+        "tags": [
+          "telegram"
+        ],
+        "summary": "Create Link Code",
+        "description": "A code to send the bot (/start CODE). It works once, for 15 minutes.",
+        "operationId": "createTelegramLinkCode",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/telegram/link": {
+      "delete": {
+        "tags": [
+          "telegram"
+        ],
+        "summary": "Unlink",
+        "operationId": "unlinkTelegram",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/cron/reminders": {
+      "post": {
+        "tags": [
+          "cron"
+        ],
+        "summary": "Run Reminders",
+        "operationId": "runReminders",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CronResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2473,6 +3019,48 @@
         ],
         "title": "ChartPoint"
       },
+      "ComingItem": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "meta": {
+            "type": "string",
+            "title": "Meta"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "event",
+              "birthday",
+              "anniversary",
+              "reminder",
+              "trip",
+              "bill"
+            ],
+            "title": "Kind"
+          },
+          "href": {
+            "type": "string",
+            "title": "Href"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "date",
+          "meta",
+          "kind",
+          "href"
+        ],
+        "title": "ComingItem"
+      },
       "Commitment": {
         "properties": {
           "title": {
@@ -2544,6 +3132,30 @@
         ],
         "title": "Countdown"
       },
+      "CronResult": {
+        "properties": {
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "skipped": {
+            "type": "boolean",
+            "title": "Skipped",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "users",
+          "sent",
+          "skipped"
+        ],
+        "title": "CronResult"
+      },
       "DayCell": {
         "properties": {
           "date": {
@@ -2588,6 +3200,379 @@
           "status"
         ],
         "title": "DayCell"
+      },
+      "Event": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "event",
+              "birthday",
+              "anniversary",
+              "reminder"
+            ],
+            "title": "Kind"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "rrule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrule"
+          },
+          "remind_offsets": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Remind Offsets"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "start_date",
+          "time",
+          "rrule",
+          "remind_offsets",
+          "note"
+        ],
+        "title": "Event"
+      },
+      "EventCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "event",
+              "birthday",
+              "anniversary",
+              "reminder"
+            ],
+            "title": "Kind",
+            "default": "event"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "rrule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrule",
+            "description": "RRULE body, e.g. FREQ=YEARLY. Birthdays default to yearly."
+          },
+          "remind_offsets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer",
+                  "maximum": 43200.0,
+                  "minimum": 0.0
+                },
+                "type": "array",
+                "maxItems": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind Offsets",
+            "description": "Defaults: all-day on the day at 9 am, timed 30 minutes before"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "start_date"
+        ],
+        "title": "EventCreate"
+      },
+      "EventOccurrence": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "event",
+              "birthday",
+              "anniversary",
+              "reminder"
+            ],
+            "title": "Kind"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "rrule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrule"
+          },
+          "remind_offsets": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Remind Offsets"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years",
+            "description": "Age or years married on this date, when known"
+          },
+          "gift_sorted": {
+            "type": "boolean",
+            "title": "Gift Sorted",
+            "description": "Birthdays: a gift is sorted for this year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "start_date",
+          "time",
+          "rrule",
+          "remind_offsets",
+          "note",
+          "date",
+          "years",
+          "gift_sorted"
+        ],
+        "title": "EventOccurrence"
+      },
+      "EventUpdate": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "event",
+                  "birthday",
+                  "anniversary",
+                  "reminder"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "rrule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrule"
+          },
+          "remind_offsets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer",
+                  "maximum": 43200.0,
+                  "minimum": 0.0
+                },
+                "type": "array",
+                "maxItems": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind Offsets"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "EventUpdate"
+      },
+      "GiftMark": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 3000.0,
+            "minimum": 1900.0,
+            "title": "Year"
+          },
+          "sorted": {
+            "type": "boolean",
+            "title": "Sorted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "sorted"
+        ],
+        "title": "GiftMark"
       },
       "Goal": {
         "properties": {
@@ -3108,6 +4093,52 @@
         ],
         "title": "InboxItemCreate"
       },
+      "Keys": {
+        "properties": {
+          "p256dh": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "P256Dh"
+          },
+          "auth": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Auth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "p256dh",
+          "auth"
+        ],
+        "title": "Keys"
+      },
+      "LinkCode": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "bot_username": {
+            "type": "string",
+            "title": "Bot Username"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "expires_at",
+          "bot_username"
+        ],
+        "title": "LinkCode"
+      },
       "LogCreate": {
         "properties": {
           "value": {
@@ -3608,6 +4639,30 @@
         ],
         "title": "ProgressReport"
       },
+      "PushStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "public_key": {
+            "type": "string",
+            "title": "Public Key",
+            "description": "VAPID public key for PushManager.subscribe"
+          },
+          "devices": {
+            "type": "integer",
+            "title": "Devices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "public_key",
+          "devices"
+        ],
+        "title": "PushStatus"
+      },
       "QuickAddPreview": {
         "properties": {
           "kind": {
@@ -3729,10 +4784,15 @@
             "type": "string",
             "enum": [
               "todo",
+              "event",
+              "habit",
+              "bill",
+              "expense",
+              "note",
               "inbox"
             ],
             "title": "Saves As",
-            "description": "What saving does now. Kinds whose pages aren't built yet go to the Inbox."
+            "description": "What saving does now. Kinds without a saver yet go to the Inbox."
           }
         },
         "type": "object",
@@ -3761,6 +4821,11 @@
             "type": "string",
             "enum": [
               "todo",
+              "event",
+              "habit",
+              "bill",
+              "expense",
+              "note",
               "inbox"
             ],
             "title": "Saved As"
@@ -4340,6 +5405,33 @@
         "type": "object",
         "title": "StepUpdate"
       },
+      "Subscription": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "pattern": "^https://",
+            "title": "Endpoint"
+          },
+          "keys": {
+            "$ref": "#/components/schemas/Keys"
+          },
+          "user_agent": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "User Agent",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "title": "Subscription",
+        "description": "The browser's PushSubscription.toJSON()."
+      },
       "Sun": {
         "properties": {
           "sunrise": {
@@ -4517,6 +5609,29 @@
           "hld_minutes"
         ],
         "title": "Targets"
+      },
+      "TelegramStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "linked": {
+            "type": "boolean",
+            "title": "Linked"
+          },
+          "bot_username": {
+            "type": "string",
+            "title": "Bot Username"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "linked",
+          "bot_username"
+        ],
+        "title": "TelegramStatus"
       },
       "Thought": {
         "properties": {
@@ -4786,6 +5901,14 @@
             },
             "type": "array",
             "title": "Attention"
+          },
+          "coming": {
+            "items": {
+              "$ref": "#/components/schemas/ComingItem"
+            },
+            "type": "array",
+            "title": "Coming",
+            "description": "The next two weeks"
           }
         },
         "type": "object",
@@ -4795,7 +5918,8 @@
           "sun",
           "thoughts",
           "countdown",
-          "attention"
+          "attention",
+          "coming"
         ],
         "title": "TodaySummary"
       },
@@ -5534,6 +6658,20 @@
         "type": "object",
         "title": "TripUpdate",
         "description": "Only the fields sent are changed; send the whole packing list to change it."
+      },
+      "Unsubscribe": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Endpoint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint"
+        ],
+        "title": "Unsubscribe"
       },
       "ValidationError": {
         "properties": {
