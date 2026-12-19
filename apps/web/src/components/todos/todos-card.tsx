@@ -1,0 +1,153 @@
+"use client";
+
+import { Pin } from "lucide-react";
+import Link from "next/link";
+import { type FormEvent, useState } from "react";
+
+import { CheckButton } from "@/components/ui/check-button";
+import { toast } from "@/components/ui/toast";
+import type { Todo } from "@/lib/api";
+import { useCreateTodo, useTodos, useUpdateTodo } from "@/lib/api/todos";
+import { formatAmount, formatDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
+import { chainLabel } from "@/lib/goals";
+import { useToday } from "@/lib/use-today";
+
+import { TodoDialog } from "./todo-dialog";
+
+/** Today's to-dos (SPEC 3.1): from your goals, then your own, with an add input. */
+export function TodosCard() {
+  const today = useToday();
+  const { data, isPending, isError } = useTodos(today);
+  const [editing, setEditing] = useState<Todo | null>(null);
+  const items = data?.items ?? [];
+  const fromGoals = items.filter((t) => t.source === "goal");
+  const own = items.filter((t) => t.source === "own");
+  const done = items.filter((t) => t.done).length;
+
+  return (
+    <section className="card card-lift" aria-labelledby="todos-heading">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="todos-heading" className="heading text-[25px]">
+          Today’s to-dos
+        </h2>
+        {data && (
+          <span className="text-[12.5px] text-muted">
+            {done} of {items.length} done
+          </span>
+        )}
+      </div>
+
+      {isError ? (
+        <p className="mt-3 text-sm text-danger">Couldn’t load today’s to-dos. Try reloading.</p>
+      ) : isPending || !today ? (
+        <div className="mt-4 flex flex-col gap-2" aria-hidden>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-11 animate-pulse rounded-[12px] bg-surface-2" />
+          ))}
+        </div>
+      ) : (
+        <>
+          <GroupHeading tone="text-violet-ink" title="From your goals" note="Made each morning from today’s share of your goals" />
+          {fromGoals.length ? (
+            <TodoList todos={fromGoals} today={today} onEdit={setEditing} />
+          ) : (
+            <p className="border-t border-border py-3 text-sm text-ink-2">
+              Nothing from your goals today.{" "}
+              <Link href="/plans" className="font-medium text-primary hover:text-primary-hover">
+                Add a target or a step
+              </Link>
+            </p>
+          )}
+
+          <GroupHeading tone="text-blue-ink" title="Your own" note="Anything else for today" />
+          <TodoList todos={own} today={today} onEdit={setEditing} />
+          <AddTodo today={today} />
+        </>
+      )}
+      {today && <TodoDialog todo={editing} today={today} onClose={() => setEditing(null)} />}
+    </section>
+  );
+}
+
+function GroupHeading({ tone, title, note }: { tone: string; title: string; note: string }) {
+  return (
+    <div className="mt-3.5 mb-0.5 flex flex-wrap items-center justify-between gap-x-3">
+      <h3 className={`eyebrow ${tone}`}>{title}</h3>
+      <span className="text-[11.5px] text-muted">{note}</span>
+    </div>
+  );
+}
+
+function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onEdit: (todo: Todo) => void }) {
+  const update = useUpdateTodo();
+  const toggle = (todo: Todo) =>
+    update.mutate({ todo, body: { done: !todo.done } }, { onError: (error) => toast(error.message, "error") });
+
+  return (
+    <ul>
+      {todos.map((todo) => (
+        <li key={todo.id} className="flex items-center gap-2 border-t border-border py-0.5">
+          <CheckButton checked={todo.done} label={`${todo.done ? "Untick" : "Tick"} ${todo.title}`} onToggle={() => toggle(todo)} />
+          <button type="button" onClick={() => onEdit(todo)} className="min-h-11 min-w-0 flex-1 py-1 text-left">
+            <span className={`block text-[14.5px] font-medium ${todo.done ? "text-muted line-through" : ""}`}>
+              {todo.pinned && <Pin size={13} className="mr-1 inline -translate-y-px text-amber" aria-label="Pinned" />}
+              {todo.title}
+            </span>
+            <TodoMeta todo={todo} today={today} />
+          </button>
+          <span className="text-xs whitespace-nowrap text-muted">{todo.time ? formatTime(todo.time) : todo.source === "goal" ? "any time" : ""}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TodoMeta({ todo, today }: { todo: Todo; today: IsoDate }) {
+  const chain = chainLabel(todo.chain, today);
+  const parts = [
+    todo.share && `today’s share: ${formatAmount(todo.share.value, todo.share.unit)}`,
+    todo.est_minutes && `est ${formatMinutes(todo.est_minutes)}`,
+    todo.moved_from_date && `moved from ${formatDay(todo.moved_from_date)}`,
+  ].filter(Boolean);
+  if (!chain && !parts.length) return null;
+  return (
+    <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted">
+      {chain && (
+        <span className="chip max-w-full bg-tint-lavender text-violet-ink" title={chain}>
+          <span className="truncate">{chain}</span>
+        </span>
+      )}
+      {parts.length > 0 && <span>{parts.join(" · ")}</span>}
+    </span>
+  );
+}
+
+function AddTodo({ today }: { today: IsoDate }) {
+  const [title, setTitle] = useState("");
+  const create = useCreateTodo();
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    create.mutate(
+      { title: title.trim(), date: today },
+      { onSuccess: () => setTitle(""), onError: (error) => toast(error.message, "error") },
+    );
+  };
+  return (
+    <form onSubmit={submit} className="mt-2.5 flex gap-2">
+      <label className="min-w-0 flex-1">
+        <span className="sr-only">Add a to-do for today</span>
+        <input
+          className="field rounded-full px-4"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Add a to-do for today"
+          maxLength={300}
+        />
+      </label>
+      <button type="submit" className="btn btn-primary" disabled={!title.trim() || create.isPending}>
+        Add
+      </button>
+    </form>
+  );
+}

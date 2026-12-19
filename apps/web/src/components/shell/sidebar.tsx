@@ -4,8 +4,10 @@ import { Plus, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useInbox } from "@/lib/api/inbox";
 import { hrefFor, isActive, type PageSlug, SECTIONS } from "@/lib/nav";
 
+import { useCommands } from "./commands";
 import { ThemeSwitch } from "./theme-switch";
 
 type Props = {
@@ -17,8 +19,11 @@ const rowClass =
   "flex h-11 items-center gap-2.5 rounded-[12px] px-3 text-sm transition-colors hover:bg-nav-active hover:text-white";
 
 /** The navy side menu shown from 768px up (SPEC 3.15, mockup Sidebar.html). */
-export function Sidebar({ badges = {} }: Props) {
+export function Sidebar({ badges: extra = {} }: Props) {
   const pathname = usePathname();
+  const { openQuickAdd, openSearch } = useCommands();
+  const { data: inbox } = useInbox();
+  const badges: Props["badges"] = { ...extra, inbox: inbox?.length ? String(inbox.length) : undefined };
   return (
     <nav
       aria-label="Main"
@@ -45,7 +50,7 @@ export function Sidebar({ badges = {} }: Props) {
             {badge && (
               <span className="text-[11px] text-nav-badge">
                 {badge}
-                <span className="sr-only"> waiting</span>
+                <span className="sr-only"> items</span>
               </span>
             )}
           </Link>
@@ -54,9 +59,8 @@ export function Sidebar({ badges = {} }: Props) {
 
       <div className="min-h-7 flex-1" />
 
-      {/* Quick add and search arrive in Phase 2; shown now so the menu matches the design. */}
-      <ShortcutButton icon={<Plus size={18} aria-hidden />} label="Quick add" kbd="N" />
-      <ShortcutButton icon={<Search size={18} aria-hidden />} label="Search and commands" kbd="⌘K" />
+      <ShortcutButton icon={<Plus size={18} aria-hidden />} label="Quick add" kbd="N" onClick={openQuickAdd} />
+      <ShortcutButton icon={<Search size={18} aria-hidden />} label="Search and commands" kbd="⌘K" onClick={openSearch} />
 
       <Link
         href="/settings"
@@ -74,13 +78,15 @@ export function Sidebar({ badges = {} }: Props) {
   );
 }
 
-function ShortcutButton({ icon, label, kbd }: { icon: React.ReactNode; label: string; kbd: string }) {
+type ShortcutProps = { icon: React.ReactNode; label: string; kbd: string; onClick: () => void };
+
+function ShortcutButton({ icon, label, kbd, onClick }: ShortcutProps) {
   return (
     <button
       type="button"
-      disabled
-      title="Coming in Phase 2"
-      className="mt-1.5 flex h-11 items-center gap-2.5 rounded-[12px] border border-nav-border px-3 text-left text-sm text-nav-ink disabled:opacity-70"
+      onClick={onClick}
+      aria-keyshortcuts={kbd === "N" ? "N" : "Control+K Meta+K"}
+      className="mt-1.5 flex h-11 items-center gap-2.5 rounded-[12px] border border-nav-border px-3 text-left text-sm text-nav-ink transition-colors hover:bg-nav-active hover:text-white"
     >
       {icon}
       <span className="flex-1">{label}</span>

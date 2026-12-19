@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findPage, isActive, placeholderSlugs, SECTIONS, TAB_BAR } from "./nav";
+import { BUILT_PAGES, findPage, isActive, placeholderSlugs, SECTIONS, TAB_BAR } from "./nav";
 import { isPublicPath, safeNextPath } from "./supabase/config";
 import { isTheme, resolveTheme } from "./theme";
 
@@ -8,6 +8,13 @@ describe("nav", () => {
   it("has the 13 side-menu pages with unique slugs", () => {
     expect(SECTIONS).toHaveLength(13);
     expect(new Set(placeholderSlugs).size).toBe(placeholderSlugs.length);
+  });
+
+  it("gives built pages their own route instead of the placeholder", () => {
+    for (const slug of BUILT_PAGES) {
+      expect(findPage(slug), slug).toBeDefined();
+      expect(placeholderSlugs).not.toContain(slug);
+    }
   });
 
   it("has a page for every tab except More", () => {

@@ -57,7 +57,10 @@ export function findPage(slug: string): NavItem | undefined {
   return PAGES.find((page) => page.slug === slug);
 }
 
-export const placeholderSlugs = PAGES.map((page) => page.slug);
+/** Pages with their own route; the rest share the placeholder page. */
+export const BUILT_PAGES: ReadonlySet<string> = new Set(["today", "inbox", "plans"]);
+
+export const placeholderSlugs = PAGES.map((page) => page.slug).filter((slug) => !BUILT_PAGES.has(slug));
 
 export const hrefFor = (slug: string) => `/${slug}`;
 
