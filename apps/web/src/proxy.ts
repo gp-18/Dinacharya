@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
   if (!signedIn && !isPublicPath(pathname)) {
     return redirectKeepingCookies(request, response, "/login", { next: pathname + search });
   }
-  if (signedIn && (pathname === "/login" || pathname === "/")) {
+  if (signedIn && (pathname === "/login" || pathname === "/signup" || pathname === "/")) {
     return redirectKeepingCookies(request, response, "/today");
   }
   return response;

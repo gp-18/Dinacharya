@@ -14,7 +14,7 @@ from app.profiles.schemas import Profile, ProfileSettings
 
 
 class ProfileRepository(Protocol):
-    async def get_or_create(self, user_id: UUID) -> Profile: ...
+    async def get_or_create(self, user_id: UUID, display_name: str = "") -> Profile: ...
 
     async def save(self, user_id: UUID, settings: ProfileSettings) -> Profile: ...
 
@@ -23,10 +23,11 @@ class SqlProfileRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get_or_create(self, user_id: UUID) -> Profile:
+    async def get_or_create(self, user_id: UUID, display_name: str = "") -> Profile:
+        """The user's profile; the first call creates it (named from sign-up, if given)."""
         await self._session.execute(
             insert(ProfileRow)
-            .values(user_id=user_id, **_columns(ProfileSettings()))
+            .values(user_id=user_id, **_columns(ProfileSettings(display_name=display_name)))
             .on_conflict_do_nothing(index_elements=[ProfileRow.user_id])
         )
         row = await self._session.scalar(select(ProfileRow).where(ProfileRow.user_id == user_id))

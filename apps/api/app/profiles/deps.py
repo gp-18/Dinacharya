@@ -13,7 +13,7 @@ async def get_profile(
     profiles: ProfileRepository = Depends(get_profile_repository),
 ) -> Profile:
     """The signed-in user's profile (created with defaults on first use)."""
-    return await profiles.get_or_create(user.id)
+    return await profiles.get_or_create(user.id, user.name)
 
 
 async def get_today(profile: Profile = Depends(get_profile)) -> date:

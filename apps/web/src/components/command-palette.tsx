@@ -1,6 +1,16 @@
 "use client";
 
-import { CheckSquare, Inbox, type LucideIcon, Moon, Mountain, Plus, Settings, Sun } from "lucide-react";
+import {
+  CheckSquare,
+  Inbox,
+  Moon,
+  Mountain,
+  Plus,
+  Settings,
+  Sun,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useId, useMemo, useState } from "react";
 
@@ -12,7 +22,14 @@ import { EXTRA_PAGES, hrefFor, SECTIONS } from "@/lib/nav";
 import { useDebounced } from "@/lib/use-debounced";
 import { useTheme } from "@/lib/use-theme";
 
-type Item = { id: string; group: string; label: string; hint?: string; icon: LucideIcon; run: () => void };
+type Item = {
+  id: string;
+  group: string;
+  label: string;
+  hint?: string;
+  icon: LucideIcon;
+  run: () => void;
+};
 
 type Props = { open: boolean; onClose: () => void; onQuickAdd: () => void };
 
@@ -25,11 +42,20 @@ export function CommandPalette({ open, onClose, onQuickAdd }: Props) {
   );
 }
 
-const HIT_ICON: Record<SearchHit["kind"], LucideIcon> = { goal: Mountain, todo: CheckSquare, inbox: Inbox };
-const HIT_GROUP: Record<SearchHit["kind"], string> = { goal: "Goals", todo: "To-dos", inbox: "Inbox" };
+const HIT_ICON: Record<SearchHit["kind"], LucideIcon> = {
+  goal: Mountain,
+  todo: CheckSquare,
+  inbox: Inbox,
+};
+const HIT_GROUP: Record<SearchHit["kind"], string> = {
+  goal: "Goals",
+  todo: "To-dos",
+  inbox: "Inbox",
+};
 
 function hitHref(hit: SearchHit): string {
-  if (hit.kind === "goal") return hit.date ? `/plans?month=${hit.date.slice(0, 7)}` : "/plans";
+  if (hit.kind === "goal")
+    return hit.date ? `/plans?month=${hit.date.slice(0, 7)}` : "/plans";
   return hit.kind === "inbox" ? "/inbox" : "/today";
 }
 
@@ -46,12 +72,46 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
       onClose();
       router.push(href);
     };
-    const dark = theme === "dark" || (theme === "system" && document.documentElement.dataset.theme === "dark");
+    const dark =
+      theme === "dark" ||
+      (theme === "system" && document.documentElement.dataset.theme === "dark");
     const commands: Item[] = [
-      ...[...SECTIONS, ...EXTRA_PAGES].map((p) => ({ id: `page:${p.slug}`, group: "Pages", label: p.label, icon: p.icon, run: go(hrefFor(p.slug)) })),
-      { id: "page:settings", group: "Pages", label: "Settings", icon: Settings, run: go("/settings") },
-      { id: "action:quick-add", group: "Actions", label: "Quick add", hint: "N", icon: Plus, run: onQuickAdd },
-      { id: "action:new-goal", group: "Actions", label: "New goal", icon: Mountain, run: go("/plans?new=1") },
+      ...[...SECTIONS, ...EXTRA_PAGES].map((p) => ({
+        id: `page:${p.slug}`,
+        group: "Pages",
+        label: p.label,
+        icon: p.icon,
+        run: go(hrefFor(p.slug)),
+      })),
+      {
+        id: "page:settings",
+        group: "Pages",
+        label: "Settings",
+        icon: Settings,
+        run: go("/settings"),
+      },
+      {
+        id: "page:profile",
+        group: "Pages",
+        label: "Profile",
+        icon: UserRound,
+        run: go("/profile"),
+      },
+      {
+        id: "action:quick-add",
+        group: "Actions",
+        label: "Quick add",
+        hint: "N",
+        icon: Plus,
+        run: onQuickAdd,
+      },
+      {
+        id: "action:new-goal",
+        group: "Actions",
+        label: "New goal",
+        icon: Mountain,
+        run: go("/plans?new=1"),
+      },
       {
         id: "action:theme",
         group: "Actions",
@@ -61,14 +121,17 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
       },
     ];
     const q = query.trim().toLowerCase();
-    const matching = q ? commands.filter((c) => c.label.toLowerCase().includes(q)) : commands;
+    const matching = q
+      ? commands.filter((c) => c.label.toLowerCase().includes(q))
+      : commands;
     const hits: Item[] =
       q.length >= MIN_SEARCH
         ? (search.data ?? []).map((hit) => ({
             id: `${hit.kind}:${hit.id}`,
             group: HIT_GROUP[hit.kind],
             label: hit.title,
-            hint: hit.date && hit.kind === "todo" ? formatDay(hit.date) : undefined,
+            hint:
+              hit.date && hit.kind === "todo" ? formatDay(hit.date) : undefined,
             icon: HIT_ICON[hit.kind],
             run: go(hitHref(hit)),
           }))
@@ -96,7 +159,9 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
         role="combobox"
         aria-expanded="true"
         aria-controls={listId}
-        aria-activedescendant={items[current] ? `${listId}-${current}` : undefined}
+        aria-activedescendant={
+          items[current] ? `${listId}-${current}` : undefined
+        }
         aria-label="Search pages, actions, goals, to-dos and Inbox"
         placeholder="Jump to a page or search everything…"
         value={query}
@@ -109,11 +174,19 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
         autoFocus
         autoComplete="off"
       />
-      <ul id={listId} role="listbox" aria-label="Results" className="-mx-2 max-h-[min(420px,60dvh)] overflow-y-auto">
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label="Results"
+        className="-mx-2 max-h-[min(420px,60dvh)] overflow-y-auto"
+      >
         {items.map((item, i) => (
           <li key={item.id} role="presentation">
             {(i === 0 || items[i - 1].group !== item.group) && (
-              <p role="presentation" className="eyebrow px-3 pt-3 pb-1 text-muted">
+              <p
+                role="presentation"
+                className="eyebrow px-3 pt-3 pb-1 text-muted"
+              >
                 {item.group}
               </p>
             )}
@@ -125,15 +198,24 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
               onMouseMove={() => i !== current && setActive(i)}
               className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[12px] px-3 text-sm aria-selected:bg-surface-2"
             >
-              <item.icon size={17} strokeWidth={1.8} className="shrink-0 text-muted" aria-hidden />
+              <item.icon
+                size={17}
+                strokeWidth={1.8}
+                className="shrink-0 text-muted"
+                aria-hidden
+              />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              {item.hint && <span className="text-xs text-muted">{item.hint}</span>}
+              {item.hint && (
+                <span className="text-xs text-muted">{item.hint}</span>
+              )}
             </div>
           </li>
         ))}
         {items.length === 0 && (
           <li className="px-3 py-6 text-center text-sm text-muted">
-            {search.isFetching ? "Searching…" : `Nothing matches “${query.trim()}”.`}
+            {search.isFetching
+              ? "Searching…"
+              : `Nothing matches “${query.trim()}”.`}
           </li>
         )}
       </ul>

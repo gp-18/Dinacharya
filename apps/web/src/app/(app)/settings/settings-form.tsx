@@ -2,8 +2,8 @@
 
 import { type FormEvent, type ReactNode, useMemo, useState } from "react";
 
-import { ApiError, type Profile, type ProfileSettings } from "@/lib/api";
-import { useProfile, useSaveProfile } from "@/lib/api/profile";
+import { ApiError, type ProfileSettings } from "@/lib/api";
+import { toSettings, useProfile, useSaveProfile } from "@/lib/api/profile";
 import { THEMES } from "@/lib/theme";
 import { setTheme } from "@/lib/use-theme";
 
@@ -29,11 +29,6 @@ const POMODORO_FIELDS: NumberField<keyof Pomodoro>[] = [
 
 const THEME_LABELS = { light: "Light", dark: "Dark", system: "Match device" } as const;
 
-/** Only the editable fields, in the shape PUT /api/me expects. */
-function toSettings(profile: Profile): ProfileSettings {
-  const { id, created_at, updated_at, ...settings } = profile;
-  return settings;
-}
 
 export function SettingsForm() {
   const { data, error, isPending, refetch } = useProfile();

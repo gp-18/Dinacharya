@@ -1,34 +1,57 @@
 "use client";
 
 import { Mail } from "lucide-react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
-import { safeNextPath } from "@/lib/supabase/config";
+import { AuthField, FormError } from "@/components/auth/auth-shell";
+import { authMessage, callbackUrl } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/browser";
+import { safeNextPath } from "@/lib/supabase/config";
 
-type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; email: string } | { kind: "error"; message: string };
+type Mode = "password" | "link";
 
 export function LoginForm() {
+  const router = useRouter();
   const params = useSearchParams();
+  const next = safeNextPath(params.get("next"));
+  const [mode, setMode] = useState<Mode>("password");
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<Status>(
-    params.get("error") ? { kind: "error", message: "That link has expired or was already used. Send a new one." } : { kind: "idle" },
+  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    params.get("error") ? "That link has expired or was already used. Try again." : null,
   );
+  const notice = params.get("notice") === "password-updated" ? "Password changed. Sign in with the new one." : null;
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setStatus({ kind: "sending" });
-    const callback = new URL("/auth/callback", window.location.origin);
-    callback.searchParams.set("next", safeNextPath(params.get("next")));
-    const { error } = await getSupabase().auth.signInWithOtp({
+    setPending(true);
+    setError(null);
+    const supabase = getSupabase();
+    if (mode === "password") {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) {
+        setError(authMessage(error.message));
+        setPending(false);
+        return;
+      }
+      router.replace(next);
+      router.refresh();
+      return;
+    }
+    const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: callback.toString() },
+      options: { emailRedirectTo: callbackUrl(window.location.origin, next), shouldCreateUser: false },
     });
-    setStatus(error ? { kind: "error", message: error.message } : { kind: "sent", email: email.trim() });
+    setPending(false);
+    if (error) setError(authMessage(error.message));
+    else setSentTo(email.trim());
   }
 
-  if (status.kind === "sent") {
+  if (sentTo) {
     return (
       <div className="card text-center" role="status">
         <span className="pop mx-auto mb-3 grid size-14 place-items-center rounded-full bg-tint-sage text-green">
@@ -36,9 +59,9 @@ export function LoginForm() {
         </span>
         <h2 className="heading text-2xl">Check your email</h2>
         <p className="mt-2 text-sm text-ink-2">
-          We sent a sign-in link to <strong className="text-ink">{status.email}</strong>. Open it on this device.
+          We sent a sign-in link to <strong className="text-ink">{sentTo}</strong>. Open it on this device.
         </p>
-        <button type="button" className="btn btn-ghost mt-4" onClick={() => setStatus({ kind: "idle" })}>
+        <button type="button" className="btn btn-ghost mt-4" onClick={() => setSentTo(null)}>
           Use a different email
         </button>
       </div>
@@ -48,28 +71,58 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="card flex flex-col gap-4">
       <h2 className="heading text-2xl">Sign in</h2>
-      <label className="flex flex-col gap-1.5">
-        <span className="text-[13px] font-medium text-ink-2">Email</span>
-        <input
-          type="email"
-          name="email"
-          required
-          autoComplete="email"
-          inputMode="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="field"
-          placeholder="you@example.com"
-        />
-      </label>
-      {status.kind === "error" && (
-        <p role="alert" className="text-sm text-danger">
-          {status.message}
+      {notice && (
+        <p role="status" className="rounded-[12px] bg-tint-sage px-3 py-2 text-sm text-green-ink">
+          {notice}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={status.kind === "sending"}>
-        {status.kind === "sending" ? "Sending…" : "Email me a magic link"}
+      <AuthField
+        label="Email"
+        type="email"
+        name="email"
+        required
+        autoComplete="email"
+        inputMode="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        placeholder="you@example.com"
+      />
+      {mode === "password" && (
+        <div className="flex flex-col gap-1.5">
+          <AuthField
+            label="Password"
+            type="password"
+            name="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <Link href="/forgot-password" className="self-end py-1 text-[13px] text-primary hover:underline">
+            Forgot password?
+          </Link>
+        </div>
+      )}
+      <FormError message={error} />
+      <button type="submit" className="btn btn-primary" disabled={pending}>
+        {pending ? "One moment…" : mode === "password" ? "Sign in" : "Email me a sign-in link"}
       </button>
+      <button
+        type="button"
+        className="btn btn-ghost"
+        onClick={() => {
+          setMode(mode === "password" ? "link" : "password");
+          setError(null);
+        }}
+      >
+        {mode === "password" ? "Email me a link instead" : "Use my password"}
+      </button>
+      <p className="text-center text-sm text-ink-2">
+        New here?{" "}
+        <Link href={`/signup${next !== "/today" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-primary hover:underline">
+          Create an account
+        </Link>
+      </p>
     </form>
   );
 }

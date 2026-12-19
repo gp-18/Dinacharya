@@ -14,7 +14,7 @@ async def read_profile(
     repo: ProfileRepository = Depends(get_profile_repository),
 ) -> Profile:
     """The signed-in user's profile, created with defaults on first use."""
-    return await repo.get_or_create(user.id)
+    return await repo.get_or_create(user.id, user.name)
 
 
 @router.put(

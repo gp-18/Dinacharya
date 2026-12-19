@@ -1,9 +1,10 @@
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
 
-from tests.conftest import NewUser
+from tests.conftest import NewUser, create_auth_user, make_token
 
 pytestmark = pytest.mark.anyio
 
@@ -105,3 +106,12 @@ async def test_writes_are_rate_limited(
     headers = await new_user()
     codes = [(await client.put("/api/me", headers=headers, json={})).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+@pytest.mark.anyio
+async def test_new_profile_takes_the_sign_up_name(client: AsyncClient) -> None:
+    user_id = uuid4()
+    await create_auth_user(user_id)
+    token = make_token(str(user_id), user_metadata={"display_name": "  Parth  "})
+    me = (await client.get("/api/me", headers={"Authorization": f"Bearer {token}"})).json()
+    assert me["display_name"] == "Parth"

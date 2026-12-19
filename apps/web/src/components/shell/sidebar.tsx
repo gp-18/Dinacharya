@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useInbox } from "@/lib/api/inbox";
+import { useProfile } from "@/lib/api/profile";
 import { hrefFor, isActive, type PageSlug, SECTIONS } from "@/lib/nav";
 
 import { useCommands } from "./commands";
@@ -70,6 +71,7 @@ export function Sidebar({ badges: extra = {} }: Props) {
         <Settings size={18} strokeWidth={1.8} aria-hidden />
         <span className="flex-1">Settings</span>
       </Link>
+      <ProfileLink active={isActive(pathname, "/profile")} />
 
       <div className="mt-3">
         <ThemeSwitch />
@@ -92,5 +94,24 @@ function ShortcutButton({ icon, label, kbd, onClick }: ShortcutProps) {
       <span className="flex-1">{label}</span>
       <kbd className="rounded-md bg-nav-active px-1.5 py-0.5 text-[11px] font-semibold">{kbd}</kbd>
     </button>
+  );
+}
+
+/** The signed-in person, linking to their profile. */
+function ProfileLink({ active }: { active: boolean }) {
+  const { data: profile } = useProfile();
+  const name = profile?.display_name || "Your profile";
+  const letter = (profile?.display_name.trim()[0] ?? "?").toUpperCase();
+  return (
+    <Link
+      href="/profile"
+      aria-current={active ? "page" : undefined}
+      className={`${rowClass} aria-[current=page]:bg-nav-active aria-[current=page]:text-white`}
+    >
+      <span aria-hidden className="grid size-6 place-items-center rounded-full bg-primary text-[11px] font-semibold text-on-primary">
+        {letter}
+      </span>
+      <span className="flex-1 truncate">{name}</span>
+    </Link>
   );
 }

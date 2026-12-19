@@ -24,6 +24,7 @@ ALGORITHMS = ["ES256", "RS256", "EdDSA"]
 class CurrentUser:
     id: UUID
     email: str | None = None
+    name: str = ""
 
 
 class KeyResolver(Protocol):
@@ -58,7 +59,13 @@ class TokenVerifier:
                 issuer=self._issuer,
                 options={"require": ["exp", "sub", "aud", "iss"]},
             )
-            return CurrentUser(id=UUID(claims["sub"]), email=claims.get("email"))
+            meta = claims.get("user_metadata") or {}
+            name = meta.get("display_name") if isinstance(meta, dict) else None
+            return CurrentUser(
+                id=UUID(claims["sub"]),
+                email=claims.get("email"),
+                name=str(name or "").strip()[:80],
+            )
         except (jwt.PyJWTError, ValueError) as exc:
             raise _unauthorized() from exc
 

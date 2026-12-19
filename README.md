@@ -20,15 +20,67 @@ apps/api   FastAPI app: app/core (config, db, auth, redis, rate limit), app/<are
 docs/      spec, design, decisions, setup
 ```
 
-## Quick start
+## Running it locally
+
+You run two programs side by side: the **API** (FastAPI, port 8000) and the **web app** (Next.js, port 3000). The web app forwards every `/api/...` call to the API, so you only ever open http://localhost:3000.
+
+### What you need
+| Tool | Version | Check |
+|---|---|---|
+| Node.js | 20.9+ (22 recommended) | `node -v` |
+| Python | 3.12+ | `python --version` |
+| uv (Python package manager) | any recent | `uv --version` (install: `pip install uv`) |
+| A Supabase project | free plan is fine | https://supabase.com |
+
+Redis is optional locally (rate limiting and caching switch off without it).
+
+### 1. Supabase (once)
+1. Create a project. Under **Project Settings → API keys** copy the project URL and the **publishable** key; under **Project Settings → Database → Connection string → Transaction pooler** copy the URI (port 6543).
+2. **Authentication → Sign In / Providers → Email**: keep *Email* enabled. "Confirm email" on means new accounts must click the link before signing in (recommended).
+3. **Authentication → URL Configuration**: set *Site URL* to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to *Redirect URLs* (add your Vercel URL too when you deploy).
+
+### 2. Backend (apps/api)
+```bash
+cd apps/api
+cp .env.example .env          # then fill in DATABASE_URL, SUPABASE_URL, SUPABASE_JWKS_URL
+uv sync                       # installs Python dependencies into .venv
+uv run alembic upgrade head   # creates the tables (with row-level security)
+uv run uvicorn app.main:app --reload --port 8000
 ```
-cd apps/api && cp .env.example .env && uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app --reload --port 8000
-cd apps/web && cp .env.example .env.local && npm install && npm run dev   # http://localhost:3000
+- `DATABASE_URL` is the pooler URI with the scheme changed to `postgresql+asyncpg://`.
+- Check it's up: http://localhost:8000/api/health → `{"status":"ok"}`. Interactive API docs: http://localhost:8000/docs.
+- After pulling new code, run `uv run alembic upgrade head` again to apply new migrations.
+
+### 3. Frontend (apps/web)
+In a second terminal:
+```bash
+cd apps/web
+cp .env.example .env.local    # fill in NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+npm install
+npm run dev                   # http://localhost:3000
 ```
-Full steps, including Supabase and Vercel: [docs/SETUP.md](docs/SETUP.md).
+Open http://localhost:3000, choose **Create an account**, confirm the email, and you land on Today. Your profile (name, email, password, sign out) is under your name at the bottom of the side menu, or *More → Profile* on the phone; everything else is in Settings.
+
+Production build of the web app: `npm run build && npm run start`.
+
+### Accounts and sign-in
+- Sign up with name, email and password (`/signup`); sign in with password or an emailed link (`/login`).
+- Forgot password: `/forgot-password` emails a link that opens `/reset-password`.
+- The API never sees passwords: Supabase Auth issues a JWT, the web app sends it as `Authorization: Bearer ...`, and the API verifies it against Supabase's JWKS on every request.
+
+### Troubleshooting
+| Symptom | Fix |
+|---|---|
+| Web shows "Missing NEXT_PUBLIC_SUPABASE_URL..." | `apps/web/.env.local` is missing or the dev server was started before you created it: restart `npm run dev`. |
+| Every page says "Couldn't load..." | The API isn't running on port 8000, or `API_ORIGIN` in `.env.local` points elsewhere. |
+| API returns 401 | `SUPABASE_JWKS_URL` doesn't belong to the same project as the web app's Supabase URL. |
+| Email link says "expired or already used" | Open the newest email, on the same browser; check the redirect URL in Supabase (step 1.3). |
+| Windows: every web test fails with "reading 'config'" | Run from a path with an upper-case drive (`C:\...`), not `c:\...`. |
+
+Deploying to Vercel and Supabase cron: [docs/SETUP.md](docs/SETUP.md).
 
 ## Checks
-```
+```bash
 cd apps/web && npm run lint && npm run typecheck && npm run test && npm run build
 cd apps/api && uv run ruff check . && uv run mypy app && uv run pytest
 ```
@@ -40,4 +92,5 @@ After changing an API schema: `cd apps/api && uv run python -m scripts.export_op
 - **Phase 2 (goals and to-dos): done.** Goals at month / week / day with parents, steps, logs and progress (steps and to-dos, a number, or manual); a monthly target splits into weeks and days; today's goal to-dos are made on the first open of the day from day targets, steps and day goals, and ticking one logs progress; own to-dos; the Today goals card and to-do list; the Plans goal tree with a goal editor; quick add (N, or the phone's +) with a live preview; Ctrl/Cmd+K to jump, run actions and search; a simple Inbox with a side-menu count.
 - **Phase 3 (Today): done.** Paper-art hero whose sky, sun or moon and colours follow the real sunrise and sunset (computed from the profile's city coordinates), day dial, drifting clouds, birds, sparkle trail and a house that hops; shloka of the day from all 700 verses (curated practical ones first, English / Hindi, earlier days, Mark as read, streak); thought of the day from 106 original lines with the last 5 days; Plan-my-day and countdown strips; tiles; "Your day" timeline with drag to move and resize; Needs attention; Habits and Mood placeholders.
 - **Phase 4 (breakdown, Plans, Calendar): done.** Plans: "the climb" (monthly goals as flags up a paper mountain), the month → week → today tree with "Carry unfinished goals to <next month>", the goal breakdown (month bar with the plan-says-today marker, four week cards with status, day cells hit / partly / missed / coming up with done / planned, tap any week or day to change its target, working-day toggles, Re-plan, cumulative planned-vs-actual chart) and trips as postcards with a packing list. Calendar: month, week and day views, filter chips, drag own to-dos and time blocks to another day, click an empty day to add, tap a day on the phone for its agenda, and the month / week / today goals panel.
+- **Accounts:** sign up, sign in (password or email link), forgot / reset password, and a Profile page (name, city, email, password, sign out here or everywhere).
 - Phase 5 (Progress) next.

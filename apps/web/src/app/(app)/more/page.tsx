@@ -1,4 +1,4 @@
-import { ChevronRight, Settings } from "lucide-react";
+import { ChevronRight, Settings, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "More" };
 
 const rows = [
   ...SECTIONS.map(({ slug, label, icon }) => ({ href: hrefFor(slug), label, icon })),
+  { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
