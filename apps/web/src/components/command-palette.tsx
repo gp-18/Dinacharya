@@ -2,13 +2,16 @@
 
 import {
   CheckSquare,
+  FileText,
   Inbox,
+  IndianRupee,
   Moon,
   Mountain,
   Plus,
   Settings,
   Sun,
   UserRound,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -33,7 +36,7 @@ type Item = {
 
 type Props = { open: boolean; onClose: () => void; onQuickAdd: () => void };
 
-/** Ctrl/Cmd+K (SPEC 3.6): jump to a page, run an action or find a goal, to-do or Inbox item. */
+/** Ctrl/Cmd+K (SPEC 3.6): jump to a page, run an action or find a goal, to-do, note, money entry or person. */
 export function CommandPalette({ open, onClose, onQuickAdd }: Props) {
   return (
     <Dialog open={open} onClose={onClose} title="Search and commands">
@@ -46,16 +49,25 @@ const HIT_ICON: Record<SearchHit["kind"], LucideIcon> = {
   goal: Mountain,
   todo: CheckSquare,
   inbox: Inbox,
+  note: FileText,
+  entry: IndianRupee,
+  person: Users,
 };
 const HIT_GROUP: Record<SearchHit["kind"], string> = {
   goal: "Goals",
   todo: "To-dos",
   inbox: "Inbox",
+  note: "Notes",
+  entry: "Money",
+  person: "People",
 };
 
 function hitHref(hit: SearchHit): string {
   if (hit.kind === "goal")
     return hit.date ? `/plans?month=${hit.date.slice(0, 7)}` : "/plans";
+  if (hit.kind === "note") return `/notes?page=${hit.id}`;
+  if (hit.kind === "entry") return "/money?view=entries";
+  if (hit.kind === "person") return "/money";
   return hit.kind === "inbox" ? "/inbox" : "/today";
 }
 
@@ -131,7 +143,9 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
             group: HIT_GROUP[hit.kind],
             label: hit.title,
             hint:
-              hit.date && hit.kind === "todo" ? formatDay(hit.date) : undefined,
+              hit.date && (hit.kind === "todo" || hit.kind === "entry")
+                ? formatDay(hit.date)
+                : (hit.snippet?.replace(/\[\[|\]\]/g, "") ?? undefined),
             icon: HIT_ICON[hit.kind],
             run: go(hitHref(hit)),
           }))
@@ -206,7 +220,7 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
               />
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.hint && (
-                <span className="text-xs text-muted">{item.hint}</span>
+                <span className="max-w-[55%] truncate text-xs text-muted">{item.hint}</span>
               )}
             </div>
           </li>

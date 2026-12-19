@@ -61,6 +61,16 @@ export type ImportPreview = Schemas["ImportPreview"];
 export type ImportResult = Schemas["ImportResult"];
 export type MoneyReport = Schemas["Report"];
 export type Rule = Schemas["Rule"];
+export type Page = Schemas["Page"];
+export type PageNode = Schemas["PageNode"];
+export type PageUpdate = Schemas["PageUpdate"];
+export type PageCreate = Schemas["PageCreate"];
+export type Backlink = Schemas["Backlink"];
+export type Mention = Schemas["Mention"];
+export type NoteHit = Schemas["NoteHit"];
+export type PageVersion = Schemas["Version"];
+export type ImportSummary = Schemas["ImportSummary"];
+export type TemplateKey = Schemas["TemplateInfo"]["key"];
 
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({
