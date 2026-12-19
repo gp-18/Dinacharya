@@ -15,12 +15,12 @@ from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.redis import get_redis
 from app.core.schemas import Schema
+from app.cron.jobs import JOBS
 from app.profiles.models import ProfileRow
 from app.push.sender import PushSender, get_push_sender
 from app.reminders.deliver import Deliverer
 from app.reminders.registry import SOURCES, Tick
 from app.telegram.client import TelegramClient, get_telegram_client
-from app.todos.service import TodoService
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/cron", tags=["cron"])
@@ -61,18 +61,25 @@ async def run_reminders(
         return CronResult(users=0, sent=0, skipped=True)
     now = dt.datetime.now(dt.UTC)
     deliverer = Deliverer(session, push, telegram)
-    profiles = (await session.scalars(select(ProfileRow))).all()
+    user_ids = (await session.scalars(select(ProfileRow.user_id))).all()
     sent = 0
-    for profile in profiles:
+    for user_id in user_ids:
         try:
-            today = now.astimezone(ZoneInfo(profile.timezone)).date()
-            # Goal to-dos exist before anyone opens the app, so they can be reminded.
-            await TodoService(session, profile.user_id, today).generate_goal_todos(today)
-            tick = Tick(session, profile, now - LOOKBACK, now)
-            for source in SOURCES:
-                for due in await source(tick):
-                    if tick.fires(due) and await deliverer.deliver(profile, due):
-                        sent += 1
+            # A savepoint per user: one user's bad data rolls back only their part.
+            async with session.begin_nested():
+                profile = await session.scalar(
+                    select(ProfileRow).where(ProfileRow.user_id == user_id)
+                )
+                if profile is None:
+                    continue
+                today = now.astimezone(ZoneInfo(profile.timezone)).date()
+                for job in JOBS:
+                    await job(session, profile, today)
+                tick = Tick(session, profile, now - LOOKBACK, now)
+                for source in SOURCES:
+                    for due in await source(tick):
+                        if tick.fires(due) and await deliverer.deliver(profile, due):
+                            sent += 1
         except Exception:  # one user's bad data must not stop everyone's reminders
             logger.exception("Reminders failed for a user")
-    return CronResult(users=len(profiles), sent=sent)
+    return CronResult(users=len(user_ids), sent=sent)

@@ -12,6 +12,7 @@ from app.events import router as events
 from app.gita import router as gita
 from app.goals import router as goals
 from app.inbox import router as inbox
+from app.money import router as money
 from app.pomodoro import router as pomodoro
 from app.profiles import router as profiles
 from app.progress import router as progress
@@ -41,6 +42,7 @@ ROUTERS = [
     events.router,
     push.router,
     telegram.router,
+    money.router,
     cron.router,
 ]
 
