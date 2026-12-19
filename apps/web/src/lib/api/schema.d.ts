@@ -501,10 +501,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pomodoro/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sessions */
+        get: operations["listPomodoroSessions"];
+        put?: never;
+        /** Create Session */
+        post: operations["createPomodoroSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Progress
+         * @description Planned vs achieved for a day, week or month. Cached per user until the next write.
+         */
+        get: operations["getProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AreaRow */
+        AreaRow: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Unit
+             * @description "min" for times, "₹" for money, else a count unit
+             */
+            unit: string | null;
+            /** Done */
+            done: number;
+            /** Planned */
+            planned: number;
+            /** Percent */
+            percent: number | null;
+            /**
+             * Lower Is Better
+             * @description Spending: under plan is good
+             * @default false
+             */
+            lower_is_better: boolean;
+        };
         /** AttentionItem */
         AttentionItem: {
             /** Title */
@@ -523,6 +585,33 @@ export interface components {
              * @enum {string}
              */
             tone: "coral" | "amber" | "green" | "violet" | "blue";
+        };
+        /** Bar */
+        Bar: {
+            /**
+             * Label
+             * @description "Mon", "9 am" or "Week 2"
+             */
+            label: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Achieved Minutes */
+            achieved_minutes: number;
+            /**
+             * Percent
+             * @description Achieved / planned; null with nothing planned
+             */
+            percent: number | null;
+            /**
+             * Future
+             * @description Not happened yet: show planned only
+             */
+            future: boolean;
         };
         /** Breakdown */
         Breakdown: {
@@ -628,6 +717,25 @@ export interface components {
              * @description Cumulative done; null after today
              */
             actual: number | null;
+        };
+        /** Commitment */
+        Commitment: {
+            /** Title */
+            title: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "top3" | "day" | "week" | "month";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "on_track" | "behind" | "not_yet";
+            /** Meta */
+            meta: string;
+            /** Href */
+            href: string | null;
         };
         /** Countdown */
         Countdown: {
@@ -1083,6 +1191,48 @@ export interface components {
             /** Percent */
             percent: number;
         };
+        /** ProgressReport */
+        ProgressReport: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "day" | "week" | "month";
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Achievement
+             * @description Average of done/planned over the areas (capped at 100% each)
+             */
+            achievement: number | null;
+            /** Focus Done Minutes */
+            focus_done_minutes: number;
+            /** Focus Planned Minutes */
+            focus_planned_minutes: number;
+            /** Todos Done */
+            todos_done: number;
+            /** Todos Total */
+            todos_total: number;
+            /**
+             * Stats
+             * @description Extra summary tiles from other areas (prep, mood)
+             */
+            stats: components["schemas"]["Stat"][];
+            /** Bars */
+            bars: components["schemas"]["Bar"][];
+            /** Areas */
+            areas: components["schemas"]["AreaRow"][];
+            /** Commitments */
+            commitments: components["schemas"]["Commitment"][];
+        };
         /** QuickAddPreview */
         QuickAddPreview: {
             /**
@@ -1161,6 +1311,97 @@ export interface components {
             /** Date */
             date: string | null;
         };
+        /** Session */
+        Session: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Todo Id */
+            todo_id: string | null;
+            /** Goal Id */
+            goal_id: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "focus" | "short" | "long";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at: string;
+            /** Planned Min */
+            planned_min: number;
+            /** Completed */
+            completed: boolean;
+            /** Minutes */
+            minutes: number;
+            /** Steps */
+            steps: components["schemas"]["SessionStep-Output"][];
+            /** Sound */
+            sound: ("rain" | "cafe" | "lofi") | null;
+        };
+        /** SessionCreate */
+        SessionCreate: {
+            /** Todo Id */
+            todo_id?: string | null;
+            /** Goal Id */
+            goal_id?: string | null;
+            /**
+             * Kind
+             * @default focus
+             * @enum {string}
+             */
+            kind?: "focus" | "short" | "long";
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at: string;
+            /** Planned Min */
+            planned_min: number;
+            /**
+             * Completed
+             * @default true
+             */
+            completed?: boolean;
+            /** Steps */
+            steps?: components["schemas"]["SessionStep-Input"][];
+            /** Sound */
+            sound?: ("rain" | "cafe" | "lofi") | null;
+        };
+        /** SessionStep */
+        "SessionStep-Input": {
+            /** Text */
+            text: string;
+            /**
+             * Done
+             * @default false
+             */
+            done?: boolean;
+        };
+        /** SessionStep */
+        "SessionStep-Output": {
+            /** Text */
+            text: string;
+            /**
+             * Done
+             * @default false
+             */
+            done: boolean;
+        };
         /**
          * Share
          * @description Today's share of a target goal, e.g. 2 problems.
@@ -1214,6 +1455,17 @@ export interface components {
              * @description The earliest day with a shloka (the arrows stop here)
              */
             first_date: string;
+        };
+        /** Stat */
+        Stat: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+            /** Meta */
+            meta: string;
         };
         /** Step */
         Step: {
@@ -2880,6 +3132,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listPomodoroSessions: {
+        parameters: {
+            query?: {
+                /** @description Defaults to today */
+                start?: string | null;
+                /** @description Defaults to start */
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createPomodoroSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getProgress: {
+        parameters: {
+            query?: {
+                period?: "day" | "week" | "month";
+                /** @description Any day in the period; defaults to today */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressReport"];
                 };
             };
             /** @description Validation Error */

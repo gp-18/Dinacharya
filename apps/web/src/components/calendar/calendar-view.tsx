@@ -2,7 +2,6 @@
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 import { BlockDialog } from "@/components/today/block-dialog";
@@ -15,6 +14,7 @@ import { useCalendar, useMoveItem } from "@/lib/api/calendar";
 import { useCreateTodo } from "@/lib/api/todos";
 import { byDate, type CalendarView as View, days, type ItemKind, KINDS, monthGrid, step, viewRange } from "@/lib/calendar";
 import { formatDay, formatLongDay, formatMonth, formatRange, formatTime, type IsoDate } from "@/lib/format";
+import { useQueryParams } from "@/lib/use-query-params";
 import { useToday } from "@/lib/use-today";
 
 import { CalendarGrid } from "./calendar-grid";
@@ -26,9 +26,7 @@ const DATE_PARAM = /^\d{4}-\d{2}-\d{2}$/;
 const ALWAYS: ItemKind[] = ["goal", "todo", "block", "trip"];
 
 export function CalendarView() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
+  const [params, navigate] = useQueryParams();
   const today = useToday();
   const view = (VIEWS as string[]).includes(params.get("view") ?? "") ? (params.get("view") as View) : "month";
   const dateParam = params.get("date");
@@ -41,15 +39,6 @@ export function CalendarView() {
   const [creating, setCreating] = useState<IsoDate | null>(null);
   const [blockOn, setBlockOn] = useState<IsoDate | null>(null);
 
-  const navigate = (query: Record<string, string | null>) => {
-    const next = new URLSearchParams(params);
-    for (const [key, value] of Object.entries(query)) {
-      if (value === null) next.delete(key);
-      else next.set(key, value);
-    }
-    const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  };
 
   const all = items ?? [];
   const kinds = [...new Set<ItemKind>([...ALWAYS, ...all.map((i) => i.kind)])].sort(

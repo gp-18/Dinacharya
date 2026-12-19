@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, CornerDownRight, Mountain, Plus } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
@@ -15,6 +14,7 @@ import type { Goal } from "@/lib/api";
 import { useGoals } from "@/lib/api/goals";
 import { useCarryGoals } from "@/lib/api/plans";
 import { addMonths, daysBetween, formatMonth, monthEnd, monthStart } from "@/lib/format";
+import { useQueryParams } from "@/lib/use-query-params";
 import { useToday } from "@/lib/use-today";
 
 const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -22,9 +22,7 @@ const MONTH_PARAM = /^\d{4}-(0[1-9]|1[0-2])$/;
 type Editing = { goal: Goal | null } | null;
 
 export function PlansView() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
+  const [params, navigate] = useQueryParams();
   const today = useToday();
   const monthParam = params.get("month");
   const month = monthParam && MONTH_PARAM.test(monthParam) ? `${monthParam}-01` : today && monthStart(today);
@@ -37,15 +35,6 @@ export function PlansView() {
   // Keep an open goal fresh after saves (steps, logs) by reading it from the latest list.
   const current = dialog?.goal ? (goals?.find((g) => g.id === dialog.goal!.id) ?? dialog.goal) : null;
 
-  const navigate = (query: Record<string, string | null>) => {
-    const next = new URLSearchParams(params);
-    for (const [key, value] of Object.entries(query)) {
-      if (value === null) next.delete(key);
-      else next.set(key, value);
-    }
-    const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  };
 
   const closeDialog = () => {
     setEditing(null);

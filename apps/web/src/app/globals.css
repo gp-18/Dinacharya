@@ -335,6 +335,7 @@
 
   .rise { animation: rise 0.55s var(--ease-out) both; }
   .grow { animation: grow 1s var(--ease-out) both; transform-origin: left; }
+  .grow-y { animation: grow-y 0.9s var(--ease-out) both; transform-origin: bottom; }
   .pop { animation: pop 0.4s var(--ease-spring); }
 }
 
@@ -343,6 +344,9 @@
 }
 @keyframes grow {
   from { transform: scaleX(0); }
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
 }
 @keyframes pop {
   0% { transform: scale(0.5); }
