@@ -7,7 +7,7 @@ from pydantic import Field
 from app.core.schemas import Amount, LongText, Schema
 from app.quick_add.parser import EventKind, Kind
 
-SavesAs = Literal["todo", "inbox"]
+SavesAs = Literal["todo", "event", "habit", "bill", "expense", "note", "inbox"]
 
 
 class QuickAddText(Schema):
@@ -27,7 +27,7 @@ class QuickAddPreview(Schema):
     method: str | None
     tags: list[str]
     saves_as: SavesAs = Field(
-        description="What saving does now. Kinds whose pages aren't built yet go to the Inbox."
+        description="What saving does now. Kinds without a saver yet go to the Inbox."
     )
 
 

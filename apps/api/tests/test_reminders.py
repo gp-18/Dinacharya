@@ -1,0 +1,247 @@
+"""Phase 6: events, push, cron reminders and the Telegram bot."""
+
+import datetime as dt
+from collections.abc import Iterator
+from typing import Any
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+import jwt
+import pytest
+from httpx import AsyncClient
+
+from app.core import db
+from app.core.config import get_settings
+from app.main import app
+from app.push.sender import get_push_sender
+from app.telegram.client import get_telegram_client
+from app.todos.models import TodoRow
+from tests.conftest import TODAY, Headers, NewUser
+
+pytestmark = pytest.mark.anyio
+SECRETS = {
+    "CRON_SECRET": "cron-test",
+    "TELEGRAM_WEBHOOK_SECRET": "tg-test",
+    "TELEGRAM_BOT_TOKEN": "x",
+}
+
+
+class FakePush:
+    def __init__(self, alive: bool = True) -> None:
+        self.alive = alive
+        self.sent: list[Any] = []
+
+    async def __call__(self, sub: Any, message: Any) -> bool:
+        self.sent.append(message)
+        return self.alive
+
+
+class FakeBot:
+    def __init__(self) -> None:
+        self.sent: list[tuple[int, str]] = []
+
+    async def send(self, chat_id: int, text: str) -> bool:
+        self.sent.append((chat_id, text))
+        return True
+
+
+@pytest.fixture
+def secrets(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    for key, value in SECRETS.items():
+        monkeypatch.setenv(key, value)
+    get_settings.cache_clear()
+    yield
+    monkeypatch.undo()
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def push() -> FakePush:
+    fake = FakePush()
+    app.dependency_overrides[get_push_sender] = lambda: fake
+    return fake
+
+
+@pytest.fixture
+def bot() -> FakeBot:
+    fake = FakeBot()
+    app.dependency_overrides[get_telegram_client] = lambda: fake
+    return fake
+
+
+def user_id(headers: Headers) -> UUID:
+    token = headers["Authorization"].split()[1]
+    return UUID(jwt.decode(token, options={"verify_signature": False})["sub"])
+
+
+async def subscribe(client: AsyncClient, me: Headers, endpoint: str) -> None:
+    body = {"endpoint": endpoint, "keys": {"p256dh": "k", "auth": "a"}}
+    assert (await client.post("/api/push/subscriptions", json=body, headers=me)).status_code == 204
+
+
+# ---------- events ----------
+
+
+async def test_birthday_repeats_yearly_and_shows_up_everywhere(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    me = await new_user()
+    birthday = {"title": "Asha", "kind": "birthday", "start_date": "1990-12-23"}
+    created = (await client.post("/api/events", json=birthday, headers=me)).json()
+    assert created["rrule"] == "FREQ=YEARLY"
+    assert created["remind_offsets"] == [0]
+
+    found = (
+        await client.get(
+            "/api/events", params={"start": "2026-12-01", "end": "2026-12-31"}, headers=me
+        )
+    ).json()
+    assert [(o["date"], o["years"]) for o in found] == [("2026-12-23", 36)]
+
+    cal = (
+        await client.get(
+            "/api/calendar", params={"start": "2026-12-21", "end": "2026-12-27"}, headers=me
+        )
+    ).json()
+    assert any(i["kind"] == "birthday" and i["title"] == "Asha" for i in cal)
+
+    summary = (await client.get("/api/today", headers=me)).json()
+    assert any(c["title"] == "Asha" for c in summary["coming"])
+    assert any("Asha" in a["title"] for a in summary["attention"])  # no gift yet
+
+    gift = {"year": 2026, "sorted": True}
+    assert (
+        await client.put(f"/api/events/{created['id']}/gift", json=gift, headers=me)
+    ).status_code == 200
+    summary = (await client.get("/api/today", headers=me)).json()
+    assert not any("Asha" in a["title"] for a in summary["attention"])
+
+
+async def test_bad_rrule_is_rejected_and_events_are_private(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    me, other = await new_user(), await new_user()
+    bad = {"title": "Gym", "start_date": str(TODAY), "rrule": "FREQ=SOMETIMES"}
+    assert (await client.post("/api/events", json=bad, headers=me)).status_code == 422
+    good = {
+        "title": "Gym",
+        "start_date": str(TODAY),
+        "rrule": "FREQ=WEEKLY;COUNT=3",
+        "time": "07:00",
+    }
+    event = (await client.post("/api/events", json=good, headers=me)).json()
+    assert event["remind_offsets"] == [30]
+    assert (await client.delete(f"/api/events/{event['id']}", headers=other)).status_code == 404
+    found = (
+        await client.get(
+            "/api/events", params={"start": str(TODAY), "end": "2027-01-31"}, headers=me
+        )
+    ).json()
+    assert len(found) == 3
+
+
+# ---------- push ----------
+
+
+async def test_push_subscribe_and_dead_devices_are_dropped(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    me = await new_user()
+    await subscribe(client, me, "https://push.example/a")
+    await subscribe(client, me, "https://push.example/a")  # same device again: still one
+    assert (await client.get("/api/push", headers=me)).json()["devices"] == 1
+    app.dependency_overrides[get_push_sender] = lambda: FakePush(alive=False)
+    assert (await client.post("/api/push/test", headers=me)).json()["devices"] == 0
+    assert (await client.get("/api/push", headers=me)).json()["devices"] == 0
+
+
+# ---------- cron ----------
+
+
+async def test_cron_needs_the_secret(client: AsyncClient, secrets: None) -> None:
+    assert (await client.post("/api/cron/reminders")).status_code == 401
+    bad = {"Authorization": "Bearer nope"}
+    assert (await client.post("/api/cron/reminders", headers=bad)).status_code == 401
+
+
+async def test_cron_is_off_without_a_secret(client: AsyncClient) -> None:
+    assert (await client.post("/api/cron/reminders")).status_code == 503
+
+
+async def test_cron_sends_a_timed_todo_once(
+    client: AsyncClient, new_user: NewUser, secrets: None, push: FakePush, bot: FakeBot
+) -> None:
+    me = await new_user()
+    profile = (await client.get("/api/me", headers=me)).json()
+    await subscribe(client, me, "https://push.example/cron")
+    local = dt.datetime.now(ZoneInfo(profile["timezone"])) + dt.timedelta(minutes=5)
+    async with db.get_sessionmaker()() as session, session.begin():
+        session.add(
+            TodoRow(
+                user_id=user_id(me),
+                title="Call Rahul",
+                date=local.date(),
+                time=local.time().replace(second=0, microsecond=0),
+                source="own",
+            )
+        )
+    cron = {"Authorization": "Bearer cron-test"}
+    first = (await client.post("/api/cron/reminders", headers=cron)).json()
+    assert first["sent"] >= 1
+    assert any(m.title == "Call Rahul" for m in push.sent)
+    push.sent.clear()
+    await client.post("/api/cron/reminders", headers=cron)
+    assert not any(m.title == "Call Rahul" for m in push.sent)
+
+
+# ---------- telegram ----------
+
+
+async def hook(client: AsyncClient, update_id: int, text: str, chat: int = 777) -> int:
+    body = {"update_id": update_id, "message": {"chat": {"id": chat}, "text": text}}
+    headers = {"X-Telegram-Bot-Api-Secret-Token": "tg-test"}
+    return (await client.post("/api/telegram/webhook", json=body, headers=headers)).status_code
+
+
+async def test_webhook_checks_the_secret(client: AsyncClient, secrets: None, bot: FakeBot) -> None:
+    body = {"update_id": 1, "message": {"chat": {"id": 1}, "text": "hi"}}
+    assert (await client.post("/api/telegram/webhook", json=body)).status_code == 401
+    wrong = {"X-Telegram-Bot-Api-Secret-Token": "nope"}
+    assert (await client.post("/api/telegram/webhook", json=body, headers=wrong)).status_code == 401
+    assert bot.sent == []
+
+
+async def test_link_quick_add_today_and_done(
+    client: AsyncClient, new_user: NewUser, secrets: None, bot: FakeBot
+) -> None:
+    me = await new_user()
+    await client.get("/api/me", headers=me)
+    chat = 900_000 + user_id(me).int % 100_000
+    base = user_id(me).int % 10**9 * 10
+
+    assert await hook(client, base + 1, "hello", chat) == 204
+    assert "link this chat" in bot.sent[-1][1]
+
+    code = (await client.post("/api/telegram/link-code", headers=me)).json()["code"]
+    await hook(client, base + 2, f"/start {code}", chat)
+    assert bot.sent[-1][1].startswith("Linked")
+    assert (await client.get("/api/telegram", headers=me)).json()["linked"] is True
+
+    await hook(client, base + 3, "Call Rahul 7pm", chat)
+    assert "Call Rahul" in bot.sent[-1][1]
+    count = len(bot.sent)
+    await hook(client, base + 3, "Call Rahul 7pm", chat)  # Telegram retry: ignored
+    assert len(bot.sent) == count
+
+    await hook(client, base + 4, "/today", chat)
+    assert "1. Call Rahul" in bot.sent[-1][1]
+    await hook(client, base + 5, "/done 1", chat)
+    assert bot.sent[-1][1].startswith("Done: Call Rahul")
+    await hook(client, base + 6, "/done 9", chat)
+    assert "no item 9" in bot.sent[-1][1]
+
+    await hook(client, base + 7, f"/start {code}", chat)  # used codes don't work twice
+    assert "expired" in bot.sent[-1][1]
+
+    assert (await client.delete("/api/telegram/link", headers=me)).status_code == 204
+    assert (await client.get("/api/telegram", headers=me)).json()["linked"] is False

@@ -27,6 +27,15 @@ class Settings(BaseSettings):
     # normally proxies /api through its own origin.
     allowed_origins: str = ""
 
+    # Phase 6: reminders. Empty values switch the matching channel off.
+    cron_secret: str = ""
+    vapid_private_key: str = ""
+    vapid_public_key: str = ""
+    vapid_subject: str = "mailto:admin@example.com"
+    telegram_bot_token: str = ""
+    telegram_webhook_secret: str = ""
+    telegram_bot_username: str = ""
+
     @property
     def jwt_issuer(self) -> str:
         return f"{self.supabase_url.rstrip('/')}/auth/v1"

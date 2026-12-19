@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import nulls_last
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import app.trips.hooks  # noqa: F401  (Coming up)
 from app.core.auth import CurrentUser, get_current_user
 from app.core.crud import Owned
 from app.core.db import get_session

@@ -7,14 +7,18 @@ from app import health
 from app.blocks import router as blocks
 from app.calendar import router as calendar
 from app.core.config import get_settings
+from app.cron import router as cron
+from app.events import router as events
 from app.gita import router as gita
 from app.goals import router as goals
 from app.inbox import router as inbox
 from app.pomodoro import router as pomodoro
 from app.profiles import router as profiles
 from app.progress import router as progress
+from app.push import router as push
 from app.quick_add import router as quick_add
 from app.search import router as search
+from app.telegram import router as telegram
 from app.today import router as today
 from app.todos import router as todos
 from app.trips import router as trips
@@ -34,6 +38,10 @@ ROUTERS = [
     calendar.router,
     pomodoro.router,
     progress.router,
+    events.router,
+    push.router,
+    telegram.router,
+    cron.router,
 ]
 
 

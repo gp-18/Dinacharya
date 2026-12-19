@@ -12,6 +12,8 @@ from app.core.redis import get_redis
 from app.profiles.deps import get_profile, get_today, start_date
 from app.profiles.schemas import Profile
 from app.today.attention import collect
+from app.today.coming import HORIZON_DAYS
+from app.today.coming import collect as collect_coming
 from app.today.schemas import Countdown, Sun, Thought, TodaySummary
 from app.today.sun import sun_times
 from app.today.thoughts import thought_for
@@ -53,6 +55,9 @@ async def get_today_summary(
                 days_left=max(0, (profile.apply_target_date - today).days),
             ),
             attention=await collect(session, user.id, today),
+            coming=await collect_coming(
+                session, user.id, today, today + timedelta(days=HORIZON_DAYS)
+            ),
         )
 
     return await cached(redis, user.id, f"today:{today}", TodaySummary, compute)

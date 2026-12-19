@@ -32,6 +32,14 @@ class AttentionItem(Schema):
     tone: Literal["coral", "amber", "green", "violet", "blue"]
 
 
+class ComingItem(Schema):
+    title: str
+    date: dt.date
+    meta: str
+    kind: Literal["event", "birthday", "anniversary", "reminder", "trip", "bill"]
+    href: str
+
+
 class TodaySummary(Schema):
     date: dt.date
     city: str
@@ -39,3 +47,4 @@ class TodaySummary(Schema):
     thoughts: list[Thought] = Field(description="Today's thought, then up to 4 earlier days")
     countdown: Countdown
     attention: list[AttentionItem]
+    coming: list[ComingItem] = Field(description="The next two weeks")
