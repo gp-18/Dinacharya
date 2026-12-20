@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import type { Trip } from "@/lib/api";
 import { useHealthDay } from "@/lib/api/health";
+import { useLibraryBoard } from "@/lib/api/library";
 import { useMoneySummary } from "@/lib/api/money";
 import { useFocusToday } from "@/lib/api/pomodoro";
 import { useTrips } from "@/lib/api/plans";
@@ -12,15 +13,14 @@ import { rupees } from "@/lib/money";
 
 type Tile = { label: string; href: string; tint: string; ink: string; value?: string; note: string; percent?: number };
 
-const PENDING = (label: string, href: string, tint: string, ink: string, phase: number): Tile => ({ label, href, tint, ink, note: `Phase ${phase}` });
-
-/** Today at a glance (SPEC 3.1). Each tile fills in when its page is built. */
+/** Today at a glance (SPEC 3.1). */
 export function Tiles({ today }: { today: IsoDate | null }) {
   const { data: money } = useMoneySummary(today ? monthStart(today) : null);
   const { data: trips } = useTrips(today !== null);
   const trip = today ? nextTrip(trips ?? [], today) : null;
   const { data: health } = useHealthDay(today);
   const focus = useFocusToday(today);
+  const { data: library } = useLibraryBoard();
 
   const tiles: Tile[] = [
     {
@@ -41,7 +41,15 @@ export function Tiles({ today }: { today: IsoDate | null }) {
       note: health ? `of ${health.targets.steps.toLocaleString("en-IN")}` : "",
       percent: health?.targets.steps ? (health.steps / health.targets.steps) * 100 : undefined,
     },
-    PENDING("Reading", "/library", "bg-tint-lavender", "text-violet-ink", 10),
+    {
+      label: "Reading",
+      href: "/library",
+      tint: "bg-tint-lavender",
+      ink: "text-violet-ink",
+      value: library ? `${library.pages_today} p` : undefined,
+      note: library ? `of ${library.pages_target} pages` : "",
+      percent: library?.pages_target ? (library.pages_today / library.pages_target) * 100 : undefined,
+    },
     {
       label: "Spent today",
       href: "/money",

@@ -1752,6 +1752,599 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/prep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Board
+         * @description Tracks, patterns, revisions due, today's prep, every item and recent mocks.
+         */
+        get: operations["prepBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prep/starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starter
+         * @description Fill empty system design, core CS, LLD and Python OOP tracks with starter topics.
+         */
+        post: operations["prepStarter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prep/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Csv
+         * @description A DSA problem list as CSV: title, pattern, link, difficulty.
+         */
+        post: operations["importPrep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prep/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create */
+        post: operations["createPrepItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prep/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["deletePrepItem"];
+        options?: never;
+        head?: never;
+        /**
+         * Update
+         * @description Marking a DSA problem done records today and schedules its first revision.
+         */
+        patch: operations["updatePrepItem"];
+        trace?: never;
+    };
+    "/api/prep/items/{item_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review
+         * @description Solved it: on to the next round. Struggled: back in 1 day.
+         */
+        post: operations["reviewPrepItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prep/items/{item_id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Note
+         * @description The topic's Notes page (made on first use).
+         */
+        post: operations["prepNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prep/mocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Mock */
+        post: operations["addMockInterview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/prep/mocks/{mock_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Mock */
+        delete: operations["deleteMockInterview"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Board
+         * @description People, chores with whose turn it is, shared lists and plants.
+         */
+        get: operations["familyBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Person */
+        post: operations["addPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Person */
+        delete: operations["deletePerson"];
+        options?: never;
+        head?: never;
+        /** Update Person */
+        patch: operations["updatePerson"];
+        trace?: never;
+    };
+    "/api/family/people/{person_id}/contacted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Contacted
+         * @description Mark that you spoke today; the keep-in-touch rhythm restarts.
+         */
+        post: operations["contactedPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/chores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Chore */
+        post: operations["addChore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/chores/{chore_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Chore */
+        delete: operations["deleteChore"];
+        options?: never;
+        head?: never;
+        /** Update Chore */
+        patch: operations["updateChore"];
+        trace?: never;
+    };
+    "/api/family/chores/{chore_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark Chore
+         * @description Done (or undone) for the current turn.
+         */
+        put: operations["markChore"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add List */
+        post: operations["addList"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/lists/{list_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete List */
+        delete: operations["deleteList"];
+        options?: never;
+        head?: never;
+        /** Rename List */
+        patch: operations["renameList"];
+        trace?: never;
+    };
+    "/api/family/lists/{list_id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Item */
+        post: operations["addListItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/lists/{list_id}/clear-done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear Done */
+        post: operations["clearDoneItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/lists/{list_id}/from-meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * From Meals
+         * @description Add that week's meal-plan groceries that aren't already on the list.
+         */
+        post: operations["listFromMeals"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Item */
+        delete: operations["deleteListItem"];
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["updateListItem"];
+        trace?: never;
+    };
+    "/api/family/plants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Plant */
+        post: operations["addPlant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/plants/{plant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Plant */
+        delete: operations["deletePlant"];
+        options?: never;
+        head?: never;
+        /** Update Plant */
+        patch: operations["updatePlant"];
+        trace?: never;
+    };
+    "/api/family/plants/{plant_id}/water": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Water */
+        post: operations["waterPlant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Board
+         * @description Reading now, up next, finished, pages today, the learning log and its heatmap.
+         */
+        get: operations["libraryBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Book */
+        post: operations["addBook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/books/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Order
+         * @description The up-next shelf, in the order given.
+         */
+        put: operations["orderBooks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/books/{book_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Book */
+        delete: operations["deleteBook"];
+        options?: never;
+        head?: never;
+        /** Update Book */
+        patch: operations["updateBook"];
+        trace?: never;
+    };
+    "/api/library/books/{book_id}/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log Pages
+         * @description Move the bookmark; pages read today tick habits set to "reading".
+         */
+        post: operations["logPages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Learning
+         * @description A topic name you haven't used before starts a new topic.
+         */
+        post: operations["addLearning"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/learning/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Learning */
+        delete: operations["deleteLearning"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cron/reminders": {
         parameters: {
             query?: never;
@@ -2088,6 +2681,14 @@ export interface components {
              */
             file: string;
         };
+        /** Body_importPrep */
+        Body_importPrep: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_importStatement */
         Body_importStatement: {
             /**
@@ -2113,6 +2714,91 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** Book */
+        Book: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Author */
+            author: string;
+            /** Total Pages */
+            total_pages: number;
+            /** Current Page */
+            current_page: number;
+            /** Chapter */
+            chapter: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reading" | "next" | "done";
+            /**
+             * Color
+             * @enum {string}
+             */
+            color: "violet" | "blue" | "green" | "amber" | "coral" | "sky";
+            /** Started On */
+            started_on: string | null;
+            /** Finished On */
+            finished_on: string | null;
+            /** Percent */
+            percent: number;
+            /**
+             * Finish On
+             * @description Estimated finish at your recent pace
+             */
+            finish_on: string | null;
+        };
+        /** BookCreate */
+        BookCreate: {
+            /** Title */
+            title: string;
+            /**
+             * Author
+             * @default
+             */
+            author?: string;
+            /** Total Pages */
+            total_pages: number;
+            /**
+             * Status
+             * @default next
+             * @enum {string}
+             */
+            status?: "reading" | "next" | "done";
+            /**
+             * Color
+             * @default violet
+             * @enum {string}
+             */
+            color?: "violet" | "blue" | "green" | "amber" | "coral" | "sky";
+        };
+        /** BookOrder */
+        BookOrder: {
+            /** Ids */
+            ids: string[];
+        };
+        /** BookUpdate */
+        BookUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Author */
+            author?: string | null;
+            /** Total Pages */
+            total_pages?: number | null;
+            /** Current Page */
+            current_page?: number | null;
+            /** Chapter */
+            chapter?: string | null;
+            /** Status */
+            status?: ("reading" | "next" | "done") | null;
+            /** Color */
+            color?: ("violet" | "blue" | "green" | "amber" | "coral" | "sky") | null;
         };
         /** Breakdown */
         Breakdown: {
@@ -2171,7 +2857,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "goal" | "todo" | "block" | "trip" | "event" | "birthday" | "anniversary" | "bill" | "review" | "habit" | "prep";
+            kind: "goal" | "todo" | "block" | "trip" | "event" | "birthday" | "anniversary" | "bill" | "review" | "habit" | "prep" | "plant";
             /**
              * Ref Id
              * Format: uuid
@@ -2319,6 +3005,62 @@ export interface components {
              */
             count: number;
         };
+        /** Chore */
+        Chore: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Member Ids */
+            member_ids: string[];
+            /**
+             * Every
+             * @enum {string}
+             */
+            every: "day" | "week";
+            /**
+             * Turn Id
+             * @description Whose turn it is now
+             */
+            turn_id: string | null;
+            /** Next Id */
+            next_id: string | null;
+            /**
+             * Done
+             * @description Done for the current turn
+             */
+            done: boolean;
+        };
+        /** ChoreCreate */
+        ChoreCreate: {
+            /** Title */
+            title: string;
+            /** Member Ids */
+            member_ids: string[];
+            /**
+             * Every
+             * @default week
+             * @enum {string}
+             */
+            every?: "day" | "week";
+        };
+        /** ChoreDone */
+        ChoreDone: {
+            /** Done */
+            done: boolean;
+        };
+        /** ChoreUpdate */
+        ChoreUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Member Ids */
+            member_ids?: string[] | null;
+            /** Every */
+            every?: ("day" | "week") | null;
+        };
         /** ComingItem */
         ComingItem: {
             /** Title */
@@ -2366,6 +3108,11 @@ export interface components {
             target_date: string;
             /** Days Left */
             days_left: number;
+            /**
+             * Readiness
+             * @description Interview prep readiness 0-100, once prep has items
+             */
+            readiness: number | null;
         };
         /** CronResult */
         CronResult: {
@@ -2715,6 +3462,17 @@ export interface components {
              */
             done: boolean;
         };
+        /** FamilyBoard */
+        FamilyBoard: {
+            /** People */
+            people: components["schemas"]["Person"][];
+            /** Chores */
+            chores: components["schemas"]["Chore"][];
+            /** Lists */
+            lists: components["schemas"]["SharedList"][];
+            /** Plants */
+            plants: components["schemas"]["Plant"][];
+        };
         /** FreezeDay */
         FreezeDay: {
             /**
@@ -2722,6 +3480,14 @@ export interface components {
              * Format: date
              */
             date: string;
+        };
+        /** FromMeals */
+        FromMeals: {
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
         };
         /** GiftMark */
         GiftMark: {
@@ -2872,6 +3638,20 @@ export interface components {
              * @description How many planned meals need it
              */
             meals: number;
+        };
+        /** GroupStats */
+        GroupStats: {
+            /**
+             * Track
+             * @enum {string}
+             */
+            track: "dsa" | "hld" | "core" | "lld" | "oop";
+            /** Name */
+            name: string;
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -3053,7 +3833,7 @@ export interface components {
             /** Name */
             name?: string | null;
             /** Color */
-            color?: ("violet" | "sky" | "green" | "amber" | "coral" | "blue") | null;
+            color?: ("violet" | "blue" | "green" | "amber" | "coral" | "sky") | null;
             /** Frequency */
             frequency?: ("daily" | "weekdays" | "weekly_count") | null;
             /** Times Per Week */
@@ -3134,6 +3914,16 @@ export interface components {
              * Format: time
              */
             bedtime: string;
+        };
+        /** HeatDay */
+        HeatDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Minutes */
+            minutes: number;
         };
         /** ImportMapping */
         ImportMapping: {
@@ -3342,6 +4132,87 @@ export interface components {
             /** Auth */
             auth: string;
         };
+        /** LearningCreate */
+        LearningCreate: {
+            /** Topic */
+            topic: string;
+            /** Minutes */
+            minutes: number;
+            /** Title */
+            title: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Date */
+            date?: string | null;
+        };
+        /** LearningLog */
+        LearningLog: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Topic */
+            topic: string;
+            /**
+             * Color
+             * @enum {string}
+             */
+            color: "violet" | "blue" | "green" | "amber" | "coral" | "sky";
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Minutes */
+            minutes: number;
+            /** Title */
+            title: string;
+            /** Note */
+            note: string;
+        };
+        /** LibraryBoard */
+        LibraryBoard: {
+            /** Reading */
+            reading: components["schemas"]["Book"][];
+            /** Up Next */
+            up_next: components["schemas"]["Book"][];
+            /**
+             * Finished
+             * @description The 10 most recent
+             */
+            finished: components["schemas"]["Book"][];
+            /** Finished This Year */
+            finished_this_year: number;
+            /** Pages Today */
+            pages_today: number;
+            /** Pages Target */
+            pages_target: number;
+            /**
+             * Pace
+             * @description Pages a day over the last 14 days
+             */
+            pace: number;
+            /** Reading Streak */
+            reading_streak: number;
+            /**
+             * Learning
+             * @description The 30 most recent
+             */
+            learning: components["schemas"]["LearningLog"][];
+            /** Topics */
+            topics: components["schemas"]["TopicStat"][];
+            /**
+             * Heatmap
+             * @description 84 days ending today
+             */
+            heatmap: components["schemas"]["HeatDay"][];
+            /** Learning Streak */
+            learning_streak: number;
+        };
         /** LinkCode */
         LinkCode: {
             /** Code */
@@ -3353,6 +4224,35 @@ export interface components {
             expires_at: string;
             /** Bot Username */
             bot_username: string;
+        };
+        /** ListCreate */
+        ListCreate: {
+            /** Name */
+            name: string;
+        };
+        /** ListItem */
+        ListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /** Done */
+            done: boolean;
+        };
+        /** ListItemCreate */
+        ListItemCreate: {
+            /** Text */
+            text: string;
+        };
+        /** ListItemUpdate */
+        ListItemUpdate: {
+            /** Text */
+            text?: string | null;
+            /** Done */
+            done?: boolean | null;
         };
         /** LogCreate */
         LogCreate: {
@@ -3449,6 +4349,42 @@ export interface components {
             spent: number;
             /** Count */
             count: number;
+        };
+        /** MockCreate */
+        MockCreate: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Kind */
+            kind: string;
+            /** Score */
+            score: number;
+            /**
+             * Notes
+             * @default
+             */
+            notes?: string;
+        };
+        /** MockInterview */
+        MockInterview: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Kind */
+            kind: string;
+            /** Score */
+            score: number;
+            /** Notes */
+            notes: string;
         };
         /** MonthSummary */
         MonthSummary: {
@@ -3553,6 +4489,14 @@ export interface components {
              * @description Matching text with the terms wrapped in [[ ]]
              */
             snippet: string;
+        };
+        /** NotePage */
+        NotePage: {
+            /**
+             * Page Id
+             * Format: uuid
+             */
+            page_id: string;
         };
         /** PackingItem */
         "PackingItem-Input": {
@@ -3687,6 +4631,132 @@ export interface components {
             /** Archived */
             archived?: boolean | null;
         };
+        /** PagesLog */
+        PagesLog: {
+            /**
+             * Pages
+             * @description Negative to correct a mistake
+             */
+            pages: number;
+            /**
+             * Date
+             * @description Defaults to today
+             */
+            date?: string | null;
+        };
+        /** Person */
+        Person: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Relation */
+            relation: string;
+            /** Household */
+            household: boolean;
+            /**
+             * Color
+             * @enum {string}
+             */
+            color: "violet" | "blue" | "green" | "amber" | "coral" | "sky";
+            /** Keep Every Days */
+            keep_every_days: number | null;
+            /** Last Contact On */
+            last_contact_on: string | null;
+            /**
+             * Contact Due On
+             * @description Next keep-in-touch day, if a rhythm is set
+             */
+            contact_due_on: string | null;
+        };
+        /** PersonCreate */
+        PersonCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Relation
+             * @default
+             */
+            relation?: string;
+            /**
+             * Household
+             * @default false
+             */
+            household?: boolean;
+            /**
+             * Color
+             * @default violet
+             * @enum {string}
+             */
+            color?: "violet" | "blue" | "green" | "amber" | "coral" | "sky";
+            /** Keep Every Days */
+            keep_every_days?: number | null;
+        };
+        /** PersonUpdate */
+        PersonUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Relation */
+            relation?: string | null;
+            /** Household */
+            household?: boolean | null;
+            /** Color */
+            color?: ("violet" | "blue" | "green" | "amber" | "coral" | "sky") | null;
+            /** Keep Every Days */
+            keep_every_days?: number | null;
+            /** Last Contact On */
+            last_contact_on?: string | null;
+        };
+        /** Plant */
+        Plant: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Every Days */
+            every_days: number;
+            /** Last Watered On */
+            last_watered_on: string | null;
+            /** Person Id */
+            person_id: string | null;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Days Until
+             * @description Negative when late
+             */
+            days_until: number;
+        };
+        /** PlantCreate */
+        PlantCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Every Days
+             * @default 3
+             */
+            every_days?: number;
+            /** Person Id */
+            person_id?: string | null;
+        };
+        /** PlantUpdate */
+        PlantUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Every Days */
+            every_days?: number | null;
+            /** Person Id */
+            person_id?: string | null;
+        };
         /** PomodoroSettings */
         "PomodoroSettings-Input": {
             /**
@@ -3732,6 +4802,111 @@ export interface components {
              * @default 4
              */
             sessions_before_long_break: number;
+        };
+        /** PrepBoard */
+        PrepBoard: {
+            /** Tracks */
+            tracks: components["schemas"]["TrackStats"][];
+            /**
+             * Groups
+             * @description Solved / total per DSA pattern or topic group
+             */
+            groups: components["schemas"]["GroupStats"][];
+            /** Dsa This Week */
+            dsa_this_week: number;
+            /** Streak */
+            streak: number;
+            /** Best Streak */
+            best_streak: number;
+            /**
+             * Readiness
+             * @description Average of the track percentages, 0-100
+             */
+            readiness: number;
+            /** Revise */
+            revise: components["schemas"]["Revision"][];
+            today: components["schemas"]["TodayPrep"];
+            /** Items */
+            items: components["schemas"]["PrepItem"][];
+            /** Mocks */
+            mocks: components["schemas"]["MockInterview"][];
+        };
+        /** PrepImportResult */
+        PrepImportResult: {
+            /** Added */
+            added: number;
+            /** Skipped */
+            skipped: number;
+        };
+        /** PrepItem */
+        PrepItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Track
+             * @enum {string}
+             */
+            track: "dsa" | "hld" | "core" | "lld" | "oop";
+            /** Title */
+            title: string;
+            /** Pattern */
+            pattern: string;
+            /** Url */
+            url: string | null;
+            /** Difficulty */
+            difficulty: ("easy" | "medium" | "hard") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "doing" | "done";
+            /** Solved On */
+            solved_on: string | null;
+            /** Minutes */
+            minutes: number | null;
+            /** Notes */
+            notes: string;
+            /** Note Page Id */
+            note_page_id: string | null;
+        };
+        /** PrepItemCreate */
+        PrepItemCreate: {
+            /**
+             * Track
+             * @enum {string}
+             */
+            track: "dsa" | "hld" | "core" | "lld" | "oop";
+            /** Title */
+            title: string;
+            /**
+             * Pattern
+             * @default
+             */
+            pattern?: string;
+            /** Url */
+            url?: string | null;
+            /** Difficulty */
+            difficulty?: ("easy" | "medium" | "hard") | null;
+        };
+        /** PrepItemUpdate */
+        PrepItemUpdate: {
+            /** Title */
+            title?: string | null;
+            /** Pattern */
+            pattern?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Difficulty */
+            difficulty?: ("easy" | "medium" | "hard") | null;
+            /** Status */
+            status?: ("todo" | "doing" | "done") | null;
+            /** Minutes */
+            minutes?: number | null;
+            /** Notes */
+            notes?: string | null;
         };
         /** Profile */
         Profile: {
@@ -4040,6 +5215,44 @@ export interface components {
              */
             months: components["schemas"]["MonthTotals"][];
         };
+        /** ReviewResult */
+        ReviewResult: {
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "solved" | "struggled";
+        };
+        /** Revision */
+        Revision: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Title */
+            title: string;
+            /** Pattern */
+            pattern: string;
+            /** Url */
+            url: string | null;
+            /** Round */
+            round: number;
+            /**
+             * Label
+             * @description "Day 1", "Day 3", "Day 7" or "Day 21"
+             */
+            label: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Solved On */
+            solved_on: string | null;
+            /** Struggled Before */
+            struggled_before: boolean;
+        };
         /** Rule */
         Rule: {
             /**
@@ -4216,6 +5429,18 @@ export interface components {
              * @enum {string}
              */
             owed_by?: "them" | "me";
+        };
+        /** SharedList */
+        SharedList: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Items */
+            items: components["schemas"]["ListItem"][];
         };
         /** Shloka */
         Shloka: {
@@ -4578,6 +5803,22 @@ export interface components {
             /** Todo Id */
             todo_id?: string | null;
         };
+        /** TodayPrep */
+        TodayPrep: {
+            hld: components["schemas"]["PrepItem"] | null;
+            /** Hld Minutes */
+            hld_minutes: number;
+            /**
+             * Dsa
+             * @description Today's DSA problems: solved today, then next up
+             */
+            dsa: components["schemas"]["PrepItem"][];
+            /** Dsa Target */
+            dsa_target: number;
+            /** Reviews Due */
+            reviews_due: number;
+            lld: components["schemas"]["PrepItem"] | null;
+        };
         /** TodaySummary */
         TodaySummary: {
             /**
@@ -4726,6 +5967,35 @@ export interface components {
             goal_id?: string | null;
             /** Done */
             done?: boolean | null;
+        };
+        /** TopicStat */
+        TopicStat: {
+            /** Name */
+            name: string;
+            /**
+             * Color
+             * @enum {string}
+             */
+            color: "violet" | "blue" | "green" | "amber" | "coral" | "sky";
+            /**
+             * Minutes
+             * @description Over the 12-week heatmap
+             */
+            minutes: number;
+        };
+        /** TrackStats */
+        TrackStats: {
+            /**
+             * Track
+             * @enum {string}
+             */
+            track: "dsa" | "hld" | "core" | "lld" | "oop";
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+            /** Percent */
+            percent: number;
         };
         /** Trip */
         Trip: {
@@ -8978,6 +10248,1223 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MealWeek"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepBoard"];
+                };
+            };
+        };
+    };
+    prepStarter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepBoard"];
+                };
+            };
+        };
+    };
+    importPrep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_importPrep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepImportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createPrepItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deletePrepItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updatePrepItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reviewPrepItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewResult"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepBoard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addMockInterview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockInterview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteMockInterview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mock_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    familyBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyBoard"];
+                };
+            };
+        };
+    };
+    addPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deletePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updatePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contactedPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addChore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoreCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chore"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteChore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chore_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateChore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chore_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoreUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chore"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markChore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chore_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoreDone"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Chore"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renameList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addListItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clearDoneItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listFromMeals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromMeals"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteListItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateListItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addPlant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlantCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plant"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deletePlant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updatePlant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlantUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plant"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waterPlant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plant"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    libraryBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryBoard"];
+                };
+            };
+        };
+    };
+    addBook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Book"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orderBooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryBoard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteBook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateBook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Book"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logPages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PagesLog"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Book"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addLearning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LearningCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryBoard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteLearning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

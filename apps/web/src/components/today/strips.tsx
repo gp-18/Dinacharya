@@ -29,7 +29,9 @@ export function Strips({ summary }: { summary: TodaySummary | undefined }) {
             {countdown &&
               ` · ${parseDate(countdown.target_date).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}`}
           </span>
-          <span className="mt-1 block text-xs text-nav-ink">Interview readiness shows here once Interview prep is set up.</span>
+          <span className="mt-1 block text-xs text-nav-ink">
+            {countdown?.readiness != null ? `Interview readiness ${countdown.readiness}%` : "Set up Interview prep to see your readiness here."}
+          </span>
         </span>
       </Link>
     </div>

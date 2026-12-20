@@ -30,22 +30,22 @@ const KIND_LABEL: Record<Kind, string> = {
 };
 const YEARLY: Kind[] = ["birthday", "anniversary"];
 
-type Props = { editing: { event: CalEvent | null; date: IsoDate } | null; onClose: () => void };
+type Props = { editing: { event: CalEvent | null; date: IsoDate; kind?: Kind } | null; onClose: () => void };
 
 /** New or edit an event, birthday, anniversary or reminder (SPEC 3.3). */
 export function EventDialog({ editing, onClose }: Props) {
   const event = editing?.event ?? null;
   return (
     <Dialog open={editing !== null} onClose={onClose} title={event ? `Edit ${KIND_LABEL[event.kind].toLowerCase()}` : "New event"}>
-      {editing && <EventForm key={event?.id ?? editing.date} event={event} date={editing.date} onDone={onClose} />}
+      {editing && <EventForm key={event?.id ?? editing.date} event={event} date={editing.date} kind={editing.kind} onDone={onClose} />}
     </Dialog>
   );
 }
 
-export function EventForm({ event, date, onDone }: { event: CalEvent | null; date: IsoDate; onDone: () => void }) {
-  const initial = parseRrule(event?.rrule);
+export function EventForm({ event, date, kind: newKind = "event", onDone }: { event: CalEvent | null; date: IsoDate; kind?: Kind; onDone: () => void }) {
+  const initial = parseRrule(event?.rrule ?? (YEARLY.includes(newKind) ? "FREQ=YEARLY" : null));
   const [title, setTitle] = useState(event?.title ?? "");
-  const [kind, setKind] = useState<Kind>(event?.kind ?? "event");
+  const [kind, setKind] = useState<Kind>(event?.kind ?? newKind);
   const [start, setStart] = useState(event?.start_date ?? date);
   const [time, setTime] = useState(event?.time?.slice(0, 5) ?? "");
   const [freq, setFreq] = useState<Freq>(initial.freq);

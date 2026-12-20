@@ -17,6 +17,7 @@ export const KINDS: Record<ItemKind, { label: string; chip: string; dot: string 
   review: { label: "Reviews", chip: "bg-tint-lavender text-violet-ink", dot: "bg-violet" },
   habit: { label: "Habits", chip: "bg-tint-sage text-green-ink", dot: "bg-green" },
   prep: { label: "Prep", chip: "bg-tint-sky text-blue-ink", dot: "bg-sky" },
+  plant: { label: "Plants", chip: "bg-tint-sage text-green-ink", dot: "bg-green" },
 };
 
 export function days(start: IsoDate, count: number): IsoDate[] {
