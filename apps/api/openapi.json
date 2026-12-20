@@ -1130,6 +1130,65 @@
         }
       }
     },
+    "/api/inbox/{item_id}/sort": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "summary": "Sort",
+        "description": "Today, a chosen day, a note, an expense (when it has an amount) or delete.",
+        "operationId": "sortInboxItem",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboxSort"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxSorted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/quick-add/parse": {
       "post": {
         "tags": [
@@ -8376,6 +8435,366 @@
         }
       }
     },
+    "/api/plan/day/{day}": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Day Plan",
+        "description": "Plan my day: candidates to star, free time and the capacity check.",
+        "operationId": "dayPlan",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Save Day Plan",
+        "description": "Star the top three, move the rest to tomorrow and fit what's kept into free time.",
+        "operationId": "saveDayPlan",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DayPlanSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPlanResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plan/insights": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Insights",
+        "description": "Estimate vs actual by area and best focus hours, over the last 4 weeks.",
+        "operationId": "planInsights",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Insights"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/plan/close/{day}": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Close Day",
+        "operationId": "closeDay",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Save Close Day",
+        "description": "Move the chosen unfinished to-dos to tomorrow.",
+        "operationId": "saveCloseDay",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseDaySave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CloseDayResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plan/week": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Week Plan",
+        "description": "Sunday planning: last week's review and suggested targets for the week.",
+        "operationId": "weekPlan",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any day of the week; defaults to the next week",
+              "title": "Start"
+            },
+            "description": "Any day of the week; defaults to the next week"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekPlanDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Save Week Plan",
+        "description": "Lock in the week: targets spread over the days that are on.",
+        "operationId": "saveWeekPlan",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeekPlanSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekPlanDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cron/reminders": {
       "post": {
         "tags": [
@@ -9826,6 +10245,76 @@
         ],
         "title": "CalendarItem"
       },
+      "Candidate": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "\"todo:<id>\" or \"inbox:<id>\""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "goal",
+              "own",
+              "inbox"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "meta": {
+            "type": "string",
+            "title": "Meta"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes",
+            "description": "The estimate, scaled for areas you usually under- or overestimate"
+          },
+          "hard": {
+            "type": "boolean",
+            "title": "Hard",
+            "description": "Goal work: placed in your best focus hours when that's on"
+          },
+          "dont_miss_twice": {
+            "type": "boolean",
+            "title": "Dont Miss Twice"
+          },
+          "starred": {
+            "type": "boolean",
+            "title": "Starred"
+          },
+          "fixed_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Time",
+            "description": "Already has a time, so it isn't moved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "kind",
+          "title",
+          "meta",
+          "minutes",
+          "hard",
+          "dont_miss_twice",
+          "starred",
+          "fixed_time"
+        ],
+        "title": "Candidate"
+      },
       "CarryRequest": {
         "properties": {
           "period": {
@@ -10356,6 +10845,81 @@
         "type": "object",
         "title": "ChoreUpdate"
       },
+      "CloseDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "unfinished": {
+            "items": {
+              "$ref": "#/components/schemas/Todo"
+            },
+            "type": "array",
+            "title": "Unfinished"
+          },
+          "inbox_count": {
+            "type": "integer",
+            "title": "Inbox Count"
+          },
+          "journal_written": {
+            "type": "boolean",
+            "title": "Journal Written"
+          },
+          "tomorrow_first": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FirstBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "unfinished",
+          "inbox_count",
+          "journal_written",
+          "tomorrow_first"
+        ],
+        "title": "CloseDay"
+      },
+      "CloseDayResult": {
+        "properties": {
+          "moved": {
+            "type": "integer",
+            "title": "Moved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "moved"
+        ],
+        "title": "CloseDayResult"
+      },
+      "CloseDaySave": {
+        "properties": {
+          "move": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Move",
+            "description": "Unfinished to-dos to move to tomorrow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "move"
+        ],
+        "title": "CloseDaySave"
+      },
       "ComingItem": {
         "properties": {
           "title": {
@@ -10621,6 +11185,141 @@
           "mood"
         ],
         "title": "DayMood"
+      },
+      "DayPlanDraft": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "free_minutes": {
+            "type": "integer",
+            "title": "Free Minutes",
+            "description": "Free time left today from the calendar and time blocks"
+          },
+          "capacity_minutes": {
+            "type": "integer",
+            "title": "Capacity Minutes",
+            "description": "free_minutes x focus_capacity_ratio"
+          },
+          "habits_minutes": {
+            "type": "integer",
+            "title": "Habits Minutes",
+            "description": "10 minutes for each habit still due"
+          },
+          "ratio": {
+            "type": "number",
+            "title": "Ratio"
+          },
+          "best_start_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Start Hour"
+          },
+          "best_hours_on": {
+            "type": "boolean",
+            "title": "Best Hours On"
+          },
+          "planned_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "candidates",
+          "free_minutes",
+          "capacity_minutes",
+          "habits_minutes",
+          "ratio",
+          "best_start_hour",
+          "best_hours_on",
+          "planned_at"
+        ],
+        "title": "DayPlanDraft"
+      },
+      "DayPlanResult": {
+        "properties": {
+          "placed": {
+            "items": {
+              "$ref": "#/components/schemas/PlacedBlock"
+            },
+            "type": "array",
+            "title": "Placed"
+          },
+          "unplaced": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unplaced",
+            "description": "Titles that didn't fit in today's free time"
+          },
+          "moved": {
+            "type": "integer",
+            "title": "Moved",
+            "description": "Items moved to tomorrow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "placed",
+          "unplaced",
+          "moved"
+        ],
+        "title": "DayPlanResult"
+      },
+      "DayPlanSave": {
+        "properties": {
+          "top_three": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Top Three"
+          },
+          "keep": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Keep",
+            "description": "Keys kept today"
+          },
+          "place": {
+            "type": "boolean",
+            "title": "Place",
+            "description": "Put the kept items into free time",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "DayPlanSave"
       },
       "DaySpend": {
         "properties": {
@@ -11046,6 +11745,45 @@
         },
         "type": "object",
         "title": "EntryUpdate"
+      },
+      "EstimateArea": {
+        "properties": {
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "estimate": {
+            "type": "integer",
+            "title": "Estimate"
+          },
+          "actual": {
+            "type": "integer",
+            "title": "Actual"
+          },
+          "diff_percent": {
+            "type": "integer",
+            "title": "Diff Percent"
+          },
+          "samples": {
+            "type": "integer",
+            "title": "Samples"
+          },
+          "scale": {
+            "type": "number",
+            "title": "Scale",
+            "description": "Future estimates here are multiplied by this"
+          }
+        },
+        "type": "object",
+        "required": [
+          "area",
+          "estimate",
+          "actual",
+          "diff_percent",
+          "samples",
+          "scale"
+        ],
+        "title": "EstimateArea"
       },
       "Event": {
         "properties": {
@@ -11495,6 +12233,25 @@
           "plants"
         ],
         "title": "FamilyBoard"
+      },
+      "FirstBlock": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "time": {
+            "type": "string",
+            "format": "time",
+            "title": "Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "time"
+        ],
+        "title": "FirstBlock"
       },
       "FreezeDay": {
         "properties": {
@@ -12806,6 +13563,24 @@
         ],
         "title": "HeatDay"
       },
+      "HourBar": {
+        "properties": {
+          "hour": {
+            "type": "integer",
+            "title": "Hour"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hour",
+          "minutes"
+        ],
+        "title": "HourBar"
+      },
       "ImportMapping": {
         "properties": {
           "date": {
@@ -13067,6 +13842,15 @@
             "maxLength": 1000,
             "minLength": 1,
             "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "typed",
+              "focus_note"
+            ],
+            "title": "Source",
+            "default": "typed"
           }
         },
         "type": "object",
@@ -13074,6 +13858,141 @@
           "text"
         ],
         "title": "InboxItemCreate"
+      },
+      "InboxSort": {
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "today",
+              "day",
+              "note",
+              "expense",
+              "deleted"
+            ],
+            "title": "To"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "For \"day\": the day to do it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to"
+        ],
+        "title": "InboxSort"
+      },
+      "InboxSorted": {
+        "properties": {
+          "to": {
+            "type": "string",
+            "enum": [
+              "today",
+              "day",
+              "note",
+              "expense",
+              "deleted"
+            ],
+            "title": "To"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "The to-do, page or money entry it became"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to",
+          "id"
+        ],
+        "title": "InboxSorted"
+      },
+      "Insights": {
+        "properties": {
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateArea"
+            },
+            "type": "array",
+            "title": "Estimates"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy",
+            "description": "Last 4 weeks, 0-100"
+          },
+          "accuracy_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Before",
+            "description": "The 4 weeks before that"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/HourBar"
+            },
+            "type": "array",
+            "title": "Hours",
+            "description": "Completed focus minutes by start hour, last 4 weeks"
+          },
+          "best_start_hour": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Start Hour"
+          },
+          "best_hours_on": {
+            "type": "boolean",
+            "title": "Best Hours On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estimates",
+          "accuracy",
+          "accuracy_before",
+          "hours",
+          "best_start_hour",
+          "best_hours_on"
+        ],
+        "title": "Insights"
       },
       "Jar": {
         "properties": {
@@ -14975,6 +15894,42 @@
         },
         "type": "object",
         "title": "PersonUpdate"
+      },
+      "PlacedBlock": {
+        "properties": {
+          "todo_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Todo Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "start_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Start Time"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "time",
+            "title": "End Time"
+          },
+          "hard": {
+            "type": "boolean",
+            "title": "Hard"
+          }
+        },
+        "type": "object",
+        "required": [
+          "todo_id",
+          "title",
+          "start_time",
+          "end_time",
+          "hard"
+        ],
+        "title": "PlacedBlock"
       },
       "Plant": {
         "properties": {
@@ -17243,6 +18198,34 @@
         ],
         "title": "TargetEdit"
       },
+      "TargetSet": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "value"
+        ],
+        "title": "TargetSet"
+      },
       "Targets-Input": {
         "properties": {
           "water": {
@@ -17857,6 +18840,11 @@
             ],
             "title": "Moved From Date"
           },
+          "dont_miss_twice": {
+            "type": "boolean",
+            "title": "Dont Miss Twice",
+            "description": "A smaller version of yesterday's missed goal to-do"
+          },
           "share": {
             "anyOf": [
               {
@@ -17893,6 +18881,7 @@
           "pomodoros_planned",
           "done",
           "moved_from_date",
+          "dont_miss_twice",
           "share",
           "chain"
         ],
@@ -18711,6 +19700,262 @@
           "average"
         ],
         "title": "WeekMood"
+      },
+      "WeekPlanDraft": {
+        "properties": {
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "week_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Week End"
+          },
+          "review": {
+            "$ref": "#/components/schemas/WeekReview"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/WeekTarget"
+            },
+            "type": "array",
+            "title": "Targets"
+          },
+          "days_off": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Days Off"
+          },
+          "lesson": {
+            "type": "string",
+            "title": "Lesson"
+          },
+          "locked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_start",
+          "week_end",
+          "review",
+          "targets",
+          "days_off",
+          "lesson",
+          "locked_at"
+        ],
+        "title": "WeekPlanDraft"
+      },
+      "WeekPlanSave": {
+        "properties": {
+          "lesson": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Lesson",
+            "default": ""
+          },
+          "days_off": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Days Off"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/TargetSet"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Targets"
+          }
+        },
+        "type": "object",
+        "title": "WeekPlanSave"
+      },
+      "WeekReview": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "achievement": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achievement"
+          },
+          "focus_done_minutes": {
+            "type": "integer",
+            "title": "Focus Done Minutes"
+          },
+          "focus_planned_minutes": {
+            "type": "integer",
+            "title": "Focus Planned Minutes"
+          },
+          "mood": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "mood_word": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood Word"
+          },
+          "accuracy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy"
+          },
+          "wins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Wins"
+          },
+          "misses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Misses"
+          },
+          "last_lesson": {
+            "type": "string",
+            "title": "Last Lesson"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "achievement",
+          "focus_done_minutes",
+          "focus_planned_minutes",
+          "mood",
+          "mood_word",
+          "accuracy",
+          "wins",
+          "misses",
+          "last_lesson"
+        ],
+        "title": "WeekReview"
+      },
+      "WeekTarget": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "goal_week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Goal Week Start",
+            "description": "The goal's own week (1-7, 8-14, ...) this plan sets"
+          },
+          "goal_week_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Goal Week End"
+          },
+          "remaining": {
+            "type": "number",
+            "title": "Remaining"
+          },
+          "weeks_left": {
+            "type": "integer",
+            "title": "Weeks Left"
+          },
+          "suggested": {
+            "type": "number",
+            "title": "Suggested"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "title",
+          "unit",
+          "goal_week_start",
+          "goal_week_end",
+          "remaining",
+          "weeks_left",
+          "suggested",
+          "current"
+        ],
+        "title": "WeekTarget"
       },
       "Workout": {
         "properties": {

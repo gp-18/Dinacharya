@@ -188,6 +188,10 @@ async def test_plan_my_day(client: AsyncClient, new_user: NewUser) -> None:
         "Deep work",
         "Reply to Rahul",
     }
+    # Planning again keeps the blocks already made and shows them.
+    keys = {c["title"]: c["key"] for c in again["candidates"]}
+    replan = await call(client, me, "PUT", f"/api/plan/day/{day}", {"keep": list(keys.values())})
+    assert [p["title"] for p in replan["placed"]] == ["Deep work", "Reply to Rahul", "Call Dadi"]
     await call(client, me, "GET", f"/api/plan/day/{(TODAY - D(days=1)).isoformat()}", code=422)
 
 

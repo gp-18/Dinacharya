@@ -72,6 +72,14 @@ def time_of(minutes: int) -> time:
     return time(minutes // 60, minutes % 60)
 
 
+def _chain_meta(todo: Todo) -> str:
+    """The goal chain under a to-do (up to two levels), without repeating its own title."""
+    chain = [g.title for g in todo.chain if g.title != todo.title][:2]
+    if chain:
+        return " → ".join(reversed(chain))
+    return "From your goals" if todo.source == "goal" else "Your own"
+
+
 class PlanningService:
     def __init__(self, session: AsyncSession, user_id: UUID, today: date, profile: Profile) -> None:
         self.session = session
@@ -213,7 +221,7 @@ class PlanningService:
                 key=f"todo:{t.id}",
                 kind=t.source,
                 title=t.title,
-                meta=" → ".join(g.title for g in reversed(t.chain[:2])) if t.chain else "Your own",
+                meta=_chain_meta(t),
                 minutes=todo_minutes(t),
                 hard=t.source == "goal",
                 dont_miss_twice=t.dont_miss_twice,
@@ -331,19 +339,30 @@ class PlanningService:
     async def _place(
         self, day: date, keys: list[str], by_key: dict[str, Candidate], todo_ids: dict[str, UUID]
     ) -> tuple[list[PlacedBlock], list[str]]:
-        """Put kept to-dos without a time or a block into today's free time."""
-        blocked = set(
-            (
-                await self.session.scalars(
-                    select(TimeBlockRow.todo_id).where(
-                        TimeBlockRow.user_id == self.user_id,
-                        TimeBlockRow.date == day,
-                        TimeBlockRow.todo_id.is_not(None),
-                    )
+        """Put kept to-dos without a time or a block into today's free time. Kept to-dos
+        that already have a block (from an earlier plan) come back as they are."""
+        blocks = {
+            b.todo_id: b
+            for b in await self.session.scalars(
+                select(TimeBlockRow).where(
+                    TimeBlockRow.user_id == self.user_id,
+                    TimeBlockRow.date == day,
+                    TimeBlockRow.todo_id.is_not(None),
                 )
-            ).all()
-        )
-        keys = [k for k in keys if todo_ids[k] not in blocked]
+            )
+        }
+        out = [
+            PlacedBlock(
+                todo_id=b.todo_id,
+                title=by_key[k].title,
+                start_time=b.start_time,
+                end_time=b.end_time,
+                hard=by_key[k].hard,
+            )
+            for k in keys
+            if (b := blocks.get(todo_ids[k])) is not None and b.todo_id is not None
+        ]
+        keys = [k for k in keys if todo_ids[k] not in blocks]
         tasks = [maths.Task(k, by_key[k].minutes, by_key[k].hard) for k in keys]
         best_hour = (
             maths.best_window(await self._focus_by_hour()) if self.profile.best_hours_on else None
@@ -353,7 +372,6 @@ class PlanningService:
         )
         slots = maths.free_slots(await self._busy(day), self._start_minute(day))
         done, left = maths.place(tasks, slots, best)
-        out: list[PlacedBlock] = []
         for p in done:
             c = by_key[p.key]
             self.session.add(
@@ -376,6 +394,7 @@ class PlanningService:
                     hard=c.hard,
                 )
             )
+        out.sort(key=lambda b: b.start_time)
         return out, [by_key[k].title for k in left]
 
     async def _move(self, todo_id: UUID, to: date) -> None:
