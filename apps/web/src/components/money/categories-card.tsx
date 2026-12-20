@@ -33,7 +33,7 @@ export function CategoriesCard({ categories }: { categories: Category[] }) {
               {list.map((c) => (
                 <button key={c.id} type="button" onClick={() => setEditing(c)} className={`chip min-h-9 px-3 ${CHIP[kind]}`}>
                   {c.parent_id ? `↳ ${c.name}` : c.name}
-                  {c.monthly_limit !== null && <span className="ml-1 opacity-75">· {rupees(c.monthly_limit)}</span>}
+                  {c.monthly_limit !== null && <span className="ml-1 font-normal">· {rupees(c.monthly_limit)}</span>}
                 </button>
               ))}
               <button type="button" onClick={() => setAdding(kind)} className="chip min-h-9 bg-surface-2 px-3 text-ink-2 hover:text-ink">

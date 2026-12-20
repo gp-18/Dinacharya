@@ -181,7 +181,6 @@ function Block({ block, from, onOpen }: { block: TimeBlock; from: number; onOpen
         {...moveListeners}
         {...moveAttributes}
         onClick={onOpen}
-        aria-label={`${block.title}, ${formatTime(block.start_time)} to ${formatTime(block.end_time)}. Press space then arrow keys to move, or Enter to edit.`}
         className={`flex h-full w-full cursor-grab touch-none justify-between gap-2 px-3 text-left active:cursor-grabbing ${
           end - start < 45 ? "items-center py-0 text-[12.5px]" : "items-start py-1.5"
         }`}
@@ -195,6 +194,9 @@ function Block({ block, from, onOpen }: { block: TimeBlock; from: number; onOpen
           )}
         </span>
         <span className="text-[11.5px] whitespace-nowrap opacity-80">{formatMinutes(end - start)}</span>
+        <span className="sr-only">
+          {end - start < 45 && `, ${formatTime(block.start_time)} to ${formatTime(block.end_time)}`}. Press space then arrow keys to move, or Enter to edit.
+        </span>
       </button>
       <span
         ref={resizeRef}

@@ -22,7 +22,7 @@ export function CheckCircle({ habit, today, size = "md" }: { habit: Habit; today
       onClick={() => check.mutate({ id: habit.id, date: today, count: next, today })}
       aria-pressed={habit.done_today}
       aria-label={
-        habit.done_today ? `Undo ${habit.name}` : counted ? `Add one to ${habit.name} (${habit.today_count} of ${habit.target_count})` : `Check in ${habit.name}`
+        habit.done_today ? `Undo ${habit.name}` : counted ? `${habit.today_count}/${habit.target_count}: add one to ${habit.name}` : `Check in ${habit.name}`
       }
       className={`grid ${dim} shrink-0 place-items-center rounded-full border-2 transition-transform active:scale-90 ${
         habit.done_today ? `pop border-transparent ${color.bg} text-on-primary` : `border-current ${color.text} bg-surface`
