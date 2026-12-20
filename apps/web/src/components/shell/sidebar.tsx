@@ -60,6 +60,8 @@ export function Sidebar({ badges: extra = {} }: Props) {
 
       <div className="min-h-7 flex-1" />
 
+      <CloseTheDayCard />
+
       <ShortcutButton icon={<Plus size={18} aria-hidden />} label="Quick add" kbd="N" onClick={openQuickAdd} />
       <ShortcutButton icon={<Search size={18} aria-hidden />} label="Search and commands" kbd="⌘K" onClick={openSearch} />
 
@@ -113,5 +115,21 @@ function ProfileLink({ active }: { active: boolean }) {
       </span>
       <span className="flex-1 truncate">{name}</span>
     </Link>
+  );
+}
+
+/** The "Close the day" card (SPEC 3.15, mockup Inbox.html). */
+function CloseTheDayCard() {
+  return (
+    <div className="mb-1.5 rounded-[16px] bg-nav-active px-3 py-3">
+      <p className="text-[13px] font-semibold text-white">Close the day</p>
+      <p className="mt-1 text-[11.5px] leading-snug text-nav-ink">Move what’s left to tomorrow, log your mood and three good things.</p>
+      <Link
+        href="/close-day"
+        className="mt-2.5 flex min-h-11 items-center justify-center rounded-full bg-primary text-[13px] font-semibold text-on-primary hover:bg-primary-hover"
+      >
+        Review today
+      </Link>
+    </div>
   );
 }

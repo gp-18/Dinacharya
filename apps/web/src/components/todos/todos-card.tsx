@@ -109,9 +109,10 @@ function TodoMeta({ todo, today }: { todo: Todo; today: IsoDate }) {
     todo.est_minutes && `est ${formatMinutes(todo.est_minutes)}`,
     todo.moved_from_date && `moved from ${formatDay(todo.moved_from_date)}`,
   ].filter(Boolean);
-  if (!chain && !parts.length) return null;
+  if (!chain && !parts.length && !todo.dont_miss_twice) return null;
   return (
     <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted">
+      {todo.dont_miss_twice && !todo.done && <span className="chip bg-tint-peach font-semibold text-danger">Don’t miss twice</span>}
       {chain && (
         <span className="chip max-w-full bg-tint-lavender text-violet-ink" title={chain}>
           <span className="truncate">{chain}</span>

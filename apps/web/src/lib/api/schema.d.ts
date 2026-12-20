@@ -297,6 +297,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inbox/{item_id}/sort": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sort
+         * @description Today, a chosen day, a note, an expense (when it has an amount) or delete.
+         */
+        post: operations["sortInboxItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quick-add/parse": {
         parameters: {
             query?: never;
@@ -2345,6 +2365,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plan/day/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Day Plan
+         * @description Plan my day: candidates to star, free time and the capacity check.
+         */
+        get: operations["dayPlan"];
+        /**
+         * Save Day Plan
+         * @description Star the top three, move the rest to tomorrow and fit what's kept into free time.
+         */
+        put: operations["saveDayPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Insights
+         * @description Estimate vs actual by area and best focus hours, over the last 4 weeks.
+         */
+        get: operations["planInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan/close/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Close Day */
+        get: operations["closeDay"];
+        put?: never;
+        /**
+         * Save Close Day
+         * @description Move the chosen unfinished to-dos to tomorrow.
+         */
+        post: operations["saveCloseDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plan/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Week Plan
+         * @description Sunday planning: last week's review and suggested targets for the week.
+         */
+        get: operations["weekPlan"];
+        /**
+         * Save Week Plan
+         * @description Lock in the week: targets spread over the days that are on.
+         */
+        put: operations["saveWeekPlan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cron/reminders": {
         parameters: {
             query?: never;
@@ -2887,6 +2996,42 @@ export interface components {
             /** Href */
             href: string | null;
         };
+        /** Candidate */
+        Candidate: {
+            /**
+             * Key
+             * @description "todo:<id>" or "inbox:<id>"
+             */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "goal" | "own" | "inbox";
+            /** Title */
+            title: string;
+            /** Meta */
+            meta: string;
+            /**
+             * Minutes
+             * @description The estimate, scaled for areas you usually under- or overestimate
+             */
+            minutes: number;
+            /**
+             * Hard
+             * @description Goal work: placed in your best focus hours when that's on
+             */
+            hard: boolean;
+            /** Dont Miss Twice */
+            dont_miss_twice: boolean;
+            /** Starred */
+            starred: boolean;
+            /**
+             * Fixed Time
+             * @description Already has a time, so it isn't moved
+             */
+            fixed_time: string | null;
+        };
         /** CarryRequest */
         CarryRequest: {
             /**
@@ -3061,6 +3206,34 @@ export interface components {
             /** Every */
             every?: ("day" | "week") | null;
         };
+        /** CloseDay */
+        CloseDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Unfinished */
+            unfinished: components["schemas"]["Todo"][];
+            /** Inbox Count */
+            inbox_count: number;
+            /** Journal Written */
+            journal_written: boolean;
+            tomorrow_first: components["schemas"]["FirstBlock"] | null;
+        };
+        /** CloseDayResult */
+        CloseDayResult: {
+            /** Moved */
+            moved: number;
+        };
+        /** CloseDaySave */
+        CloseDaySave: {
+            /**
+             * Move
+             * @description Unfinished to-dos to move to tomorrow
+             */
+            move: string[];
+        };
         /** ComingItem */
         ComingItem: {
             /** Title */
@@ -3175,6 +3348,70 @@ export interface components {
             date: string;
             /** Mood */
             mood: (1 | 2 | 3 | 4 | 5) | null;
+        };
+        /** DayPlanDraft */
+        DayPlanDraft: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Candidates */
+            candidates: components["schemas"]["Candidate"][];
+            /**
+             * Free Minutes
+             * @description Free time left today from the calendar and time blocks
+             */
+            free_minutes: number;
+            /**
+             * Capacity Minutes
+             * @description free_minutes x focus_capacity_ratio
+             */
+            capacity_minutes: number;
+            /**
+             * Habits Minutes
+             * @description 10 minutes for each habit still due
+             */
+            habits_minutes: number;
+            /** Ratio */
+            ratio: number;
+            /** Best Start Hour */
+            best_start_hour: number | null;
+            /** Best Hours On */
+            best_hours_on: boolean;
+            /** Planned At */
+            planned_at: string | null;
+        };
+        /** DayPlanResult */
+        DayPlanResult: {
+            /** Placed */
+            placed: components["schemas"]["PlacedBlock"][];
+            /**
+             * Unplaced
+             * @description Titles that didn't fit in today's free time
+             */
+            unplaced: string[];
+            /**
+             * Moved
+             * @description Items moved to tomorrow
+             */
+            moved: number;
+        };
+        /** DayPlanSave */
+        DayPlanSave: {
+            /** Top Three */
+            top_three?: string[];
+            /**
+             * Keep
+             * @description Keys kept today
+             */
+            keep?: string[];
+            /**
+             * Place
+             * @description Put the kept items into free time
+             * @default true
+             */
+            place?: boolean;
         };
         /** DaySpend */
         DaySpend: {
@@ -3308,6 +3545,24 @@ export interface components {
             time?: string | null;
             /** Receipt Path */
             receipt_path?: string | null;
+        };
+        /** EstimateArea */
+        EstimateArea: {
+            /** Area */
+            area: string;
+            /** Estimate */
+            estimate: number;
+            /** Actual */
+            actual: number;
+            /** Diff Percent */
+            diff_percent: number;
+            /** Samples */
+            samples: number;
+            /**
+             * Scale
+             * @description Future estimates here are multiplied by this
+             */
+            scale: number;
         };
         /** Event */
         Event: {
@@ -3472,6 +3727,16 @@ export interface components {
             lists: components["schemas"]["SharedList"][];
             /** Plants */
             plants: components["schemas"]["Plant"][];
+        };
+        /** FirstBlock */
+        FirstBlock: {
+            /** Title */
+            title: string;
+            /**
+             * Time
+             * Format: time
+             */
+            time: string;
         };
         /** FreezeDay */
         FreezeDay: {
@@ -3925,6 +4190,13 @@ export interface components {
             /** Minutes */
             minutes: number;
         };
+        /** HourBar */
+        HourBar: {
+            /** Hour */
+            hour: number;
+            /** Minutes */
+            minutes: number;
+        };
         /** ImportMapping */
         ImportMapping: {
             /**
@@ -4025,6 +4297,62 @@ export interface components {
         InboxItemCreate: {
             /** Text */
             text: string;
+            /**
+             * Source
+             * @default typed
+             * @enum {string}
+             */
+            source?: "typed" | "focus_note";
+        };
+        /** InboxSort */
+        InboxSort: {
+            /**
+             * To
+             * @enum {string}
+             */
+            to: "today" | "day" | "note" | "expense" | "deleted";
+            /**
+             * Date
+             * @description For "day": the day to do it
+             */
+            date?: string | null;
+        };
+        /** InboxSorted */
+        InboxSorted: {
+            /**
+             * To
+             * @enum {string}
+             */
+            to: "today" | "day" | "note" | "expense" | "deleted";
+            /**
+             * Id
+             * @description The to-do, page or money entry it became
+             */
+            id: string | null;
+        };
+        /** Insights */
+        Insights: {
+            /** Estimates */
+            estimates: components["schemas"]["EstimateArea"][];
+            /**
+             * Accuracy
+             * @description Last 4 weeks, 0-100
+             */
+            accuracy: number | null;
+            /**
+             * Accuracy Before
+             * @description The 4 weeks before that
+             */
+            accuracy_before: number | null;
+            /**
+             * Hours
+             * @description Completed focus minutes by start hour, last 4 weeks
+             */
+            hours: components["schemas"]["HourBar"][];
+            /** Best Start Hour */
+            best_start_hour: number | null;
+            /** Best Hours On */
+            best_hours_on: boolean;
         };
         /** Jar */
         Jar: {
@@ -4709,6 +5037,28 @@ export interface components {
             keep_every_days?: number | null;
             /** Last Contact On */
             last_contact_on?: string | null;
+        };
+        /** PlacedBlock */
+        PlacedBlock: {
+            /**
+             * Todo Id
+             * Format: uuid
+             */
+            todo_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Start Time
+             * Format: time
+             */
+            start_time: string;
+            /**
+             * End Time
+             * Format: time
+             */
+            end_time: string;
+            /** Hard */
+            hard: boolean;
         };
         /** Plant */
         Plant: {
@@ -5618,6 +5968,16 @@ export interface components {
             /** Value */
             value: number | string;
         };
+        /** TargetSet */
+        TargetSet: {
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /** Value */
+            value: number | string;
+        };
         /** Targets */
         "Targets-Input": {
             /**
@@ -5884,6 +6244,11 @@ export interface components {
             done: boolean;
             /** Moved From Date */
             moved_from_date: string | null;
+            /**
+             * Dont Miss Twice
+             * @description A smaller version of yesterday's missed goal to-do
+             */
+            dont_miss_twice: boolean;
             share: components["schemas"]["app__todos__schemas__Share"] | null;
             /**
              * Chain
@@ -6138,6 +6503,102 @@ export interface components {
             start: string;
             /** Average */
             average: number | null;
+        };
+        /** WeekPlanDraft */
+        WeekPlanDraft: {
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            review: components["schemas"]["WeekReview"];
+            /** Targets */
+            targets: components["schemas"]["WeekTarget"][];
+            /** Days Off */
+            days_off: number[];
+            /** Lesson */
+            lesson: string;
+            /** Locked At */
+            locked_at: string | null;
+        };
+        /** WeekPlanSave */
+        WeekPlanSave: {
+            /**
+             * Lesson
+             * @default
+             */
+            lesson?: string;
+            /** Days Off */
+            days_off?: number[];
+            /** Targets */
+            targets?: components["schemas"]["TargetSet"][];
+        };
+        /** WeekReview */
+        WeekReview: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Achievement */
+            achievement: number | null;
+            /** Focus Done Minutes */
+            focus_done_minutes: number;
+            /** Focus Planned Minutes */
+            focus_planned_minutes: number;
+            /** Mood */
+            mood: number | null;
+            /** Mood Word */
+            mood_word: string | null;
+            /** Accuracy */
+            accuracy: number | null;
+            /** Wins */
+            wins: string[];
+            /** Misses */
+            misses: string[];
+            /** Last Lesson */
+            last_lesson: string;
+        };
+        /** WeekTarget */
+        WeekTarget: {
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /** Title */
+            title: string;
+            /** Unit */
+            unit: string | null;
+            /**
+             * Goal Week Start
+             * Format: date
+             * @description The goal's own week (1-7, 8-14, ...) this plan sets
+             */
+            goal_week_start: string;
+            /**
+             * Goal Week End
+             * Format: date
+             */
+            goal_week_end: string;
+            /** Remaining */
+            remaining: number;
+            /** Weeks Left */
+            weeks_left: number;
+            /** Suggested */
+            suggested: number;
+            /** Current */
+            current: number | null;
         };
         /** Workout */
         Workout: {
@@ -6923,6 +7384,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sortInboxItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InboxSort"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxSorted"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -11465,6 +11961,225 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dayPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayPlanDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveDayPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DayPlanSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayPlanResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planInsights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Insights"];
+                };
+            };
+        };
+    };
+    closeDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloseDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveCloseDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseDaySave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CloseDayResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    weekPlan: {
+        parameters: {
+            query?: {
+                /** @description Any day of the week; defaults to the next week */
+                start?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekPlanDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    saveWeekPlan: {
+        parameters: {
+            query?: {
+                start?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekPlanSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekPlanDraft"];
+                };
             };
             /** @description Validation Error */
             422: {

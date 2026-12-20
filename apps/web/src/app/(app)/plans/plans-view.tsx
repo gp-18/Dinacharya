@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CornerDownRight, Mountain, Plus } from "lucide-react";
+import { CalendarCheck, ChevronLeft, ChevronRight, CornerDownRight, Mountain, Plus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
@@ -81,6 +82,10 @@ export function PlansView() {
               <ChevronRight size={18} aria-hidden />
             </MonthButton>
           </div>
+          <Link href="/week-plan" className="btn btn-ghost">
+            <CalendarCheck size={18} aria-hidden />
+            Plan the week
+          </Link>
           <button type="button" className="btn btn-primary" onClick={() => setEditing({ goal: null })} disabled={!today}>
             <Plus size={18} aria-hidden />
             New goal

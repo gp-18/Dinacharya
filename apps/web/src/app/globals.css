@@ -432,6 +432,7 @@
 @keyframes drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
 @keyframes fly { from { transform: translate(-120px, 30px); } to { transform: translate(1320px, -40px); } }
 @keyframes glow { 50% { opacity: 0.75; } }
+@keyframes breathe { 50% { transform: scale(1.07); opacity: 0.45; } }
 @keyframes hop { 40% { transform: translateY(-16px) rotate(-4deg); } }
 @keyframes spark { to { transform: translateY(14px) scale(0.4) rotate(120deg); opacity: 0; } }
 
@@ -535,4 +536,21 @@
 .note-prose .note-image.is-selected img { outline: 2px solid var(--primary); outline-offset: 2px; }
 .note-prose p.is-empty::before, .note-prose h1.is-empty::before, .note-prose h2.is-empty::before, .note-prose h3.is-empty::before {
   content: attr(data-placeholder); color: var(--muted); float: left; height: 0; pointer-events: none;
+}
+
+/* Confetti (SPEC 5): a short burst for wins such as locking in the week. */
+.confetti-bit {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confetti 1.6s var(--ease-out) forwards;
+}
+@keyframes confetti {
+  to { transform: translate(var(--dx), 70vh) rotate(var(--spin)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-bit { display: none; }
 }

@@ -121,3 +121,14 @@ export const api = createApiClient({
     }
   },
 });
+export type Candidate = Schemas["Candidate"];
+export type DayPlanDraft = Schemas["DayPlanDraft"];
+export type DayPlanSave = Schemas["DayPlanSave"];
+export type DayPlanResult = Schemas["DayPlanResult"];
+export type PlacedBlock = Schemas["PlacedBlock"];
+export type Insights = Schemas["Insights"];
+export type CloseDay = Schemas["CloseDay"];
+export type WeekPlanDraft = Schemas["WeekPlanDraft"];
+export type WeekPlanSave = Schemas["WeekPlanSave"];
+export type WeekTarget = Schemas["WeekTarget"];
+export type InboxSort = Schemas["InboxSort"];
