@@ -1,4 +1,4 @@
-"""The Inbox: everything captured without a date (SPEC 3.14). Sorting arrives in Phase 11."""
+"""The Inbox: everything captured without a date (SPEC 3.14)."""
 
 from datetime import UTC, datetime
 from uuid import UUID
@@ -11,7 +11,7 @@ from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import not_found
 from app.inbox.models import InboxItemRow
-from app.inbox.schemas import InboxItem, InboxSource
+from app.inbox.schemas import InboxItem, InboxSource, SortedTo
 
 
 class InboxService:
@@ -35,6 +35,9 @@ class InboxService:
         return InboxItem.model_validate(row, from_attributes=True)
 
     async def discard(self, item_id: UUID) -> None:
+        await self.mark_sorted(item_id, "deleted")
+
+    async def get(self, item_id: UUID) -> InboxItemRow:
         row = await self.session.scalar(
             select(InboxItemRow).where(
                 InboxItemRow.id == item_id,
@@ -44,7 +47,11 @@ class InboxService:
         )
         if row is None:
             raise not_found("Inbox item")
-        row.sorted_to = "deleted"
+        return row
+
+    async def mark_sorted(self, item_id: UUID, to: SortedTo) -> None:
+        row = await self.get(item_id)
+        row.sorted_to = to
         row.sorted_at = datetime.now(UTC)
 
 

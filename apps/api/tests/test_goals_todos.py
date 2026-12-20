@@ -158,7 +158,8 @@ async def test_changing_a_target_only_changes_future_days(
     # ... and tomorrow uses the new target.
     tomorrow = TODAY + timedelta(days=1)
     today[0] = tomorrow
-    [next_day] = await todos(client, me)
+    # (yesterday's unfinished to-do also brings a smaller version: don't miss twice)
+    [next_day] = [t for t in await todos(client, me) if not t["dont_miss_twice"]]
     assert next_day["share"]["value"] == share_on(120, tomorrow)
 
 

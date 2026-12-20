@@ -3,7 +3,6 @@
 import csv
 import io
 from collections import defaultdict
-from collections.abc import Iterable
 from datetime import date, timedelta
 from uuid import UUID
 
@@ -46,22 +45,56 @@ def percent(done: int, total: int) -> int:
     return round(done * 100 / total) if total else 0
 
 
-def readiness_of(tracks: Iterable[tuple[int, int]]) -> int | None:
-    """The average of the track percentages, over tracks that have items."""
-    shares = [percent(done, total) for done, total in tracks if total]
-    return round(sum(shares) / len(shares)) if shares else None
+DSA_GOAL = 150
+HLD_GOAL = 24
+WEIGHTS = {"dsa": 0.4, "hld": 0.25, "lld": 0.15, "mocks": 0.2}
+MOCKS_COUNTED = 5
+
+
+def readiness_of(
+    dsa_done: int, hld_done: int, lld: tuple[int, int], mock_scores: list[int]
+) -> int | None:
+    """Interview readiness (SPEC 3.14): DSA solved / 150, system design topics / 24,
+    LLD progress and the average of the last mock interviews, weighted 40/25/15/20."""
+    lld_done, lld_total = lld
+    if not (dsa_done or hld_done or lld_total or mock_scores):
+        return None
+    parts = {
+        "dsa": min(1.0, dsa_done / DSA_GOAL),
+        "hld": min(1.0, hld_done / HLD_GOAL),
+        "lld": lld_done / lld_total if lld_total else 0.0,
+        "mocks": sum(mock_scores) / (5 * len(mock_scores)) if mock_scores else 0.0,
+    }
+    return round(100 * sum(WEIGHTS[k] * v for k, v in parts.items()))
 
 
 async def readiness(session: AsyncSession, user_id: UUID) -> int | None:
     rows = await session.execute(
         select(
+            PrepItemRow.track,
             func.count().filter(PrepItemRow.status == "done"),
             func.count(),
         )
         .where(PrepItemRow.user_id == user_id)
         .group_by(PrepItemRow.track)
     )
-    return readiness_of((int(d), int(t)) for d, t in rows)
+    counts = {track: (int(d), int(t)) for track, d, t in rows}
+    scores = list(
+        (
+            await session.scalars(
+                select(MockInterviewRow.score)
+                .where(MockInterviewRow.user_id == user_id)
+                .order_by(MockInterviewRow.date.desc())
+                .limit(MOCKS_COUNTED)
+            )
+        ).all()
+    )
+    return readiness_of(
+        counts.get("dsa", (0, 0))[0],
+        counts.get("hld", (0, 0))[0],
+        counts.get("lld", (0, 0)),
+        scores,
+    )
 
 
 class PrepService:
@@ -134,7 +167,13 @@ class PrepService:
             ),
             streak=streaks.current(active, self.today),
             best_streak=streaks.best(active),
-            readiness=readiness_of((t.done, t.total) for t in tracks) or 0,
+            readiness=readiness_of(
+                tracks[0].done,
+                tracks[1].done,
+                (tracks[3].done, tracks[3].total),
+                [m.score for m in mocks[:MOCKS_COUNTED]],
+            )
+            or 0,
             revise=revise,
             today=self._today(rows, len(revise)),
             items=[PrepItem.model_validate(r) for r in rows],

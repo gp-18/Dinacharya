@@ -1,0 +1,150 @@
+import datetime as dt
+from decimal import Decimal
+from typing import Literal
+from uuid import UUID
+
+from pydantic import Field
+
+from app.core.schemas import Amount, Schema
+from app.todos.schemas import Todo
+
+CandidateKind = Literal["goal", "own", "inbox"]
+
+
+class Candidate(Schema):
+    key: str = Field(description='"todo:<id>" or "inbox:<id>"')
+    kind: CandidateKind
+    title: str
+    meta: str
+    minutes: int = Field(
+        description="The estimate, scaled for areas you usually under- or overestimate"
+    )
+    hard: bool = Field(description="Goal work: placed in your best focus hours when that's on")
+    dont_miss_twice: bool
+    starred: bool
+    fixed_time: dt.time | None = Field(description="Already has a time, so it isn't moved")
+
+
+class DayPlanDraft(Schema):
+    date: dt.date
+    candidates: list[Candidate]
+    free_minutes: int = Field(description="Free time left today from the calendar and time blocks")
+    capacity_minutes: int = Field(description="free_minutes x focus_capacity_ratio")
+    habits_minutes: int = Field(description="10 minutes for each habit still due")
+    ratio: float
+    best_start_hour: int | None
+    best_hours_on: bool
+    planned_at: dt.datetime | None
+
+
+class DayPlanSave(Schema):
+    top_three: list[str] = Field(default_factory=list, max_length=3)
+    keep: list[str] = Field(default_factory=list, max_length=200, description="Keys kept today")
+    place: bool = Field(default=True, description="Put the kept items into free time")
+
+
+class PlacedBlock(Schema):
+    todo_id: UUID
+    title: str
+    start_time: dt.time
+    end_time: dt.time
+    hard: bool
+
+
+class DayPlanResult(Schema):
+    placed: list[PlacedBlock]
+    unplaced: list[str] = Field(description="Titles that didn't fit in today's free time")
+    moved: int = Field(description="Items moved to tomorrow")
+
+
+class EstimateArea(Schema):
+    area: str
+    estimate: int
+    actual: int
+    diff_percent: int
+    samples: int
+    scale: float = Field(description="Future estimates here are multiplied by this")
+
+
+class HourBar(Schema):
+    hour: int
+    minutes: int
+
+
+class Insights(Schema):
+    estimates: list[EstimateArea]
+    accuracy: int | None = Field(description="Last 4 weeks, 0-100")
+    accuracy_before: int | None = Field(description="The 4 weeks before that")
+    hours: list[HourBar] = Field(description="Completed focus minutes by start hour, last 4 weeks")
+    best_start_hour: int | None
+    best_hours_on: bool
+
+
+class FirstBlock(Schema):
+    title: str
+    time: dt.time
+
+
+class CloseDay(Schema):
+    date: dt.date
+    unfinished: list[Todo]
+    inbox_count: int
+    journal_written: bool
+    tomorrow_first: FirstBlock | None
+
+
+class CloseDaySave(Schema):
+    move: list[UUID] = Field(max_length=200, description="Unfinished to-dos to move to tomorrow")
+
+
+class CloseDayResult(Schema):
+    moved: int
+
+
+class WeekReview(Schema):
+    start: dt.date
+    end: dt.date
+    achievement: int | None
+    focus_done_minutes: int
+    focus_planned_minutes: int
+    mood: float | None
+    mood_word: str | None
+    accuracy: int | None
+    wins: list[str]
+    misses: list[str]
+    last_lesson: str
+
+
+class WeekTarget(Schema):
+    goal_id: UUID
+    title: str
+    unit: str | None
+    goal_week_start: dt.date = Field(
+        description="The goal's own week (1-7, 8-14, ...) this plan sets"
+    )
+    goal_week_end: dt.date
+    remaining: Amount
+    weeks_left: int
+    suggested: Amount
+    current: Amount | None
+
+
+class WeekPlanDraft(Schema):
+    week_start: dt.date
+    week_end: dt.date
+    review: WeekReview
+    targets: list[WeekTarget]
+    days_off: list[int]
+    lesson: str
+    locked_at: dt.datetime | None
+
+
+class TargetSet(Schema):
+    goal_id: UUID
+    value: Decimal = Field(ge=0, le=1_000_000)
+
+
+class WeekPlanSave(Schema):
+    lesson: str = Field(default="", max_length=2000)
+    days_off: list[int] = Field(default_factory=list, max_length=7)
+    targets: list[TargetSet] = Field(default_factory=list, max_length=50)

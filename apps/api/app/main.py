@@ -18,6 +18,7 @@ from app.journal import router as journal
 from app.library import router as library
 from app.money import router as money
 from app.notes import router as notes
+from app.planning import router as planning
 from app.pomodoro import router as pomodoro
 from app.prep import router as prep
 from app.profiles import router as profiles
@@ -57,6 +58,7 @@ ROUTERS = [
     prep.router,
     family.router,
     library.router,
+    planning.router,
     cron.router,
 ]
 

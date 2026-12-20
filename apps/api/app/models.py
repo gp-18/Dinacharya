@@ -24,6 +24,7 @@ from app.money.models import (
 )
 from app.notes.models import PageLinkRow, PageRow, PageVersionRow
 from app.people.models import PersonRow
+from app.planning.models import DayPlanRow, WeeklyPlanRow
 from app.pomodoro.models import PomodoroSessionRow
 from app.prep.models import MockInterviewRow, PrepItemRow, PrepReviewRow
 from app.profiles.models import ProfileRow
@@ -43,6 +44,7 @@ __all__ = [
     "CategoryRow",
     "ChoreRow",
     "DailyLogRow",
+    "DayPlanRow",
     "EventRow",
     "GitaReadRow",
     "GoalLogRow",
@@ -85,5 +87,6 @@ __all__ = [
     "TodoRow",
     "TransactionRow",
     "TripRow",
+    "WeeklyPlanRow",
     "WorkoutRow",
 ]

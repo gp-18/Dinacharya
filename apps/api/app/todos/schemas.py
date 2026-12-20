@@ -44,6 +44,7 @@ class Todo(Schema):
     pomodoros_planned: int
     done: bool
     moved_from_date: dt.date | None
+    dont_miss_twice: bool = Field(description="A smaller version of yesterday's missed goal to-do")
     share: Share | None
     chain: list[GoalRef] = Field(description="The goal it comes from, then its parents")
 

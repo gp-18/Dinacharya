@@ -100,9 +100,9 @@ async def test_prep_tracks_revision_and_notes(client: AsyncClient, new_user: New
     board = await call(client, me, "GET", "/api/prep")
     assert board["revise"] == []  # due tomorrow
     assert board["streak"] == 1 and board["dsa_this_week"] == 1
-    assert board["readiness"] == 7  # DSA 33%, four topic tracks at 0%
+    assert board["readiness"] == 0  # 1 of 150 DSA problems rounds down to 0%
     summary = await call(client, me, "GET", "/api/today")
-    assert summary["countdown"]["readiness"] == 7
+    assert summary["countdown"]["readiness"] == 0
     assert board["today"]["dsa"][0]["title"] == "Two sum"  # solved today stays on the list
     groups = {g["name"]: g for g in board["groups"]}
     assert (groups["Arrays and hashing"]["done"], groups["Arrays and hashing"]["total"]) == (1, 2)

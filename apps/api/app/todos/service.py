@@ -1,12 +1,12 @@
 """To-dos: today's goal-derived to-dos plus the user's own (SPEC 3.1, 3.6)."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
 from fastapi import Depends
-from sqlalchemy import delete, literal, nulls_last, select
+from sqlalchemy import delete, func, literal, nulls_last, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,6 +42,7 @@ class TodoService:
                     TodoRow.dismissed_at.is_(None),
                 )
                 .order_by(
+                    TodoRow.smaller_version_of.is_(None),
                     TodoRow.pinned.desc(),
                     nulls_last(TodoRow.time.asc()),
                     TodoRow.created_at,
@@ -98,7 +99,28 @@ class TodoService:
             GoalRow.period_start == day,
             GoalRow.progress_mode != "target",
         )
+        # Don't miss twice (SPEC 3.14): yesterday's missed goal to-do comes back first,
+        # as a smaller version (half the share and half the estimate).
+        missed = TodoRow.__table__.alias("missed")
+        from_missed = select(
+            missed.c.user_id,
+            func.left(missed.c.title, 280) + literal(" (smaller version)"),
+            literal(day),
+            literal("goal"),
+            missed.c.goal_id,
+            missed.c.id,
+            func.ceil(missed.c.est_minutes / 2.0).cast(TodoRow.est_minutes.type),
+        ).where(
+            missed.c.user_id == self.user_id,
+            missed.c.date == day - timedelta(days=1),
+            missed.c.source == "goal",
+            missed.c.goal_target_id.is_not(None),
+            missed.c.done_at.is_(None),
+            missed.c.dismissed_at.is_(None),
+            missed.c.smaller_version_of.is_(None),
+        )
         for columns, query in (
+            ([*GOAL_COLUMNS, "smaller_version_of", "est_minutes"], from_missed),
             ([*GOAL_COLUMNS, "goal_target_id"], from_targets),
             ([*GOAL_COLUMNS, "goal_step_id"], from_steps),
             (GOAL_COLUMNS, from_day_goals),
@@ -179,6 +201,33 @@ class TodoService:
                     )
             else:
                 await self.session.execute(delete(GoalLogRow).where(GoalLogRow.todo_id == row.id))
+        elif row.smaller_version_of and row.goal_id:
+            if done:
+                share = await self._smaller_share(row.smaller_version_of)
+                if share:
+                    await self.session.execute(
+                        insert(GoalLogRow)
+                        .values(
+                            user_id=self.user_id,
+                            goal_id=row.goal_id,
+                            date=row.date,
+                            value=share,
+                            source="task",
+                            todo_id=row.id,
+                        )
+                        .on_conflict_do_nothing()
+                    )
+            else:
+                await self.session.execute(delete(GoalLogRow).where(GoalLogRow.todo_id == row.id))
+
+    async def _smaller_share(self, missed_id: UUID) -> Decimal | None:
+        """Half of the missed to-do's share, rounded up to a whole unit when it was whole."""
+        full = await self.session.scalar(
+            select(GoalTargetRow.target_value)
+            .join(TodoRow, TodoRow.goal_target_id == GoalTargetRow.id)
+            .where(TodoRow.id == missed_id)
+        )
+        return smaller(full) if full else None
 
     async def _todo(self, todo_id: UUID) -> TodoRow:
         row = await self.session.scalar(
@@ -212,10 +261,27 @@ class TodoService:
                     )
                 )
             }
+        smaller_of = {r.smaller_version_of for r in rows if r.smaller_version_of}
+        smaller_shares: dict[UUID, Decimal] = {}
+        if smaller_of:
+            smaller_shares = {
+                todo_id: smaller(value)
+                for todo_id, value in await self.session.execute(
+                    select(TodoRow.id, GoalTargetRow.target_value)
+                    .join(GoalTargetRow, GoalTargetRow.id == TodoRow.goal_target_id)
+                    .where(TodoRow.id.in_(smaller_of))
+                )
+            }
         todos = []
         for r in rows:
             chain = _chain(r.goal_id, goals)
-            share_value = shares.get(r.goal_target_id) if r.goal_target_id else None
+            share_value = (
+                shares.get(r.goal_target_id)
+                if r.goal_target_id
+                else smaller_shares.get(r.smaller_version_of)
+                if r.smaller_version_of
+                else None
+            )
             todos.append(
                 Todo(
                     id=r.id,
@@ -233,6 +299,7 @@ class TodoService:
                     pomodoros_planned=r.pomodoros_planned,
                     done=r.done_at is not None,
                     moved_from_date=r.moved_from_date,
+                    dont_miss_twice=r.smaller_version_of is not None,
                     share=(
                         Share(value=share_value, unit=goals[r.goal_id].unit)
                         if share_value is not None and r.goal_id in goals
@@ -264,6 +331,16 @@ class TodoService:
                 found[row.id] = row
             ids = {r.parent_id for r in found.values() if r.parent_id} | ids
         return found
+
+
+def smaller(share: Decimal) -> Decimal:
+    """Half a share: 2 problems -> 1, 3 -> 2, 1.5 h -> 0.75 h."""
+    half = share / 2
+    return (
+        half.to_integral_value(rounding="ROUND_CEILING")
+        if share == share.to_integral_value()
+        else half
+    )
 
 
 def _chain(goal_id: UUID | None, goals: dict[UUID, GoalRow]) -> list[GoalRow]:

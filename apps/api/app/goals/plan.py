@@ -88,11 +88,14 @@ class PlanService(GoalService):
             chart=chart,
         )
 
-    async def edit_target(self, goal_id: UUID, data: TargetEdit) -> Breakdown:
+    async def edit_target(
+        self, goal_id: UUID, data: TargetEdit, skip: frozenset[date] = frozenset()
+    ) -> Breakdown:
         """Change one day's target (its week follows) or one week's target.
 
         A week's new target is re-spread over its working days from today on;
         days already past keep what they had. A past week only records the number.
+        `skip` are days off (weekly planning): they get no share of the week.
         """
         row = await self._target_goal(goal_id)
         weeks = dict(self._weeks(row))
@@ -108,9 +111,16 @@ class PlanService(GoalService):
             week_end = weeks[data.date]
             _, day_targets = await self._targets(row.id)
             fixed = sum((v for d, v in day_targets.items() if data.date <= d < self.today), ZERO)
-            open_days = working(days(max(data.date, self.today), week_end), set(row.work_days))
+            open_days = [
+                d
+                for d in working(days(max(data.date, self.today), week_end), set(row.work_days))
+                if d not in skip
+            ]
             if open_days:
-                await self._replace_days(row.id, open_days[0], week_end)
+                # From the first open day on (or today, so a day switched off loses its share).
+                await self._replace_days(
+                    row.id, min(open_days[0], max(data.date, self.today)), week_end
+                )
                 await self._put(spread(data.value - fixed, open_days), row.id)
             await self._put([TargetRow("week", data.date, data.value)], row.id)
         await self.session.flush()
