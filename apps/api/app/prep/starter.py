@@ -1,0 +1,63 @@
+"""Starter topics for the non-DSA tracks: generic topic names, written for this app.
+
+DSA problems come from your own CSV list (SPEC 3.7), so none are seeded here.
+"""
+
+STARTER: dict[str, list[tuple[str, str]]] = {
+    "hld": [
+        ("", "Scaling basics and load balancers"),
+        ("", "Caching and CDNs"),
+        ("", "Consistent hashing"),
+        ("", "SQL or NoSQL: picking a database"),
+        ("", "Database sharding and replication"),
+        ("", "Message queues and event streams"),
+        ("", "CAP, consistency and availability"),
+        ("", "API design, pagination and idempotency"),
+        ("", "Design a URL shortener"),
+        ("", "Design a rate limiter"),
+        ("", "Design a chat app"),
+        ("", "Design a news feed"),
+        ("", "Design a notification service"),
+        ("", "Design file storage and sharing"),
+        ("", "Design search autocomplete"),
+        ("", "Logging, metrics and tracing"),
+    ],
+    "core": [
+        ("Operating systems", "Processes and threads"),
+        ("Operating systems", "CPU scheduling"),
+        ("Operating systems", "Memory, paging and virtual memory"),
+        ("Operating systems", "Deadlocks"),
+        ("Operating systems", "Locks, semaphores and race conditions"),
+        ("Computer networks", "OSI and TCP/IP layers"),
+        ("Computer networks", "TCP and UDP"),
+        ("Computer networks", "HTTP, HTTPS and TLS"),
+        ("Computer networks", "DNS and what happens when you open a URL"),
+        ("DBMS", "Normal forms"),
+        ("DBMS", "Indexes and B-trees"),
+        ("DBMS", "Transactions, ACID and isolation levels"),
+        ("DBMS", "Joins and reading a query plan"),
+    ],
+    "lld": [
+        ("", "Parking lot"),
+        ("", "Elevator system"),
+        ("", "Library management"),
+        ("", "Vending machine"),
+        ("", "Expense splitter"),
+        ("", "Tic-tac-toe"),
+        ("", "LRU cache"),
+        ("", "Rate limiter class"),
+        ("", "Logger with levels and sinks"),
+        ("", "Snakes and ladders"),
+    ],
+    "oop": [
+        ("", "Classes, objects and dunder methods"),
+        ("", "Inheritance or composition"),
+        ("", "Abstract base classes and protocols"),
+        ("", "Dataclasses"),
+        ("", "SOLID with Python examples"),
+        ("", "Decorators"),
+        ("", "Iterators and generators"),
+        ("", "Context managers"),
+        ("", "Type hints and generics"),
+    ],
+}

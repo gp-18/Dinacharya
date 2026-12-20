@@ -16,6 +16,7 @@ ItemKind = Literal[
     "review",
     "habit",
     "prep",
+    "plant",
 ]
 
 

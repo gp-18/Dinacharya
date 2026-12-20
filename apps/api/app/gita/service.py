@@ -94,4 +94,4 @@ def get_gita_service(
     profile: Profile = Depends(get_profile),
     today: date = Depends(get_today),
 ) -> GitaService:
-    return GitaService(session, user.id, today, start_date(profile))
+    return GitaService(session, user.id, today, start_date(profile, today))

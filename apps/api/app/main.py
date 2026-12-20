@@ -9,14 +9,17 @@ from app.calendar import router as calendar
 from app.core.config import get_settings
 from app.cron import router as cron
 from app.events import router as events
+from app.family import router as family
 from app.gita import router as gita
 from app.goals import router as goals
 from app.habits import router as habits
 from app.inbox import router as inbox
 from app.journal import router as journal
+from app.library import router as library
 from app.money import router as money
 from app.notes import router as notes
 from app.pomodoro import router as pomodoro
+from app.prep import router as prep
 from app.profiles import router as profiles
 from app.progress import router as progress
 from app.push import router as push
@@ -51,6 +54,9 @@ ROUTERS = [
     habits.router,
     journal.router,
     wellbeing.router,
+    prep.router,
+    family.router,
+    library.router,
     cron.router,
 ]
 

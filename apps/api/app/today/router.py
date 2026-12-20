@@ -34,7 +34,7 @@ async def get_today_summary(
     """Everything on Today that isn't goals or to-dos. Cached per user and day."""
 
     async def compute() -> TodaySummary:
-        first = start_date(profile)
+        first = start_date(profile, today)
         times = sun_times(today, profile.lat, profile.lng, ZoneInfo(profile.timezone))
         days = [today - timedelta(days=i) for i in range(THOUGHT_DAYS)]
         return TodaySummary(

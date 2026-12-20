@@ -21,6 +21,9 @@ async def get_today(profile: Profile = Depends(get_profile)) -> date:
     return datetime.now(ZoneInfo(profile.timezone)).date()
 
 
-def start_date(profile: Profile) -> date:
-    """The first day the user had the app: day 1 of the shloka and thought sequences."""
-    return profile.created_at.astimezone(ZoneInfo(profile.timezone)).date()
+def start_date(profile: Profile, today: date) -> date:
+    """The first day the user had the app: day 1 of the shloka and thought sequences.
+
+    Never after today, so a clock or time-zone change can't lock today's shloka.
+    """
+    return min(profile.created_at.astimezone(ZoneInfo(profile.timezone)).date(), today)

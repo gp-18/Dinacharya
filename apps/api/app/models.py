@@ -2,11 +2,13 @@
 
 from app.blocks.models import TimeBlockRow
 from app.events.models import EventRow
+from app.family.models import ChoreRow, ListItemRow, ListRow, PlantRow
 from app.gita.models import GitaReadRow
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow
 from app.inbox.models import InboxItemRow
 from app.journal.models import JournalEntryRow
+from app.library.models import BookRow, LearningLogRow, LearningTopicRow, ReadingLogRow
 from app.money.models import (
     AccountRow,
     BillPaymentRow,
@@ -23,6 +25,7 @@ from app.money.models import (
 from app.notes.models import PageLinkRow, PageRow, PageVersionRow
 from app.people.models import PersonRow
 from app.pomodoro.models import PomodoroSessionRow
+from app.prep.models import MockInterviewRow, PrepItemRow, PrepReviewRow
 from app.profiles.models import ProfileRow
 from app.push.models import PushSubscriptionRow
 from app.reminders.models import NotificationLogRow
@@ -35,8 +38,10 @@ __all__ = [
     "AccountRow",
     "BillPaymentRow",
     "BillRow",
+    "BookRow",
     "BudgetRow",
     "CategoryRow",
+    "ChoreRow",
     "DailyLogRow",
     "EventRow",
     "GitaReadRow",
@@ -51,15 +56,24 @@ __all__ = [
     "JarMoveRow",
     "JarRow",
     "JournalEntryRow",
+    "LearningLogRow",
+    "LearningTopicRow",
+    "ListItemRow",
+    "ListRow",
     "MealRow",
+    "MockInterviewRow",
     "NotificationLogRow",
     "PageLinkRow",
     "PageRow",
     "PageVersionRow",
     "PersonRow",
+    "PlantRow",
     "PomodoroSessionRow",
+    "PrepItemRow",
+    "PrepReviewRow",
     "ProfileRow",
     "PushSubscriptionRow",
+    "ReadingLogRow",
     "RuleRow",
     "SelfCareItemRow",
     "SelfCareLogRow",

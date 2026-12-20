@@ -3,6 +3,8 @@
 from collections.abc import Mapping
 from datetime import date, timedelta
 
+from app.core import streaks
+
 WORDS = {1: "Low", 2: "Meh", 3: "Okay", 4: "Good", 5: "Great"}
 
 
@@ -37,9 +39,4 @@ def week_start(day: date, first_weekday: int) -> date:
 
 def streak(days: set[date], today: date) -> int:
     """Days in a row with an entry, ending today (or yesterday if today isn't written yet)."""
-    day = today if today in days else today - timedelta(days=1)
-    n = 0
-    while day in days:
-        n += 1
-        day -= timedelta(days=1)
-    return n
+    return streaks.current(days, today)
