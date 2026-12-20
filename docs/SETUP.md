@@ -57,25 +57,11 @@ Migrations run from your laptop (or CI) against Supabase, never from Vercel: `cd
 4. Every push to `main` redeploys both. Pull requests get preview URLs.
 
 ## 7. Reminders every 5 minutes (from Phase 6)
-In the Supabase SQL editor, enable `pg_cron` and `pg_net`, then:
-```sql
-select cron.schedule(
-  'reminders-every-5-min',
-  '*/5 * * * *',
-  $$
-  select net.http_post(
-    url := 'https://<your-web>.vercel.app/api/cron/reminders',
-    headers := jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>', 'Content-Type', 'application/json'),
-    body := '{}'::jsonb
-  );
-  $$
-);
-```
-Move the secret into Supabase Vault once it works.
+Run [supabase/cron.sql](../supabase/cron.sql) once in the Supabase SQL editor, after replacing `<API_URL>` (the api project's URL) and `<CRON_SECRET>` (the same value as the API's `CRON_SECRET`). It enables `pg_cron` and `pg_net`, keeps the secret in Vault, calls `POST /api/cron/reminders` every 5 minutes and cleans the de-dupe tables nightly. To stop it: `select cron.unschedule('dinacharya-reminders'); select cron.unschedule('dinacharya-cleanup');`
 
 ## 8. Telegram bot (from Phase 6)
 ```
-curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-web>.vercel.app/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-api>.vercel.app/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>"
 ```
 Then in the app: Settings → Link Telegram, and send the code to your bot.
 

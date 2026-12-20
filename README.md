@@ -20,6 +20,71 @@ apps/api   FastAPI app: app/core (config, db, auth, redis, rate limit), app/<are
 docs/      spec, design, decisions, setup
 ```
 
+## Going live: what's left to do
+The code is finished and on GitHub (`gp-18/Dinacharya`, branch `main`). Four setups remain, all done in web dashboards plus two commands on your laptop. Allow about an hour. Do them in this order, and tick each box as you go.
+
+### Step 1. Supabase (database and sign-in)
+- [ ] Go to [supabase.com](https://supabase.com) → **New project** → region **Mumbai (ap-south-1)** → set a database password and save it somewhere safe.
+- [ ] Open **Project Settings → API keys** and copy three values: the **Project URL**, the **publishable key** (`sb_publishable_...`) and the **secret key** (`sb_secret_...`, keep it private).
+- [ ] Open **Project Settings → Database → Connection string → Transaction pooler** (port **6543**) and copy it. Change the start from `postgresql://` to `postgresql+asyncpg://` and put in your password. This is your `DATABASE_URL`.
+- [ ] Your JWKS URL is `https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json` (`<project-ref>` is the id in your Project URL).
+- [ ] Create the tables from your laptop:
+  ```
+  cd apps/api
+  cp .env.example .env          # put DATABASE_URL, SUPABASE_URL and SUPABASE_JWKS_URL in it
+  uv sync
+  uv run alembic upgrade head   # creates every table, with row-level security
+  ```
+- [ ] In the Supabase **SQL editor**, paste and run all of [supabase/storage.sql](supabase/storage.sql). It creates the private buckets for receipt photos and note images.
+- [ ] Optional: go to [upstash.com](https://upstash.com) → create a free Redis database near Mumbai → copy the `rediss://` URL (`UPSTASH_REDIS_URL`). It turns on rate limiting; the app works without it.
+
+### Step 2. Vercel project "api" (the backend)
+- [ ] Make a random secret for the cron job and keep it: `python -c "import secrets; print(secrets.token_urlsafe(32))"`. This is your `CRON_SECRET`.
+- [ ] Go to [vercel.com](https://vercel.com) → **Add New → Project** → import `gp-18/Dinacharya` → **Root Directory: `apps/api`** (Vercel detects FastAPI).
+- [ ] Add these Environment Variables:
+
+  | Name | Value |
+  |---|---|
+  | `ENVIRONMENT` | `production` |
+  | `DATABASE_URL` | from Step 1 (pooler, port 6543, `postgresql+asyncpg://`) |
+  | `SUPABASE_URL` | the Project URL |
+  | `SUPABASE_JWKS_URL` | the JWKS URL |
+  | `SUPABASE_SECRET_KEY` | the secret key (images in Notion imports) |
+  | `CRON_SECRET` | the secret you just made |
+  | `UPSTASH_REDIS_URL` | optional, from Step 1 |
+
+- [ ] Click **Deploy**. Then open `https://<your-api>.vercel.app/api/health`. It should show `{"status":"ok"}`.
+
+### Step 3. Vercel project "web" (the app)
+- [ ] **Add New → Project** → the same repo → **Root Directory: `apps/web`** → Node.js **22**.
+- [ ] Add these Environment Variables:
+
+  | Name | Value |
+  |---|---|
+  | `NEXT_PUBLIC_SUPABASE_URL` | the Project URL |
+  | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key |
+  | `API_ORIGIN` | `https://<your-api>.vercel.app` (no slash at the end) |
+
+- [ ] Click **Deploy**. Then open `https://<your-web>.vercel.app/api/health`. Seeing `{"status":"ok"}` here proves the web app reaches the API.
+- [ ] Back in Supabase → **Authentication → URL Configuration**: set **Site URL** to `https://<your-web>.vercel.app`. Add these **Redirect URLs**: `https://<your-web>.vercel.app/**` and `http://localhost:3000/**`.
+
+### Step 4. Reminders, push, Telegram and a final check
+- [ ] **Reminders every 5 minutes:** open [supabase/cron.sql](supabase/cron.sql). Replace `<API_URL>` with `https://<your-api>.vercel.app` and `<CRON_SECRET>` with your secret, then run it in the Supabase SQL editor. This also keeps the free Supabase project from pausing.
+- [ ] **Web push (optional):** run `npx web-push generate-vapid-keys`. In the **api** project add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` plus your email), then **Redeploy**.
+- [ ] **Telegram (optional):** in Telegram, message @BotFather → `/newbot`, and copy the token and the bot's username. In the **api** project add `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` and a random `TELEGRAM_WEBHOOK_SECRET`, then **Redeploy**. Then run once:
+  `curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-api>.vercel.app/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>"`
+- [ ] **Final check on the live site:**
+  1. Sign up at `/signup`. Then in Supabase → **Authentication → Sign In / Providers**, turn off "Allow new users to sign up" so nobody else can.
+  2. In **Settings**, set your city and timezone (they decide what "today" is).
+  3. Add a goal and a to-do, try quick add (**N**), and open **Plan my day**.
+  4. Turn on **Notifications on this device**, and link **Telegram** if you set it up.
+  5. Install the app: on your laptop, use the install icon in the address bar. On Android, Chrome menu → Install app. On iPhone, Safari → Share → Add to Home Screen.
+  6. Settings → **Export everything (JSON)** gives you a backup. The free Supabase plan has no automatic backups, so do this weekly.
+
+**After future code changes:** pushing to `main` redeploys both projects by itself. When a change adds a migration, also run `cd apps/api && uv run alembic upgrade head` from your laptop.
+
+More detail and troubleshooting: [docs/SETUP.md](docs/SETUP.md).
+
 ## Running it locally
 
 You run two programs side by side: the **API** (FastAPI, port 8000) and the **web app** (Next.js, port 3000). The web app forwards every `/api/...` call to the API, so you only ever open http://localhost:3000.
