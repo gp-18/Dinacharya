@@ -62,8 +62,8 @@ export function FocusView() {
         <span
           key={i}
           aria-hidden
-          className="pointer-events-none absolute rounded-full bg-on-navy"
-          style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, opacity }}
+          className="twinkle pointer-events-none absolute rounded-full bg-on-navy"
+          style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, opacity, animationDelay: `${(i * 0.7) % 3.2}s` }}
         />
       ))}
 

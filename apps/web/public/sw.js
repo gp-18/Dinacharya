@@ -1,8 +1,84 @@
-/* Dinacharya service worker: shows reminders sent by web push and opens the
-   right page when one is tapped (SPEC 9). Offline caching comes in phase 12. */
+/* Dinacharya service worker (SPEC 9, 12): shows reminders sent by web push, opens
+   the right page when one is tapped, and keeps the last-loaded app usable offline.
+
+   Caching rules (same-origin GET requests only; never non-ok or redirected responses):
+   - /_next/static/*, /pwa-icon/*, /icon, /apple-icon: cache first (hashed, immutable).
+   - Page navigations: network first; offline, the cached page, else the cached /today.
+   - /api/* except /api/cron, /api/telegram and /api/backup: network first, the cached
+     copy when offline. Keys are the URL only (one person's device), newest 200 kept.
+   - A {type: "clear-cache"} message (sent on sign-out) drops the page and API caches. */
+
+const VERSION = "v1";
+const STATIC = `static-${VERSION}`;
+const PAGES = `pages-${VERSION}`;
+const API = `api-${VERSION}`;
+const API_LIMIT = 200;
+const NO_CACHE_API = ["/api/cron", "/api/telegram", "/api/backup"];
+
+const isStatic = (path) =>
+  path.startsWith("/_next/static/") || path.startsWith("/pwa-icon/") || path === "/icon" || path === "/apple-icon";
+const isCachedApi = (path) => path.startsWith("/api/") && !NO_CACHE_API.some((p) => path === p || path.startsWith(`${p}/`));
+
+async function put(cacheName, request, response) {
+  // A redirect (e.g. to /login when signed out) must not be stored as the page itself.
+  if (!response || !response.ok || response.redirected || response.type === "opaque") return;
+  const cache = await caches.open(cacheName);
+  await cache.put(request, response);
+  if (cacheName === API) {
+    const keys = await cache.keys();
+    // keys() returns insertion order; drop the oldest beyond the limit.
+    await Promise.all(keys.slice(0, Math.max(0, keys.length - API_LIMIT)).map((k) => cache.delete(k)));
+  }
+}
+
+async function cacheFirst(request) {
+  const hit = await caches.match(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  await put(STATIC, request, response.clone());
+  return response;
+}
+
+async function networkFirst(request, cacheName, fallbackUrl) {
+  // URL-only key: the Authorization header must not split the cache.
+  const key = new Request(request.url);
+  try {
+    const response = await fetch(request);
+    await put(cacheName, key, response.clone());
+    return response;
+  } catch (error) {
+    const hit = (await caches.match(key, { cacheName })) || (fallbackUrl && (await caches.match(fallbackUrl, { cacheName })));
+    if (hit) return hit;
+    throw error;
+  }
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (request.mode === "navigate") event.respondWith(networkFirst(request, PAGES, "/today"));
+  else if (isStatic(url.pathname)) event.respondWith(cacheFirst(request));
+  else if (isCachedApi(url.pathname)) event.respondWith(networkFirst(request, API));
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "clear-cache") {
+    event.waitUntil(Promise.all([caches.delete(PAGES), caches.delete(API)]));
+  }
+});
 
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      const keep = [STATIC, PAGES, API];
+      await Promise.all((await caches.keys()).filter((k) => !keep.includes(k)).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })(),
+  ),
+);
 
 self.addEventListener("push", (event) => {
   let data = {};

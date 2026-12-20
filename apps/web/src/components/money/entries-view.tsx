@@ -77,11 +77,17 @@ export function EntriesView({ accounts, categories, today, month }: { accounts: 
       <p className="mt-3 text-xs text-muted" aria-live="polite">
         {data ? `${data.total} ${data.total === 1 ? "entry" : "entries"} · shown: spent ${rupees(spent)}, received ${rupees(earned)}` : "Loading…"}
       </p>
-      {data && data.items.length === 0 ? (
+      {!data ? (
+        <div className="mt-2 flex flex-col gap-2" aria-hidden>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-12 animate-pulse rounded-[12px] bg-surface-2" />
+          ))}
+        </div>
+      ) : data.items.length === 0 ? (
         <p className="py-4 text-sm text-ink-2">Nothing matches. Try a wider date range.</p>
       ) : (
         <ul className="mt-1">
-          {data?.items.map((e) => (
+          {data.items.map((e) => (
             <EntryRow key={e.id} entry={e} onOpen={setOpen} />
           ))}
         </ul>

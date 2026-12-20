@@ -14,6 +14,8 @@ export function SignOutButton() {
 
   async function signOut() {
     setPending(true);
+    // Drop the offline copies of pages and data on this device.
+    navigator.serviceWorker?.controller?.postMessage({ type: "clear-cache" });
     await getSupabase().auth.signOut();
     queryClient.clear();
     router.replace("/login");

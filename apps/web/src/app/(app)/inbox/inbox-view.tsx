@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Send } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
@@ -46,15 +47,17 @@ export function InboxView() {
       ) : isPending ? (
         <div className="card h-40 animate-pulse" aria-hidden />
       ) : items.length === 0 ? (
-        <EmptyState icon={Send} title="Inbox zero" action={<Link href="/today" className="btn btn-ghost">Back to Today</Link>}>
+        <EmptyState icon={Send} title="Inbox zero" floating action={<Link href="/today" className="btn btn-ghost">Back to Today</Link>}>
           Nothing waiting. Anything you capture without a date will land here.
         </EmptyState>
       ) : (
         <section className="card" aria-label="Inbox items">
           <ul>
-            {items.map((item) => (
-              <InboxRow key={item.id} item={item} />
-            ))}
+            <AnimatePresence initial={false}>
+              {items.map((item) => (
+                <InboxRow key={item.id} item={item} />
+              ))}
+            </AnimatePresence>
           </ul>
         </section>
       )}
@@ -68,6 +71,7 @@ function InboxRow({ item }: { item: InboxItem }) {
   const [picking, setPicking] = useState(false);
   const [day, setDay] = useState("");
   const source = SOURCE[item.source];
+  const reduce = useReducedMotion();
 
   const send = (to: InboxSort["to"], date?: string) =>
     sort.mutate(
@@ -83,7 +87,11 @@ function InboxRow({ item }: { item: InboxItem }) {
   const action = "min-h-11 rounded-full border border-border px-3 text-[12.5px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink disabled:opacity-50";
 
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0">
+    <motion.li
+      layout={!reduce}
+      exit={reduce ? undefined : { opacity: 0, x: 40, transition: { duration: 0.25 } }}
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0"
+    >
       <div className="min-w-0 flex-[1_1_260px]">
         <p className="text-[14.5px] font-medium break-words text-ink">{item.text}</p>
         <p className="mt-1 flex items-center gap-2 text-xs text-muted">
@@ -123,7 +131,7 @@ function InboxRow({ item }: { item: InboxItem }) {
           </button>
         </div>
       )}
-    </li>
+    </motion.li>
   );
 }
 

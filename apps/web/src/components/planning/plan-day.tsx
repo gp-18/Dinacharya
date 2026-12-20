@@ -7,6 +7,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { toast } from "@/components/ui/toast";
+import { StepSlide } from "@/components/ui/step-slide";
 import type { Candidate, DayPlanDraft, DayPlanResult } from "@/lib/api";
 import { useDayPlan, useSaveDayPlan } from "@/lib/api/planning";
 import { formatLongDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
@@ -91,7 +92,7 @@ function Planner({ draft, day }: { draft: DayPlanDraft; day: IsoDate }) {
         </ol>
       </nav>
 
-      <section key={step} className="card rise p-5 md:p-7" aria-labelledby="plan-h">
+      <StepSlide step={step} className="card p-5 md:p-7" labelledBy="plan-h">
         {step === 0 ? (
           <PickStep draft={draft} day={day} starred={starred} onStar={(k) => setStarred((s) => toggleStar(s, k))} onNext={() => setStep(1)} />
         ) : step === 1 ? (
@@ -99,7 +100,7 @@ function Planner({ draft, day }: { draft: DayPlanDraft; day: IsoDate }) {
         ) : (
           result && <DayStep result={result} bestOn={draft.best_hours_on} />
         )}
-      </section>
+      </StepSlide>
     </>
   );
 }

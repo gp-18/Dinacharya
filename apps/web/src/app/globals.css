@@ -551,6 +551,51 @@
 @keyframes confetti {
   to { transform: translate(var(--dx), 70vh) rotate(var(--spin)); opacity: 0; }
 }
+
+/* A tick's small burst: a word floats up and a few bits fly out (SPEC 5). */
+.burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+.burst-word {
+  position: absolute;
+  left: 0;
+  bottom: 10px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green-ink);
+  animation: burst-word 0.9s var(--ease-out) forwards;
+}
+.burst-bit {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 2px;
+  animation: burst-bit 0.7s var(--ease-out) forwards;
+}
+@keyframes burst-word {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+  25% { opacity: 1; transform: translate(-50%, -4px) scale(1.05); }
+  to { opacity: 0; transform: translate(-50%, -22px); }
+}
+@keyframes burst-bit {
+  to { transform: translate(var(--dx), var(--dy)) rotate(160deg); opacity: 0; }
+}
+
+/* Ambient: twinkling stars (Focus mode) and the floating paper plane (Inbox zero). */
+.twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+.float { animation: float 3.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.15; } }
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(4px, -8px) rotate(-6deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .confetti-bit { display: none; }
+  .confetti-bit,
+  .burst { display: none; }
 }

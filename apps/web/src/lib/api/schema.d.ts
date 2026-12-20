@@ -2454,6 +2454,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/backup/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Data
+         * @description Everything you've put into Dinacharya as one JSON file (photos not included).
+         */
+        get: operations["exportData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Data
+         * @description Merge a backup into this account: adds what's missing, never deletes.
+         */
+        post: operations["importData"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cron/reminders": {
         parameters: {
             query?: never;
@@ -2598,6 +2638,21 @@ export interface components {
              * @description Where the linking page sits, e.g. "Interview prep · System design"
              */
             breadcrumb: string;
+        };
+        /** BackupImportResult */
+        BackupImportResult: {
+            /**
+             * Added
+             * @description Rows added, by table
+             */
+            added: {
+                [key: string]: number;
+            };
+            /**
+             * Skipped
+             * @description Rows left out: already there elsewhere, unreadable or unsafe
+             */
+            skipped: number;
         };
         /** Balance */
         Balance: {
@@ -2772,6 +2827,14 @@ export interface components {
             remind_offsets?: number[] | null;
             /** Archived */
             archived?: boolean | null;
+        };
+        /** Body_importData */
+        Body_importData: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
         };
         /** Body_importHabits */
         Body_importHabits: {
@@ -12179,6 +12242,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeekPlanDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The backup file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    importData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_importData"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupImportResult"];
                 };
             };
             /** @description Validation Error */

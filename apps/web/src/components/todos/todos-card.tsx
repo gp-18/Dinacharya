@@ -78,6 +78,8 @@ function GroupHeading({ tone, title, note }: { tone: string; title: string; note
   );
 }
 
+const CHEERS = ["Nice!", "Done!"];
+
 function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onEdit: (todo: Todo) => void }) {
   const update = useUpdateTodo();
   const toggle = (todo: Todo) =>
@@ -85,9 +87,14 @@ function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onE
 
   return (
     <ul>
-      {todos.map((todo) => (
+      {todos.map((todo, i) => (
         <li key={todo.id} className="flex items-center gap-2 border-t border-border py-0.5">
-          <CheckButton checked={todo.done} label={`${todo.done ? "Untick" : "Tick"} ${todo.title}`} onToggle={() => toggle(todo)} />
+          <CheckButton
+            checked={todo.done}
+            label={`${todo.done ? "Untick" : "Tick"} ${todo.title}`}
+            onToggle={() => toggle(todo)}
+            cheer={todo.dont_miss_twice ? "Streak saved" : CHEERS[i % CHEERS.length]}
+          />
           <button type="button" onClick={() => onEdit(todo)} className="min-h-11 min-w-0 flex-1 py-1 text-left">
             <span className={`block text-[14.5px] font-medium ${todo.done ? "text-muted line-through" : ""}`}>
               {todo.pinned && <Pin size={13} className="mr-1 inline -translate-y-px text-amber" aria-label="Pinned" />}

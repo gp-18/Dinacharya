@@ -1,14 +1,27 @@
-import { Check } from "lucide-react";
+"use client";
 
-/** A 44px tick target with a 22px box that pops when checked. */
-export function CheckButton({ checked, label, onToggle }: { checked: boolean; label: string; onToggle: () => void }) {
+import { Check } from "lucide-react";
+import { type CSSProperties, useState } from "react";
+
+const BITS = ["var(--accent-green)", "var(--accent-amber)", "var(--primary)", "var(--accent-coral)", "var(--accent-violet)", "var(--accent-sky)"];
+
+/**
+ * A 44px tick target with a 22px box that pops when checked. With `cheer`,
+ * ticking it also fires a small burst with that word (e.g. "Nice!").
+ */
+export function CheckButton({ checked, label, onToggle, cheer }: { checked: boolean; label: string; onToggle: () => void; cheer?: string }) {
+  const [burst, setBurst] = useState(0);
+  const toggle = () => {
+    if (!checked && cheer) setBurst((n) => n + 1);
+    onToggle();
+  };
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={toggle}
       aria-pressed={checked}
       aria-label={label}
-      className="grid size-11 shrink-0 place-items-center rounded-full"
+      className="relative grid size-11 shrink-0 place-items-center rounded-full"
     >
       <span
         key={String(checked)}
@@ -18,6 +31,16 @@ export function CheckButton({ checked, label, onToggle }: { checked: boolean; la
       >
         {checked && <Check size={14} strokeWidth={3} aria-hidden />}
       </span>
+      {burst > 0 && checked && (
+        <span key={burst} className="burst" aria-hidden onAnimationEnd={(e) => e.target === e.currentTarget.firstChild && setBurst(0)}>
+          <span className="burst-word">{cheer}</span>
+          {BITS.map((colour, i) => {
+            const angle = (i / BITS.length) * 2 * Math.PI;
+            const style = { background: colour, "--dx": `${Math.cos(angle) * 22}px`, "--dy": `${Math.sin(angle) * 22}px` } as CSSProperties;
+            return <span key={i} className="burst-bit" style={style} />;
+          })}
+        </span>
+      )}
     </button>
   );
 }

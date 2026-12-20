@@ -112,7 +112,15 @@ export type LearningCreate = Schemas["LearningCreate"];
 
 /** The browser's API client. Calls go to /api/... on this origin (rewritten to the API). */
 export const api = createApiClient({
-  getToken: async () => (await getSupabase().auth.getSession()).data.session?.access_token ?? null,
+  // Offline, refreshing an expired session fails: send the request anyway so the
+  // service worker can answer from its cache.
+  getToken: async () => {
+    try {
+      return (await getSupabase().auth.getSession()).data.session?.access_token ?? null;
+    } catch {
+      return null;
+    }
+  },
   onUnauthorized: () => {
     if (!window.location.pathname.startsWith("/login")) {
       // A full reload on purpose: drops all cached data once the session is gone.

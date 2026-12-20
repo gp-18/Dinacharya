@@ -8,6 +8,7 @@ import { type ReactNode, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Confetti } from "@/components/ui/confetti";
 import { toast } from "@/components/ui/toast";
+import { StepSlide } from "@/components/ui/step-slide";
 import type { WeekPlanDraft } from "@/lib/api";
 import { useSaveWeekPlan, useWeekPlan } from "@/lib/api/planning";
 import { formatAmount, formatDay, formatRange, isoWeek } from "@/lib/format";
@@ -73,7 +74,7 @@ function Planner({ draft, start }: { draft: WeekPlanDraft; start: string | null 
         <Stepper step={step} onPick={setStep} />
       </div>
 
-      <section key={step} className="card rise relative overflow-hidden" aria-labelledby="week-step-h">
+      <StepSlide step={step} className="card relative overflow-hidden" labelledBy="week-step-h">
         <Confetti burst={step === 3 ? burst : 0} />
         <p className="eyebrow text-muted">
           Sunday ritual · about 20 minutes · {formatRange(draft.week_start, draft.week_end)}
@@ -103,7 +104,7 @@ function Planner({ draft, start }: { draft: WeekPlanDraft; start: string | null 
             </button>
           </div>
         )}
-      </section>
+      </StepSlide>
     </>
   );
 }
