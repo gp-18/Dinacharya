@@ -5,7 +5,6 @@ Your day on one calm screen: an all-in-one personal planner (goals, to-dos, habi
 - Product spec: [docs/SPEC.md](docs/SPEC.md)
 - Design reference: [docs/design/](docs/design/README.md)
 - Setup, local dev and deploy: [docs/SETUP.md](docs/SETUP.md)
-- Build plan, one prompt per phase: [docs/PHASES.md](docs/PHASES.md)
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - Rules for Claude Code: [CLAUDE.md](CLAUDE.md)
 

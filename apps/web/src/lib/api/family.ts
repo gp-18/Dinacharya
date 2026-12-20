@@ -55,11 +55,6 @@ export const useDeletePerson = () =>
 
 export const useAddChore = () => useFamilyMutation((body: ChoreCreate) => api.request("post", "/api/family/chores", { body }));
 
-export const useUpdateChore = () =>
-  useFamilyMutation(({ id, body }: { id: string; body: Partial<ChoreCreate> }) =>
-    api.request("patch", "/api/family/chores/{chore_id}", { params: { chore_id: id }, body }),
-  );
-
 export const useMarkChore = () =>
   useFamilyMutation(({ id, done }: { id: string; done: boolean }) =>
     api.request("put", "/api/family/chores/{chore_id}/done", { params: { chore_id: id }, body: { done } }),
@@ -71,11 +66,6 @@ export const useDeleteChore = () =>
 // ---------- lists ----------
 
 export const useAddList = () => useFamilyMutation((name: string) => api.request("post", "/api/family/lists", { body: { name } }));
-
-export const useRenameList = () =>
-  useFamilyMutation(({ id, name }: { id: string; name: string }) =>
-    api.request("patch", "/api/family/lists/{list_id}", { params: { list_id: id }, body: { name } }),
-  );
 
 export const useDeleteList = () =>
   useFamilyMutation((id: string) => api.request("delete", "/api/family/lists/{list_id}", { params: { list_id: id } }));
@@ -104,13 +94,6 @@ export const useFromMeals = () =>
 // ---------- plants ----------
 
 export const useAddPlant = () => useFamilyMutation((body: PlantCreate) => api.request("post", "/api/family/plants", { body }), ELSEWHERE);
-
-export const useUpdatePlant = () =>
-  useFamilyMutation(
-    ({ id, body }: { id: string; body: Partial<PlantCreate> }) =>
-      api.request("patch", "/api/family/plants/{plant_id}", { params: { plant_id: id }, body }),
-    ELSEWHERE,
-  );
 
 export const useWaterPlant = () =>
   useFamilyMutation(

@@ -2,7 +2,6 @@
 
 import datetime as dt
 import re
-from typing import Any
 from uuid import UUID
 
 from sqlalchemy import delete, func, literal_column, select, update
@@ -449,7 +448,3 @@ class NoteService:
     async def markdown(self, page_id: UUID) -> tuple[str, str]:
         row = await self.rows.get(page_id)
         return row.title or "Untitled", convert.to_markdown(row.content, row.title)
-
-
-def doc_or_empty(value: Any) -> dict[str, Any]:
-    return value if isinstance(value, dict) and value.get("type") == "doc" else dict(EMPTY_DOC)

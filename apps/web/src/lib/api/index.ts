@@ -68,7 +68,6 @@ export type PageCreate = Schemas["PageCreate"];
 export type Backlink = Schemas["Backlink"];
 export type Mention = Schemas["Mention"];
 export type NoteHit = Schemas["NoteHit"];
-export type PageVersion = Schemas["Version"];
 export type ImportSummary = Schemas["ImportSummary"];
 export type TemplateKey = Schemas["TemplateInfo"]["key"];
 export type Habit = Schemas["Habit"];

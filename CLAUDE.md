@@ -3,12 +3,12 @@
 Read this file at the start of every session. It's the working agreement for this repo.
 
 ## What this is
-Dinacharya is Parth's all-in-one personal planner (one user, laptop + phone PWA). The full product spec is `docs/SPEC.md`; read it before starting any phase. The look is defined by `docs/design/` (screenshots + HTML mockups). Decisions go in `docs/DECISIONS.md`.
+Dinacharya is Parth's all-in-one personal planner (one user, laptop + phone PWA). The full product spec is `docs/SPEC.md`; read the relevant sections before changing a feature. The look is defined by `docs/design/` (screenshots + HTML mockups). Decisions go in `docs/DECISIONS.md`.
 
 ## How we work
-- Build ONE phase at a time from `docs/SPEC.md` section 10, only when asked ("Do Phase N").
-- Start each phase by reading the relevant SPEC sections and the matching mockup screenshot(s) and HTML file(s) in `docs/design/`, then write a short plan (files to create, migrations, endpoints, components) before coding.
-- Finish each phase by running the checks below, updating `README.md` and `docs/DECISIONS.md`, then summarising what was built and exactly how to test it (URLs, clicks, commands).
+- All 12 phases of `docs/SPEC.md` section 10 are built; work is now fixes and new features, one change at a time.
+- Before a change, read the relevant SPEC sections and, for UI, the matching mockup screenshot(s) and HTML file(s) in `docs/design/`; for anything bigger than a small fix, write a short plan (files, migrations, endpoints, components) before coding.
+- Finish each change by running the checks below, updating `README.md` and `docs/DECISIONS.md` when behaviour or setup changes, then summarising what changed and exactly how to test it (URLs, clicks, commands).
 - Ask before adding a dependency or service that SPEC section 2 doesn't list.
 - Small, focused commits with clear messages. Never commit secrets or `.env` files.
 - If something in the spec is ambiguous, pick the simplest reasonable reading, note it in DECISIONS.md, and say so in the summary.
@@ -42,7 +42,7 @@ supabase/  SQL for pg_cron, RLS helpers and seeds that aren't Alembic migrations
 - One router per area under `/api/...`; Pydantic schemas for every request and response.
 - `/api/cron/*` requires `Authorization: Bearer CRON_SECRET`; `/api/telegram/webhook` checks Telegram's secret-token header.
 
-## Checks before saying a phase is done
+## Checks before saying a change is done
 ```
 cd apps/web && npm run lint && npm run test && npm run build
 cd apps/api && uv run ruff check . && uv run mypy app && uv run pytest
