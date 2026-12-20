@@ -2,6 +2,22 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-20: Phase 10 Interview prep, Family, Library
+- **Prep tracks** are one table (`prep_items`) with `track` dsa / hld / core / lld / oop. `pattern` is the DSA pattern, or the topic group for core CS (Operating systems, Computer networks, DBMS). Readiness = the average of the track percentages over tracks that have items; it shows on the prep header and Today's countdown strip.
+- **DSA problems come only from your CSV** (title, pattern, link, difficulty; flexible header names, duplicates by title skipped, only http(s) links kept). No problem list is seeded, so nothing copyrighted ships with the app. "Add starter topics" fills empty system design, core CS, LLD and Python OOP tracks with generic topic names written for this app.
+- **Spaced revision:** marking a DSA problem done records today and schedules round 1 for tomorrow. "Solved it" moves to the next round with the gap between rounds (1→3→7→21 days after solving when done on time; a late review doesn't make the next one come sooner); after day 21 it's finished. "Struggled" restarts at day 1. Un-ticking a problem removes its open revision. Revisions only apply to DSA.
+- **Today's prep is computed, not stored:** the first open (or in-progress) system design topic, `dsa_per_day` problems (solved-today ones stay listed), revisions due, and the next LLD item. **Moving a missed prep block to the next free slot is left to Phase 11's Plan my day**, which owns time blocks.
+- **Prep streak** counts days with any prep: a problem or topic done, a revision, or a mock. One shared streak helper (`app/core/streaks.py`) now serves the journal, prep, reading and learning.
+- **Topic notes:** "Notes" on a topic makes (once) a study-template page under an "Interview prep" page in Notes and opens it.
+- **Goals aren't auto-logged from prep or reading.** Today's goal to-dos already log progress when ticked, so logging again from a solve would double count. Progress shows "Prep" (DSA solved against `dsa_per_day`) and a "Reading" area (pages against `pages_per_day`).
+- **Family people are the same `people` used by splits and @-mentions**, now with relation, household, colour and a keep-in-touch rhythm. Names stay unique per user (case-insensitive); adding a name that exists returns a clear message. Deleting someone used in a bill split is refused; deleting someone removes them from chore rotations.
+- **Chores** rotate among chosen people, daily or weekly (weekly turns change on Mondays). "Done" is for the current turn. Changing the people or the rhythm restarts the rotation today.
+- **Birthdays and anniversaries stay events** (Phase 6); the Family card lists the next 365 days and its add button opens the event dialog preset to Birthday.
+- **Shared lists** are simple checklists. "From meal plan" adds this week's groceries that aren't already open on the list. Lists are "shared" in the household sense only; there is no multi-user sharing (one-user app).
+- **Plants and keep-in-touch** feed Needs attention (plants due today or late; people overdue, not ones never contacted) and plant waterings show on the calendar as a new "Plants" kind.
+- **Library:** a book is reading / next / done. "Log pages" moves the bookmark, records pages per book per day, and ticks habits whose source is reading. A negative number corrects a mistake. Finishing the last page marks the book done. The finish estimate uses your pace over the last 14 days (or `pages_per_day` when there's none).
+- **Learning log:** typing a new topic name starts a topic (colours rotate). The heatmap is minutes per day over 84 days.
+
 ## 2026-12-19: Phase 9 Habits, Journal, Health
 - **Habit frequency** is daily, chosen weekdays, or N times a week. Daily and weekday habits count streaks in days, skipping days that aren't scheduled; N-times-a-week habits count streaks in weeks (a week counts when it reaches N). Count habits (8 glasses) are done when the count reaches the target. Percent is completion over the last 12 weeks of scheduled days.
 - **Streak freezes are explicit:** 2 per user per calendar month, used with "Use a freeze" on a missed day in the last week of this month. A frozen day doesn't break or extend a streak. Rejected: auto-spending freezes, because it hides a miss without you deciding.
