@@ -22,6 +22,7 @@ class Thought(Schema):
 class Countdown(Schema):
     target_date: dt.date
     days_left: int
+    readiness: int | None = Field(description="Interview prep readiness 0-100, once prep has items")
 
 
 class AttentionItem(Schema):

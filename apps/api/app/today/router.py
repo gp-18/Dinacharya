@@ -9,6 +9,7 @@ from app.core.auth import CurrentUser, get_current_user
 from app.core.cache import cached
 from app.core.db import get_session
 from app.core.redis import get_redis
+from app.prep.service import readiness
 from app.profiles.deps import get_profile, get_today, start_date
 from app.profiles.schemas import Profile
 from app.today.attention import collect
@@ -53,6 +54,7 @@ async def get_today_summary(
             countdown=Countdown(
                 target_date=profile.apply_target_date,
                 days_left=max(0, (profile.apply_target_date - today).days),
+                readiness=await readiness(session, user.id),
             ),
             attention=await collect(session, user.id, today),
             coming=await collect_coming(

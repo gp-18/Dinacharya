@@ -3,6 +3,7 @@
 import csv
 import io
 from collections import defaultdict
+from collections.abc import Iterable
 from datetime import date, timedelta
 from uuid import UUID
 
@@ -43,6 +44,24 @@ DIFFICULTIES = {"easy", "medium", "hard"}
 
 def percent(done: int, total: int) -> int:
     return round(done * 100 / total) if total else 0
+
+
+def readiness_of(tracks: Iterable[tuple[int, int]]) -> int | None:
+    """The average of the track percentages, over tracks that have items."""
+    shares = [percent(done, total) for done, total in tracks if total]
+    return round(sum(shares) / len(shares)) if shares else None
+
+
+async def readiness(session: AsyncSession, user_id: UUID) -> int | None:
+    rows = await session.execute(
+        select(
+            func.count().filter(PrepItemRow.status == "done"),
+            func.count(),
+        )
+        .where(PrepItemRow.user_id == user_id)
+        .group_by(PrepItemRow.track)
+    )
+    return readiness_of((int(d), int(t)) for d, t in rows)
 
 
 class PrepService:
@@ -103,7 +122,6 @@ class PrepService:
         active |= {rv.done_on for rv in reviews if rv.done_on}
         active |= {m.date for m in mocks}
         week_start = self.today - timedelta(days=self.today.weekday())
-        with_items = [t for t in tracks if t.total]
         return PrepBoard(
             tracks=tracks,
             groups=[
@@ -116,9 +134,7 @@ class PrepService:
             ),
             streak=streaks.current(active, self.today),
             best_streak=streaks.best(active),
-            readiness=round(sum(t.percent for t in with_items) / len(with_items))
-            if with_items
-            else 0,
+            readiness=readiness_of((t.done, t.total) for t in tracks) or 0,
             revise=revise,
             today=self._today(rows, len(revise)),
             items=[PrepItem.model_validate(r) for r in rows],

@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crud import Owned
@@ -118,9 +118,22 @@ class FamilyService:
 
     # ---------- people ----------
 
+    async def _name_free(self, name: str, keep: UUID | None = None) -> None:
+        """Names are unique per user, case-insensitively (splits find people by name)."""
+        clash = await self.session.scalar(
+            select(PersonRow.id).where(
+                PersonRow.user_id == self.user_id,
+                func.lower(PersonRow.name) == name.strip().lower(),
+                PersonRow.id != keep if keep else true(),
+            )
+        )
+        if clash:
+            raise invalid(f"{name.strip()} is already in your people; edit them instead")
+
     async def add_person(self, data: PersonCreate) -> Person:
         if await self._count(PersonRow) >= MAX_PEOPLE:
             raise invalid(f"Family holds up to {MAX_PEOPLE} people")
+        await self._name_free(data.name)
         row = await self.people.add(**data.model_dump())
         return person_out(row, self.today)
 
@@ -128,6 +141,8 @@ class FamilyService:
         changes = data.model_dump(exclude_unset=True)
         if (d := changes.get("last_contact_on")) and d > self.today:
             raise invalid("Last contact can't be in the future")
+        if changes.get("name"):
+            await self._name_free(changes["name"], keep=person_id)
         row = await self.people.patch(
             person_id, changes, not_null={"name", "relation", "household", "color"}
         )

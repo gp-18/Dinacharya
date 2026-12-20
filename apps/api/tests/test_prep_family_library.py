@@ -100,6 +100,9 @@ async def test_prep_tracks_revision_and_notes(client: AsyncClient, new_user: New
     board = await call(client, me, "GET", "/api/prep")
     assert board["revise"] == []  # due tomorrow
     assert board["streak"] == 1 and board["dsa_this_week"] == 1
+    assert board["readiness"] == 7  # DSA 33%, four topic tracks at 0%
+    summary = await call(client, me, "GET", "/api/today")
+    assert summary["countdown"]["readiness"] == 7
     assert board["today"]["dsa"][0]["title"] == "Two sum"  # solved today stays on the list
     groups = {g["name"]: g for g in board["groups"]}
     assert (groups["Arrays and hashing"]["done"], groups["Arrays and hashing"]["total"]) == (1, 2)
@@ -189,6 +192,8 @@ async def test_family(client: AsyncClient, new_user: NewUser) -> None:
         client, me, "POST", "/api/family/people", {"name": "Rahul", "keep_every_days": 14}, 201
     )
     assert rahul["contact_due_on"] == TODAY.isoformat()
+    await call(client, me, "POST", "/api/family/people", {"name": "rahul "}, 422)
+    await call(client, me, "PATCH", f"/api/family/people/{riya['id']}", {"name": "RAHUL"}, 422)
 
     chore = await call(
         client,

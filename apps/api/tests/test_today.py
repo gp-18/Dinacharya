@@ -35,7 +35,7 @@ async def test_today_summary(client: AsyncClient, me: Headers) -> None:
         str(TODAY - timedelta(days=i)) for i in range(5)
     ]
     assert len({t["text"] for t in body["thoughts"]}) == 5
-    assert body["countdown"] == {"target_date": "2027-03-01", "days_left": 72}
+    assert body["countdown"] == {"target_date": "2027-03-01", "days_left": 72, "readiness": None}
     assert body["attention"] == []
 
 
