@@ -51,7 +51,7 @@ Tests: `cd apps/api && uv run pytest` starts its own throwaway Postgres (pgserve
 Migrations run from your laptop (or CI) against Supabase, never from Vercel: `cd apps/api && uv run alembic upgrade head` after pulling a change that adds one.
 
 ## 6. Deploy on Vercel (two projects, same repo)
-1. **api:** Add New → Project → import gp-18/Dinacharya → Root Directory `apps/api` → Framework Preset: FastAPI (auto-detected from `app/main.py` + `pyproject.toml`) → add the api env vars from `apps/api/.env.example` (`DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_JWKS_URL`, `UPSTASH_REDIS_URL`; `ALLOWED_ORIGINS` can stay empty) → Deploy. Check `https://<api>.vercel.app/api/health` returns `{"status":"ok"}`.
+1. **api:** Add New → Project → import gp-18/Dinacharya → Root Directory `apps/api` → Framework Preset: FastAPI (auto-detected from `app/main.py` + `pyproject.toml`) → add the api env vars from `apps/api/.env.example` (`ENVIRONMENT=production`, which hides `/api/docs`; `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_JWKS_URL`, `UPSTASH_REDIS_URL`; `ALLOWED_ORIGINS` can stay empty) → Deploy. Check `https://<api>.vercel.app/api/health` returns `{"status":"ok"}`.
 2. **web:** Add New → Project → same repo → Root Directory `apps/web` → Node.js 22 → env vars `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `API_ORIGIN` = the api URL (no trailing slash) → Deploy. Check `https://<web>.vercel.app/api/health` also returns ok: that proves the rewrite.
 3. Add the web URL to Supabase's Site URL and redirect URLs (section 3), then sign in on the deployed site.
 4. Every push to `main` redeploys both. Pull requests get preview URLs.

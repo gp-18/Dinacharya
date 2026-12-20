@@ -8795,6 +8795,78 @@
         }
       }
     },
+    "/api/backup/export": {
+      "get": {
+        "tags": [
+          "backup"
+        ],
+        "summary": "Export Data",
+        "description": "Everything you've put into Dinacharya as one JSON file (photos not included).",
+        "operationId": "exportData",
+        "responses": {
+          "200": {
+            "description": "The backup file",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/backup/import": {
+      "post": {
+        "tags": [
+          "backup"
+        ],
+        "summary": "Import Data",
+        "description": "Merge a backup into this account: adds what's missing, never deletes.",
+        "operationId": "importData",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_importData"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupImportResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/cron/reminders": {
       "post": {
         "tags": [
@@ -9179,6 +9251,29 @@
           "breadcrumb"
         ],
         "title": "Backlink"
+      },
+      "BackupImportResult": {
+        "properties": {
+          "added": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Added",
+            "description": "Rows added, by table"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped",
+            "description": "Rows left out: already there elsewhere, unreadable or unsafe"
+          }
+        },
+        "type": "object",
+        "required": [
+          "added",
+          "skipped"
+        ],
+        "title": "BackupImportResult"
       },
       "Balance": {
         "properties": {
@@ -9667,6 +9762,21 @@
         },
         "type": "object",
         "title": "BillUpdate"
+      },
+      "Body_importData": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_importData"
       },
       "Body_importHabits": {
         "properties": {

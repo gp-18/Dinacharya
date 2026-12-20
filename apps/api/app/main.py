@@ -1,9 +1,12 @@
 """FastAPI entrypoint. Vercel serves the module-level `app`."""
 
-from fastapi import FastAPI
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import health
+from app.backup import router as backup
 from app.blocks import router as blocks
 from app.calendar import router as calendar
 from app.core.config import get_settings
@@ -59,19 +62,34 @@ ROUTERS = [
     family.router,
     library.router,
     planning.router,
+    backup.router,
     cron.router,
 ]
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    # Interactive docs only outside production (the schema is committed as openapi.json).
+    public_docs = settings.environment != "production"
     app = FastAPI(
         title="Dinacharya API",
         version="0.1.0",
-        docs_url="/api/docs",
+        docs_url="/api/docs" if public_docs else None,
         redoc_url=None,
-        openapi_url="/api/openapi.json",
+        openapi_url="/api/openapi.json" if public_docs else None,
     )
+
+    @app.middleware("http")
+    async def security_headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """Personal data: never stored by shared caches, never sniffed as another type."""
+        response = await call_next(request)
+        response.headers.setdefault("Cache-Control", "private, no-store")
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        return response
+
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,
