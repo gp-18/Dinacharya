@@ -393,6 +393,9 @@
   --scene-shadow: #0e1530;
   --scene-dial-track: #e4e7f1;
   --scene-dial: #ffb020;
+  /* Frosted cards on the sign-in scene. */
+  --scene-glass: rgba(255, 255, 255, 0.82);
+  --scene-glass-ink: #0e1530;
 }
 .scene[data-phase="sunrise"] {
   --sky-top: #ffc9b5; --sky-bottom: #fff0d4; --sun: #ff9f43;
@@ -413,10 +416,17 @@
   --sky-top: #121a3d; --sky-bottom: #2e3b74; --sun: #f4f1d0;
   --hill-1: #2a3a6b; --hill-2: #22325c; --hill-3: #1a284b; --hill-4: #121d39; --tree: #0d1630;
   --scene-ink: #ffffff; --scene-stars: 1; --scene-clouds: 0.12;
+  --scene-glass: rgba(14, 21, 48, 0.6); --scene-glass-ink: #ffffff;
 }
 .scene-cloud { animation: drift 70s linear infinite alternate; }
 .scene-birds { animation: fly 40s linear infinite; }
 .scene-glow { animation: glow 4s ease-in-out infinite; }
+.scene-twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+.scene-twinkle:nth-child(3n) { animation-delay: -1.1s; }
+.scene-twinkle:nth-child(3n + 1) { animation-delay: -2.2s; }
+/* The letter rising out of the envelope on "Check your email". */
+.float-soft { animation: letter-rise 2.8s ease-in-out infinite; }
+@keyframes letter-rise { 50% { transform: translateY(-6px); } }
 .scene-hop { animation: hop 0.6s var(--ease-spring); transform-box: fill-box; transform-origin: bottom; }
 .scene-spark {
   position: absolute;

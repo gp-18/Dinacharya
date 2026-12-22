@@ -1,9 +1,10 @@
 "use client";
 
+import { ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
-import { AuthField, AuthShell, FormError } from "@/components/auth/auth-shell";
+import { AuthField, AuthHeading, AuthShell, EmailSent, FormError } from "@/components/auth/auth-shell";
 import { authMessage, callbackUrl } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/browser";
 
@@ -28,25 +29,37 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell>
       {sent ? (
-        <div className="card text-center" role="status">
-          <h2 className="heading text-2xl">Check your email</h2>
-          <p className="mt-2 text-sm text-ink-2">
-            If there’s an account for <strong className="text-ink">{email.trim()}</strong>, a link to set a new password is on its way.
-          </p>
-          <Link href="/login" className="btn btn-ghost mt-4">
-            Back to sign in
-          </Link>
-        </div>
+        <EmailSent
+          title="Check your email"
+          actions={
+            <Link href="/login" className="btn btn-ghost">
+              Back to sign in
+            </Link>
+          }
+        >
+          If there’s an account for <strong className="text-ink">{email.trim()}</strong>, a link to set a new password is on its way.
+        </EmailSent>
       ) : (
-        <form onSubmit={onSubmit} className="card flex flex-col gap-4">
-          <h2 className="heading text-2xl">Reset your password</h2>
-          <p className="text-sm text-ink-2">We’ll email you a link to choose a new one.</p>
-          <AuthField label="Email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <form onSubmit={onSubmit} className="card flex flex-col gap-4 p-6 shadow-float sm:p-8">
+          <AuthHeading eyebrow="No problem" title="Reset your password" text="We’ll email you a link to choose a new one." />
+          <AuthField
+            label="Email"
+            icon={Mail}
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
           <FormError message={error} />
-          <button type="submit" className="btn btn-primary" disabled={pending}>
+          <button type="submit" className="btn btn-primary h-12 text-[15px]" disabled={pending}>
             {pending ? "Sending…" : "Send reset link"}
           </button>
-          <Link href="/login" className="text-center text-sm text-primary hover:underline">
+          <Link href="/login" className="inline-flex min-h-11 items-center justify-center gap-1.5 text-sm font-medium text-primary hover:underline">
+            <ArrowLeft size={15} aria-hidden />
             Back to sign in
           </Link>
         </form>

@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
-import { AuthField, AuthShell, FormError } from "@/components/auth/auth-shell";
+import { Lock } from "lucide-react";
+
+import { AuthHeading, AuthShell, FormError, PasswordChecks, PasswordField } from "@/components/auth/auth-shell";
 import { authMessage, MIN_PASSWORD, passwordProblem } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/browser";
 
@@ -32,21 +34,36 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthShell>
-      <form onSubmit={onSubmit} className="card flex flex-col gap-4">
-        <h2 className="heading text-2xl">Choose a new password</h2>
-        <AuthField
+      <form onSubmit={onSubmit} className="card flex flex-col gap-4 p-6 shadow-float sm:p-8">
+        <AuthHeading eyebrow="Almost done" title="Choose a new password" text="Pick one you haven't used here before." />
+        <PasswordField
           label="New password"
-          type="password"
+          icon={Lock}
+          name="new-password"
           required
           minLength={MIN_PASSWORD}
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          hint={`At least ${MIN_PASSWORD} characters, letters and numbers`}
         />
-        <AuthField label="Confirm password" type="password" required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <PasswordField
+          label="Confirm password"
+          icon={Lock}
+          name="confirm-password"
+          required
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+        />
+        <PasswordChecks
+          checks={[
+            { label: `${MIN_PASSWORD}+ characters`, ok: password.length >= MIN_PASSWORD },
+            { label: "Letters and numbers", ok: /[a-zA-Z]/.test(password) && /\d/.test(password) },
+            { label: "Passwords match", ok: confirm.length > 0 && password === confirm },
+          ]}
+        />
         <FormError message={error} />
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+        <button type="submit" className="btn btn-primary h-12 text-[15px]" disabled={pending}>
           {pending ? "Saving…" : "Save password"}
         </button>
       </form>

@@ -1,11 +1,11 @@
 "use client";
 
-import { MailCheck } from "lucide-react";
+import { ArrowRight, Lock, Mail, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
-import { AuthField, FormError } from "@/components/auth/auth-shell";
+import { AuthField, AuthHeading, EmailSent, FormError, PasswordChecks, PasswordField } from "@/components/auth/auth-shell";
 import { authMessage, callbackUrl, MIN_PASSWORD, passwordProblem } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase/browser";
 import { safeNextPath } from "@/lib/supabase/config";
@@ -47,28 +47,38 @@ export function SignupForm() {
   }
 
   if (confirmTo) {
+    const first = name.trim().split(/\s+/)[0];
     return (
-      <div className="card text-center" role="status">
-        <span className="pop mx-auto mb-3 grid size-14 place-items-center rounded-full bg-tint-sage text-green">
-          <MailCheck size={24} aria-hidden />
-        </span>
-        <h2 className="heading text-2xl">Confirm your email</h2>
-        <p className="mt-2 text-sm text-ink-2">
-          We sent a link to <strong className="text-ink">{confirmTo}</strong>. Open it to finish creating your account.
-        </p>
-        <Link href="/login" className="btn btn-ghost mt-4">
-          Back to sign in
-        </Link>
-      </div>
+      <EmailSent
+        title={first ? `Almost there, ${first}` : "Almost there"}
+        actions={
+          <Link href="/login" className="btn btn-ghost">
+            Back to sign in
+          </Link>
+        }
+      >
+        We sent a confirmation link to <strong className="text-ink">{confirmTo}</strong>. Open it to finish creating your account.
+      </EmailSent>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="card flex flex-col gap-4">
-      <h2 className="heading text-2xl">Create an account</h2>
-      <AuthField label="Your name" name="name" autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="Parth" />
+    <form onSubmit={onSubmit} className="card flex flex-col gap-4 p-6 shadow-float sm:p-8">
+      <AuthHeading eyebrow="Start here" title="Create your account" text="Two minutes now, a calmer day every day after." />
+      <AuthField
+        label="Your name"
+        icon={User}
+        name="name"
+        autoComplete="name"
+        required
+        maxLength={80}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="What should we call you?"
+      />
       <AuthField
         label="Email"
+        icon={Mail}
         type="email"
         name="email"
         required
@@ -78,32 +88,39 @@ export function SignupForm() {
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@example.com"
       />
-      <AuthField
+      <PasswordField
         label="Password"
-        type="password"
+        icon={Lock}
         name="new-password"
         required
         minLength={MIN_PASSWORD}
         autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        hint={`At least ${MIN_PASSWORD} characters, letters and numbers`}
       />
-      <AuthField
+      <PasswordField
         label="Confirm password"
-        type="password"
+        icon={Lock}
         name="confirm-password"
         required
         autoComplete="new-password"
         value={confirm}
         onChange={(e) => setConfirm(e.target.value)}
       />
+      <PasswordChecks
+        checks={[
+          { label: `${MIN_PASSWORD}+ characters`, ok: password.length >= MIN_PASSWORD },
+          { label: "Letters and numbers", ok: /[a-zA-Z]/.test(password) && /\d/.test(password) },
+          { label: "Passwords match", ok: confirm.length > 0 && password === confirm },
+        ]}
+      />
       <FormError message={error} />
-      <button type="submit" className="btn btn-primary" disabled={pending}>
-        {pending ? "Creating…" : "Create account"}
+      <button type="submit" className="btn btn-primary group h-12 text-[15px]" disabled={pending}>
+        {pending ? "Creating your account…" : "Create account"}
+        {!pending && <ArrowRight size={17} aria-hidden className="transition-transform group-hover:translate-x-1" />}
       </button>
-      <p className="text-center text-sm text-ink-2">
-        Already have one?{" "}
+      <p className="border-t border-border pt-4 text-center text-sm text-ink-2">
+        Already have an account?{" "}
         <Link href="/login" className="font-medium text-primary hover:underline">
           Sign in
         </Link>
