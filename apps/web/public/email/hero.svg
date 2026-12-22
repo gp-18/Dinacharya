@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+  <!-- Header picture for the auth emails (supabase/templates). Same paper-art scene as Today's hero, daytime palette.
+       Re-render hero.png from this file at 1200x440 after editing. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9d8ff"/>
+      <stop offset="0.75" stop-color="#eaf6ff"/>
+    </linearGradient>
+    <filter id="paper" x="-5%" y="-20%" width="110%" height="140%">
+      <feDropShadow dx="0" dy="-4" stdDeviation="5" flood-color="#0e1530" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="440" fill="url(#sky)"/>
+  <circle cx="930" cy="150" r="92" fill="#ffd23f" opacity=".25"/>
+  <circle cx="930" cy="150" r="64" fill="#ffd23f" filter="url(#paper)"/>
+  <g fill="#ffffff" opacity=".92">
+    <ellipse cx="250" cy="110" rx="86" ry="24"/><ellipse cx="296" cy="94" rx="46" ry="27"/>
+    <ellipse cx="640" cy="70" rx="62" ry="17"/><ellipse cx="672" cy="59" rx="33" ry="18"/>
+    <ellipse cx="1110" cy="250" rx="58" ry="16"/>
+  </g>
+  <g fill="none" stroke="#2c7d58" stroke-width="3" stroke-linecap="round">
+    <path d="M470 120 q9 -9 18 0 q9 -9 18 0"/><path d="M515 140 q7 -7 14 0 q7 -7 14 0"/><path d="M444 150 q6 -6 12 0 q6 -6 12 0"/>
+  </g>
+  <path d="M0 250 C170 170 330 205 470 228 S800 160 980 205 S1140 190 1200 196 V440 H0Z" fill="#b9e2c5" filter="url(#paper)"/>
+  <path d="M0 300 C150 255 300 272 450 290 S760 240 960 268 S1140 262 1200 266 V440 H0Z" fill="#8ccf9f" filter="url(#paper)"/>
+  <g fill="#2c7d58" filter="url(#paper)">
+    <path d="M150 316 l22 -64 l22 64z"/><path d="M192 322 l17 -48 l17 48z"/><path d="M1010 290 l19 -54 l19 54z"/>
+  </g>
+  <path d="M0 360 C200 318 390 340 580 350 S900 312 1200 336 V440 H0Z" fill="#5fb582" filter="url(#paper)"/>
+  <g filter="url(#paper)">
+    <rect x="780" y="300" width="68" height="44" fill="#fff8ec"/>
+    <path d="M770 304 L814 266 L858 304Z" fill="#e5486a"/>
+    <rect x="806" y="320" width="16" height="24" fill="#3451e8"/>
+    <rect x="790" y="312" width="11" height="11" fill="#3451e8" opacity=".35"/>
+  </g>
+  <path d="M0 410 C270 378 520 396 760 390 S1060 376 1200 384 V440 H0Z" fill="#3c9a6c" filter="url(#paper)"/>
+</svg>

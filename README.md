@@ -130,6 +130,7 @@ Production build of the web app: `npm run build && npm run start`.
 ### Accounts and sign-in
 - Sign up with name, email and password (`/signup`); sign in with password or an emailed link (`/login`).
 - Forgot password: `/forgot-password` emails a link that opens `/reset-password`.
+- Branded emails: the HTML for the sign-up, sign-in link, password reset and email change emails is in [supabase/templates/](supabase/templates/). Paste each into Supabase → **Authentication → Emails → Templates** (see the README there). Supabase only lets you edit them, and only delivers to people outside your Supabase team, once **custom SMTP** is set up.
 - The API never sees passwords: Supabase Auth issues a JWT, the web app sends it as `Authorization: Bearer ...`, and the API verifies it against Supabase's JWKS on every request.
 
 ### Reminders, push and Telegram (optional)
