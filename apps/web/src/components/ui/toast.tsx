@@ -40,7 +40,7 @@ export function Toaster() {
           key={t.id}
           role={t.tone === "error" ? "alert" : "status"}
           className={`rise pointer-events-auto rounded-full px-5 py-2.5 text-sm font-medium shadow-float ${
-            t.tone === "error" ? "bg-danger text-on-primary" : "bg-navy text-white"
+            t.tone === "error" ? "bg-danger text-on-primary" : "bg-navy text-on-navy ring-1 ring-navy-border"
           }`}
         >
           {t.message}

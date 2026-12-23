@@ -17,7 +17,7 @@ type Props = {
 };
 
 const rowClass =
-  "flex h-11 items-center gap-2.5 rounded-[12px] px-3 text-sm transition-colors hover:bg-nav-active hover:text-white";
+  "flex h-11 items-center gap-2.5 rounded-[12px] px-3 text-sm transition-colors hover:bg-nav-active hover:text-on-navy";
 
 /** The navy side menu shown from 768px up (SPEC 3.15, mockup Sidebar.html). */
 export function Sidebar({ badges: extra = {} }: Props) {
@@ -28,10 +28,10 @@ export function Sidebar({ badges: extra = {} }: Props) {
   return (
     <nav
       aria-label="Main"
-      className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-1 overflow-y-auto bg-navy px-3.5 py-6 text-nav-ink md:flex"
+      className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-navy-border bg-navy px-3.5 py-6 text-nav-ink md:flex"
     >
       <Link href="/today" className="mb-3 rounded-[12px] px-3 pb-2">
-        <span className="heading block text-[30px] leading-none text-white">Dinacharya</span>
+        <span className="heading block text-[30px] leading-none text-on-navy">Dinacharya</span>
         <span className="mt-1.5 block text-xs text-nav-muted">Your day on one calm screen</span>
       </Link>
 
@@ -44,7 +44,7 @@ export function Sidebar({ badges: extra = {} }: Props) {
             key={slug}
             href={href}
             aria-current={current ? "page" : undefined}
-            className={`${rowClass} aria-[current=page]:bg-nav-active aria-[current=page]:text-white`}
+            className={`${rowClass} aria-[current=page]:bg-nav-active aria-[current=page]:text-on-navy`}
           >
             <Icon size={18} strokeWidth={1.8} aria-hidden />
             <span className="flex-1">{label}</span>
@@ -68,7 +68,7 @@ export function Sidebar({ badges: extra = {} }: Props) {
       <Link
         href="/settings"
         aria-current={isActive(pathname, "/settings") ? "page" : undefined}
-        className={`${rowClass} mt-1.5 aria-[current=page]:bg-nav-active aria-[current=page]:text-white`}
+        className={`${rowClass} mt-1.5 aria-[current=page]:bg-nav-active aria-[current=page]:text-on-navy`}
       >
         <Settings size={18} strokeWidth={1.8} aria-hidden />
         <span className="flex-1">Settings</span>
@@ -90,7 +90,7 @@ function ShortcutButton({ icon, label, kbd, onClick }: ShortcutProps) {
       type="button"
       onClick={onClick}
       aria-keyshortcuts={kbd === "N" ? "N" : "Control+K Meta+K"}
-      className="mt-1.5 flex h-11 items-center gap-2.5 rounded-[12px] border border-nav-border px-3 text-left text-sm text-nav-ink transition-colors hover:bg-nav-active hover:text-white"
+      className="mt-1.5 flex h-11 items-center gap-2.5 rounded-[12px] border border-nav-border px-3 text-left text-sm text-nav-ink transition-colors hover:bg-nav-active hover:text-on-navy"
     >
       {icon}
       <span className="flex-1">{label}</span>
@@ -108,7 +108,7 @@ function ProfileLink({ active }: { active: boolean }) {
     <Link
       href="/profile"
       aria-current={active ? "page" : undefined}
-      className={`${rowClass} aria-[current=page]:bg-nav-active aria-[current=page]:text-white`}
+      className={`${rowClass} aria-[current=page]:bg-nav-active aria-[current=page]:text-on-navy`}
     >
       <span aria-hidden className="grid size-6 place-items-center rounded-full bg-primary text-[11px] font-semibold text-on-primary">
         {letter}
@@ -122,7 +122,7 @@ function ProfileLink({ active }: { active: boolean }) {
 function CloseTheDayCard() {
   return (
     <div className="mb-1.5 rounded-[16px] bg-nav-active px-3 py-3">
-      <p className="text-[13px] font-semibold text-white">Close the day</p>
+      <p className="text-[13px] font-semibold text-on-navy">Close the day</p>
       <p className="mt-1 text-[11.5px] leading-snug text-nav-ink">Move what’s left to tomorrow, log your mood and three good things.</p>
       <Link
         href="/close-day"

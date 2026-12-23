@@ -66,7 +66,7 @@ export function BillsCard({ bills, jars, splits, accounts, categories, trips, go
             {b.next_due && (b.status === "due_today" || b.status === "overdue") ? (
               <button
                 type="button"
-                className="btn bg-navy px-3 text-[12.5px] text-on-navy"
+                className="btn bg-inverse px-3 text-[12.5px] text-on-inverse"
                 disabled={pay.isPending}
                 onClick={() =>
                   pay.mutate(

@@ -83,7 +83,7 @@ function Planner({ draft, day }: { draft: DayPlanDraft; day: IsoDate }) {
             <li
               key={label}
               aria-current={step === i ? "step" : undefined}
-              className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium ${step === i ? "bg-navy text-white" : "bg-surface text-ink-2 border border-border"}`}
+              className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium ${step === i ? "bg-inverse text-on-inverse" : "bg-surface text-ink-2 border border-border"}`}
             >
               <span className={`grid size-4.5 place-items-center rounded-full text-[10px] ${step === i ? "bg-amber text-ink" : "bg-surface-2"}`}>{i + 1}</span>
               <span className={step === i ? "" : "max-sm:sr-only"}>{label}</span>

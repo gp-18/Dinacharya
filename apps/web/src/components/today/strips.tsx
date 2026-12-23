@@ -17,7 +17,7 @@ export function Strips({ summary }: { summary: TodaySummary | undefined }) {
       <PlanStrip />
       <Link
         href="/prep"
-        className="flex min-w-0 flex-[1_1_320px] items-center gap-3.5 rounded-[20px] bg-navy px-4 py-3.5 text-white transition-transform hover:-translate-y-0.5"
+        className="flex min-w-0 flex-[1_1_320px] items-center gap-3.5 rounded-[20px] bg-navy px-4 py-3.5 text-on-navy ring-1 ring-navy-border ring-inset transition-transform hover:-translate-y-0.5"
       >
         <span className="heading min-w-[2ch] shrink-0 text-[38px] leading-none text-amber">{countdown?.days_left ?? "–"}</span>
         <span className="min-w-0 flex-1">

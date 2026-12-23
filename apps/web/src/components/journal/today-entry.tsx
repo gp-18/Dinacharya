@@ -89,7 +89,7 @@ export function EntryForm({ entry, today, streak }: { entry: JournalEntry; today
         <span className="text-xs text-paper-muted">
           Writing streak: {streak} {streak === 1 ? "night" : "nights"} · reminder at 9:30 pm
         </span>
-        <button type="submit" className="btn bg-navy text-on-navy hover:opacity-90" disabled={write.isPending || !dirty}>
+        <button type="submit" className="btn bg-inverse text-on-inverse hover:opacity-90" disabled={write.isPending || !dirty}>
           {isToday ? "Save today’s entry" : "Save entry"}
         </button>
       </div>

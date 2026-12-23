@@ -177,7 +177,7 @@ function Form({ initial }: { initial: ProfileSettings }) {
         </fieldset>
       </Section>
 
-      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-full border border-border bg-surface px-3 py-2 shadow-float md:bottom-4">
+      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-full border border-border bg-surface-raised px-3 py-2 shadow-float md:bottom-4">
         <button type="submit" className="btn btn-primary" disabled={!dirty || save.isPending}>
           {save.isPending ? "Saving…" : "Save changes"}
         </button>

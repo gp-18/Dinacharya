@@ -98,7 +98,7 @@ const hasEmptyTopicTrack = (board: PrepBoard) => board.tracks.some((t) => t.trac
 function Countdown({ today, date, readiness }: { today: IsoDate; date: IsoDate; readiness: number }) {
   const days = daysBetween(today, date);
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-navy px-4 py-2 text-white">
+    <div className="flex items-center gap-3 rounded-2xl bg-navy px-4 py-2 text-on-navy ring-1 ring-navy-border ring-inset">
       <span className="heading text-3xl text-amber">{Math.max(0, days)}</span>
       <span className="text-xs leading-tight">
         <span className="block font-semibold">{days >= 0 ? "days until you start applying" : "days since you started applying"}</span>

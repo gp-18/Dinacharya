@@ -73,7 +73,7 @@ function AddAccount() {
       <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, e.g. HDFC" maxLength={60} aria-label="Account name" />
       <div className="flex gap-2">
         <input className="field min-w-0 flex-1" inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value)} placeholder="₹ opening" aria-label="Opening amount" />
-        <button type="submit" className="btn bg-navy px-4 text-on-navy" disabled={!name.trim() || save.isPending}>
+        <button type="submit" className="btn bg-inverse px-4 text-on-inverse" disabled={!name.trim() || save.isPending}>
           Add
         </button>
       </div>
@@ -141,7 +141,7 @@ export function SummaryBand({ summary, today }: { summary: MonthSummary | undefi
   if (!summary) return <div className="h-[120px] animate-pulse rounded-[22px] bg-navy" aria-hidden />;
   const isPast = summary.days_left === 0;
   return (
-    <section aria-label="This month" className="rise grid grid-cols-2 gap-4 rounded-[22px] bg-navy p-5 text-on-navy md:grid-cols-4 md:p-6">
+    <section aria-label="This month" className="rise grid grid-cols-2 gap-4 rounded-[22px] bg-navy p-5 text-on-navy ring-1 ring-navy-border ring-inset md:grid-cols-4 md:p-6">
       <Stat label="Income this month" value={rupees(summary.income)} tone="text-on-navy-green" />
       <Stat
         label="Expenses this month"

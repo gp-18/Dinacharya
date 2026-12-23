@@ -60,7 +60,7 @@ export function BreakdownCard({ goals, today }: { goals: Goal[]; today: IsoDate 
               aria-pressed={g.id === goalId}
               onClick={() => setPicked(g.id)}
               className={`min-h-11 rounded-full px-3.5 text-[12.5px] font-medium ${
-                g.id === goalId ? "bg-navy text-on-primary dark:bg-primary" : "bg-surface-2 text-ink-2 hover:text-ink"
+                g.id === goalId ? "bg-inverse text-on-inverse" : "bg-surface-2 text-ink-2 hover:text-ink"
               }`}
             >
               {g.title.length > 28 ? `${g.title.slice(0, 26)}…` : g.title}

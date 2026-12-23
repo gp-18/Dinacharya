@@ -399,7 +399,7 @@ function Segmented<T extends string>({
       {options.map((option) => (
         <label
           key={option.value}
-          className="flex min-h-11 cursor-pointer items-center rounded-full px-4 text-[13px] font-medium text-ink-2 has-[:checked]:bg-surface has-[:checked]:text-ink has-[:checked]:shadow-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary"
+          className="flex min-h-11 cursor-pointer items-center rounded-full px-4 text-[13px] font-medium text-ink-2 has-[:checked]:bg-segment has-[:checked]:text-ink has-[:checked]:shadow-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary"
         >
           <input
             type="radio"

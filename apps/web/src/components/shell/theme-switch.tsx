@@ -16,7 +16,7 @@ export function ThemeSwitch() {
           type="button"
           aria-pressed={theme === option}
           onClick={() => setTheme(option)}
-          className="h-9 flex-1 rounded-full text-[12.5px] font-medium text-nav-muted transition-colors aria-pressed:bg-nav-pill aria-pressed:text-white"
+          className="h-9 flex-1 rounded-full text-[12.5px] font-medium text-nav-muted transition-colors aria-pressed:bg-nav-pill aria-pressed:text-on-navy"
         >
           {LABELS[option]}
         </button>

@@ -44,7 +44,7 @@ export function PomodoroCard({ today }: { today: IsoDate }) {
             aria-checked={kind === k}
             disabled={timer !== null}
             onClick={() => pomo.setKind(k)}
-            className={`min-h-9 flex-1 rounded-full text-[12.5px] font-medium ${kind === k ? "bg-surface text-ink shadow-card" : "text-ink-2"}`}
+            className={`min-h-9 flex-1 rounded-full text-[12.5px] font-medium ${kind === k ? "bg-segment text-ink shadow-card" : "text-ink-2"}`}
           >
             {LABEL[k]}
           </button>

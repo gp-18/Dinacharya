@@ -55,7 +55,7 @@ export function MealPlan({ today }: { today: IsoDate }) {
                 <th
                   key={d}
                   scope="col"
-                  className={`rounded-md px-2 py-1.5 text-left font-semibold ${week === weekStart(today) && i === todayIndex ? "bg-navy text-on-navy" : "bg-surface-2 text-ink"}`}
+                  className={`rounded-md px-2 py-1.5 text-left font-semibold ${week === weekStart(today) && i === todayIndex ? "bg-inverse text-on-inverse" : "bg-surface-2 text-ink"}`}
                 >
                   {d}
                 </th>

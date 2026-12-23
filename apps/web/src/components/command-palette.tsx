@@ -210,7 +210,7 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
               aria-selected={i === current}
               onClick={item.run}
               onMouseMove={() => i !== current && setActive(i)}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[12px] px-3 text-sm aria-selected:bg-surface-2"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[12px] px-3 text-sm aria-selected:bg-row-active"
             >
               <item.icon
                 size={17}

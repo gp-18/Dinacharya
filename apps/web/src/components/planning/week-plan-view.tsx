@@ -119,7 +119,7 @@ function Stepper({ step, onPick }: { step: number; onPick: (step: number) => voi
             onClick={() => onPick(i)}
             aria-current={i === step ? "step" : undefined}
             className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-[12.5px] font-semibold ${
-              i === step ? "bg-navy text-white" : "border border-border bg-surface text-ink-2 hover:text-ink"
+              i === step ? "bg-inverse text-on-inverse" : "border border-border bg-surface text-ink-2 hover:text-ink"
             }`}
           >
             <span
@@ -152,7 +152,7 @@ function Review({ draft, lesson, onLesson }: { draft: WeekPlanDraft; lesson: str
       <Heading>How did week {isoWeek(r.start)} go?</Heading>
       <p className="mt-1 text-[13px] text-muted">{formatRange(r.start, r.end)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat tone="bg-navy text-white" valueTone="text-amber" value={r.achievement == null ? "–" : `${r.achievement}%`} note="of what you planned" />
+        <Stat tone="bg-navy text-on-navy ring-1 ring-navy-border ring-inset" valueTone="text-amber" value={r.achievement == null ? "–" : `${r.achievement}%`} note="of what you planned" />
         <Stat tone="bg-tint-lavender text-ink" value={focus.value} note={focus.note} />
         <Stat tone="bg-tint-sage text-ink" value={r.mood_word ?? "–"} note={r.mood == null ? "average mood" : `average mood (${r.mood.toFixed(1)})`} />
         <Stat tone="bg-tint-sand text-ink" value={r.accuracy == null ? "–" : `${r.accuracy}%`} note="estimate accuracy" />

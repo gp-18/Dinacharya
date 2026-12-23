@@ -88,7 +88,7 @@ export function LoginForm() {
               setError(null);
             }}
             className={`flex min-h-10 items-center justify-center gap-1.5 rounded-full text-[13.5px] font-medium transition-all ${
-              mode === value ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink"
+              mode === value ? "bg-segment text-ink shadow-card" : "text-muted hover:text-ink"
             }`}
           >
             <Icon size={15} aria-hidden />

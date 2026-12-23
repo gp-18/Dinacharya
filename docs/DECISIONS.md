@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-23: Dark theme redesign
+- **What:** the dark palette in `globals.css` was redone for long evening use. Surfaces are a calmer blue-grey in steps (page `#0c0f1a`, card `#141824`, inner `#1c2130`) instead of saturated navy-blue. Text is soft off-white (`#e5e8f1`, 15.6:1 on the page) with ink-2 and muted kept at or above 4.5:1 on every surface and tint. Accents, tints, mood and breakdown-cell colours are a little less saturated. Shadows no longer glow: cards get a faint top-edge highlight and deep, soft shadows. The daytime scenes (hero, climb, postcards) are dimmed slightly at night through `--scene-filter`; their colours stay their own (SPEC 5).
+- **Navy panels:** in dark mode, the side menu, thought card, strips, money band, stat tiles and Focus mode become a deep indigo (`#141b3d`) with a quiet `--navy-border` ring. Before, navy was darker than the cards and looked like a hole in the page. Text on navy uses `--on-navy` (white in light, `#eceef6` in dark), never `text-white`.
+- **New semantic tokens**, which match the existing look exactly in light mode:
+  - `--inverse` / `--on-inverse`: selected chips, step pills and small solid buttons. Navy and white in light; a soft periwinkle with dark text in dark, because navy-on-card was nearly invisible.
+  - `--segment`: the chosen option in segmented controls, raised above its track in dark.
+  - `--surface-raised`: dialogs, the "/" menu and floating bars.
+  - `--field`: input background, slightly sunken in dark.
+  - `--row-active`: the keyboard-highlighted row in the command palette and "/" menu.
+  - `--backdrop`: the dialog backdrop.
+- **Dark-only extras:** a placeholder colour, a selection colour, and hover borders on ghost buttons and fields. These are scoped to `[data-theme="dark"]` so light mode is unchanged.
+- **Rejected:** pure black backgrounds (too harsh next to bright accents, and smearing on OLED); a separate sidebar colour token (navy stays the one brand colour for panels); dimming scenes more strongly (at 86% brightness the daytime sky turned grey and muddy).
+
 ## 2026-12-22: Sign-in pages redesign and branded auth emails
 - **What:** the sign in, create account, forgot and reset password pages share a split layout: a tall version of Today's paper-art landscape on the left (a banner above the form on phones) and the form card on the right. The sky follows the visitor's own clock (sunrise, day, sunset, night), assuming 6:30 sunrise and 18:30 sunset because there's no profile or city before sign-in. Fields got icons, a show/hide password button, a Password / Email link switch, and live password rule ticks. There's no mockup for these pages, so they reuse the hero's colours, shapes and motion.
 - **Auth emails:** four HTML templates in `supabase/templates/` (confirm sign-up, magic link, reset password, change email). Email clients don't support CSS variables, web fonts or SVG, so the templates use inline styles, hard-coded SPEC colours (the "no hex in components" rule is for the app, not emails), Georgia for the serif headings, and a PNG header (`apps/web/public/email/hero.png`, rendered from `hero.svg` next to it), served from `{{ .SiteURL }}`. Templates are pasted into Supabase by hand; Supabase keeps them, not the repo.

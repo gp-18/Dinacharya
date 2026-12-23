@@ -66,8 +66,24 @@
   --nav-active: #1c2547;
   --nav-border: #262f4b;
   --nav-pill: #303b60;
+  /* Edge of navy panels: invisible in light (navy sits on a pale page), a quiet line in dark. */
+  --navy-border: transparent;
+  /* Selected chips, step pills and small solid buttons. */
+  --inverse: #0e1530;
+  --on-inverse: #ffffff;
 
   --danger: #c2334f;
+
+  /* Elevation: dialogs and floating bars sit on --surface-raised; inputs on --field. */
+  --surface-raised: #ffffff;
+  --field: #ffffff;
+  /* The keyboard-highlighted row in the command palette and "/" menu. */
+  --row-active: #f7f8fc;
+  /* The chosen option inside a segmented control (sits on a --surface-2 track). */
+  --segment: #ffffff;
+  --backdrop: color-mix(in srgb, #0e1530 45%, transparent);
+  /* Scenes (hero, climb, postcards) are shown as drawn in light. */
+  --scene-filter: none;
 
   --shadow-card: 0 1px 2px rgba(14, 21, 48, 0.04), 0 16px 36px -22px rgba(14, 21, 48, 0.22);
   --shadow-card-hover: 0 1px 2px rgba(14, 21, 48, 0.04), 0 24px 44px -24px rgba(52, 81, 232, 0.35);
@@ -77,73 +93,105 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/*
+ * Dark theme: designed for long evenings, not an inverted light theme.
+ * - Neutral blue-grey surfaces in three steps (page, card, raised); depth comes from
+ *   lighter surfaces and hairline borders, not from glowing shadows.
+ * - Text is soft off-white (15:1 on the page) with a clear ink / ink-2 / muted ladder;
+ *   every text pair below keeps at least 4.5:1.
+ * - "Navy" panels (side menu, thought card, money band, focus mode) become a deep
+ *   indigo with a quiet border, so they still read as the brand's night-blue islands.
+ * - Accents and tints are a little calmer than light's so nothing glares at night.
+ */
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0f1e;
-  --surface: #141a2e;
-  --surface-2: #1a2138;
-  --border: #252d48;
-  --border-strong: #323b5c;
-  --ink: #eef1fb;
-  --ink-2: #c1c7df;
-  --muted: #9aa2c2;
-  --primary: #6f86ff;
-  --primary-hover: #8c9eff;
-  --on-primary: #0b0f1e;
-  --focus-ring: #8c9eff;
+  --bg: #0c0f1a;
+  --surface: #141824;
+  --surface-2: #1c2130;
+  --surface-raised: #171c29;
+  --row-active: #262c3f;
+  --segment: #2a3145;
+  --field: #10141f;
+  --border: #252b3b;
+  --border-strong: #343b50;
+  --ink: #e5e8f1;
+  --ink-2: #b6bccd;
+  --muted: #8f96ab;
+  --primary: #7b8ef5;
+  --primary-hover: #93a3f8;
+  --on-primary: #0c0f1a;
+  --focus-ring: #93a3f8;
 
-  --tint-sky: #142a4a;
-  --tint-lavender: #231e47;
-  --tint-sand: #3a2f12;
-  --tint-sage: #0f3529;
-  --tint-peach: #3d1a27;
+  --tint-sky: #16263e;
+  --tint-lavender: #211d3d;
+  --tint-sand: #2b2516;
+  --tint-sage: #12291f;
+  --tint-peach: #30181f;
 
-  --accent-violet: #a08bff;
-  --accent-green: #34c48f;
-  --accent-amber: #f0b23a;
-  --accent-coral: #ff7a93;
-  --accent-sky: #4fb0f5;
+  --accent-violet: #a394ff;
+  --accent-green: #3fbb8b;
+  --accent-amber: #e5ac45;
+  --accent-coral: #f07f96;
+  --accent-sky: #5aaee8;
 
-  --violet-ink: #c3b5ff;
-  --blue-ink: #a9b7ff;
-  --green-ink: #6fdcb0;
+  --violet-ink: #c0b4ff;
+  --blue-ink: #aab6fb;
+  --green-ink: #74d3ab;
 
-  --paper: #241f17;
-  --paper-border: #3d3322;
-  --paper-ink: #f5e6c8;
-  --paper-muted: #d6c29a;
-  --paper-accent: #f0b23a;
-  --paper-pill: #33291a;
-  --mood-1: #ff7a93;
-  --mood-2: #f59a55;
-  --mood-3: #e8c14a;
-  --mood-4: #5fcf9f;
-  --mood-5: #2fb383;
-  --cell-hit: #1f9e6f;
-  --cell-partly: #e0ac2c;
-  --cell-missed: #f08da3;
-  --cell-coming: #1f2742;
-  --cell-on-hit: #04140d;
+  --paper: #221d16;
+  --paper-border: #3a3123;
+  --paper-ink: #efe2c6;
+  --paper-muted: #c8b690;
+  --paper-accent: #e5ac45;
+  --paper-pill: #2e271b;
+  --mood-1: #e8788f;
+  --mood-2: #e8975a;
+  --mood-3: #dcb94e;
+  --mood-4: #5cbf95;
+  --mood-5: #34a57b;
+  --cell-hit: #2a9670;
+  --cell-partly: #d1a23a;
+  --cell-missed: #d9879a;
+  --cell-coming: #1e2434;
+  --cell-on-hit: #04120c;
   --cell-on-mark: #0e1530;
-  --navy: #0e1530;
-  /* Numbers on the navy money band (SPEC 3.10): bright enough for 4.5:1 on navy. */
-  --on-navy: #ffffff;
-  --on-navy-green: #5fe3b0;
-  --on-navy-coral: #ff9bb0;
-  --on-navy-amber: #ffc83d;
-  --nav-active: #1c2547;
+  --navy: #141b3d;
+  --navy-border: #262f5c;
+  /* A soft periwinkle, not white: clearly "selected" without glaring at night (13:1). */
+  --inverse: #c7cffb;
+  --on-inverse: #0c0f1a;
+  /* Numbers on the navy money band (SPEC 3.10): soft off-white, all above 8:1. */
+  --on-navy: #eceef6;
+  --on-navy-green: #6edbb0;
+  --on-navy-coral: #f49cb0;
+  --on-navy-amber: #f2c45a;
+  --nav-ink: #c3c9df;
+  --nav-muted: #9ea7c9;
+  --nav-badge: #9099bf;
+  --nav-active: #1e2650;
+  --nav-border: #29325e;
+  --nav-pill: #2d3769;
 
-  --danger: #ff7a93;
+  --danger: #f2849a;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -22px rgba(0, 0, 0, 0.6);
-  --shadow-card-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 44px -24px rgba(111, 134, 255, 0.4);
-  --shadow-float: 0 18px 40px -26px rgba(0, 0, 0, 0.7);
+  --backdrop: rgba(4, 6, 12, 0.68);
+  /* Take the edge off the bright daytime scenes at night; their colours stay their own. */
+  --scene-filter: brightness(0.94) saturate(0.95);
+
+  /* A hairline of light on the top edge plus deep, soft shadows: depth without glow. */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.025), 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 30px -20px rgba(0, 0, 0, 0.7);
+  --shadow-card-hover: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35), 0 22px 40px -24px rgba(123, 142, 245, 0.22);
+  --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 22px 48px -24px rgba(0, 0, 0, 0.85);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-raised: var(--surface-raised);
+  --color-field: var(--field);
+  --color-row-active: var(--row-active);
+  --color-segment: var(--segment);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-ink: var(--ink);
@@ -183,6 +231,9 @@
   --color-cell-on-hit: var(--cell-on-hit);
   --color-cell-on-mark: var(--cell-on-mark);
   --color-navy: var(--navy);
+  --color-navy-border: var(--navy-border);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
   --color-on-navy: var(--on-navy);
   --color-on-navy-green: var(--on-navy-green);
   --color-on-navy-coral: var(--on-navy-coral);
@@ -227,6 +278,16 @@
   button:not(:disabled),
   [role="button"] {
     cursor: pointer;
+  }
+
+  /* Dark only, so the light theme stays exactly as designed. */
+  [data-theme="dark"] ::selection {
+    background: color-mix(in srgb, var(--primary) 38%, transparent);
+    color: var(--ink);
+  }
+  [data-theme="dark"] ::placeholder {
+    color: var(--muted);
+    opacity: 1;
   }
 }
 
@@ -293,6 +354,13 @@
     border-color: var(--border);
     color: var(--ink);
   }
+  [data-theme="dark"] .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+  [data-theme="dark"] .field:hover:not(:disabled, :focus-visible) {
+    border-color: var(--border-strong);
+  }
 
   .chip {
     display: inline-flex;
@@ -316,9 +384,10 @@
     padding: 0 14px;
     border-radius: var(--radius-control);
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--field);
     color: var(--ink);
     font-size: 14px;
+    transition: border-color 0.2s, background-color 0.2s;
   }
   .field:focus-visible {
     outline-offset: 0;
@@ -338,7 +407,7 @@
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
-    background: var(--surface);
+    background: var(--surface-raised);
     color: var(--ink);
     box-shadow: var(--shadow-float);
   }
@@ -346,7 +415,7 @@
     animation: rise 0.3s var(--ease-out) both;
   }
   .dialog::backdrop {
-    background: color-mix(in srgb, var(--navy) 45%, transparent);
+    background: var(--backdrop);
   }
 }
 
@@ -384,6 +453,11 @@
 
 
 /* ---------- Today's hero scene (SPEC 5: it keeps its own colours in both themes) ---------- */
+.scene,
+.climb,
+.postcard {
+  filter: var(--scene-filter);
+}
 .scene {
   --scene-house: #fff8ec;
   --scene-roof: #e5486a;

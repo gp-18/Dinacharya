@@ -104,7 +104,7 @@ export function MoneyView() {
               type="button"
               aria-pressed={view === v}
               onClick={() => navigate({ view: v === "overview" ? null : v })}
-              className={`min-h-11 rounded-full px-4 text-[13px] font-medium capitalize md:min-h-9 ${view === v ? "bg-surface text-ink shadow-card" : "text-ink-2 hover:text-ink"}`}
+              className={`min-h-11 rounded-full px-4 text-[13px] font-medium capitalize md:min-h-9 ${view === v ? "bg-segment text-ink shadow-card" : "text-ink-2 hover:text-ink"}`}
             >
               {v}
             </button>

@@ -161,7 +161,7 @@ export function EntryForm({ accounts, categories, today, entry = null, onDone }:
                 type="button"
                 aria-pressed={categoryId === c.id}
                 onClick={() => setCategoryId(categoryId === c.id ? null : c.id)}
-                className={`chip min-h-9 px-3 ${categoryId === c.id ? "bg-navy text-on-navy" : "bg-surface-2 text-ink-2 hover:text-ink"}`}
+                className={`chip min-h-9 px-3 ${categoryId === c.id ? "bg-inverse text-on-inverse" : "bg-surface-2 text-ink-2 hover:text-ink"}`}
               >
                 {c.name}
               </button>

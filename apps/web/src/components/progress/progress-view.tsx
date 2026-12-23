@@ -65,7 +65,7 @@ export function ProgressView() {
                 aria-pressed={period === p}
                 onClick={() => navigate({ period: p === "week" ? null : p })}
                 className={`min-h-11 rounded-full px-4 text-[13px] font-medium capitalize md:min-h-9 ${
-                  period === p ? "bg-surface text-ink shadow-card" : "text-ink-2 hover:text-ink"
+                  period === p ? "bg-segment text-ink shadow-card" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 {p}
@@ -192,7 +192,7 @@ function AchievedTile({ percent }: { percent: number | null }) {
   const r = 26;
   const c = 2 * Math.PI * r;
   return (
-    <div className="col-span-2 flex items-center gap-4 rounded-tile bg-navy p-4 text-white md:col-span-1">
+    <div className="col-span-2 flex items-center gap-4 rounded-tile bg-navy p-4 text-on-navy ring-1 ring-navy-border ring-inset md:col-span-1">
       <svg viewBox="0 0 64 64" className="size-16 shrink-0 -rotate-90" role="img" aria-label={percent === null ? "Nothing planned" : `${value}% achieved`}>
         <circle cx="32" cy="32" r={r} fill="none" stroke="var(--nav-pill)" strokeWidth="7" />
         <circle

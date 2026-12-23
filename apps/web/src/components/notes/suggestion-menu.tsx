@@ -80,7 +80,7 @@ export function SuggestionMenu({ store }: { store: MenuStore }) {
     <div
       role="listbox"
       aria-label={state.title}
-      className="fixed z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-surface p-1.5 shadow-card"
+      className="fixed z-50 max-h-80 w-64 overflow-y-auto rounded-xl border border-border bg-surface-raised p-1.5 shadow-float"
       style={{ top, left }}
       onMouseDown={(e) => e.preventDefault()} // keep focus in the editor
     >
@@ -97,7 +97,7 @@ export function SuggestionMenu({ store }: { store: MenuStore }) {
             onClick={() => state.pick(item)}
             onMouseEnter={() => store.set({ ...state, index: i })}
             className={`flex min-h-9 w-full items-center justify-between gap-3 rounded-lg px-2 text-left text-[13px] ${
-              i === state.index ? "bg-surface-2 text-ink" : "text-ink-2"
+              i === state.index ? "bg-row-active text-ink" : "text-ink-2"
             }`}
           >
             <span className="truncate">{item.label}</span>

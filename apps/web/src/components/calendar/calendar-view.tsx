@@ -103,7 +103,7 @@ export function CalendarView() {
                 aria-pressed={view === v}
                 onClick={() => navigate({ view: v === "month" ? null : v })}
                 className={`min-h-11 rounded-full px-3.5 text-[13px] font-medium capitalize md:min-h-9 ${
-                  view === v ? "bg-surface text-ink shadow-card" : "text-ink-2 hover:text-ink"
+                  view === v ? "bg-segment text-ink shadow-card" : "text-ink-2 hover:text-ink"
                 }`}
               >
                 {v}
