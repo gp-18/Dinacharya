@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-23: New app icon and favicon
+- **What:** the app icon (`src/lib/app-icon.tsx`) is now a small version of Today's paper-art hero: a dawn sky (brand blue fading to peach), a glowing sun, light clouds, and three layered green hills with tiny trees. It's one SVG drawing, rendered to PNG by `ImageResponse` for `/icon`, `/apple-icon` and the `/pwa-icon/*` manifest icons.
+- **Small sizes:** at 64px and under, a simpler drawing is used (bigger sun, two hills, no clouds or trees), so the favicon still reads at 16px.
+- **Favicon:** `src/app/favicon.ico` was still Next.js's default "N" logo. It's replaced with 16, 32 and 48px versions of the small drawing.
+- **Android:** the maskable icon is full-bleed; the sun already sits inside Android's safe circle.
+- **Rejected:** a letter mark (less warm, and it doesn't echo the app's look); hard halo rings around the sun (they turned grey-mauve where they mixed with the blue sky).
+
 ## 2026-12-23: Dark theme redesign
 - **What:** the dark palette in `globals.css` was redone for long evening use. Surfaces are a calmer blue-grey in steps (page `#0c0f1a`, card `#141824`, inner `#1c2130`) instead of saturated navy-blue. Text is soft off-white (`#e5e8f1`, 15.6:1 on the page) with ink-2 and muted kept at or above 4.5:1 on every surface and tint. Accents, tints, mood and breakdown-cell colours are a little less saturated. Shadows no longer glow: cards get a faint top-edge highlight and deep, soft shadows. The daytime scenes (hero, climb, postcards) are dimmed slightly at night through `--scene-filter`; their colours stay their own (SPEC 5).
 - **Navy panels:** in dark mode, the side menu, thought card, strips, money band, stat tiles and Focus mode become a deep indigo (`#141b3d`) with a quiet `--navy-border` ring. Before, navy was darker than the cards and looked like a hole in the page. Text on navy uses `--on-navy` (white in light, `#eceef6` in dark), never `text-white`.
