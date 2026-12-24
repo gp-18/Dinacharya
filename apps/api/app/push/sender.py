@@ -21,6 +21,7 @@ class Message:
     url: str
     tag: str
     snooze: str | None = None  # signed token for the notification's "Snooze 10 min"
+    done: bool = False  # also offer "Done" (the same token ticks the to-do or habit)
 
 
 class PushSender(Protocol):
@@ -48,6 +49,7 @@ async def vapid_push(sub: PushSubscriptionRow, message: Message) -> bool:
                         "url": message.url,
                         "tag": message.tag,
                         "snooze": message.snooze,
+                        "done": message.done,
                     }
                 ),
                 vapid_private_key=settings.vapid_private_key,

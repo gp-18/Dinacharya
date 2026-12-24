@@ -31,6 +31,14 @@ class Due:
     url: str
     snoozable: bool = True  # summaries (morning brief, month in money) aren't
     tag: str | None = None  # the notification's tag; the same tag replaces, not stacks
+    # The item a snoozed reminder is about (a snooze row is its own source): Done ticks it.
+    ref_source: str | None = None
+    ref_id: UUID | None = None
+
+    @property
+    def ref(self) -> tuple[str, UUID]:
+        """The to-do, habit or other item this reminder is about."""
+        return (self.ref_source or self.source, self.ref_id or self.source_id)
 
     @property
     def fire_at(self) -> datetime:

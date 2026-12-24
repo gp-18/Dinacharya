@@ -1,8 +1,9 @@
-""" "Snooze 10 min" on a push notification (SPEC 9).
+""" "Snooze 10 min" and "Done" on a push notification (SPEC 9).
 
 The service worker can't use the user's sign-in, so each push carries a signed snooze token
 (HMAC with a key derived from CRON_SECRET). The token names the reminder, its text and the
-user, expires after a few hours, and works once: its hash is the snooze row's unique key.
+user, expires after a few hours, and snoozes once: its hash is the snooze row's unique key.
+"Done" uses the same token to tick that to-do or habit (ticking twice changes nothing).
 """
 
 import base64
@@ -21,6 +22,7 @@ from app.reminders.registry import Due, Tick, reminder_source
 
 SNOOZE_MINUTES = 10
 TOKEN_HOURS = 6
+DONE_SOURCES = frozenset({"todo", "habit"})  # reminders whose "Done" ticks the item
 
 
 def _key() -> bytes | None:
@@ -43,10 +45,12 @@ def sign(user_id: UUID, due: Due, now: datetime) -> str | None:
     key = _key()
     if key is None:
         return None
+    source, source_id = due.ref
     payload = {
         "u": str(user_id),
-        "s": due.source,
-        "i": str(due.source_id),
+        "s": source,
+        "i": str(source_id),
+        "o": int(due.occurrence.timestamp()),
         "t": due.title[:200],
         "b": due.body[:500],
         "l": due.url[:200],
@@ -59,6 +63,7 @@ def sign(user_id: UUID, due: Due, now: datetime) -> str | None:
 
 def verify(token: str, now: datetime) -> dict[str, Any] | None:
     """The payload of a genuine, unexpired token; None otherwise."""
+    # "o" (the occurrence) is newer than the first tokens; Done needs it, Snooze doesn't.
     key = _key()
     if key is None or token.count(".") != 1:
         return None
@@ -99,6 +104,8 @@ async def snoozed(tick: Tick) -> list[Due]:
             title=r.title,
             body=r.body,
             url=r.url,
+            ref_source=r.source,
+            ref_id=r.source_id,
         )
         for r in rows
     ]

@@ -11,7 +11,7 @@ from app.push.models import PushSubscriptionRow
 from app.push.sender import Message, PushSender
 from app.reminders.models import NotificationLogRow
 from app.reminders.registry import Due
-from app.reminders.snooze import sign
+from app.reminders.snooze import DONE_SOURCES, sign
 from app.telegram.client import TelegramClient
 
 
@@ -57,12 +57,14 @@ class Deliverer:
         ).all()
         if not subs:
             return False
+        token = sign(profile.user_id, due, datetime.now(UTC)) if due.snoozable else None
         message = Message(
             title=due.title,
             body=due.body,
             url=due.url,
             tag=due.tag or f"{due.source}:{due.source_id}",
-            snooze=sign(profile.user_id, due, datetime.now(UTC)) if due.snoozable else None,
+            snooze=token,
+            done=token is not None and due.ref[0] in DONE_SOURCES,
         )
         gone = [s.id for s in subs if not await self.push(s, message)]
         if gone:

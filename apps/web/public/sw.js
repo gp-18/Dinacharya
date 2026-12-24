@@ -1,5 +1,6 @@
 /* Dinacharya service worker (SPEC 9, 12): shows reminders sent by web push, opens
-   the right page when one is tapped (or snoozes it for 10 minutes), and keeps the last-loaded app usable offline.
+   the right page when one is tapped (or ticks it with "Done", or snoozes it for 10 minutes),
+   and keeps the last-loaded app usable offline.
 
    Caching rules (same-origin GET requests only; never non-ok or redirected responses):
    - /_next/static/*, /pwa-icon/*, /icon, /apple-icon: cache first (hashed, immutable).
@@ -95,15 +96,19 @@ self.addEventListener("push", (event) => {
       icon: "/pwa-icon/192",
       badge: "/pwa-icon/192",
       data: { url: data.url || "/today", snooze: data.snooze || null },
-      // Android and desktop show the button; iPhone shows the notification without it.
-      actions: data.snooze ? [{ action: "snooze", title: "Snooze 10 min" }] : [],
+      // Android and desktop show the buttons; iPhone shows the notification without them.
+      actions: [
+        ...(data.snooze && data.done ? [{ action: "done", title: "✓ Done" }] : []),
+        ...(data.snooze ? [{ action: "snooze", title: "Snooze 10 min" }] : []),
+      ],
     }),
   );
 });
 
-async function snooze(token) {
+// The notification's buttons: the signed token is the permission (no sign-in in here).
+async function tapButton(action, token) {
   try {
-    const response = await fetch("/api/reminders/snooze", {
+    const response = await fetch(`/api/reminders/${action}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
@@ -112,7 +117,7 @@ async function snooze(token) {
   } catch {
     // offline: fall through to say so
   }
-  await self.registration.showNotification("Couldn't snooze", {
+  await self.registration.showNotification(action === "done" ? "Couldn't tick it" : "Couldn't snooze", {
     body: "Open Dinacharya to see the reminder.",
     icon: "/pwa-icon/192",
     badge: "/pwa-icon/192",
@@ -122,8 +127,8 @@ async function snooze(token) {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const token = event.notification.data && event.notification.data.snooze;
-  if (event.action === "snooze" && token) {
-    event.waitUntil(snooze(token));
+  if ((event.action === "snooze" || event.action === "done") && token) {
+    event.waitUntil(tapButton(event.action, token));
     return;
   }
   const path = (event.notification.data && event.notification.data.url) || "/today";

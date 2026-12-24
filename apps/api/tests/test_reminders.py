@@ -14,6 +14,7 @@ from sqlalchemy import select, update
 from app.core import db
 from app.core.config import get_settings
 from app.habits.models import HabitLogRow, HabitRow, HabitSkipRow
+from app.journal.models import JournalEntryRow
 from app.main import app
 from app.pomodoro.models import FocusAlarmRow
 from app.push.sender import get_push_sender
@@ -277,6 +278,92 @@ async def test_snooze_sends_it_again_in_ten_minutes(
     [again] = [m for m in push.sent if m.title == "Stand-up"]
     assert again.body == first.body
     assert again.snooze and again.snooze != first.snooze  # can be snoozed again
+
+
+async def test_done_ticks_the_todo_or_habit_from_the_lock_screen(
+    client: AsyncClient, new_user: NewUser, secrets: None, push: FakePush, bot: FakeBot
+) -> None:
+    me = await new_user()
+    profile = (await client.get("/api/me", headers=me)).json()
+    await subscribe(client, me, "https://push.example/done")
+    now = dt.datetime.now(ZoneInfo(profile["timezone"])).replace(second=0, microsecond=0)
+    if (now + dt.timedelta(minutes=5)).date() != now.date():
+        pytest.skip("the reminder would be tomorrow's")
+    soon = now + dt.timedelta(minutes=5)
+    async with db.get_sessionmaker()() as session, session.begin():
+        uid = user_id(me)
+        session.add(
+            TodoRow(user_id=uid, title="Pay rent", date=soon.date(), time=soon.time(), source="own")
+        )
+        session.add(
+            HabitRow(user_id=uid, name="Meditate", remind_at=soon.time(), start_date=now.date())
+        )
+    cron = {"Authorization": "Bearer cron-test"}
+    await client.post("/api/cron/reminders", headers=cron)
+    rent = next(m for m in push.sent if m.title == "Pay rent")
+    habit = next(m for m in push.sent if m.title == "Meditate")
+    assert rent.done and habit.done
+
+    res = await client.post("/api/reminders/done", json={"token": rent.snooze})
+    assert res.status_code == 200 and res.json() == {"done": True}
+    day = {"date": soon.date().isoformat()}
+    [todo] = (await client.get("/api/todos", headers=me, params=day)).json()["items"]
+    assert todo["done"]
+    again = await client.post("/api/reminders/done", json={"token": rent.snooze})
+    assert again.json() == {"done": False}  # already ticked: nothing changes
+    forged = rent.snooze[:-2] + ("AA" if not rent.snooze.endswith("AA") else "BB")
+    assert (await client.post("/api/reminders/done", json={"token": forged})).status_code == 403
+
+    # Snooze the habit, let the snooze fire, then tick it from the second notification.
+    assert (
+        await client.post("/api/reminders/snooze", json={"token": habit.snooze})
+    ).status_code == 204
+    async with db.get_sessionmaker()() as session, session.begin():
+        await session.execute(
+            update(ReminderSnoozeRow)
+            .where(ReminderSnoozeRow.user_id == user_id(me))
+            .values(fire_at=dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1))
+        )
+    push.sent.clear()
+    await client.post("/api/cron/reminders", headers=cron)
+    [snoozed] = [m for m in push.sent if m.title == "Meditate"]
+    assert snoozed.done
+    res = await client.post("/api/reminders/done", json={"token": snoozed.snooze})
+    assert res.json() == {"done": True}
+    async with db.get_sessionmaker()() as session:
+        logs = (
+            await session.scalars(
+                select(HabitLogRow.log_date).where(HabitLogRow.user_id == user_id(me))
+            )
+        ).all()
+    assert logs == [now.date()]  # ticked for the reminder's day
+
+
+async def test_evening_nudge_says_what_is_still_open(
+    client: AsyncClient, new_user: NewUser, secrets: None, push: FakePush, bot: FakeBot
+) -> None:
+    busy, calm = await new_user(), await new_user()
+    profile = (await client.get("/api/me", headers=busy)).json()
+    now = dt.datetime.now(ZoneInfo(profile["timezone"]))
+    if now.hour < 5 or now.hour == 23:
+        pytest.skip("near midnight, bedtime falls on another day")
+    # Bedtime 28 minutes from now: its reminder (30 minutes before) was due 2 minutes ago.
+    bed = (now + dt.timedelta(minutes=28)).time().replace(second=0, microsecond=0)
+    for me in (busy, calm):
+        mine = (await client.get("/api/me", headers=me)).json()
+        mine["targets"]["bedtime"] = bed.isoformat()
+        await client.put("/api/me", headers=me, json=mine)
+        await subscribe(client, me, f"https://push.example/evening-{user_id(me)}")
+    async with db.get_sessionmaker()() as session, session.begin():
+        session.add(TodoRow(user_id=user_id(busy), title="Email", date=now.date(), source="own"))
+        session.add(JournalEntryRow(user_id=user_id(calm), entry_date=now.date(), mood=4))
+    await client.post("/api/cron/reminders", headers={"Authorization": "Bearer cron-test"})
+    titles = {m.title: m for m in push.sent}
+    nudge = titles["Close the day? Bedtime in 30 min"]
+    assert nudge.body == "1 to-do open · journal not written."
+    assert nudge.url == "/close-day"
+    assert titles["Bedtime in 30 minutes"].body == "Time to wind down."  # nothing open
+    assert len(push.sent) == 2  # one push each, not a bedtime push plus a nudge
 
 
 class FakeWeather:

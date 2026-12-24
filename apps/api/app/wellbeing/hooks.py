@@ -1,4 +1,4 @@
-"""Health elsewhere: water and bedtime reminders, and water on Progress."""
+"""Health elsewhere: water reminders, and water on Progress."""
 
 from datetime import datetime, time
 
@@ -27,13 +27,7 @@ def water_expected(target: int, at: time) -> int:
 async def health_reminders(tick: Tick) -> list[Due]:
     targets = Targets.model_validate(tick.profile.targets or {})
     today = tick.hi.astimezone(tick.tz).date()
-    out: list[Due] = []
-    bed = datetime.combine(today, targets.bedtime, tick.tz)
-    bedtime = Due(
-        "bedtime", tick.user_id, bed, 30, "Bedtime in 30 minutes", "Time to wind down.", "/health"
-    )
-    if tick.fires(bedtime):
-        out.append(bedtime)
+    out: list[Due] = []  # the bedtime reminder is the evening nudge (reminders/evening.py)
     if targets.water:
         for at in WATER_TIMES:
             due = Due(
