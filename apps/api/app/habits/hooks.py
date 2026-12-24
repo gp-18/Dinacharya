@@ -1,6 +1,6 @@
 """Habits in other areas: reminders, Progress, quick add ("Gym every Mon Wed Fri 7am")."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -15,10 +15,16 @@ from app.quick_add.savers import SaveContext, saver
 from app.quick_add.schemas import QuickAddPreview
 from app.reminders.registry import Due, Tick, reminder_source
 
+HABIT_LEAD_MIN = 10  # like a timed to-do, a habit pings 10 minutes before its time
+
 
 @reminder_source
 async def habit_reminders(tick: Tick) -> list[Due]:
-    today = tick.hi.astimezone(tick.tz).date()
+    lead = timedelta(minutes=HABIT_LEAD_MIN)
+    # A 00:05 habit fires at 23:55 the day before, so look at both days the window touches.
+    days = sorted(
+        {(tick.lo + lead).astimezone(tick.tz).date(), (tick.hi + lead).astimezone(tick.tz).date()}
+    )
     rows = (
         await tick.session.scalars(
             select(HabitRow).where(
@@ -30,31 +36,33 @@ async def habit_reminders(tick: Tick) -> list[Due]:
     ).all()
     if not rows:
         return []
-    counts = dict(
-        (
+    counts = {
+        (habit_id, day): n
+        for habit_id, day, n in (
             await tick.session.execute(
-                select(HabitLogRow.habit_id, HabitLogRow.count).where(
-                    HabitLogRow.user_id == tick.user_id, HabitLogRow.log_date == today
+                select(HabitLogRow.habit_id, HabitLogRow.log_date, HabitLogRow.count).where(
+                    HabitLogRow.user_id == tick.user_id, HabitLogRow.log_date.in_(days)
                 )
             )
         ).all()
-    )
+    }
     out = []
     for row in rows:
         assert row.remind_at is not None  # noqa: S101  (filtered above)
-        if not rule_of(row).scheduled(today) or counts.get(row.id, 0) >= row.target_count:
-            continue
-        due = Due(
-            source="habit",
-            source_id=row.id,
-            occurrence=datetime.combine(today, row.remind_at, tick.tz),
-            offset=0,
-            title=row.name,
-            body="A quick check-in keeps the streak going.",
-            url="/habits",
-        )
-        if tick.fires(due):
-            out.append(due)
+        for day in days:
+            if not rule_of(row).scheduled(day) or counts.get((row.id, day), 0) >= row.target_count:
+                continue
+            due = Due(
+                source="habit",
+                source_id=row.id,
+                occurrence=datetime.combine(day, row.remind_at, tick.tz),
+                offset=HABIT_LEAD_MIN,
+                title=row.name,
+                body=f"In {HABIT_LEAD_MIN} min, at {row.remind_at:%H:%M}. Keep the streak going.",
+                url="/habits",
+            )
+            if tick.fires(due):
+                out.append(due)
     return out
 
 

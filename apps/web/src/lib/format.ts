@@ -143,3 +143,10 @@ export function hourIn(timeZone?: string, now: Date = new Date()): number {
     return now.getHours();
   }
 }
+
+/** "09:00" → "08:50": when the reminder goes out. */
+export function minutesBefore(hhmm: string, minutes = 10): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  const t = (((h * 60 + m - minutes) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}

@@ -12,6 +12,7 @@ from httpx import AsyncClient
 
 from app.core import db
 from app.core.config import get_settings
+from app.habits.models import HabitLogRow, HabitRow
 from app.main import app
 from app.push.sender import get_push_sender
 from app.telegram.client import get_telegram_client
@@ -192,6 +193,34 @@ async def test_cron_sends_a_timed_todo_once(
     push.sent.clear()
     await client.post("/api/cron/reminders", headers=cron)
     assert not any(m.title == "Call Rahul" for m in push.sent)
+
+
+async def test_habit_pings_ten_minutes_before_and_not_once_done(
+    client: AsyncClient, new_user: NewUser, secrets: None, push: FakePush, bot: FakeBot
+) -> None:
+    me = await new_user()
+    profile = (await client.get("/api/me", headers=me)).json()
+    await subscribe(client, me, "https://push.example/habit")
+    now = dt.datetime.now(ZoneInfo(profile["timezone"])).replace(second=0, microsecond=0)
+    soon, later = now + dt.timedelta(minutes=5), now + dt.timedelta(minutes=30)
+    done = now + dt.timedelta(minutes=3)
+    async with db.get_sessionmaker()() as session, session.begin():
+        uid = user_id(me)
+        rows = {
+            name: HabitRow(user_id=uid, name=name, remind_at=at.time(), start_date=at.date())
+            for name, at in (("Stretch", soon), ("Read", later), ("Walk", done))
+        }
+        session.add_all(rows.values())
+        await session.flush()
+        session.add(HabitLogRow(user_id=uid, habit_id=rows["Walk"].id, log_date=done.date()))
+    cron = {"Authorization": "Bearer cron-test"}
+    await client.post("/api/cron/reminders", headers=cron)
+    titles = [m.title for m in push.sent]
+    assert "Stretch" in titles  # 5 minutes away: inside the 10-minute lead
+    assert "Read" not in titles  # 30 minutes away: not yet
+    assert "Walk" not in titles  # already checked in
+    stretch = next(m for m in push.sent if m.title == "Stretch")
+    assert f"at {soon:%H:%M}" in stretch.body
 
 
 # ---------- telegram ----------

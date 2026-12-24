@@ -8,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import type { Todo } from "@/lib/api";
 import { useDeleteTodo, useUpdateTodo } from "@/lib/api/todos";
-import { addDays, type IsoDate } from "@/lib/format";
+import { addDays, minutesBefore, type IsoDate } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
 
 /** Edit a to-do: title, time, estimate, notes, pin; move it to tomorrow or remove it. */
@@ -98,6 +98,7 @@ function TodoForm({ todo, onDone }: { todo: Todo; onDone: () => void }) {
           />
         </Field>
       </div>
+      {time && <p className="-mt-2 text-[12px] text-muted">You’ll get a ping 10 minutes before, at {minutesBefore(time)}.</p>}
       <Field label="Notes">
         <textarea
           className="field min-h-20 py-2.5"

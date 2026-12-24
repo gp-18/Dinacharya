@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import type { Habit, HabitCreate } from "@/lib/api";
 import { useDeleteHabit, useSaveHabit } from "@/lib/api/habits";
+import { minutesBefore } from "@/lib/format";
 import { HABIT_COLORS } from "@/lib/wellbeing";
 
 type Color = keyof typeof HABIT_COLORS;
@@ -150,7 +151,7 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Reminder (optional)">
+        <Field label="Reminder time (optional)">
           <input type="time" value={remind} onChange={(e) => setRemind(e.target.value)} className="field" />
         </Field>
         <Field label="Ticks itself">
@@ -163,6 +164,7 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
           </select>
         </Field>
       </div>
+      {remind && <p className="-mt-2 text-[12px] text-muted">You’ll get a ping 10 minutes before, at {minutesBefore(remind)}, on days it’s still open.</p>}
 
       <div className="flex flex-wrap justify-between gap-2 pt-1">
         {habit ? (

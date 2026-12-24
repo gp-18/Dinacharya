@@ -10,6 +10,7 @@ import {
   formatRange,
   formatTime,
   isoWeek,
+  minutesBefore,
   levelLabel,
   monthEnd,
   periodEnd,
@@ -71,5 +72,13 @@ describe("labels", () => {
     expect(formatAmount(150000, "rupees")).toBe("₹1,50,000");
     expect(formatAmount(1.5, "h")).toBe("1.5 h");
     expect(formatAmount(2, null)).toBe("2");
+  });
+});
+
+describe("minutesBefore", () => {
+  it("gives the reminder time, wrapping past midnight", () => {
+    expect(minutesBefore("09:00")).toBe("08:50");
+    expect(minutesBefore("07:05")).toBe("06:55");
+    expect(minutesBefore("00:05")).toBe("23:55");
   });
 });

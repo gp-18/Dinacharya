@@ -70,7 +70,7 @@ export function NotificationsCard() {
         Notifications
       </h2>
       <p className="text-sm text-ink-2">
-        Reminders for timed to-dos, events and birthdays, plus a morning summary at your digest time.
+        Reminders 10 minutes before timed to-dos and habits, for events and birthdays, plus a morning summary at your digest time.
         {devices > 0 && ` On for ${devices} ${devices === 1 ? "device" : "devices"}.`}
       </p>
       {status.data && !status.data.configured ? (
