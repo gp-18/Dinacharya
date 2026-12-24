@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clock, finished, nextKind, pause, remainingMs, resume, spentMinutes, start } from "./pomodoro";
+import { alarmFor, clock, finished, nextKind, pause, remainingMs, resume, spentMinutes, start } from "./pomodoro";
 
 describe("pomodoro timer", () => {
   it("counts down from the clock, pauses and resumes", () => {
@@ -28,5 +28,14 @@ describe("pomodoro timer", () => {
     expect(nextKind("short", 3, 4)).toBe("focus");
     expect(clock(25 * 60_000)).toBe("25:00");
     expect(clock(61_500)).toBe("01:02");
+  });
+});
+
+describe("alarm text", () => {
+  it("says what comes next", () => {
+    const focus = start("focus", 25, 0);
+    expect(alarmFor(focus, "short", 5)).toEqual({ title: "Focus done ✓", body: "25 minutes of focus. Time for a 5-minute break." });
+    expect(alarmFor(focus, "long", 15).body).toBe("25 minutes of focus. Time for a 15-minute long break.");
+    expect(alarmFor(start("short", 5, 0), "focus", 25)).toEqual({ title: "Break over", body: "Ready for the next focus session?" });
   });
 });

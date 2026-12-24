@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-24: Focus timer pushes when a session or break ends
+- **What:** starting or resuming a session saves its end (`PUT /api/pomodoro/alarm`, one per user, with the text: "Focus done ✓ · 25 minutes of focus. Time for a 5-minute break." or "Break over"). Pausing, resetting or seeing it end on screen deletes it. A pg_cron job every 15 seconds runs `select net.http_post(...) where exists (a due alarm)`, so the API (`POST /api/cron/alarms`) is only called when one is due; it pushes (and Telegrams, if linked) with the tag `focus-timer` and deletes the alarm. More than 30 minutes late: dropped.
+- **Why server-side:** Android freezes a backgrounded or locked page, so the in-page timer can't ring on time; the Notification Triggers API was abandoned. The 5-minute reminders cron would be up to 5 minutes late.
+- **Free:** pg_cron's check is a tiny query inside the database; Vercel gets about two calls per Pomodoro. Run-detail history is trimmed to a day by `dinacharya-cron-history`.
+- When the page is awake but hidden (desktop tab), it also shows the notification itself with the same tag, so a later push replaces it instead of stacking.
+
 ## 2026-12-24: App shortcuts instead of home-screen widgets
 - **What:** the manifest lists four shortcuts (long-press the app icon on Android, or drag one to the home screen): Quick add (`/today?open=quick-add`), Start focus (`/focus`), Add expense (`/money#add`, scrolls to the entry form and focuses Amount) and Tonight's journal (`/journal`). Icons are drawn in code (`/pwa-icon/shortcut/*`, Lucide glyphs, ISC) as maskable full-bleed squares.
 - **Why not widgets:** Android Chrome doesn't support web-app widgets (only Windows does), so live widgets need a native Android app (a TWA plus an AppWidget) and the Android SDK. Parth chose shortcuts only for now; the native app stays an option.

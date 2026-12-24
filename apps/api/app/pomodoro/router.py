@@ -2,21 +2,22 @@
 posts the session when it ends; a finished focus session feeds its to-do, its goal
 (when the goal counts hours or minutes) and focus time on Progress."""
 
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Query, status
-from sqlalchemy import select, update
+from fastapi import APIRouter, Depends, Query, Response, status
+from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import invalid, not_found
-from app.core.rate_limit import WRITE
+from app.core.rate_limit import WRITE, limit_writes
 from app.goals.models import GoalLogRow, GoalRow
-from app.pomodoro.models import PomodoroSessionRow
-from app.pomodoro.schemas import Session, SessionCreate
+from app.pomodoro.models import FocusAlarmRow, PomodoroSessionRow
+from app.pomodoro.schemas import AlarmSet, Session, SessionCreate
 from app.profiles.deps import get_profile, get_today
 from app.profiles.schemas import Profile
 from app.todos.models import TodoRow
@@ -129,3 +130,47 @@ async def list_sessions(
         .order_by(PomodoroSessionRow.started_at)
     )
     return [Session.model_validate(r) for r in rows]
+
+
+ALARM_AHEAD = timedelta(hours=4)  # longer than any session or break
+
+
+@router.put(
+    "/alarm",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    operation_id="setFocusAlarm",
+    dependencies=[Depends(limit_writes)],
+)
+async def set_alarm(
+    body: AlarmSet,
+    user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    """Started or resumed: push "Focus done" / "Break over" at `fire_at`, even if the phone
+    is locked. Replaces the previous alarm."""
+    now = datetime.now(UTC)
+    if not now < body.fire_at <= now + ALARM_AHEAD:
+        raise invalid("The alarm must be within the next 4 hours")
+    values = {"fire_at": body.fire_at, "title": body.title, "body": body.body}
+    await session.execute(
+        insert(FocusAlarmRow)
+        .values(user_id=user.id, **values)
+        .on_conflict_do_update(constraint="focus_alarm_one_per_user", set_=values)
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete(
+    "/alarm",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    operation_id="clearFocusAlarm",
+)
+async def clear_alarm(
+    user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    """Paused, stopped or already seen on screen: no push."""
+    await session.execute(delete(FocusAlarmRow).where(FocusAlarmRow.user_id == user.id))
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

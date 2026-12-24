@@ -81,6 +81,24 @@ function chime() {
   }
 }
 
+/** The server pushes "Focus done" / "Break over" at the end, so a locked phone still hears it.
+ *  Best effort: offline, the on-screen timer and chime still work. */
+function setAlarm(t: P.Timer | null, text: { title: string; body: string } | null) {
+  const call =
+    t && t.endsAt !== null && text
+      ? api.request("put", "/api/pomodoro/alarm", { body: { fire_at: new Date(t.endsAt).toISOString(), ...text } })
+      : api.request("delete", "/api/pomodoro/alarm");
+  void call.catch(() => undefined);
+}
+
+/** If the page is awake but out of sight (another tab, desktop), show the end as a notification too. */
+function notifyIfHidden(title: string, body: string) {
+  if (document.visibilityState === "visible" || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  void navigator.serviceWorker?.ready
+    .then((reg) => reg.showNotification(title, { body, tag: "focus-timer", icon: "/pwa-icon/192", badge: "/pwa-icon/192", data: { url: "/focus" } }))
+    .catch(() => undefined);
+}
+
 const DEFAULTS = { focus_minutes: 25, short_break_minutes: 5, long_break_minutes: 15, sessions_before_long_break: 4 };
 
 /**
@@ -132,9 +150,18 @@ export function usePomodoro(today: IsoDate | null) {
     store.set({ timer: null, next: after, round: round + 1 });
     chime();
     toast(done.kind === "focus" ? `Focus done · time for a ${after === "long" ? "long" : "short"} break` : "Break over · ready to focus?");
+    const text = P.alarmFor(done, after, minutesFor(after));
+    notifyIfHidden(text.title, text.body);
+    setAlarm(null, null); // seen here; the server's push (same tag) would only replace this one
     void record(done, true, new Date(done.endsAt ?? now).toISOString(), done.plannedMin);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run when the clock crosses zero
   }, [timer, now]);
+
+  /** What the push will say when `t` ends: after focus, the break that comes next. */
+  const alarmText = (t: P.Timer) => {
+    const after = P.nextKind(t.kind, focus.count + (t.kind === "focus" ? 1 : 0), settings.sessions_before_long_break);
+    return P.alarmFor(t, after, minutesFor(after));
+  };
 
   const left = timer ? P.remainingMs(timer, now || timer.startedAt) : minutesFor(kind) * 60_000;
   const total = (timer?.plannedMin ?? minutesFor(kind)) * 60_000;
@@ -150,16 +177,28 @@ export function usePomodoro(today: IsoDate | null) {
     /** Start a session of `k` (the selected kind by default), tied to a to-do when focusing. */
     start(todoId: string | null, goalId: string | null, k: P.Kind = kind) {
       const focusing = k === "focus";
-      store.set({ timer: P.start(k, minutesFor(k), Date.now(), focusing ? todoId : null, focusing ? goalId : null) });
+      const t = P.start(k, minutesFor(k), Date.now(), focusing ? todoId : null, focusing ? goalId : null);
+      store.set({ timer: t });
+      setAlarm(t, alarmText(t));
     },
-    pause: () => timer && store.set({ timer: P.pause(timer, Date.now()) }),
-    resume: () => timer && store.set({ timer: P.resume(timer, Date.now()) }),
+    pause() {
+      if (!timer) return;
+      store.set({ timer: P.pause(timer, Date.now()) });
+      setAlarm(null, null);
+    },
+    resume() {
+      if (!timer) return;
+      const t = P.resume(timer, Date.now());
+      store.set({ timer: t });
+      setAlarm(t, alarmText(t));
+    },
     /** Stop now; a focus session of a minute or more still counts, as unfinished. */
     reset() {
       const stoppedAt = Date.now();
       const spent = timer ? P.spentMinutes(timer, stoppedAt) : 0;
       if (timer && timer.kind === "focus" && spent >= 1) void record(timer, false, new Date(stoppedAt).toISOString(), spent);
       store.set({ timer: null });
+      setAlarm(null, null);
     },
   };
 }

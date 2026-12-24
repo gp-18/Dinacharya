@@ -33,7 +33,13 @@ CHUNK = 500
 
 # Device-bound, secret or derived rows that don't belong in a backup.
 EXCLUDED = frozenset(
-    {"push_subscriptions", "notification_log", "reminder_snoozes", "telegram_link_codes"}
+    {
+        "push_subscriptions",
+        "notification_log",
+        "reminder_snoozes",
+        "focus_alarms",
+        "telegram_link_codes",
+    }
 )
 PROFILE = ProfileRow.__tablename__
 # Profile fields tied to this account or device, never copied.

@@ -2,7 +2,7 @@ import datetime as dt
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, SmallInteger, String
+from sqlalchemy import DateTime, ForeignKey, SmallInteger, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -32,3 +32,15 @@ class PomodoroSessionRow(UserOwned, Base):
         if self.focused_min is not None:
             return self.focused_min
         return max(0, round((self.ended_at - self.started_at).total_seconds() / 60))
+
+
+class FocusAlarmRow(UserOwned, Base):
+    """When the running focus session or break ends: the cron pushes it to the phone, which
+    may be locked (a sleeping page can't). One per user; pausing or stopping deletes it."""
+
+    __tablename__ = "focus_alarms"
+    __table_args__ = (UniqueConstraint("user_id", name="focus_alarm_one_per_user"),)
+
+    fire_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    title: Mapped[str] = mapped_column(String(120))
+    body: Mapped[str] = mapped_column(String(300))

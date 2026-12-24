@@ -15,6 +15,7 @@ from app.core import db
 from app.core.config import get_settings
 from app.habits.models import HabitLogRow, HabitRow, HabitSkipRow
 from app.main import app
+from app.pomodoro.models import FocusAlarmRow
 from app.push.sender import get_push_sender
 from app.reminders.models import ReminderSnoozeRow
 from app.telegram.client import get_telegram_client
@@ -311,6 +312,59 @@ async def test_morning_brief_comes_at_wake_up_time(
     assert lines[0] == "Clear sky, 24° now (low 17°, high 31°) in Ahmedabad"
     assert lines[1] == "1 to-do: Ship it"
     assert brief.snooze is None  # a summary, not a task
+
+
+async def test_focus_alarm_pushes_when_the_session_ends(
+    client: AsyncClient, new_user: NewUser, secrets: None, push: FakePush, bot: FakeBot
+) -> None:
+    me = await new_user()
+    await client.get("/api/me", headers=me)  # the app makes the profile on first open
+    await subscribe(client, me, "https://push.example/focus")
+    now = dt.datetime.now(dt.UTC)
+    soon = {"fire_at": (now + dt.timedelta(minutes=25)).isoformat(), "title": "Focus done"}
+    assert (await client.put("/api/pomodoro/alarm", json=soon, headers=me)).status_code == 204
+    # Resumed after a pause: the new end replaces the old one.
+    later = {**soon, "fire_at": (now + dt.timedelta(minutes=27)).isoformat(), "body": "Break next"}
+    assert (await client.put("/api/pomodoro/alarm", json=later, headers=me)).status_code == 204
+    for bad in (
+        {**soon, "fire_at": (now - dt.timedelta(minutes=1)).isoformat()},  # already past
+        {**soon, "fire_at": (now + dt.timedelta(hours=5)).isoformat()},  # too far
+        {**soon, "fire_at": "2030-01-01T10:00:00"},  # no time zone
+    ):
+        assert (await client.put("/api/pomodoro/alarm", json=bad, headers=me)).status_code == 422
+
+    cron = {"Authorization": "Bearer cron-test"}
+    assert (await client.post("/api/cron/alarms", headers=cron)).json()["sent"] == 0  # not yet
+    async with db.get_sessionmaker()() as session, session.begin():
+        await session.execute(
+            update(FocusAlarmRow)
+            .where(FocusAlarmRow.user_id == user_id(me))
+            .values(fire_at=dt.datetime.now(dt.UTC) - dt.timedelta(seconds=3))
+        )
+    assert (await client.post("/api/cron/alarms", headers=cron)).json()["sent"] == 1
+    [note] = [m for m in push.sent if m.title == "Focus done"]
+    assert (note.body, note.tag, note.url, note.snooze) == (
+        "Break next",
+        "focus-timer",
+        "/focus",
+        None,
+    )
+    push.sent.clear()
+    assert (await client.post("/api/cron/alarms", headers=cron)).json()["sent"] == 0  # once
+
+    # Paused or stopped: nothing goes out. Very late (the cron was down): dropped, not sent.
+    await client.put("/api/pomodoro/alarm", json=soon, headers=me)
+    assert (await client.delete("/api/pomodoro/alarm", headers=me)).status_code == 204
+    await client.put("/api/pomodoro/alarm", json=soon, headers=me)
+    async with db.get_sessionmaker()() as session, session.begin():
+        await session.execute(
+            update(FocusAlarmRow)
+            .where(FocusAlarmRow.user_id == user_id(me))
+            .values(fire_at=dt.datetime.now(dt.UTC) - dt.timedelta(hours=1))
+        )
+    assert (await client.post("/api/cron/alarms", headers=cron)).json() == {"sent": 0, "dropped": 1}
+    assert not push.sent
+    assert (await client.post("/api/cron/alarms")).status_code == 401
 
 
 # ---------- telegram ----------

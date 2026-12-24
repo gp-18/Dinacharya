@@ -2,7 +2,7 @@ import datetime as dt
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from app.core.schemas import Schema, Title
 
@@ -59,3 +59,18 @@ class Session(Schema):
     minutes: int
     steps: list[SessionStep]
     sound: Sound | None
+
+
+class AlarmSet(Schema):
+    """The running session's end, and what the push should say then."""
+
+    fire_at: dt.datetime = Field(description="When the session or break ends (with a time zone)")
+    title: str = Field(min_length=1, max_length=120)
+    body: str = Field(default="", max_length=300)
+
+    @field_validator("fire_at")
+    @classmethod
+    def _aware(cls, value: dt.datetime) -> dt.datetime:
+        if value.tzinfo is None:
+            raise ValueError("fire_at needs a time zone")
+        return value

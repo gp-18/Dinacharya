@@ -44,6 +44,35 @@ select cron.schedule(
   $$
 );
 
+-- Focus timer: "Focus done" / "Break over" pushes, even with the phone locked (SPEC 3.14).
+-- Every 15 seconds the database checks for a due alarm and only then calls the API, so
+-- Vercel sees a request only when a session or break actually ends.
+-- Already ran this file before? Run just this block (the secret is already in Vault).
+select cron.schedule(
+  'dinacharya-focus-alarms',
+  '15 seconds',
+  $$
+  select net.http_post(
+    url := '<API_URL>/api/cron/alarms',
+    headers := jsonb_build_object(
+      'Authorization', 'Bearer ' || (
+        select decrypted_secret from vault.decrypted_secrets where name = 'dinacharya_cron_secret'
+      ),
+      'Content-Type', 'application/json'
+    ),
+    timeout_milliseconds := 15000
+  )
+  where exists (select 1 from public.focus_alarms where fire_at <= now() + interval '5 seconds');
+  $$
+);
+
+-- The 15-second job logs every run: keep a day of history.
+select cron.schedule(
+  'dinacharya-cron-history',
+  '23 * * * *',
+  $$ delete from cron.job_run_details where end_time < now() - interval '1 day'; $$
+);
+
 -- Keep the de-dupe tables small.
 select cron.schedule(
   'dinacharya-cleanup',
@@ -56,4 +85,5 @@ select cron.schedule(
 );
 
 -- To stop: select cron.unschedule('dinacharya-reminders'); select cron.unschedule('dinacharya-ipos');
+-- select cron.unschedule('dinacharya-focus-alarms'); select cron.unschedule('dinacharya-cron-history');
 -- select cron.unschedule('dinacharya-cleanup');

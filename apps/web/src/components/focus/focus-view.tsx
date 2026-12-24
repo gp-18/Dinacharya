@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Coffee, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowLeft, BellOff, Coffee, Pause, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +12,7 @@ import { pickTask, sessionOf } from "@/lib/focus";
 import { formatMinutes, type IsoDate } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
 import * as P from "@/lib/pomodoro";
+import { currentSubscription, pushSupport } from "@/lib/push";
 import { LABEL, usePomodoro } from "@/lib/use-pomodoro";
 import { useToday } from "@/lib/use-today";
 
@@ -124,6 +125,7 @@ export function FocusView() {
                 <Coffee size={15} aria-hidden /> Take a break
               </button>
             </div>
+            <AlarmHint />
 
             <div role="radiogroup" aria-label="Background sound" className="mt-5 flex flex-wrap justify-center gap-1.5">
               {SOUNDS.map((s) => (
@@ -246,4 +248,31 @@ function useAmbient() {
       if (playing === "off" && preferred !== "off") play(preferred);
     },
   };
+}
+
+/** The end-of-session push needs notifications on this device; say so when they're off. */
+function AlarmHint() {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const support = pushSupport();
+      const subscribed = support === "ok" && (await currentSubscription()) !== null;
+      if (live) setOff(!subscribed);
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!off) return null;
+  return (
+    <p className="mt-4 max-w-[340px] text-[12.5px] text-nav-ink">
+      <BellOff size={13} className="mr-1 inline align-[-2px]" aria-hidden />
+      To get a ping when a session or break ends with your phone locked,{" "}
+      <Link href="/settings" className="font-medium text-on-navy underline">
+        turn on notifications
+      </Link>
+      .
+    </p>
+  );
 }

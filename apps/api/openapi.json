@@ -2154,6 +2154,64 @@
         }
       }
     },
+    "/api/pomodoro/alarm": {
+      "put": {
+        "tags": [
+          "pomodoro"
+        ],
+        "summary": "Set Alarm",
+        "description": "Started or resumed: push \"Focus done\" / \"Break over\" at `fire_at`, even if the phone\nis locked. Replaces the previous alarm.",
+        "operationId": "setFocusAlarm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlarmSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "pomodoro"
+        ],
+        "summary": "Clear Alarm",
+        "description": "Paused, stopped or already seen on screen: no push.",
+        "operationId": "clearFocusAlarm",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/progress": {
       "get": {
         "tags": [
@@ -9620,6 +9678,56 @@
           }
         }
       }
+    },
+    "/api/cron/alarms": {
+      "post": {
+        "tags": [
+          "cron"
+        ],
+        "summary": "Run Focus Alarms",
+        "description": "Every 15 seconds while one is due (supabase/cron.sql): \"Focus done\" and \"Break over\"\npushes. Alarms more than 30 minutes late are dropped, not sent.",
+        "operationId": "runFocusAlarms",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9830,6 +9938,53 @@
         },
         "type": "object",
         "title": "AccountUpdate"
+      },
+      "AlarmResult": {
+        "properties": {
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "dropped": {
+            "type": "integer",
+            "title": "Dropped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sent",
+          "dropped"
+        ],
+        "title": "AlarmResult"
+      },
+      "AlarmSet": {
+        "properties": {
+          "fire_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fire At",
+            "description": "When the session or break ends (with a time zone)"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Body",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "fire_at",
+          "title"
+        ],
+        "title": "AlarmSet",
+        "description": "The running session's end, and what the push should say then."
       },
       "AreaRow": {
         "properties": {

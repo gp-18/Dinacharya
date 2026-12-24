@@ -61,7 +61,7 @@ class Deliverer:
             title=due.title,
             body=due.body,
             url=due.url,
-            tag=f"{due.source}:{due.source_id}",
+            tag=due.tag or f"{due.source}:{due.source_id}",
             snooze=sign(profile.user_id, due, datetime.now(UTC)) if due.snoozable else None,
         )
         gone = [s.id for s in subs if not await self.push(s, message)]

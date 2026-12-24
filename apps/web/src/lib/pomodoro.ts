@@ -47,6 +47,13 @@ export function nextKind(kind: Kind, focusDoneToday: number, every: number): Kin
   return focusDoneToday > 0 && focusDoneToday % every === 0 ? "long" : "short";
 }
 
+/** What the phone says when the running session ends (pushed even if it's locked). */
+export function alarmFor(t: Timer, after: Kind, breakMinutes: number): { title: string; body: string } {
+  if (t.kind !== "focus") return { title: "Break over", body: "Ready for the next focus session?" };
+  const rest = after === "long" ? `a ${breakMinutes}-minute long break` : `a ${breakMinutes}-minute break`;
+  return { title: "Focus done ✓", body: `${t.plannedMin} minutes of focus. Time for ${rest}.` };
+}
+
 export function clock(ms: number): string {
   const total = Math.ceil(ms / 1000);
   const m = Math.floor(total / 60);

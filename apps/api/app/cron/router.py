@@ -21,10 +21,11 @@ from app.ipos.router import get_downloader
 from app.ipos.schemas import IpoUpdateResult
 from app.ipos.service import FeedService
 from app.ipos.update import Get
+from app.pomodoro.models import FocusAlarmRow
 from app.profiles.models import ProfileRow
 from app.push.sender import PushSender, get_push_sender
 from app.reminders.deliver import Deliverer
-from app.reminders.registry import SOURCES, Tick
+from app.reminders.registry import SOURCES, Due, Tick
 from app.telegram.client import TelegramClient, get_telegram_client
 from app.today.weather import WeatherSource, get_weather_source
 
@@ -115,3 +116,57 @@ async def run_ipo_update(
     if not result.ok:
         logger.error("IPO update: no site gave a GMP; the old figures were kept")
     return result
+
+
+class AlarmResult(Schema):
+    sent: int
+    dropped: int
+
+
+ALARM_STALE = dt.timedelta(minutes=30)
+
+
+@router.post(
+    "/alarms",
+    response_model=AlarmResult,
+    operation_id="runFocusAlarms",
+    dependencies=[Depends(check_cron_secret)],
+)
+async def run_focus_alarms(
+    session: AsyncSession = Depends(get_session),
+    push: PushSender = Depends(get_push_sender),
+    telegram: TelegramClient = Depends(get_telegram_client),
+) -> AlarmResult:
+    """Every 15 seconds while one is due (supabase/cron.sql): "Focus done" and "Break over"
+    pushes. Alarms more than 30 minutes late are dropped, not sent."""
+    now = dt.datetime.now(dt.UTC)
+    due = (
+        await session.scalars(
+            select(FocusAlarmRow)
+            .where(FocusAlarmRow.fire_at <= now + dt.timedelta(seconds=5))
+            .with_for_update(skip_locked=True)
+        )
+    ).all()
+    deliverer = Deliverer(session, push, telegram)
+    sent = dropped = 0
+    for alarm in due:
+        profile = await session.scalar(
+            select(ProfileRow).where(ProfileRow.user_id == alarm.user_id)
+        )
+        if profile is not None and now - alarm.fire_at <= ALARM_STALE:
+            note = Due(
+                source="focus",
+                source_id=alarm.id,
+                occurrence=alarm.fire_at,
+                offset=0,
+                title=alarm.title,
+                body=alarm.body,
+                url="/focus",
+                snoozable=False,
+                tag="focus-timer",
+            )
+            sent += await deliverer.deliver(profile, note)
+        else:
+            dropped += 1
+        await session.delete(alarm)
+    return AlarmResult(sent=sent, dropped=dropped)

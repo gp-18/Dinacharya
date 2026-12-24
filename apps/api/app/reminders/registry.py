@@ -30,6 +30,7 @@ class Due:
     body: str
     url: str
     snoozable: bool = True  # summaries (morning brief, month in money) aren't
+    tag: str | None = None  # the notification's tag; the same tag replaces, not stacks
 
     @property
     def fire_at(self) -> datetime:
