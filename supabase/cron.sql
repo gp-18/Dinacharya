@@ -25,6 +25,25 @@ select cron.schedule(
   $$
 );
 
+-- The IPO / grey market feed (SPEC 3.17), twice a day: 9:41 am and 6:11 pm IST.
+-- Already ran this file before? Run just this block (the secret is already in Vault).
+select cron.schedule(
+  'dinacharya-ipos',
+  '11 4,12 * * *',
+  $$
+  select net.http_post(
+    url := '<API_URL>/api/cron/ipos',
+    headers := jsonb_build_object(
+      'Authorization', 'Bearer ' || (
+        select decrypted_secret from vault.decrypted_secrets where name = 'dinacharya_cron_secret'
+      ),
+      'Content-Type', 'application/json'
+    ),
+    timeout_milliseconds := 120000
+  );
+  $$
+);
+
 -- Keep the de-dupe tables small.
 select cron.schedule(
   'dinacharya-cleanup',
@@ -36,4 +55,5 @@ select cron.schedule(
   $$
 );
 
--- To stop: select cron.unschedule('dinacharya-reminders'); select cron.unschedule('dinacharya-cleanup');
+-- To stop: select cron.unschedule('dinacharya-reminders'); select cron.unschedule('dinacharya-ipos');
+-- select cron.unschedule('dinacharya-cleanup');

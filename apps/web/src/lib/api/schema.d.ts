@@ -1270,6 +1270,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ipos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Feed
+         * @description Current and recent IPOs with each site's GMP, as of the last update.
+         */
+        get: operations["getIpoFeed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ipos/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh
+         * @description Fetch the sites now, unless the last update is under 30 minutes old.
+         */
+        post: operations["refreshIpoFeed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ipos/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Applications */
+        get: operations["listIpoApplications"];
+        put?: never;
+        /**
+         * Apply
+         * @description Mark an IPO as applied for, at its IPO price.
+         */
+        post: operations["createIpoApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ipos/applications/{application_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove */
+        delete: operations["deleteIpoApplication"];
+        options?: never;
+        head?: never;
+        /**
+         * Change
+         * @description Allotment result, listing-day opening price, or the sale.
+         */
+        patch: operations["updateIpoApplication"];
+        trace?: never;
+    };
     "/api/notes/tree": {
         parameters: {
             query?: never;
@@ -2571,6 +2653,26 @@ export interface paths {
         put?: never;
         /** Run Reminders */
         post: operations["runReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cron/ipos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Ipo Update
+         * @description Twice a day (supabase/cron.sql): fetch the GMP sites and save the IPO feed.
+         */
+        post: operations["runIpoUpdate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4482,6 +4584,235 @@ export interface components {
             best_start_hour: number | null;
             /** Best Hours On */
             best_hours_on: boolean;
+        };
+        /**
+         * Ipo
+         * @description One IPO as the sites show it. Missing figures stay null: nothing is estimated.
+         */
+        Ipo: {
+            /** Name */
+            name: string;
+            /**
+             * Segment
+             * @enum {string}
+             */
+            segment: "SME" | "Mainboard";
+            /**
+             * Exchange
+             * @description NSE/BSE, NSE, BSE or empty when no site says
+             */
+            exchange: string;
+            /**
+             * Open
+             * Format: date
+             */
+            open: string;
+            /**
+             * Close
+             * Format: date
+             */
+            close: string;
+            /** Allot */
+            allot: string | null;
+            /** Listing */
+            listing: string | null;
+            /**
+             * Low
+             * @description Lower end of the price band
+             */
+            low: number;
+            /**
+             * High
+             * @description Upper end of the price band (the IPO price)
+             */
+            high: number;
+            /**
+             * Lot
+             * @description Shares in one lot
+             */
+            lot: number | null;
+            /**
+             * Size
+             * @description Total issue size in crore rupees
+             */
+            size: number | null;
+            /**
+             * Slug
+             * @description The IPO's page name on ipomaster
+             */
+            slug: string | null;
+            /**
+             * Check
+             * @description The registrar's allotment page (https)
+             */
+            check: string | null;
+            sub: components["schemas"]["IpoSubscription"] | null;
+            /** Quotes */
+            quotes: components["schemas"]["IpoQuote"][];
+            /** History */
+            history: components["schemas"]["IpoHistoryPoint"][];
+        };
+        /** IpoApplication */
+        IpoApplication: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ipo Name */
+            ipo_name: string;
+            /**
+             * Segment
+             * @enum {string}
+             */
+            segment: "SME" | "Mainboard";
+            /** Lots */
+            lots: number;
+            /**
+             * Price
+             * @description The IPO price per share when you applied
+             */
+            price: number;
+            /**
+             * Amount
+             * @description Money blocked by the bid
+             */
+            amount: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "allotted" | "not_allotted" | "sold";
+            /**
+             * Shares
+             * @description Shares allotted
+             */
+            shares: number | null;
+            /** Open Price */
+            open_price: number | null;
+            /** Sold Price */
+            sold_price: number | null;
+            /** Sold On */
+            sold_on: string | null;
+            /**
+             * Profit
+             * @description (sold price - IPO price) x shares, once sold
+             */
+            profit: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** IpoApplicationCreate */
+        IpoApplicationCreate: {
+            /** Ipo Name */
+            ipo_name: string;
+            /** Lots */
+            lots: number;
+        };
+        /** IpoApplicationUpdate */
+        IpoApplicationUpdate: {
+            /** Status */
+            status?: ("applied" | "allotted" | "not_allotted" | "sold") | null;
+            /** Shares */
+            shares?: number | null;
+            /**
+             * Open Price
+             * @description Listing-day opening price
+             */
+            open_price?: number | string | null;
+            /** Sold Price */
+            sold_price?: number | string | null;
+            /** Sold On */
+            sold_on?: string | null;
+        };
+        /** IpoFeed */
+        IpoFeed: {
+            /**
+             * Updated
+             * @description When the last good update finished; null before
+             */
+            updated: string | null;
+            /**
+             * Failed
+             * @description Sites or pages that failed in that update
+             */
+            failed: string[];
+            /** Ipos */
+            ipos: components["schemas"]["Ipo"][];
+        };
+        /** IpoHistoryPoint */
+        IpoHistoryPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Gmp
+             * @description The median GMP that day
+             */
+            gmp: number;
+        };
+        /** IpoQuote */
+        IpoQuote: {
+            /**
+             * Source
+             * @description The site the figure came from, e.g. ipomaster
+             */
+            source: string;
+            /**
+             * Gmp
+             * @description Grey market premium in rupees; can be 0 or below
+             */
+            gmp: number;
+            /**
+             * At
+             * @description When the site last changed it, 'YYYY-MM-DD HH:MM' in IST
+             */
+            at: string;
+        };
+        /** IpoSubscription */
+        IpoSubscription: {
+            /**
+             * Total
+             * @description Times subscribed, all categories
+             */
+            total: number | null;
+            /**
+             * Retail
+             * @description Times subscribed, retail/individual
+             */
+            retail: number | null;
+            /**
+             * Lots
+             * @description Retail applicants who can get shares
+             */
+            lots: number | null;
+            /**
+             * Apps
+             * @description Retail applications so far
+             */
+            apps: number | null;
+            /**
+             * At
+             * @description When the figures were last updated, IST
+             */
+            at: string;
+        };
+        /** IpoUpdateResult */
+        IpoUpdateResult: {
+            /**
+             * Ok
+             * @description False when no site gave a GMP; the old figures are kept
+             */
+            ok: boolean;
+            /** Ipos */
+            ipos: number;
+            /** Failed */
+            failed: string[];
         };
         /** Jar */
         Jar: {
@@ -9929,6 +10260,163 @@ export interface operations {
             };
         };
     };
+    getIpoFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpoFeed"];
+                };
+            };
+        };
+    };
+    refreshIpoFeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpoFeed"];
+                };
+            };
+        };
+    };
+    listIpoApplications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpoApplication"][];
+                };
+            };
+        };
+    };
+    createIpoApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IpoApplicationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpoApplication"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteIpoApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateIpoApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IpoApplicationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpoApplication"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     noteTree: {
         parameters: {
             query?: never;
@@ -12663,6 +13151,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CronResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    runIpoUpdate: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IpoUpdateResult"];
                 };
             };
             /** @description Validation Error */

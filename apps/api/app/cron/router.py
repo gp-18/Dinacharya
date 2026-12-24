@@ -1,4 +1,5 @@
-"""Scheduled jobs, called by Supabase pg_cron every 5 minutes (supabase/cron.sql)."""
+"""Scheduled jobs, called by Supabase pg_cron (supabase/cron.sql): reminders every 5 minutes,
+the IPO feed twice a day."""
 
 import datetime as dt
 import hmac
@@ -16,6 +17,10 @@ from app.core.db import get_session
 from app.core.redis import get_redis
 from app.core.schemas import Schema
 from app.cron.jobs import JOBS
+from app.ipos.router import get_downloader
+from app.ipos.schemas import IpoUpdateResult
+from app.ipos.service import FeedService
+from app.ipos.update import Get
 from app.profiles.models import ProfileRow
 from app.push.sender import PushSender, get_push_sender
 from app.reminders.deliver import Deliverer
@@ -83,3 +88,28 @@ async def run_reminders(
         except Exception:  # one user's bad data must not stop everyone's reminders
             logger.exception("Reminders failed for a user")
     return CronResult(users=len(user_ids), sent=sent)
+
+
+IPO_LOCK_SECONDS = 600
+
+
+@router.post(
+    "/ipos",
+    response_model=IpoUpdateResult,
+    operation_id="runIpoUpdate",
+    dependencies=[Depends(check_cron_secret)],
+)
+async def run_ipo_update(
+    session: AsyncSession = Depends(get_session),
+    redis: Redis | None = Depends(get_redis),
+    get: Get = Depends(get_downloader),
+) -> IpoUpdateResult:
+    """Twice a day (supabase/cron.sql): fetch the GMP sites and save the IPO feed."""
+    if redis is not None and not await redis.set(
+        "lock:cron:ipos", "1", nx=True, ex=IPO_LOCK_SECONDS
+    ):
+        return IpoUpdateResult(ok=True, ipos=0, failed=["skipped: an update is already running"])
+    result = await FeedService(session).update(get)
+    if not result.ok:
+        logger.error("IPO update: no site gave a GMP; the old figures were kept")
+    return result

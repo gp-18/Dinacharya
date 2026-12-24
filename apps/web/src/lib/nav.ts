@@ -18,6 +18,7 @@ import {
   Sun,
   Sunrise,
   Timer,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 
@@ -27,7 +28,7 @@ export type NavItem = {
   icon: LucideIcon;
 };
 
-/** The 14 pages of the side menu, in menu order (SPEC 3.15). */
+/** The 15 pages of the side menu, in menu order (SPEC 3.15). */
 export const SECTIONS = [
   { slug: "today", label: "Today", icon: Sun },
   { slug: "inbox", label: "Inbox", icon: Inbox },
@@ -39,6 +40,7 @@ export const SECTIONS = [
   { slug: "health", label: "Health and self-care", icon: Heart },
   { slug: "money", label: "Money", icon: Wallet },
   { slug: "savings", label: "Savings", icon: PiggyBank },
+  { slug: "investments", label: "Investments", icon: TrendingUp },
   { slug: "notes", label: "Notes", icon: FileText },
   { slug: "journal", label: "Journal", icon: PenLine },
   { slug: "family", label: "Family", icon: House },

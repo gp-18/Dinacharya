@@ -38,6 +38,7 @@ Hosting (all free plans)
 - Upstash Redis Free
 - Telegram Bot API (free)
 - Open-Meteo forecast API (free, no key): today's weather on the Today hero, fetched by the API with the city's rounded coordinates
+- BeautifulSoup (Python) to read public IPO/GMP pages (ipomarket.in, ipomaster.net, ipoguide.in, ipo4u.in) for the private Investments page; a site that refuses or shows a robot check is left out, never worked around
 - Locale: INR in en-IN format (1,23,456 with the rupee sign), timezone Asia/Kolkata, week starts Monday
 
 ## 3. Pages and features
@@ -151,8 +152,18 @@ See 3.14.
 - Weeks run Monday to Sunday from the week I pick. A chart of 52 boxes, each with its amount and the Sunday it's due: tap a box when its money is put away, in any order; I'm on track when the ticked boxes are at least the weeks begun. One button ticks the smallest open box. "Start over" clears it.
 - Reminder: Sunday at 8 pm (my timezone), by push and Telegram, when the boxes ticked are fewer than the weeks begun, saying what to put aside or how much to catch up.
 
+### 3.17 Investments (private)
+- IPOs and the grey market, behind my login only (noindex). The API reads the public GMP pages twice a day (9:41 am and 6:11 pm IST, pg_cron) and on "Refresh now" (at most every 30 minutes), and keeps the latest good result. If no site gives a GMP, the old figures stay; the page says when the figures were updated and marks them out of date after 36 hours.
+- Each IPO card: name, exchange, segment and a status label (Opens 28 Dec, Open, Closes today, Allotment today, Closed, Listed); GMP in rupees and per cent (median of the sites) with its change since the last check and a small trend line; IPO price, listing price from GMP, bidding, allotment and listing dates, lot size, issue size; "You invest → You may get" for one application (1 lot mainboard, 2 lots SME) with the profit or loss; allotment chance ("About 4 in 10 people") from applications ÷ lots reserved, else retail times subscribed; expected gain per application (chance × profit); a warning when the sites disagree by over 5% of the price; each site's figure with its age, flagged at 2 days old; "Check your allotment" (the registrar's https link) from the allotment date.
+- Filters: SME (default), Mainboard or All; stage; company search. Sort: best expected gain (default), highest GMP, best allotment chance, latest closing.
+- Beside the list: best bets by expected gain, money blocked by my bids, and what's coming up.
+- My applications: "I applied" (lots, at the IPO price) on an open IPO; then "Got shares" (how many) or "Not allotted"; on listing day a selling plan; then "I sold" at a price, giving the profit. Totals: applied, got shares in x of y, profit from sales, money blocked.
+- Selling plan: the price the grey market expects (and the sites' range) and the day's limit (5% for SME and issues up to ₹250 crore, 20% above; SME can't open over 90% above the price). After I enter the opening price: if it opened at or above the GMP price, sell half at the open, a stop-loss for the rest at the opening price, and a sell order for the rest at the day's upper limit, which is the most it can make that day; if it opened between my price and the GMP price, sell at the open or hold with a stop-loss at my price; if below my price, the loss now versus the lowest it can go. Each step shows its price and profit. A plan, not advice.
+- Reminders for each application, by push and Telegram: 3:30 pm on the closing day (approve the UPI mandate by 5 pm), 6 pm on the allotment day (until marked), 9:30 am on the listing day with the GMP's price.
+- Never invent a missing GMP, date or count; "not available" is never ₹0. The disclaimer stays on the page.
+
 ### 3.15 Everywhere
-- Desktop: navy side menu with Inbox (with a count badge) and the other 13 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
+- Desktop: navy side menu with Inbox (with a count badge) and the other 14 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
 - Phone under 768px: bottom tab bar (Today, Calendar, Focus, Money, More) and a floating + for quick add.
 - Telegram bot: link my account with a one-time code from Settings. Free text goes to quick add; /today lists today's plan; /spent 340 lunch adds an expense; /done 2 ticks item 2; reminders and the morning digest are also sent here.
 - Settings: name, city, timezone, currency, week start, targets, Pomodoro lengths, budget, digest time, reminder defaults, theme, notifications on this device, Telegram link, job-switch target date, focus capacity ratio, best-hours scheduling on/off, JSON export and import of everything.

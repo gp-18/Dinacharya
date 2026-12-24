@@ -7,6 +7,7 @@ from app.gita.models import GitaReadRow
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow
 from app.inbox.models import InboxItemRow
+from app.ipos.models import IpoApplicationRow, IpoFeedRow
 from app.journal.models import JournalEntryRow
 from app.library.models import BookRow, LearningLogRow, LearningTopicRow, ReadingLogRow
 from app.money.models import (
@@ -56,6 +57,8 @@ __all__ = [
     "HabitLogRow",
     "HabitRow",
     "InboxItemRow",
+    "IpoApplicationRow",
+    "IpoFeedRow",
     "JarMoveRow",
     "JarRow",
     "JournalEntryRow",

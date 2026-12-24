@@ -4880,6 +4880,233 @@
         }
       }
     },
+    "/api/ipos": {
+      "get": {
+        "tags": [
+          "ipos"
+        ],
+        "summary": "Feed",
+        "description": "Current and recent IPOs with each site's GMP, as of the last update.",
+        "operationId": "getIpoFeed",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpoFeed"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/ipos/refresh": {
+      "post": {
+        "tags": [
+          "ipos"
+        ],
+        "summary": "Refresh",
+        "description": "Fetch the sites now, unless the last update is under 30 minutes old.",
+        "operationId": "refreshIpoFeed",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpoFeed"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/ipos/applications": {
+      "get": {
+        "tags": [
+          "ipos"
+        ],
+        "summary": "Applications",
+        "operationId": "listIpoApplications",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IpoApplication"
+                  },
+                  "type": "array",
+                  "title": "Response Listipoapplications"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "ipos"
+        ],
+        "summary": "Apply",
+        "description": "Mark an IPO as applied for, at its IPO price.",
+        "operationId": "createIpoApplication",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IpoApplicationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpoApplication"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/ipos/applications/{application_id}": {
+      "patch": {
+        "tags": [
+          "ipos"
+        ],
+        "summary": "Change",
+        "description": "Allotment result, listing-day opening price, or the sale.",
+        "operationId": "updateIpoApplication",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IpoApplicationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpoApplication"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ipos"
+        ],
+        "summary": "Remove",
+        "operationId": "deleteIpoApplication",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/notes/tree": {
       "get": {
         "tags": [
@@ -9128,6 +9355,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CronResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cron/ipos": {
+      "post": {
+        "tags": [
+          "cron"
+        ],
+        "summary": "Run Ipo Update",
+        "description": "Twice a day (supabase/cron.sql): fetch the GMP sites and save the IPO feed.",
+        "operationId": "runIpoUpdate",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IpoUpdateResult"
                 }
               }
             }
@@ -14332,6 +14609,568 @@
           "best_hours_on"
         ],
         "title": "Insights"
+      },
+      "Ipo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "SME",
+              "Mainboard"
+            ],
+            "title": "Segment"
+          },
+          "exchange": {
+            "type": "string",
+            "title": "Exchange",
+            "description": "NSE/BSE, NSE, BSE or empty when no site says"
+          },
+          "open": {
+            "type": "string",
+            "format": "date",
+            "title": "Open"
+          },
+          "close": {
+            "type": "string",
+            "format": "date",
+            "title": "Close"
+          },
+          "allot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allot"
+          },
+          "listing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low",
+            "description": "Lower end of the price band"
+          },
+          "high": {
+            "type": "number",
+            "title": "High",
+            "description": "Upper end of the price band (the IPO price)"
+          },
+          "lot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot",
+            "description": "Shares in one lot"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size",
+            "description": "Total issue size in crore rupees"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug",
+            "description": "The IPO's page name on ipomaster"
+          },
+          "check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check",
+            "description": "The registrar's allotment page (https)"
+          },
+          "sub": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IpoSubscription"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/IpoQuote"
+            },
+            "type": "array",
+            "title": "Quotes"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/IpoHistoryPoint"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "segment",
+          "exchange",
+          "open",
+          "close",
+          "allot",
+          "listing",
+          "low",
+          "high",
+          "lot",
+          "size",
+          "slug",
+          "check",
+          "sub",
+          "quotes",
+          "history"
+        ],
+        "title": "Ipo",
+        "description": "One IPO as the sites show it. Missing figures stay null: nothing is estimated."
+      },
+      "IpoApplication": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "ipo_name": {
+            "type": "string",
+            "title": "Ipo Name"
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "SME",
+              "Mainboard"
+            ],
+            "title": "Segment"
+          },
+          "lots": {
+            "type": "integer",
+            "title": "Lots"
+          },
+          "price": {
+            "type": "number",
+            "title": "Price",
+            "description": "The IPO price per share when you applied"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount",
+            "description": "Money blocked by the bid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "allotted",
+              "not_allotted",
+              "sold"
+            ],
+            "title": "Status"
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares",
+            "description": "Shares allotted"
+          },
+          "open_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Price"
+          },
+          "sold_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sold Price"
+          },
+          "sold_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sold On"
+          },
+          "profit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit",
+            "description": "(sold price - IPO price) x shares, once sold"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ipo_name",
+          "segment",
+          "lots",
+          "price",
+          "amount",
+          "status",
+          "shares",
+          "open_price",
+          "sold_price",
+          "sold_on",
+          "profit",
+          "created_at"
+        ],
+        "title": "IpoApplication"
+      },
+      "IpoApplicationCreate": {
+        "properties": {
+          "ipo_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Ipo Name"
+          },
+          "lots": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Lots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ipo_name",
+          "lots"
+        ],
+        "title": "IpoApplicationCreate"
+      },
+      "IpoApplicationUpdate": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "allotted",
+                  "not_allotted",
+                  "sold"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares"
+          },
+          "open_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Price",
+            "description": "Listing-day opening price"
+          },
+          "sold_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sold Price"
+          },
+          "sold_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sold On"
+          }
+        },
+        "type": "object",
+        "title": "IpoApplicationUpdate"
+      },
+      "IpoFeed": {
+        "properties": {
+          "updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated",
+            "description": "When the last good update finished; null before"
+          },
+          "failed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failed",
+            "description": "Sites or pages that failed in that update"
+          },
+          "ipos": {
+            "items": {
+              "$ref": "#/components/schemas/Ipo"
+            },
+            "type": "array",
+            "title": "Ipos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "updated",
+          "failed",
+          "ipos"
+        ],
+        "title": "IpoFeed"
+      },
+      "IpoHistoryPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "gmp": {
+            "type": "number",
+            "title": "Gmp",
+            "description": "The median GMP that day"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "gmp"
+        ],
+        "title": "IpoHistoryPoint"
+      },
+      "IpoQuote": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "The site the figure came from, e.g. ipomaster"
+          },
+          "gmp": {
+            "type": "number",
+            "title": "Gmp",
+            "description": "Grey market premium in rupees; can be 0 or below"
+          },
+          "at": {
+            "type": "string",
+            "title": "At",
+            "description": "When the site last changed it, 'YYYY-MM-DD HH:MM' in IST"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "gmp",
+          "at"
+        ],
+        "title": "IpoQuote"
+      },
+      "IpoSubscription": {
+        "properties": {
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "Times subscribed, all categories"
+          },
+          "retail": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retail",
+            "description": "Times subscribed, retail/individual"
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots",
+            "description": "Retail applicants who can get shares"
+          },
+          "apps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apps",
+            "description": "Retail applications so far"
+          },
+          "at": {
+            "type": "string",
+            "title": "At",
+            "description": "When the figures were last updated, IST"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "retail",
+          "lots",
+          "apps",
+          "at"
+        ],
+        "title": "IpoSubscription"
+      },
+      "IpoUpdateResult": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "False when no site gave a GMP; the old figures are kept"
+          },
+          "ipos": {
+            "type": "integer",
+            "title": "Ipos"
+          },
+          "failed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "ipos",
+          "failed"
+        ],
+        "title": "IpoUpdateResult"
       },
       "Jar": {
         "properties": {

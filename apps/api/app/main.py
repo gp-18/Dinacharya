@@ -17,6 +17,7 @@ from app.gita import router as gita
 from app.goals import router as goals
 from app.habits import router as habits
 from app.inbox import router as inbox
+from app.ipos import router as ipos
 from app.journal import router as journal
 from app.library import router as library
 from app.money import router as money
@@ -56,6 +57,7 @@ ROUTERS = [
     telegram.router,
     money.router,
     savings.router,
+    ipos.router,
     notes.router,
     habits.router,
     journal.router,

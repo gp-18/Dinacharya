@@ -68,7 +68,7 @@ The code is finished and on GitHub (`gp-18/Dinacharya`, branch `main`). Four set
 - [ ] Back in Supabase → **Authentication → URL Configuration**: set **Site URL** to `https://<your-web>.vercel.app`. Add these **Redirect URLs**: `https://<your-web>.vercel.app/**` and `http://localhost:3000/**`.
 
 ### Step 4. Reminders, push, Telegram and a final check
-- [ ] **Reminders every 5 minutes:** open [supabase/cron.sql](supabase/cron.sql). Replace `<API_URL>` with `https://<your-api>.vercel.app` and `<CRON_SECRET>` with your secret, then run it in the Supabase SQL editor. This also keeps the free Supabase project from pausing.
+- [ ] **Reminders every 5 minutes:** open [supabase/cron.sql](supabase/cron.sql). Replace `<API_URL>` with `https://<your-api>.vercel.app` and `<CRON_SECRET>` with your secret, then run it in the Supabase SQL editor. This also keeps the free Supabase project from pausing, and schedules the IPO list update (9:41 am and 6:11 pm IST). If you ran it before Investments existed, run just its `dinacharya-ipos` block.
 - [ ] **Web push (optional):** run `npx web-push generate-vapid-keys`. In the **api** project add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` plus your email), then **Redeploy**.
 - [ ] **Telegram (optional):** in Telegram, message @BotFather → `/newbot`, and copy the token and the bot's username. In the **api** project add `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` and a random `TELEGRAM_WEBHOOK_SECRET`, then **Redeploy**. Then run once:
   `curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-api>.vercel.app/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>"`
@@ -141,6 +141,9 @@ Everything else works without these; each channel switches on when its keys are 
   Then Settings → Telegram → Link Telegram.
 - **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`
+- **The IPO list (Investments):** `cron.sql` also updates it twice a day. Locally, fill it by hand (it reads the public GMP sites, so it needs internet):
+  `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/ipos`
+  The answer lists any site that didn't respond; with none responding, the old list is kept.
 
 ### Receipt photos and note images (optional)
 Run `supabase/storage.sql` once in the Supabase SQL editor. It makes private `receipts` and `note-images` buckets where each user can only reach their own folder. Images in a Notion import are uploaded by the API, so set `SUPABASE_SECRET_KEY` in `apps/api/.env` (Supabase → Project Settings → API keys → secret key); without it the import still runs and just skips images.
