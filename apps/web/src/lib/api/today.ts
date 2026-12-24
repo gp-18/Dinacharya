@@ -9,6 +9,17 @@ export function useTodaySummary(enabled: boolean) {
   return useQuery({ queryKey: ["today"], queryFn: () => api.request("get", "/api/today"), enabled });
 }
 
+/** Now, min and max in my city; null when the weather service can't be reached. Its own key, so Today's refreshes don't refetch it. */
+export function useTodayWeather(enabled: boolean) {
+  return useQuery({
+    queryKey: ["weather", "today"],
+    queryFn: () => api.request("get", "/api/today/weather"),
+    enabled,
+    staleTime: 30 * 60_000,
+    retry: false,
+  });
+}
+
 const shlokaKey = (date: string) => ["gita", date] as const;
 
 export function useShloka(date: string | null) {

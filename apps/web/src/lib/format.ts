@@ -135,13 +135,6 @@ export function formatAmount(value: number, unit: string | null): string {
   return unit ? `${formatNumber(value)} ${unit}` : formatNumber(value);
 }
 
-/** "Good morning" before noon, "Good afternoon" before 5 pm, then "Good evening". */
-export function greeting(hour: number): string {
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
-
 /** The current hour in a timezone. */
 export function hourIn(timeZone?: string, now: Date = new Date()): number {
   try {

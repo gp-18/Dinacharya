@@ -1362,6 +1362,41 @@
         ]
       }
     },
+    "/api/today/weather": {
+      "get": {
+        "tags": [
+          "today"
+        ],
+        "summary": "Get Weather",
+        "description": "Now, min and max in the profile's city; null when the weather service can't be reached.",
+        "operationId": "getTodayWeather",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Weather"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Gettodayweather"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/gita": {
       "get": {
         "tags": [
@@ -18745,11 +18780,18 @@
             "title": "Hld Minutes",
             "default": 60
           },
+          "wake_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Wake Time",
+            "description": "Good morning starts here",
+            "default": "07:00:00"
+          },
           "bedtime": {
             "type": "string",
             "format": "time",
             "title": "Bedtime",
-            "description": "A reminder goes 30 minutes before",
+            "description": "A reminder goes 30 minutes before; Good night from 15 minutes before",
             "default": "23:00:00"
           }
         },
@@ -18801,11 +18843,18 @@
             "title": "Hld Minutes",
             "default": 60
           },
+          "wake_time": {
+            "type": "string",
+            "format": "time",
+            "title": "Wake Time",
+            "description": "Good morning starts here",
+            "default": "07:00:00"
+          },
           "bedtime": {
             "type": "string",
             "format": "time",
             "title": "Bedtime",
-            "description": "A reminder goes 30 minutes before",
+            "description": "A reminder goes 30 minutes before; Good night from 15 minutes before",
             "default": "23:00:00"
           }
         },
@@ -18817,6 +18866,7 @@
           "pages_per_day",
           "dsa_per_day",
           "hld_minutes",
+          "wake_time",
           "bedtime"
         ],
         "title": "Targets"
@@ -20099,6 +20149,51 @@
           "saved_at"
         ],
         "title": "Version"
+      },
+      "Weather": {
+        "properties": {
+          "now_c": {
+            "type": "integer",
+            "title": "Now C"
+          },
+          "min_c": {
+            "type": "integer",
+            "title": "Min C"
+          },
+          "max_c": {
+            "type": "integer",
+            "title": "Max C"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "partly_cloudy",
+              "cloudy",
+              "fog",
+              "drizzle",
+              "rain",
+              "snow",
+              "storm"
+            ],
+            "title": "Condition"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "In words, e.g. \"Partly cloudy\""
+          }
+        },
+        "type": "object",
+        "required": [
+          "now_c",
+          "min_c",
+          "max_c",
+          "condition",
+          "label"
+        ],
+        "title": "Weather",
+        "description": "Today's weather in the profile's city, in whole degrees Celsius."
       },
       "WeekCard": {
         "properties": {

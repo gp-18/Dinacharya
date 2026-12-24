@@ -3,11 +3,12 @@
 import Link from "next/link";
 
 import { CheckCircle } from "@/components/habits/habit-row";
+import { MoodWeek } from "@/components/journal/mood-week";
 import { MoodPicker } from "@/components/journal/today-entry";
 import { useHabitBoard } from "@/lib/api/habits";
 import { useJournalDay, useMoodOverview } from "@/lib/api/journal";
 import type { IsoDate } from "@/lib/format";
-import { moodBg, moodLabel, scheduledOn } from "@/lib/wellbeing";
+import { scheduledOn } from "@/lib/wellbeing";
 
 /** Today's habits with streaks (SPEC 3.1); "Don't miss twice" ones first. */
 export function HabitsCard({ today }: { today: IsoDate }) {
@@ -75,16 +76,9 @@ export function MoodCard({ today }: { today: IsoDate }) {
         )}
       </div>
       {week && (
-        <ol className="mt-3 grid grid-cols-7 gap-1.5" aria-label="This week's moods">
-          {week.days.map((d) => (
-            <li key={d.date} className="flex flex-col items-center gap-1">
-              <span className={`h-6 w-full rounded-md ${moodBg(d.mood)} ${d.date === today ? "ring-2 ring-ink/30" : ""}`} title={moodLabel(d.mood) ?? "No mood"} />
-              <span className="text-[10.5px] text-muted">
-                {new Date(`${d.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "narrow", timeZone: "UTC" })}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-3">
+          <MoodWeek days={week.days} today={today} compact />
+        </div>
       )}
       <p className="mt-3 mb-1.5 text-[13px] text-ink-2">How is today going?</p>
       <MoodPicker date={today} mood={day.data?.mood ?? null} compact />

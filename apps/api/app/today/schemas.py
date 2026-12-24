@@ -13,6 +13,19 @@ class Sun(Schema):
     sunset: dt.time | None
 
 
+Condition = Literal["clear", "partly_cloudy", "cloudy", "fog", "drizzle", "rain", "snow", "storm"]
+
+
+class Weather(Schema):
+    """Today's weather in the profile's city, in whole degrees Celsius."""
+
+    now_c: int
+    min_c: int
+    max_c: int
+    condition: Condition
+    label: str = Field(description='In words, e.g. "Partly cloudy"')
+
+
 class Thought(Schema):
     date: dt.date
     text: str

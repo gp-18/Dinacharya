@@ -391,6 +391,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/today/weather": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Weather
+         * @description Now, min and max in the profile's city; null when the weather service can't be reached.
+         */
+        get: operations["getTodayWeather"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gita": {
         parameters: {
             query?: never;
@@ -6203,9 +6223,16 @@ export interface components {
              */
             hld_minutes?: number;
             /**
+             * Wake Time
+             * Format: time
+             * @description Good morning starts here
+             * @default 07:00:00
+             */
+            wake_time?: string;
+            /**
              * Bedtime
              * Format: time
-             * @description A reminder goes 30 minutes before
+             * @description A reminder goes 30 minutes before; Good night from 15 minutes before
              * @default 23:00:00
              */
             bedtime?: string;
@@ -6244,9 +6271,16 @@ export interface components {
              */
             hld_minutes: number;
             /**
+             * Wake Time
+             * Format: time
+             * @description Good morning starts here
+             * @default 07:00:00
+             */
+            wake_time: string;
+            /**
              * Bedtime
              * Format: time
-             * @description A reminder goes 30 minutes before
+             * @description A reminder goes 30 minutes before; Good night from 15 minutes before
              * @default 23:00:00
              */
             bedtime: string;
@@ -6660,6 +6694,28 @@ export interface components {
              * Format: date-time
              */
             saved_at: string;
+        };
+        /**
+         * Weather
+         * @description Today's weather in the profile's city, in whole degrees Celsius.
+         */
+        Weather: {
+            /** Now C */
+            now_c: number;
+            /** Min C */
+            min_c: number;
+            /** Max C */
+            max_c: number;
+            /**
+             * Condition
+             * @enum {string}
+             */
+            condition: "clear" | "partly_cloudy" | "cloudy" | "fog" | "drizzle" | "rain" | "snow" | "storm";
+            /**
+             * Label
+             * @description In words, e.g. "Partly cloudy"
+             */
+            label: string;
         };
         /** WeekCard */
         WeekCard: {
@@ -7735,6 +7791,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TodaySummary"];
+                };
+            };
+        };
+    };
+    getTodayWeather: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Weather"] | null;
                 };
             };
         };

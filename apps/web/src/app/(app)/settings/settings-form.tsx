@@ -11,7 +11,7 @@ type Targets = ProfileSettings["targets"];
 type Pomodoro = ProfileSettings["pomodoro"];
 type NumberField<K extends string> = { key: K; label: string; unit: string; min: number; max: number; step?: number };
 
-type NumericTarget = Exclude<keyof Targets, "bedtime">;
+type NumericTarget = Exclude<keyof Targets, "bedtime" | "wake_time">;
 
 const TARGET_FIELDS: NumberField<NumericTarget>[] = [
   { key: "water", label: "Water", unit: "glasses", min: 0, max: 40 },
@@ -117,6 +117,15 @@ function Form({ initial }: { initial: ProfileSettings }) {
         {TARGET_FIELDS.map((f) => (
           <NumberInput key={f.key} field={f} value={draft.targets[f.key]} onChange={(v) => setTarget(f.key, v)} />
         ))}
+        <Field label="Wake-up time">
+          <input
+            className="field"
+            type="time"
+            required
+            value={(draft.targets.wake_time ?? "07:00").slice(0, 5)}
+            onChange={(e) => setDraft((d) => ({ ...d, targets: { ...d.targets, wake_time: e.target.value } }))}
+          />
+        </Field>
         <Field label="Bedtime">
           <input
             className="field"

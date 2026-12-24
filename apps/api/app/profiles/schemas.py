@@ -19,7 +19,11 @@ class Targets(Schema):
     pages_per_day: int = Field(default=20, ge=0, le=1000)
     dsa_per_day: int = Field(default=2, ge=0, le=50)
     hld_minutes: int = Field(default=60, ge=0, le=600)
-    bedtime: time = Field(default=time(23, 0), description="A reminder goes 30 minutes before")
+    wake_time: time = Field(default=time(7, 0), description="Good morning starts here")
+    bedtime: time = Field(
+        default=time(23, 0),
+        description="A reminder goes 30 minutes before; Good night from 15 minutes before",
+    )
 
 
 class PomodoroSettings(Schema):

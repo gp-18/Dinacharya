@@ -3,9 +3,9 @@
 import { GoalsCard } from "@/components/goals/goals-card";
 import { TodosCard } from "@/components/todos/todos-card";
 import { useProfile } from "@/lib/api/profile";
-import { useTodaySummary } from "@/lib/api/today";
+import { useTodaySummary, useTodayWeather } from "@/lib/api/today";
 import { useTodos } from "@/lib/api/todos";
-import { nowMinutes } from "@/lib/sky";
+import { minutesOf, nowMinutes } from "@/lib/sky";
 import { useNow } from "@/lib/use-now";
 import { useToday } from "@/lib/use-today";
 
@@ -25,6 +25,7 @@ export function TodayView() {
   const now = useNow();
   const { data: profile } = useProfile();
   const { data: summary } = useTodaySummary(today !== null);
+  const { data: weather } = useTodayWeather(today !== null);
   const { data: todos } = useTodos(today);
 
   const items = todos?.items ?? [];
@@ -38,6 +39,9 @@ export function TodayView() {
         now={now && nowMinutes(profile?.timezone, now)}
         name={profile?.display_name?.trim() ?? ""}
         line={line}
+        wake={minutesOf(profile?.targets.wake_time ?? "07:00")}
+        bed={minutesOf(profile?.targets.bedtime ?? "23:00")}
+        weather={weather}
       />
       <div className="flex flex-wrap items-stretch gap-[18px]">
         <ShlokaCard today={today} />

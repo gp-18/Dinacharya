@@ -37,12 +37,13 @@ Hosting (all free plans)
 - Supabase Free: Postgres, Auth, Storage (covers, photos, receipts), pg_cron + pg_net
 - Upstash Redis Free
 - Telegram Bot API (free)
+- Open-Meteo forecast API (free, no key): today's weather on the Today hero, fetched by the API with the city's rounded coordinates
 - Locale: INR in en-IN format (1,23,456 with the rupee sign), timezone Asia/Kolkata, week starts Monday
 
 ## 3. Pages and features
 
 ### 3.1 Today
-- Hero: a paper-art landscape in SVG (layered hills with soft shadows, trees, a small house, drifting clouds) whose sky, sun or moon and colours follow the real time: sunrise, day, sunset, night. Greeting, date, city and a day dial (arc from sunrise to sunset, sun at the current time, "x h y m of daylight left"). Compute sunrise and sunset from the city's latitude and longitude, no API.
+- Hero: a paper-art landscape in SVG (layered hills with soft shadows, trees, a small house, drifting clouds) whose sky, sun or moon and colours follow the real time: sunrise, day, sunset, night. Greeting, date and city; the sun keeps to the right of the sky so it never sits behind the greeting. The greeting follows my day: "Good morning" from my wake-up time until 12, "Good noon" until 1, "Good afternoon" until 5, "Good evening" until 15 minutes before bedtime, then "Good night" (wake-up time and bedtime are in Settings). Two glass cards over the hills: today's weather (now, condition, high and low, from Open-Meteo) and the time with a sunrise-to-sunset track and "x h y m of daylight left". Compute sunrise and sunset from the city's latitude and longitude, no API.
 - Shloka of the day: a new Bhagavad Gita verse every day, changing at midnight in my timezone. The order is a saved sequence (default: a curated list of the most practical verses first, then the rest in order), and no verse repeats until all 700 have been shown. Shows chapter and verse, the Sanskrit in Devanagari (Noto Serif Devanagari), the transliteration, the meaning with an English / Hindi switch, and one line "For today" that applies it. Arrows go back to earlier days' verses (never ahead of today). "Mark as read" feeds the "Read today's shloka" habit; show a reading streak.
 - Thought of the day beside it: short original English lines with a one-line note, a new one every day at midnight, never repeating until the list runs out. Dots and arrows slide back through the last 5 days' thoughts; it does not auto-advance. Write the lines yourself (at least 100 in a JSON file). Never attribute a line to a real person unless the attribution is verified.
 - A "Plan my day · 2 minutes" strip and a job-switch countdown strip (see 3.14).

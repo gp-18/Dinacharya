@@ -15,9 +15,10 @@ from app.profiles.schemas import Profile
 from app.today.attention import collect
 from app.today.coming import HORIZON_DAYS
 from app.today.coming import collect as collect_coming
-from app.today.schemas import Countdown, Sun, Thought, TodaySummary
+from app.today.schemas import Countdown, Sun, Thought, TodaySummary, Weather
 from app.today.sun import sun_times
 from app.today.thoughts import thought_for
+from app.today.weather import WeatherSource, get_weather_source, todays_weather
 
 router = APIRouter(prefix="/api/today", tags=["today"])
 
@@ -63,3 +64,14 @@ async def get_today_summary(
         )
 
     return await cached(redis, user.id, f"today:{today}", TodaySummary, compute)
+
+
+@router.get("/weather", response_model=Weather | None, operation_id="getTodayWeather")
+async def get_weather(
+    profile: Profile = Depends(get_profile),
+    today: date = Depends(get_today),
+    redis: Redis | None = Depends(get_redis),
+    source: WeatherSource = Depends(get_weather_source),
+) -> Weather | None:
+    """Now, min and max in the profile's city; null when the weather service can't be reached."""
+    return await todays_weather(source, redis, profile.lat, profile.lng, profile.timezone, today)

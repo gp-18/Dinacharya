@@ -24,6 +24,7 @@ export type InboxItem = Schemas["InboxItem"];
 export type QuickAddPreview = Schemas["QuickAddPreview"];
 export type SearchHit = Schemas["SearchHit"];
 export type TodaySummary = Schemas["TodaySummary"];
+export type Weather = Schemas["Weather"];
 export type Shloka = Schemas["Shloka"];
 export type TimeBlock = Schemas["TimeBlock"];
 export type TimeBlockCreate = Schemas["TimeBlockCreate"];

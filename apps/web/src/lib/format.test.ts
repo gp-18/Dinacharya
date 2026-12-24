@@ -9,7 +9,6 @@ import {
   formatMinutes,
   formatRange,
   formatTime,
-  greeting,
   isoWeek,
   levelLabel,
   monthEnd,
@@ -72,11 +71,5 @@ describe("labels", () => {
     expect(formatAmount(150000, "rupees")).toBe("₹1,50,000");
     expect(formatAmount(1.5, "h")).toBe("1.5 h");
     expect(formatAmount(2, null)).toBe("2");
-  });
-
-  it("greets by the hour", () => {
-    expect(greeting(8)).toBe("Good morning");
-    expect(greeting(13)).toBe("Good afternoon");
-    expect(greeting(20)).toBe("Good evening");
   });
 });

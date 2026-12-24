@@ -13,6 +13,7 @@ import { useQueryParams } from "@/lib/use-query-params";
 import { useToday } from "@/lib/use-today";
 import { MOODS, moodBg, moodLabel, yearInPixels } from "@/lib/wellbeing";
 
+import { MoodWeek } from "./mood-week";
 import { EntryForm, QUESTIONS } from "./today-entry";
 
 const TOOLTIP = {
@@ -230,16 +231,9 @@ function WeeklyMood({ data }: { data: MoodOverview }) {
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
           <PeriodLine period={week} label="This week" />
-          <ol className="mt-3 grid grid-cols-7 gap-1.5">
-            {week.days.map((d) => (
-              <li key={d.date} className="flex flex-col items-center gap-1">
-                <span className={`flex h-7 w-full items-center justify-center rounded-md text-[10.5px] font-semibold text-ink ${moodBg(d.mood)}`}>
-                  {moodLabel(d.mood) ?? ""}
-                </span>
-                <span className="text-[11px] text-muted">{new Date(`${d.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-3">
+            <MoodWeek days={week.days} />
+          </div>
           <p className="mt-3 text-[12.5px] text-ink-2">
             {week.best && week.worst && week.best.date !== week.worst.date
               ? `Best day: ${formatDay(week.best.date)} (${moodLabel(week.best.mood)}). Lowest: ${formatDay(week.worst.date)} (${moodLabel(week.worst.mood)}).`

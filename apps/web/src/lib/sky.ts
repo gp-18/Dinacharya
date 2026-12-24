@@ -32,9 +32,13 @@ export function dayProgress(now: number, sunrise: number, sunset: number): numbe
   return Math.max(0, Math.min(1, (now - sunrise) / (sunset - sunrise)));
 }
 
-/** The sun (or moon) on an arc over the 1200 x 300 scene. At night the moon crosses the sky instead. */
-export function skyPosition(progress: number): { x: number; y: number } {
-  return { x: 120 + progress * 960, y: 175 - Math.sin(progress * Math.PI) * 115 };
+/**
+ * How high the sun (or moon) stands on its arc: 0 on the horizon at either end, 1 at the top.
+ * The hero turns progress and lift into a position per screen size, always in the right part
+ * of the sky so it stays clear of the greeting.
+ */
+export function arcLift(progress: number): number {
+  return Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
 }
 
 /** Where the moon sits: progress through the night, sunset to the next sunrise. */
@@ -42,12 +46,6 @@ export function nightProgress(now: number, sunrise: number, sunset: number): num
   const length = 1440 - (sunset - sunrise);
   const since = now >= sunset ? now - sunset : now + 1440 - sunset;
   return Math.max(0, Math.min(1, since / length));
-}
-
-/** A point on the dial's half circle (centre 94,92, radius 80), 0 = left end, 1 = right end. */
-export function dialPoint(progress: number): { x: number; y: number } {
-  const angle = Math.PI * (1 - progress);
-  return { x: 94 + 80 * Math.cos(angle), y: 92 - 80 * Math.sin(angle) };
 }
 
 export function spanText(minutes: number): string {
@@ -67,4 +65,27 @@ export function daylightText(now: number, sunrise: number | null, sunset: number
 /** "13:21" */
 export function clock(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+export type Greeting = "Good morning" | "Good noon" | "Good afternoon" | "Good evening" | "Good night";
+
+const NOON = 12 * 60;
+const AFTERNOON = 13 * 60;
+const EVENING = 17 * 60;
+const WIND_DOWN = 15; // "Good night" starts this many minutes before bedtime
+
+/**
+ * The hero's greeting from the clock and my day: morning from waking until 12, noon until 1,
+ * afternoon until 5, evening until 15 minutes before bed, then night until I wake.
+ * A bedtime after midnight keeps the evening going past 12 am.
+ */
+export function greetingAt(now: number, wake: number, bed: number): Greeting {
+  const night = (bed - WIND_DOWN + 1440) % 1440;
+  const awake = wake < night ? now >= wake && now < night : now >= wake || now < night;
+  if (!awake) return "Good night";
+  if (now < wake) return "Good evening"; // after midnight, before a late bedtime
+  if (now < NOON) return "Good morning";
+  if (now < AFTERNOON) return "Good noon";
+  if (now < EVENING) return "Good afternoon";
+  return "Good evening";
 }
