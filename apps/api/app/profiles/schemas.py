@@ -72,3 +72,16 @@ class Profile(ProfileSettings):
     id: UUID
     created_at: datetime
     updated_at: datetime
+
+
+class LocationUpdate(Schema):
+    """Where the device is now; the API names the nearest city itself."""
+
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+    timezone: str | None = Field(default=None, description="The device's IANA time zone")
+
+    @field_validator("timezone")
+    @classmethod
+    def _valid_timezone(cls, value: str | None) -> str | None:
+        return None if value is None else ProfileSettings._valid_timezone(value)

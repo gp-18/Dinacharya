@@ -20,6 +20,19 @@ export function useSaveProfile() {
   });
 }
 
+/** Move the profile to where this device is; the API names the nearest city. */
+export function useMoveProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (spot: { lat: number; lng: number; timezone: string }) =>
+      api.request("post", "/api/me/location", { body: spot }),
+    onSuccess: (profile: Profile) => {
+      queryClient.setQueryData(profileKey, profile);
+      void queryClient.invalidateQueries({ queryKey: ["today"] }); // weather, sunrise, greeting
+    },
+  });
+}
+
 /** Only the editable fields, in the shape PUT /api/me expects. */
 export function toSettings(profile: Profile): ProfileSettings {
   const { id, created_at, updated_at, ...settings } = profile;

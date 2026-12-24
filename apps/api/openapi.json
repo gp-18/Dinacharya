@@ -98,6 +98,53 @@
         ]
       }
     },
+    "/api/me/location": {
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Update Location",
+        "description": "Move weather, sunrise and reminders to where the phone is now (opt-in, per device).",
+        "operationId": "updateMyLocation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/goals": {
       "get": {
         "tags": [
@@ -15859,6 +15906,41 @@
         },
         "type": "object",
         "title": "ListItemUpdate"
+      },
+      "LocationUpdate": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lng"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone",
+            "description": "The device's IANA time zone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "LocationUpdate",
+        "description": "Where the device is now; the API names the nearest city itself."
       },
       "LogCreate": {
         "properties": {

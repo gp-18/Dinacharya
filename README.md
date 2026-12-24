@@ -141,6 +141,8 @@ Everything else works without these; each channel switches on when its keys are 
   Then Settings → Telegram → Link Telegram.
 - **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`
+- **Reminder timing:** timed to-dos and habits ping 10 minutes before their time; events use their own reminder offset.
+- **Location:** Settings → Location → Use my location (per device) lets weather, sunrise and reminder times follow the phone. City names come from a bundled GeoNames file (CC BY 4.0); rebuild it with `uv run python scripts/build_cities.py cities15000.txt` (see the script's header).
 - **The IPO list (Investments):** `cron.sql` also updates it twice a day. Locally, fill it by hand (it reads the public GMP sites, so it needs internet):
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/ipos`
   The answer lists any site that didn't respond; with none responding, the old list is kept.

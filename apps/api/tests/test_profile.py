@@ -115,3 +115,39 @@ async def test_new_profile_takes_the_sign_up_name(client: AsyncClient) -> None:
     token = make_token(str(user_id), user_metadata={"display_name": "  Parth  "})
     me = (await client.get("/api/me", headers={"Authorization": f"Bearer {token}"})).json()
     assert me["display_name"] == "Parth"
+
+
+async def test_location_names_the_nearest_city_and_keeps_the_rest(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    me = await new_user()
+    await client.put("/api/me", headers=me, json={"display_name": "Parth"})
+    body = {"lat": 21.17, "lng": 72.83, "timezone": "Asia/Kolkata"}
+    moved = (await client.post("/api/me/location", headers=me, json=body)).json()
+    assert moved["city"] == "Surat"
+    assert (moved["lat"], moved["lng"]) == (21.17, 72.83)
+    assert moved["display_name"] == "Parth"  # everything else stays
+
+    abroad = {"lat": 51.51, "lng": -0.13, "timezone": "Europe/London"}
+    moved = (await client.post("/api/me/location", headers=me, json=abroad)).json()
+    assert (moved["city"], moved["timezone"]) == ("London", "Europe/London")
+
+    no_zone = (
+        await client.post("/api/me/location", headers=me, json={"lat": 23.03, "lng": 72.58})
+    ).json()
+    assert (no_zone["city"], no_zone["timezone"]) == ("Ahmedabad", "Europe/London")
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"lat": 91, "lng": 0},
+        {"lat": 0, "lng": 181},
+        {"lat": 0, "lng": 0, "timezone": "Mars/Base"},
+    ],
+)
+async def test_bad_locations_are_rejected(
+    client: AsyncClient, new_user: NewUser, body: dict[str, object]
+) -> None:
+    response = await client.post("/api/me/location", headers=await new_user(), json=body)
+    assert response.status_code == 422

@@ -98,7 +98,7 @@ See 3.14.
 ### 3.8 Habits (replaces my habit app)
 - Frequency: every day, X times a week, or chosen weekdays. Check-in with one tap, undo, optional count (e.g. 8 glasses).
 - Streaks, best streak, completion % for 12 weeks, a 12-week heatmap per habit, two streak freezes a month.
-- Reminders per habit; auto-habits that tick themselves (reading pages, shloka read, gym from workouts, journal written).
+- Reminders per habit, 10 minutes before its time (like timed to-dos), only while it's still open; auto-habits that tick themselves (reading pages, shloka read, gym from workouts, journal written).
 - Archive, reorder, colours; import from my old app's CSV export.
 
 ### 3.9 Health and self-care
@@ -166,7 +166,7 @@ See 3.14.
 - Desktop: navy side menu with Inbox (with a count badge) and the other 14 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
 - Phone under 768px: bottom tab bar (Today, Calendar, Focus, Money, More) and a floating + for quick add.
 - Telegram bot: link my account with a one-time code from Settings. Free text goes to quick add; /today lists today's plan; /spent 340 lunch adds an expense; /done 2 ticks item 2; reminders and the morning digest are also sent here.
-- Settings: name, city, timezone, currency, week start, targets, Pomodoro lengths, budget, digest time, reminder defaults, theme, notifications on this device, Telegram link, job-switch target date, focus capacity ratio, best-hours scheduling on/off, JSON export and import of everything.
+- Settings: name, city, timezone (or "Use my location": a per-device opt-in that moves city, coordinates and time zone after a move of 10 km or more, nearest city from a bundled GeoNames list), currency, week start, targets, Pomodoro lengths, budget, digest time, reminder defaults, theme, notifications on this device, Telegram link, job-switch target date, focus capacity ratio, best-hours scheduling on/off, JSON export and import of everything.
 
 ## 4. How pages connect
 - Logging reading pages ticks the Read habit; marking the shloka read ticks its habit; a workout ticks Gym; writing the journal ticks Journal.

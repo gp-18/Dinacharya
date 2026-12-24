@@ -73,7 +73,7 @@ function Form({ initial }: { initial: ProfileSettings }) {
         <Field label="Name">
           <input className="field" value={draft.display_name} maxLength={80} autoComplete="given-name" onChange={(e) => set("display_name", e.target.value)} />
         </Field>
-        <Field label="City" hint="Used for the greeting and sunrise and sunset.">
+        <Field label="City" hint="Used for weather, sunrise and sunset. Or turn on Use my location below.">
           <input className="field" value={draft.city} maxLength={80} onChange={(e) => set("city", e.target.value)} />
         </Field>
         <Field label="Latitude">
