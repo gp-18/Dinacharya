@@ -73,6 +73,7 @@ class FakeRedis:
 
     def pipeline(self, transaction: bool = False) -> "FakeRedis":
         self._queued: list[str] = []
+        self._piped = True
         return self
 
     async def __aenter__(self) -> "FakeRedis":
@@ -81,13 +82,21 @@ class FakeRedis:
     async def __aexit__(self, *exc: object) -> None:
         return None
 
-    def incr(self, key: str) -> None:
-        self._queued.append(key)
+    def incr(self, key: str) -> Any:
+        if getattr(self, "_piped", False):
+            self._queued.append(key)
+            return None
+        return self._bump(key)  # outside a pipeline (cache invalidation) it's awaited
+
+    async def _bump(self, key: str) -> int:
+        self.counts[key] = self.counts.get(key, 0) + 1
+        return self.counts[key]
 
     def expire(self, key: str, seconds: int, nx: bool = False) -> None:
         return None
 
     async def execute(self) -> list[Any]:
+        self._piped = False
         key = self._queued[0]
         self.counts[key] = self.counts.get(key, 0) + 1
         return [self.counts[key], True]

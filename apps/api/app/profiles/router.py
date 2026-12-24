@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.auth import CurrentUser, get_current_user
-from app.core.rate_limit import limit_writes
+from app.core.rate_limit import WRITE
 from app.profiles.places import nearest
 from app.profiles.repository import ProfileRepository, get_profile_repository
 from app.profiles.schemas import LocationUpdate, Profile, ProfileSettings
@@ -22,7 +22,7 @@ async def read_profile(
     "",
     response_model=Profile,
     operation_id="updateMe",
-    dependencies=[Depends(limit_writes)],
+    dependencies=WRITE,  # also drops cached summaries: Today shows the city
 )
 async def update_profile(
     body: ProfileSettings,
@@ -36,7 +36,7 @@ async def update_profile(
     "/location",
     response_model=Profile,
     operation_id="updateMyLocation",
-    dependencies=[Depends(limit_writes)],
+    dependencies=WRITE,  # also drops cached summaries: Today shows the city
 )
 async def update_location(
     body: LocationUpdate,
