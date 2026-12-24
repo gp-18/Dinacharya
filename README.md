@@ -142,6 +142,7 @@ Everything else works without these; each channel switches on when its keys are 
 - **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`
 - **Reminder timing:** timed to-dos and habits ping 10 minutes before their time; events use their own reminder offset. On Android and desktop a push has **Snooze 10 min** (it needs `CRON_SECRET`, which signs the snooze). The morning brief comes at your wake-up time (Settings → Daily targets); the month in money at 8 pm on the month's last day.
+- **Phone shortcuts:** long-press the installed app's icon for Quick add, Start focus, Add expense and Tonight's journal (drag one to the home screen to keep it there). After a manifest change, Android refreshes them within about a day, or at once if you remove and re-add the app.
 - **Location:** Settings → Location → Use my location (per device) lets weather, sunrise and reminder times follow the phone. City names come from a bundled GeoNames file (CC BY 4.0); rebuild it with `uv run python scripts/build_cities.py cities15000.txt` (see the script's header).
 - **The IPO list (Investments):** `cron.sql` also updates it twice a day. Locally, fill it by hand (it reads the public GMP sites, so it needs internet):
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/ipos`

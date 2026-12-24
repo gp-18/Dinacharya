@@ -164,7 +164,7 @@ See 3.14.
 
 ### 3.15 Everywhere
 - Desktop: navy side menu with Inbox (with a count badge) and the other 14 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
-- Phone under 768px: bottom tab bar (Today, Calendar, Focus, Money, More) and a floating + for quick add.
+- Phone under 768px: bottom tab bar (Today, Calendar, Focus, Money, More) and a floating + for quick add. The installed app has shortcuts on its icon (long-press): Quick add, Start focus, Add expense, Tonight's journal.
 - Telegram bot: link my account with a one-time code from Settings. Free text goes to quick add; /today lists today's plan; /spent 340 lunch adds an expense; /done 2 ticks item 2; reminders, the morning brief and the month in money are also sent here.
 - Settings: name, city, timezone (or "Use my location": a per-device opt-in that moves city, coordinates and time zone after a move of 10 km or more, nearest city from a bundled GeoNames list), currency, week start, targets, Pomodoro lengths, budget, reminder defaults, theme, notifications on this device, Telegram link, job-switch target date, focus capacity ratio, best-hours scheduling on/off, JSON export and import of everything.
 

@@ -31,6 +31,16 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    // The home-screen shortcut opens /today?open=quick-add; drop the flag so a reload doesn't reopen it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("open") === "quick-add") {
+      url.searchParams.delete("open");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      requestAnimationFrame(() => setOpen("quick-add"));
+    }
+  }, []);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (isCommandK(event)) {
         event.preventDefault();

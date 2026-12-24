@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Download, Split, Upload } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { toast } from "@/components/ui/toast";
 import type { Entry } from "@/lib/api";
@@ -68,6 +68,16 @@ export function MoneyView() {
 
   const ready = today && month && range && accounts && categories;
 
+  // The "Add expense" home-screen shortcut opens /money#add: once the form is there, go to it.
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (!ready || view !== "overview" || jumped.current || window.location.hash !== "#add") return;
+    jumped.current = true;
+    const form = document.getElementById("add");
+    form?.scrollIntoView({ block: "start" });
+    form?.querySelector<HTMLInputElement>("input[inputmode=decimal]")?.focus({ preventScroll: true });
+  }, [ready, view]);
+
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
@@ -133,7 +143,7 @@ export function MoneyView() {
           <SummaryBand summary={summary} today={today} />
           <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="flex min-w-0 flex-col gap-[18px]">
-              <section className="card" aria-labelledby="add-heading">
+              <section id="add" className="card scroll-mt-4" aria-labelledby="add-heading">
                 <h2 id="add-heading" className="heading mb-3 text-[25px]">
                   Add an entry
                 </h2>

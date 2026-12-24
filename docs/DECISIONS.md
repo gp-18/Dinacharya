@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-24: App shortcuts instead of home-screen widgets
+- **What:** the manifest lists four shortcuts (long-press the app icon on Android, or drag one to the home screen): Quick add (`/today?open=quick-add`), Start focus (`/focus`), Add expense (`/money#add`, scrolls to the entry form and focuses Amount) and Tonight's journal (`/journal`). Icons are drawn in code (`/pwa-icon/shortcut/*`, Lucide glyphs, ISC) as maskable full-bleed squares.
+- **Why not widgets:** Android Chrome doesn't support web-app widgets (only Windows does), so live widgets need a native Android app (a TWA plus an AppWidget) and the Android SDK. Parth chose shortcuts only for now; the native app stays an option.
+- **Note:** Android picks up manifest changes when it refreshes the installed app (usually within a day of opening it); removing and re-adding the app to the home screen applies them at once.
+
 ## 2026-12-24: Snooze, morning brief at wake-up, habit days off, month in money
 - **Snooze without a sign-in in the service worker:** the worker can't read the Supabase session, so each push carries a token signed with HMAC-SHA256 (key derived from `CRON_SECRET`, so no new secret to set). It names the user, the reminder and its text, expires after 6 hours, and works once (its SHA-256 is the snooze row's unique key). The resent reminder gets a fresh token, so it can be snoozed again. Telegram reminders have no snooze button (the bot isn't set up yet; inline buttons can come later). Summaries (brief, month) aren't snoozable.
 - **Morning brief at `targets.wake_time`:** replaces the digest at `digest_time`. The column stays (unused, described as such) so no migration drops data; the Settings field is gone and Wake-up time says the brief comes then. Weather comes from the same Open-Meteo call and cache as Today; if it fails the line is left out.
