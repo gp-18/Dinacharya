@@ -28,6 +28,7 @@ from app.profiles import router as profiles
 from app.progress import router as progress
 from app.push import router as push
 from app.quick_add import router as quick_add
+from app.savings import router as savings
 from app.search import router as search
 from app.telegram import router as telegram
 from app.today import router as today
@@ -54,6 +55,7 @@ ROUTERS = [
     push.router,
     telegram.router,
     money.router,
+    savings.router,
     notes.router,
     habits.router,
     journal.router,

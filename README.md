@@ -1,6 +1,6 @@
 # Dinacharya
 
-Your day on one calm screen: an all-in-one personal planner (goals, to-dos, habits, money, notes, journal, interview prep, focus) for the laptop and the phone.
+Your day on one calm screen: an all-in-one personal planner (goals, to-dos, habits, money, a 52-week savings challenge, notes, journal, interview prep, focus) for the laptop and the phone.
 
 - Product spec: [docs/SPEC.md](docs/SPEC.md)
 - Design reference: [docs/design/](docs/design/README.md)

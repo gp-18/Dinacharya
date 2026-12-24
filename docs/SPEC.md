@@ -145,8 +145,13 @@ See 3.14.
 - Job-switch countdown: a target date (default 1 Mar 2027) with days left and an interview readiness % (weighted from DSA solved / 150, system design topics / 24, LLD progress and the mock interview average), shown on Today and on Interview prep.
 - Close the day: move unfinished to-dos to tomorrow, sort the Inbox, open the journal template, show tomorrow's first block.
 
+### 3.16 Savings
+- The 52-week challenge: week 1 asks for a starting amount, every week asks for the same step more, and the 52 weeks add up to the goal exactly (amounts in whole multiples of ₹5). Presets: "₹100 ladder" (₹100 rising by ₹100 to ₹5,200; ₹1,37,800) and "A lakh in a year" (₹75 rising to about ₹3,770; ₹1,00,000), or my own start and goal.
+- Weeks run Monday to Sunday from the week I pick. A chart of 52 boxes: tap a box when its money is put away, in any order; I'm on track when the ticked boxes are at least the weeks begun. One button ticks the smallest open box. Several challenges can run at once; a challenge can be renamed or deleted, its amounts never change.
+- Reminder: Sunday at 8 pm (my timezone), by push and Telegram, when the boxes ticked are fewer than the weeks begun, saying what to put aside or how much to catch up.
+
 ### 3.15 Everywhere
-- Desktop: navy side menu with Inbox (with a count badge) and the other 12 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
+- Desktop: navy side menu with Inbox (with a count badge) and the other 13 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
 - Phone under 768px: bottom tab bar (Today, Calendar, Focus, Money, More) and a floating + for quick add.
 - Telegram bot: link my account with a one-time code from Settings. Free text goes to quick add; /today lists today's plan; /spent 340 lunch adds an expense; /done 2 ticks item 2; reminders and the morning digest are also sent here.
 - Settings: name, city, timezone, currency, week start, targets, Pomodoro lengths, budget, digest time, reminder defaults, theme, notifications on this device, Telegram link, job-switch target date, focus capacity ratio, best-hours scheduling on/off, JSON export and import of everything.
@@ -200,6 +205,7 @@ Every table: id uuid primary key, user_id uuid not null (from the JWT), created_
 - splits: transaction_id, title; split_shares: split_id, person_id, amount, settled_on
 - pages: parent_id, title, icon, content jsonb (TipTap JSON), search tsvector (generated), tags text[], favourite, archived, sort_order; page_versions: page_id, content, saved_at; page_links: from_page_id, to_type, to_id
 - pomodoro_sessions: todo_id, goal_id, kind ('focus'|'short'|'long'), started_at, ended_at, planned_min, focused_min (pauses excluded), completed, steps jsonb, sound
+- savings_challenges: title, start_amount, goal_amount, start_date (a Monday); savings_deposits: challenge_id, week (1-52, once each), saved_on
 - people, chores, lists, list_items, plants, books, reading_logs, learning_topics, learning_logs
 - inbox_items: text, source ('typed'|'quick_add'|'telegram'|'focus_note'), captured_at, sorted_to ('today'|'day'|'note'|'expense'|'deleted'|null), sorted_at
 - day_plans: date (unique per user), top_three uuid[], planned_minutes, capacity_minutes, planned_at
@@ -221,7 +227,7 @@ Every table: id uuid primary key, user_id uuid not null (from the JWT), created_
 
 ## 9. PWA, notifications, cron and Telegram
 - Manifest: name "Dinacharya", start_url "/today", display "standalone", theme colour, 192px, 512px and maskable icons. public/sw.js handles push and notificationclick. Settings has "Enable notifications on this device"; on iPhone show the Add to Home Screen hint first.
-- POST /api/cron/reminders runs only with Authorization: Bearer CRON_SECRET. It sends everything due in the last 5 minutes (to-dos with a time, birthdays, anniversaries, bills, plants, people, habits, water, bedtime, journal, revisions) by web push and Telegram, logs each send, deletes dead push subscriptions, creates today's goal to-dos after midnight, and sends the morning digest at digest_time.
+- POST /api/cron/reminders runs only with Authorization: Bearer CRON_SECRET. It sends everything due in the last 5 minutes (to-dos with a time, birthdays, anniversaries, bills, plants, people, habits, water, bedtime, journal, revisions, Sunday-night savings) by web push and Telegram, logs each send, deletes dead push subscriptions, creates today's goal to-dos after midnight, and sends the morning digest at digest_time.
 - Supabase pg_cron + pg_net calls that route every 5 minutes. Do not use Vercel crons (Hobby runs them once a day).
 - POST /api/telegram/webhook checks Telegram's secret_token header, then handles the commands in 3.15.
 - Env vars (list them in apps/web/.env.example and apps/api/.env.example):

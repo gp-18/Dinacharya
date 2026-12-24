@@ -1204,6 +1204,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/savings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Challenges
+         * @description Every challenge, newest first, with its 52 weeks and where it stands today.
+         */
+        get: operations["listSavingsChallenges"];
+        put?: never;
+        /** Create */
+        post: operations["createSavingsChallenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/savings/{challenge_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["deleteSavingsChallenge"];
+        options?: never;
+        head?: never;
+        /** Rename */
+        patch: operations["renameSavingsChallenge"];
+        trace?: never;
+    };
+    "/api/savings/{challenge_id}/weeks/{week}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark
+         * @description Tick a week's box. Safe to repeat.
+         */
+        put: operations["markSavingsWeek"];
+        post?: never;
+        /**
+         * Unmark
+         * @description Untick a week's box. Safe to repeat.
+         */
+        delete: operations["unmarkSavingsWeek"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notes/tree": {
         parameters: {
             query?: never;
@@ -5693,6 +5756,98 @@ export interface components {
              */
             category_id: string;
         };
+        /** SavingsChallenge */
+        SavingsChallenge: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Start Amount */
+            start_amount: number;
+            /** Goal Amount */
+            goal_amount: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /**
+             * Current Week
+             * @description 1 to 52 while it runs, else null
+             */
+            current_week: number | null;
+            /**
+             * Saved
+             * @description Sum of the ticked weeks
+             */
+            saved: number;
+            /** Weeks Saved */
+            weeks_saved: number;
+            /**
+             * Weeks Owed
+             * @description Boxes still to tick to be caught up, this week included (0 = on track)
+             */
+            weeks_owed: number;
+            /**
+             * Owed Amount
+             * @description What those boxes add up to (the smallest open weeks)
+             */
+            owed_amount: number;
+            /**
+             * Next Week
+             * @description The first open week, null when all are ticked
+             */
+            next_week: number | null;
+            /** Weeks */
+            weeks: components["schemas"]["SavingsWeek"][];
+        };
+        /** SavingsChallengeCreate */
+        SavingsChallengeCreate: {
+            /** Title */
+            title: string;
+            /**
+             * Start Amount
+             * @description Week 1's amount, in whole rupees
+             */
+            start_amount: number;
+            /**
+             * Goal Amount
+             * @description What the 52 weeks add up to
+             */
+            goal_amount: number;
+            /**
+             * Start Date
+             * @description Week 1 starts on the Monday on or before this. Default: today
+             */
+            start_date?: string | null;
+        };
+        /** SavingsChallengeUpdate */
+        SavingsChallengeUpdate: {
+            /** Title */
+            title: string;
+        };
+        /** SavingsWeek */
+        SavingsWeek: {
+            /** Week */
+            week: number;
+            /** Amount */
+            amount: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Saved On */
+            saved_on: string | null;
+        };
         /** SearchHit */
         SearchHit: {
             /**
@@ -9584,6 +9739,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SplitsOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listSavingsChallenges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsChallenge"][];
+                };
+            };
+        };
+    };
+    createSavingsChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavingsChallengeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsChallenge"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteSavingsChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                challenge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renameSavingsChallenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                challenge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavingsChallengeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsChallenge"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markSavingsWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                challenge_id: string;
+                week: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsChallenge"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmarkSavingsWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                challenge_id: string;
+                week: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavingsChallenge"];
                 };
             };
             /** @description Validation Error */

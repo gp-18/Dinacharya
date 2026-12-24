@@ -5,8 +5,8 @@ import { isPublicPath, safeNextPath } from "./supabase/config";
 import { isTheme, resolveTheme } from "./theme";
 
 describe("nav", () => {
-  it("has the 13 side-menu pages with unique slugs", () => {
-    expect(SECTIONS).toHaveLength(13);
+  it("has the 14 side-menu pages with unique slugs", () => {
+    expect(SECTIONS).toHaveLength(14);
     expect(new Set(SECTIONS.map((s) => s.slug)).size).toBe(SECTIONS.length);
   });
 

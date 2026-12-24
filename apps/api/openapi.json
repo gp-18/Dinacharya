@@ -4651,6 +4651,296 @@
         }
       }
     },
+    "/api/savings": {
+      "get": {
+        "tags": [
+          "savings"
+        ],
+        "summary": "List Challenges",
+        "description": "Every challenge, newest first, with its 52 weeks and where it stands today.",
+        "operationId": "listSavingsChallenges",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavingsChallenge"
+                  },
+                  "type": "array",
+                  "title": "Response Listsavingschallenges"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "savings"
+        ],
+        "summary": "Create",
+        "operationId": "createSavingsChallenge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavingsChallengeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsChallenge"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/savings/{challenge_id}": {
+      "patch": {
+        "tags": [
+          "savings"
+        ],
+        "summary": "Rename",
+        "operationId": "renameSavingsChallenge",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Challenge Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavingsChallengeUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsChallenge"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "savings"
+        ],
+        "summary": "Delete",
+        "operationId": "deleteSavingsChallenge",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Challenge Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/savings/{challenge_id}/weeks/{week}": {
+      "put": {
+        "tags": [
+          "savings"
+        ],
+        "summary": "Mark",
+        "description": "Tick a week's box. Safe to repeat.",
+        "operationId": "markSavingsWeek",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Challenge Id"
+            }
+          },
+          {
+            "name": "week",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsChallenge"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "savings"
+        ],
+        "summary": "Unmark",
+        "description": "Untick a week's box. Safe to repeat.",
+        "operationId": "unmarkSavingsWeek",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "challenge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Challenge Id"
+            }
+          },
+          {
+            "name": "week",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 52,
+              "minimum": 1,
+              "title": "Week"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavingsChallenge"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/notes/tree": {
       "get": {
         "tags": [
@@ -17398,6 +17688,202 @@
           "category_id"
         ],
         "title": "RuleCreate"
+      },
+      "SavingsChallenge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "start_amount": {
+            "type": "integer",
+            "title": "Start Amount"
+          },
+          "goal_amount": {
+            "type": "integer",
+            "title": "Goal Amount"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "current_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Week",
+            "description": "1 to 52 while it runs, else null"
+          },
+          "saved": {
+            "type": "integer",
+            "title": "Saved",
+            "description": "Sum of the ticked weeks"
+          },
+          "weeks_saved": {
+            "type": "integer",
+            "title": "Weeks Saved"
+          },
+          "weeks_owed": {
+            "type": "integer",
+            "title": "Weeks Owed",
+            "description": "Boxes still to tick to be caught up, this week included (0 = on track)"
+          },
+          "owed_amount": {
+            "type": "integer",
+            "title": "Owed Amount",
+            "description": "What those boxes add up to (the smallest open weeks)"
+          },
+          "next_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Week",
+            "description": "The first open week, null when all are ticked"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/SavingsWeek"
+            },
+            "type": "array",
+            "title": "Weeks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "start_amount",
+          "goal_amount",
+          "start_date",
+          "end_date",
+          "current_week",
+          "saved",
+          "weeks_saved",
+          "weeks_owed",
+          "owed_amount",
+          "next_week",
+          "weeks"
+        ],
+        "title": "SavingsChallenge"
+      },
+      "SavingsChallengeCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "start_amount": {
+            "type": "integer",
+            "multipleOf": 5.0,
+            "maximum": 10000000.0,
+            "minimum": 5.0,
+            "title": "Start Amount",
+            "description": "Week 1's amount, in whole rupees"
+          },
+          "goal_amount": {
+            "type": "integer",
+            "multipleOf": 5.0,
+            "maximum": 10000000.0,
+            "minimum": 5.0,
+            "title": "Goal Amount",
+            "description": "What the 52 weeks add up to"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date",
+            "description": "Week 1 starts on the Monday on or before this. Default: today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "start_amount",
+          "goal_amount"
+        ],
+        "title": "SavingsChallengeCreate"
+      },
+      "SavingsChallengeUpdate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "SavingsChallengeUpdate"
+      },
+      "SavingsWeek": {
+        "properties": {
+          "week": {
+            "type": "integer",
+            "title": "Week"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "saved_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week",
+          "amount",
+          "starts_on",
+          "saved_on"
+        ],
+        "title": "SavingsWeek"
       },
       "SearchHit": {
         "properties": {
