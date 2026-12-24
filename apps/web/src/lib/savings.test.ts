@@ -2,20 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import type { SavingsChallenge } from "@/lib/api";
 
-import { cellState, ladderProblem, lastWeekAmount, PRESETS, standing, withTick } from "./savings";
+import { cellState, dueShort, standing, withTick } from "./savings";
 
 function challenge(overrides: Partial<SavingsChallenge> = {}): SavingsChallenge {
   const weeks = Array.from({ length: 52 }, (_, i) => ({
     week: i + 1,
     amount: (i + 1) * 100,
     starts_on: "2026-12-14",
+    due_on: "2026-12-20",
     saved_on: null as string | null,
   }));
   return {
-    id: "c1",
-    title: "₹100 ladder",
-    start_amount: 100,
-    goal_amount: 137_800,
+    title: "A lakh in a year",
+    start_amount: 75,
+    goal_amount: 100_000,
     start_date: "2026-12-14",
     end_date: "2027-12-12",
     current_week: 1,
@@ -29,18 +29,9 @@ function challenge(overrides: Partial<SavingsChallenge> = {}): SavingsChallenge 
   };
 }
 
-describe("savings ladder", () => {
-  it("previews the last week of both charts", () => {
-    expect(lastWeekAmount(100, 137_800)).toBe(5_200);
-    expect(lastWeekAmount(75, 100_000)).toBe(3_770);
-    expect(PRESETS.every((p) => ladderProblem(p.start, p.goal) === null)).toBe(true);
-  });
-
-  it("explains a ladder that can't work", () => {
-    expect(ladderProblem(0, 1000)).toMatch(/at least ₹5/);
-    expect(ladderProblem(102, 137_800)).toMatch(/multiples of ₹5/);
-    expect(ladderProblem(100, 5_000)).toMatch(/at least ₹5,200/);
-    expect(ladderProblem(100, 20_000_000)).toMatch(/under/);
+describe("due dates", () => {
+  it("shows the Sunday a week is due", () => {
+    expect(dueShort(challenge().weeks[0])).toBe("20 Dec");
   });
 });
 

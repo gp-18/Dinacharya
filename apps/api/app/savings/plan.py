@@ -5,6 +5,9 @@ from fractions import Fraction
 
 WEEKS = 52
 UNIT = 5  # every weekly amount is a whole multiple of ₹5
+TITLE = "A lakh in a year"
+START = 75  # week 1
+GOAL = 100_000  # the 52 weeks add up to this
 
 
 def weekly_amounts(start: int, goal: int) -> list[int]:

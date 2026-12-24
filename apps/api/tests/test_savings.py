@@ -17,7 +17,6 @@ from tests.conftest import TODAY, Headers, NewUser
 from tests.test_reminders import user_id
 
 MONDAY = dt.date(2026, 12, 14)  # the week of TODAY (Saturday 19 Dec)
-LADDER = {"title": "₹100 ladder", "start_amount": 100, "goal_amount": 137_800}
 
 
 # ---------- maths ----------
@@ -66,77 +65,66 @@ async def call(
 
 
 @pytestmark_api
-async def test_create_tick_and_untick(client: AsyncClient, me: Headers) -> None:
-    c = await call(client, me, "POST", "/api/savings", LADDER, 201)
+async def test_start_tick_untick_and_reset(client: AsyncClient, me: Headers) -> None:
+    assert await call(client, me, "GET", "/api/savings") is None
+    c = await call(client, me, "POST", "/api/savings", {}, 201)
+    assert (c["title"], c["start_amount"], c["goal_amount"]) == ("A lakh in a year", 75, 100_000)
     assert (c["start_date"], c["end_date"]) == ("2026-12-14", "2027-12-12")
-    assert (c["current_week"], c["weeks_owed"], c["owed_amount"], c["next_week"]) == (1, 1, 100, 1)
-    assert [w["amount"] for w in c["weeks"][:3]] == [100, 200, 300]
-    assert c["weeks"][1]["starts_on"] == "2026-12-21"
+    assert (c["current_week"], c["weeks_owed"], c["owed_amount"], c["next_week"]) == (1, 1, 75, 1)
+    week2 = c["weeks"][1]
+    assert (week2["amount"], week2["starts_on"], week2["due_on"]) == (
+        145,
+        "2026-12-21",
+        "2026-12-27",
+    )
+    assert sum(w["amount"] for w in c["weeks"]) == 100_000
 
-    week = f"/api/savings/{c['id']}/weeks"
-    c = await call(client, me, "PUT", f"{week}/1")
-    assert (c["saved"], c["weeks_saved"], c["weeks_owed"], c["next_week"]) == (100, 1, 0, 2)
+    c = await call(client, me, "PUT", "/api/savings/weeks/1")
+    assert (c["saved"], c["weeks_saved"], c["weeks_owed"], c["next_week"]) == (75, 1, 0, 2)
     assert c["weeks"][0]["saved_on"] == TODAY.isoformat()
-    assert (await call(client, me, "PUT", f"{week}/1"))["weeks_saved"] == 1  # idempotent
+    assert (await call(client, me, "PUT", "/api/savings/weeks/1"))["weeks_saved"] == 1  # idempotent
 
     # Any box counts, in any order: the biggest one keeps you ahead too.
-    c = await call(client, me, "PUT", f"{week}/52")
-    assert (c["saved"], c["weeks_saved"], c["weeks_owed"]) == (5_300, 2, 0)
+    c = await call(client, me, "PUT", "/api/savings/weeks/52")
+    assert (c["weeks_saved"], c["weeks_owed"]) == (2, 0)
+    c = await call(client, me, "DELETE", "/api/savings/weeks/1")
+    assert (c["weeks_owed"], c["next_week"]) == (0, 1)
+    c = await call(client, me, "DELETE", "/api/savings/weeks/52")
+    assert (c["weeks_saved"], c["weeks_owed"], c["saved"]) == (0, 1, 0)
 
-    c = await call(client, me, "DELETE", f"{week}/1")
-    assert (c["saved"], c["weeks_owed"], c["next_week"]) == (5_200, 0, 1)
-    c = await call(client, me, "DELETE", f"{week}/52")
-    assert (c["weeks_saved"], c["weeks_owed"]) == (0, 1)
-    assert (await call(client, me, "DELETE", f"{week}/52"))["weeks_saved"] == 0  # idempotent
-
-    renamed = await call(client, me, "PATCH", f"/api/savings/{c['id']}", {"title": "  Bike fund "})
-    assert renamed["title"] == "Bike fund"
-    assert [x["id"] for x in await call(client, me, "GET", "/api/savings")] == [c["id"]]
-    await call(client, me, "DELETE", f"/api/savings/{c['id']}", code=204)
-    assert await call(client, me, "GET", "/api/savings") == []
+    await call(client, me, "POST", "/api/savings", {}, 422)  # one challenge at a time
+    await call(client, me, "DELETE", "/api/savings", code=204)
+    assert await call(client, me, "GET", "/api/savings") is None
+    await call(client, me, "PUT", "/api/savings/weeks/1", code=404)
 
 
 @pytestmark_api
 async def test_behind_counts_the_smallest_open_weeks(client: AsyncClient, me: Headers) -> None:
-    body = {**LADDER, "start_date": "2026-11-25"}  # a Wednesday, 4 weeks back
-    c = await call(client, me, "POST", "/api/savings", body, 201)
+    c = await call(client, me, "POST", "/api/savings", {"start_date": "2026-11-25"}, 201)
     assert (c["start_date"], c["current_week"]) == ("2026-11-23", 4)
-    assert (c["weeks_owed"], c["owed_amount"]) == (4, 100 + 200 + 300 + 400)
-    c = await call(client, me, "PUT", f"/api/savings/{c['id']}/weeks/2")
-    assert (c["weeks_owed"], c["owed_amount"]) == (3, 100 + 300 + 400)
+    w = weekly_amounts(75, 100_000)
+    assert (c["weeks_owed"], c["owed_amount"]) == (4, w[0] + w[1] + w[2] + w[3])
+    c = await call(client, me, "PUT", "/api/savings/weeks/2")
+    assert (c["weeks_owed"], c["owed_amount"]) == (3, w[0] + w[2] + w[3])
 
-    later = {**LADDER, "start_date": "2027-01-04"}
-    future = await call(client, me, "POST", "/api/savings", later, 201)
+
+@pytestmark_api
+async def test_not_started_and_ended(client: AsyncClient, new_user: NewUser) -> None:
+    later, earlier = await new_user(), await new_user()
+    future = await call(client, later, "POST", "/api/savings", {"start_date": "2027-01-04"}, 201)
     assert (future["current_week"], future["weeks_owed"]) == (None, 0)
-    earlier = {**LADDER, "start_date": "2025-01-06"}
-    done = await call(client, me, "POST", "/api/savings", earlier, 201)
+    done = await call(client, earlier, "POST", "/api/savings", {"start_date": "2025-01-06"}, 201)
     assert (done["current_week"], done["weeks_owed"]) == (None, 52)
 
 
 @pytestmark_api
-@pytest.mark.parametrize(
-    "body",
-    [
-        {**LADDER, "goal_amount": 5_195},  # less than 52 * ₹100
-        {**LADDER, "start_amount": 102},  # not a multiple of ₹5
-        {**LADDER, "goal_amount": 137_801},
-        {**LADDER, "start_amount": 0},
-        {**LADDER, "title": "   "},
-    ],
-)
-async def test_bad_challenges_are_refused(client: AsyncClient, me: Headers, body: Any) -> None:
-    await call(client, me, "POST", "/api/savings", body, 422)
-
-
-@pytestmark_api
 async def test_challenges_are_private(client: AsyncClient, me: Headers, new_user: NewUser) -> None:
-    c = await call(client, me, "POST", "/api/savings", LADDER, 201)
+    await call(client, me, "POST", "/api/savings", {}, 201)
     other = await new_user()
-    assert await call(client, other, "GET", "/api/savings") == []
-    await call(client, other, "PUT", f"/api/savings/{c['id']}/weeks/1", code=404)
-    await call(client, other, "DELETE", f"/api/savings/{c['id']}", code=404)
-    await call(client, me, "PUT", f"/api/savings/{c['id']}/weeks/53", code=422)
-    await call(client, me, "PUT", f"/api/savings/{c['id']}/weeks/0", code=422)
+    assert await call(client, other, "GET", "/api/savings") is None
+    await call(client, other, "PUT", "/api/savings/weeks/1", code=404)
+    await call(client, me, "PUT", "/api/savings/weeks/53", code=422)
+    await call(client, me, "PUT", "/api/savings/weeks/0", code=422)
 
 
 # ---------- the Sunday-night reminder ----------
@@ -156,21 +144,27 @@ async def test_sunday_8pm_reminder_only_when_the_week_is_open(
     client: AsyncClient, me: Headers
 ) -> None:
     await call(client, me, "GET", "/api/me")  # creates the profile
-    c = await call(client, me, "POST", "/api/savings", LADDER, 201)
+    await call(client, me, "POST", "/api/savings", {}, 201)
     sunday_8pm = dt.datetime(2026, 12, 20, 20, 0)
 
     [due] = await due_at(me, sunday_8pm)
-    assert (due.source, str(due.source_id), due.url) == ("savings", c["id"], "/savings")
+    assert (due.source, due.source_id, due.url) == ("savings", user_id(me), "/savings")
     assert due.title == "Savings · week 1"
-    assert due.body == "Put ₹100 aside for ₹100 ladder and tick week 1."
+    assert due.body == "Put ₹75 aside tonight and tick week 1."
 
     assert await due_at(me, sunday_8pm - dt.timedelta(hours=1)) == []  # not 8 pm yet
     assert await due_at(me, dt.datetime(2026, 12, 19, 20, 0)) == []  # a Saturday
 
-    await call(client, me, "PUT", f"/api/savings/{c['id']}/weeks/1")
+    await call(client, me, "PUT", "/api/savings/weeks/1")
     assert await due_at(me, sunday_8pm) == []  # ticked: nothing to say
 
-    # Two weeks later with week 2 and 3 open.
+    # Two weeks later with weeks 2 and 3 open.
     [due] = await due_at(me, dt.datetime(2027, 1, 3, 20, 0))
     assert due.title == "Savings · week 3"
-    assert due.body == "2 weeks to catch up on ₹100 ladder: ₹500 in all."
+    assert due.body == "2 weeks to catch up: ₹365 in all."
+
+
+@pytestmark_api
+async def test_no_challenge_no_reminder(client: AsyncClient, me: Headers) -> None:
+    await call(client, me, "GET", "/api/me")  # creates the profile
+    assert await due_at(me, dt.datetime(2026, 12, 20, 20, 0)) == []

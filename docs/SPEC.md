@@ -146,8 +146,8 @@ See 3.14.
 - Close the day: move unfinished to-dos to tomorrow, sort the Inbox, open the journal template, show tomorrow's first block.
 
 ### 3.16 Savings
-- The 52-week challenge: week 1 asks for a starting amount, every week asks for the same step more, and the 52 weeks add up to the goal exactly (amounts in whole multiples of ₹5). Presets: "₹100 ladder" (₹100 rising by ₹100 to ₹5,200; ₹1,37,800) and "A lakh in a year" (₹75 rising to about ₹3,770; ₹1,00,000), or my own start and goal.
-- Weeks run Monday to Sunday from the week I pick. A chart of 52 boxes: tap a box when its money is put away, in any order; I'm on track when the ticked boxes are at least the weeks begun. One button ticks the smallest open box. Several challenges can run at once; a challenge can be renamed or deleted, its amounts never change.
+- One challenge, "A lakh in a year": ₹75 in week 1, the same step more every week (about ₹3,770 in week 52), and the 52 weeks add up to ₹1,00,000 exactly (amounts in whole multiples of ₹5).
+- Weeks run Monday to Sunday from the week I pick. A chart of 52 boxes, each with its amount and the Sunday it's due: tap a box when its money is put away, in any order; I'm on track when the ticked boxes are at least the weeks begun. One button ticks the smallest open box. "Start over" clears it.
 - Reminder: Sunday at 8 pm (my timezone), by push and Telegram, when the boxes ticked are fewer than the weeks begun, saying what to put aside or how much to catch up.
 
 ### 3.15 Everywhere
@@ -205,7 +205,7 @@ Every table: id uuid primary key, user_id uuid not null (from the JWT), created_
 - splits: transaction_id, title; split_shares: split_id, person_id, amount, settled_on
 - pages: parent_id, title, icon, content jsonb (TipTap JSON), search tsvector (generated), tags text[], favourite, archived, sort_order; page_versions: page_id, content, saved_at; page_links: from_page_id, to_type, to_id
 - pomodoro_sessions: todo_id, goal_id, kind ('focus'|'short'|'long'), started_at, ended_at, planned_min, focused_min (pauses excluded), completed, steps jsonb, sound
-- savings_challenges: title, start_amount, goal_amount, start_date (a Monday); savings_deposits: challenge_id, week (1-52, once each), saved_on
+- savings_challenges: start_date (a Monday), one per user; savings_deposits: challenge_id, week (1-52, once each), saved_on
 - people, chores, lists, list_items, plants, books, reading_logs, learning_topics, learning_logs
 - inbox_items: text, source ('typed'|'quick_add'|'telegram'|'focus_note'), captured_at, sorted_to ('today'|'day'|'note'|'expense'|'deleted'|null), sorted_at
 - day_plans: date (unique per user), top_three uuid[], planned_minutes, capacity_minutes, planned_at

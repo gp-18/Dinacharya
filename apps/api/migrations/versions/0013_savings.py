@@ -1,4 +1,4 @@
-"""savings: the 52-week challenge
+"""savings: the 52-week challenge (₹75 rising to ₹1,00,000)
 
 Revision ID: 0013
 Revises: 0012
@@ -21,16 +21,8 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     owned_table(
         "savings_challenges",
-        sa.Column("title", sa.String(80), nullable=False),
-        sa.Column("start_amount", sa.Integer(), nullable=False),
-        sa.Column("goal_amount", sa.Integer(), nullable=False),
         sa.Column("start_date", sa.Date(), nullable=False),
-        sa.CheckConstraint(
-            "start_amount > 0 and start_amount % 5 = 0", name="savings_start_amount"
-        ),
-        sa.CheckConstraint(
-            "goal_amount % 5 = 0 and goal_amount >= 52 * start_amount", name="savings_goal_amount"
-        ),
+        sa.UniqueConstraint("user_id", name="savings_one_challenge"),
         sa.CheckConstraint("extract(isodow from start_date) = 1", name="savings_starts_monday"),
     )
     owned_table(

@@ -1212,38 +1212,21 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Challenges
-         * @description Every challenge, newest first, with its 52 weeks and where it stands today.
+         * Current
+         * @description The challenge with its 52 weeks and where it stands today; null before it starts.
          */
-        get: operations["listSavingsChallenges"];
+        get: operations["getSavingsChallenge"];
         put?: never;
-        /** Create */
-        post: operations["createSavingsChallenge"];
-        delete?: never;
+        /** Start */
+        post: operations["startSavingsChallenge"];
+        /** Reset */
+        delete: operations["resetSavingsChallenge"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/savings/{challenge_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete */
-        delete: operations["deleteSavingsChallenge"];
-        options?: never;
-        head?: never;
-        /** Rename */
-        patch: operations["renameSavingsChallenge"];
-        trace?: never;
-    };
-    "/api/savings/{challenge_id}/weeks/{week}": {
+    "/api/savings/weeks/{week}": {
         parameters: {
             query?: never;
             header?: never;
@@ -5758,11 +5741,6 @@ export interface components {
         };
         /** SavingsChallenge */
         SavingsChallenge: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
             /** Title */
             title: string;
             /** Start Amount */
@@ -5809,30 +5787,13 @@ export interface components {
             /** Weeks */
             weeks: components["schemas"]["SavingsWeek"][];
         };
-        /** SavingsChallengeCreate */
-        SavingsChallengeCreate: {
-            /** Title */
-            title: string;
-            /**
-             * Start Amount
-             * @description Week 1's amount, in whole rupees
-             */
-            start_amount: number;
-            /**
-             * Goal Amount
-             * @description What the 52 weeks add up to
-             */
-            goal_amount: number;
+        /** SavingsStart */
+        SavingsStart: {
             /**
              * Start Date
              * @description Week 1 starts on the Monday on or before this. Default: today
              */
             start_date?: string | null;
-        };
-        /** SavingsChallengeUpdate */
-        SavingsChallengeUpdate: {
-            /** Title */
-            title: string;
         };
         /** SavingsWeek */
         SavingsWeek: {
@@ -5843,8 +5804,15 @@ export interface components {
             /**
              * Starts On
              * Format: date
+             * @description Monday
              */
             starts_on: string;
+            /**
+             * Due On
+             * Format: date
+             * @description Sunday: the reminder goes at 8 pm if it's still open
+             */
+            due_on: string;
             /** Saved On */
             saved_on: string | null;
         };
@@ -9752,7 +9720,7 @@ export interface operations {
             };
         };
     };
-    listSavingsChallenges: {
+    getSavingsChallenge: {
         parameters: {
             query?: never;
             header?: never;
@@ -9767,12 +9735,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SavingsChallenge"][];
+                    "application/json": components["schemas"]["SavingsChallenge"] | null;
                 };
             };
         };
     };
-    createSavingsChallenge: {
+    startSavingsChallenge: {
         parameters: {
             query?: never;
             header?: never;
@@ -9781,7 +9749,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SavingsChallengeCreate"];
+                "application/json": components["schemas"]["SavingsStart"];
             };
         };
         responses: {
@@ -9805,13 +9773,11 @@ export interface operations {
             };
         };
     };
-    deleteSavingsChallenge: {
+    resetSavingsChallenge: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                challenge_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -9823,50 +9789,6 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    renameSavingsChallenge: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                challenge_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavingsChallengeUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavingsChallenge"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
         };
     };
     markSavingsWeek: {
@@ -9874,7 +9796,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                challenge_id: string;
                 week: number;
             };
             cookie?: never;
@@ -9906,7 +9827,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                challenge_id: string;
                 week: number;
             };
             cookie?: never;

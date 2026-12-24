@@ -1,45 +1,29 @@
 import datetime as dt
-from typing import Annotated, Self
-from uuid import UUID
+from typing import Annotated
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import Field
 
 from app.core.schemas import Schema
-from app.savings.plan import UNIT, WEEKS
+from app.savings.plan import WEEKS
 
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
-Rupees = Annotated[int, Field(ge=UNIT, le=10_000_000, multiple_of=UNIT)]
 WeekNo = Annotated[int, Field(ge=1, le=WEEKS)]
 
 
-class SavingsChallengeCreate(Schema):
-    title: Name
-    start_amount: Rupees = Field(description="Week 1's amount, in whole rupees")
-    goal_amount: Rupees = Field(description="What the 52 weeks add up to")
+class SavingsStart(Schema):
     start_date: dt.date | None = Field(
         default=None, description="Week 1 starts on the Monday on or before this. Default: today"
     )
-
-    @model_validator(mode="after")
-    def _reachable(self) -> Self:
-        if self.goal_amount < WEEKS * self.start_amount:
-            raise ValueError(f"The goal must be at least {WEEKS} times the first week's amount")
-        return self
-
-
-class SavingsChallengeUpdate(Schema):
-    title: Name
 
 
 class SavingsWeek(Schema):
     week: int
     amount: int
-    starts_on: dt.date
+    starts_on: dt.date = Field(description="Monday")
+    due_on: dt.date = Field(description="Sunday: the reminder goes at 8 pm if it's still open")
     saved_on: dt.date | None
 
 
 class SavingsChallenge(Schema):
-    id: UUID
     title: str
     start_amount: int
     goal_amount: int

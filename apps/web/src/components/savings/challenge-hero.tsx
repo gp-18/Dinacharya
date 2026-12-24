@@ -1,17 +1,15 @@
 "use client";
 
-import { Bell, Check, Pencil } from "lucide-react";
+import { Bell, Check } from "lucide-react";
 import { useState } from "react";
 
 import { Confetti } from "@/components/ui/confetti";
 import { toast } from "@/components/ui/toast";
 import type { SavingsChallenge } from "@/lib/api";
 import { useTickWeek } from "@/lib/api/savings";
-import { formatDay, type IsoDate } from "@/lib/format";
+import { formatDay, formatRange, type IsoDate } from "@/lib/format";
 import { rupees } from "@/lib/money";
 import { standing, type Tone, WEEKS } from "@/lib/savings";
-
-import { EditChallengeDialog } from "./challenge-form";
 
 const PILL: Record<Tone, string> = {
   green: "bg-on-navy-green/15 text-on-navy-green",
@@ -24,21 +22,21 @@ const MILESTONE = 13; // a quarter of the year
 /** The challenge at a glance: saved so far, where it stands, and one tap to save the next box. */
 export function ChallengeHero({ challenge: c, today }: { challenge: SavingsChallenge; today: IsoDate }) {
   const tick = useTickWeek();
-  const [editing, setEditing] = useState(false);
   const [burst, setBurst] = useState(0);
   const status = standing(c, today);
   const percent = Math.round((c.saved / c.goal_amount) * 100);
   const next = c.next_week === null ? null : c.weeks[c.next_week - 1];
+  const thisWeek = c.current_week === null ? null : c.weeks[c.current_week - 1];
 
   const saveNext = () => {
     if (!next) return;
     const count = c.weeks_saved + 1;
     tick.mutate(
-      { id: c.id, week: next.week, saved: true, today },
+      { week: next.week, saved: true, today },
       {
         onSuccess: () => {
           if (count === WEEKS || count % MILESTONE === 0) setBurst((b) => b + 1);
-          toast(count === WEEKS ? "All 52 weeks saved. Well done!" : `Week ${next.week} saved · ${rupees(next.amount)}`);
+          toast(count === WEEKS ? "All 52 weeks saved. A lakh, well done!" : `Week ${next.week} saved · ${rupees(next.amount)}`);
         },
         onError: (error) => toast(error.message, "error"),
       },
@@ -57,14 +55,6 @@ export function ChallengeHero({ challenge: c, today }: { challenge: SavingsChall
             {c.title}
           </h2>
           <span className={`chip ${PILL[status.tone]}`}>{status.label}</span>
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            aria-label={`Rename or delete ${c.title}`}
-            className="-my-2 grid size-11 place-items-center rounded-full text-nav-muted hover:bg-nav-active hover:text-on-navy"
-          >
-            <Pencil size={15} aria-hidden />
-          </button>
         </div>
         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="heading text-[52px] leading-none md:text-[60px]">{rupees(c.saved)}</span>
@@ -81,7 +71,7 @@ export function ChallengeHero({ challenge: c, today }: { challenge: SavingsChall
           <div className="grow h-full rounded-full bg-on-navy-green" style={{ width: `${percent}%` }} />
         </div>
         <p className="text-xs text-nav-ink">
-          {c.weeks_saved} of {WEEKS} boxes ticked · {percent}% · {formatDay(c.start_date)} to {formatDay(c.end_date)}{" "}
+          {c.weeks_saved} of {WEEKS} boxes ticked · {percent}% · {formatDay(c.start_date)} {c.start_date.slice(0, 4)} to {formatDay(c.end_date)}{" "}
           {c.end_date.slice(0, 4)}
         </p>
       </div>
@@ -90,13 +80,15 @@ export function ChallengeHero({ challenge: c, today }: { challenge: SavingsChall
         {next ? (
           <>
             <div>
-              <p className="eyebrow text-nav-muted">{c.current_week ? `Week ${c.current_week} of ${WEEKS}` : "Next box"}</p>
+              <p className="eyebrow text-nav-muted">
+                {thisWeek ? `Week ${thisWeek.week} of ${WEEKS} · ${formatRange(thisWeek.starts_on, thisWeek.due_on)}` : "Next box"}
+              </p>
               <p className="mt-1 text-sm text-nav-ink">
                 {c.weeks_owed > 1
-                  ? `${rupees(c.owed_amount)} to catch up across ${c.weeks_owed} weeks. Start with the smallest:`
+                  ? `${rupees(c.owed_amount)} to catch up across ${c.weeks_owed} weeks. Start with week ${next.week}:`
                   : c.weeks_owed === 1
-                    ? "This week's box is waiting:"
-                    : "You're on track. Save ahead with the next box:"}
+                    ? `Add by ${formatDay(next.due_on)}:`
+                    : `You’re on track. Save ahead with week ${next.week} (due ${formatDay(next.due_on)}):`}
               </p>
               <p className="heading mt-1 text-[34px] leading-none">{rupees(next.amount)}</p>
             </div>
@@ -116,8 +108,6 @@ export function ChallengeHero({ challenge: c, today }: { challenge: SavingsChall
           </p>
         )}
       </div>
-
-      <EditChallengeDialog challenge={c} open={editing} onClose={() => setEditing(false)} />
     </section>
   );
 }

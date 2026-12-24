@@ -1,22 +1,20 @@
-"""The 52-week savings challenge (SPEC 3.16, 6)."""
+"""The 52-week savings challenge: ₹75 in week 1 rising to ₹1,00,000 in all (SPEC 3.16, 6)."""
 
 import datetime as dt
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, Integer, SmallInteger, String, UniqueConstraint
+from sqlalchemy import ForeignKey, SmallInteger, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.models import Base, UserOwned
 
 
 class SavingsChallengeRow(UserOwned, Base):
-    """A ladder from `start_amount` in week 1 to `goal_amount` saved after 52 weeks."""
+    """One challenge per person; the amounts are fixed (app.savings.plan)."""
 
     __tablename__ = "savings_challenges"
+    __table_args__ = (UniqueConstraint("user_id", name="savings_one_challenge"),)
 
-    title: Mapped[str] = mapped_column(String(80))
-    start_amount: Mapped[int] = mapped_column(Integer)
-    goal_amount: Mapped[int] = mapped_column(Integer)
     start_date: Mapped[dt.date]  # a Monday
 
 

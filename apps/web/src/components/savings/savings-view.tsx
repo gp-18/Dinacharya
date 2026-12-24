@@ -1,42 +1,28 @@
 "use client";
 
-import { PiggyBank, Plus } from "lucide-react";
-import { useState } from "react";
+import { Bell, CalendarDays, PiggyBank } from "lucide-react";
+import { type FormEvent, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
-import { useSavings } from "@/lib/api/savings";
+import { toast } from "@/components/ui/toast";
+import { useSavings, useStartChallenge } from "@/lib/api/savings";
+import { formatDay, type IsoDate, weekStart } from "@/lib/format";
 import { rupees } from "@/lib/money";
-import { lastWeekAmount, type Preset, PRESETS } from "@/lib/savings";
+import { PLAN } from "@/lib/savings";
 import { useToday } from "@/lib/use-today";
 
 import { ChallengeHero } from "./challenge-hero";
-import { NewChallengeDialog } from "./challenge-form";
 import { LadderBars } from "./ladder-bars";
 import { WeekChart } from "./week-chart";
 
-/** Savings (SPEC 3.16): a 52-week challenge, its weekly boxes and a Sunday-night nudge. */
+/** Savings (SPEC 3.16): ₹75 in week 1 rising to ₹1,00,000 after 52 weeks, with a Sunday-night nudge. */
 export function SavingsView() {
   const today = useToday();
   const savings = useSavings();
-  const [creating, setCreating] = useState<Preset | null | undefined>(undefined);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const list = savings.data ?? [];
-  const selected = list.find((c) => c.id === selectedId) ?? list[0] ?? null;
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Savings"
-        subtitle="Put a little aside every week. If the week's box is still open on Sunday, you get a nudge at 8 pm."
-        actions={
-          list.length > 0 && (
-            <button type="button" className="btn btn-primary" onClick={() => setCreating(null)}>
-              <Plus size={16} aria-hidden /> New challenge
-            </button>
-          )
-        }
-      />
+      <PageHeader title="Savings" subtitle="A lakh in a year, one week at a time. If the week’s box is still open on Sunday, you get a nudge at 8 pm." />
 
       {savings.isError ? (
         <div className="card flex flex-wrap items-center justify-between gap-3" role="alert">
@@ -50,90 +36,75 @@ export function SavingsView() {
           <div className="h-[184px] animate-pulse rounded-[22px] bg-navy" />
           <div className="card h-80 animate-pulse" />
         </div>
-      ) : selected === null ? (
-        <StartPanel onPick={setCreating} />
-      ) : (
+      ) : savings.data ? (
         <>
-          {list.length > 1 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Challenges">
-              {list.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={c.id === selected.id}
-                  onClick={() => setSelectedId(c.id)}
-                  className={`min-h-11 rounded-full border px-4 text-[13px] font-medium transition-colors ${
-                    c.id === selected.id ? "border-transparent bg-inverse text-on-inverse" : "border-border bg-surface text-ink-2 hover:text-ink"
-                  }`}
-                >
-                  {c.title}
-                </button>
-              ))}
-            </div>
-          )}
-          <ChallengeHero key={selected.id} challenge={selected} today={today} />
-          <WeekChart challenge={selected} today={today} />
+          <ChallengeHero challenge={savings.data} today={today} />
+          <WeekChart challenge={savings.data} today={today} />
         </>
+      ) : (
+        <StartCard today={today} />
       )}
-
-      <NewChallengeDialog
-        open={creating !== undefined}
-        preset={creating ?? null}
-        today={today}
-        onClose={() => setCreating(undefined)}
-        onCreated={setSelectedId}
-      />
     </div>
   );
 }
 
-/** No challenge yet: the two well-known charts, or your own numbers. */
-function StartPanel({ onPick }: { onPick: (preset: Preset | null) => void }) {
+/** Before it starts: what the year looks like, and the week to begin. */
+function StartCard({ today }: { today: IsoDate }) {
+  const start = useStartChallenge();
+  const [from, setFrom] = useState(today);
+  const monday = weekStart(from || today);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    start.mutate(from || today, {
+      onSuccess: () => toast(`Started · put ${rupees(PLAN.start)} aside by Sunday`),
+      onError: (error) => toast(error.message, "error"),
+    });
+  };
+
   return (
-    <section aria-labelledby="start-heading" className="rise flex flex-col gap-5 rounded-[22px] border border-paper-border bg-paper p-5 text-paper-ink shadow-card md:p-7">
-      <div className="flex items-start gap-4">
-        <span className="pop grid size-14 shrink-0 place-items-center rounded-full bg-paper-pill text-paper-accent">
+    <section aria-labelledby="start-heading" className="rise grid gap-6 rounded-[22px] border border-paper-border bg-paper p-5 text-paper-ink shadow-card md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:p-7">
+      <div className="flex flex-col gap-4">
+        <span className="pop grid size-14 place-items-center rounded-full bg-paper-pill text-paper-accent">
           <PiggyBank size={28} strokeWidth={1.6} aria-hidden className="float" />
         </span>
         <div>
-          <h2 id="start-heading" className="heading text-[30px] leading-tight">
-            Small steps, a full jar
+          <h2 id="start-heading" className="heading text-[34px] leading-tight">
+            {PLAN.title}
           </h2>
           <p className="mt-1 max-w-xl text-sm text-paper-muted">
-            Each week asks for a little more than the last. Tick the week’s box when the money is put away. After 52 weeks the boxes
-            add up to your goal.
+            {rupees(PLAN.start)} in week 1, a little more every week, about {rupees(PLAN.last)} in week 52. Tick the week’s box when the money
+            is put away. After 52 weeks the boxes add up to {rupees(PLAN.goal)}.
           </p>
         </div>
+        <ul className="flex flex-col gap-1.5 text-[13px] text-paper-muted">
+          <li className="flex items-center gap-2">
+            <CalendarDays size={15} aria-hidden /> Weeks run Monday to Sunday; each box shows the Sunday it’s due
+          </li>
+          <li className="flex items-center gap-2">
+            <Bell size={15} aria-hidden /> Sunday 8 pm reminder by push and Telegram if the week is still open
+          </li>
+        </ul>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {PRESETS.map((p) => (
-          <button
-            key={p.title}
-            type="button"
-            onClick={() => onPick(p)}
-            className="card card-lift flex flex-col items-start gap-2 text-left"
-          >
-            <span className="text-[13.5px] font-semibold text-ink">{p.title}</span>
-            <span className="heading text-[34px] leading-none text-ink">{rupees(p.goal)}</span>
-            <span className="text-xs text-muted">{p.blurb}</span>
-            <div className="mt-1 w-full">
-              <LadderBars start={p.start} goal={p.goal} />
-            </div>
-            <span className="text-xs text-ink-2">
-              Week 1 {rupees(p.start)} → week 52 {rupees(lastWeekAmount(p.start, p.goal))}
-            </span>
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => onPick(null)}
-          className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-card border border-dashed border-paper-border p-5 text-center text-paper-muted transition-colors hover:border-paper-accent hover:text-paper-ink"
-        >
-          <Plus size={22} aria-hidden />
-          <span className="text-[13.5px] font-semibold">Your own numbers</span>
-          <span className="text-xs">Pick week 1 and the goal; the weeks in between work themselves out.</span>
+      <form onSubmit={submit} className="card flex flex-col gap-4">
+        <div>
+          <p className="heading text-[40px] leading-none text-ink">{rupees(PLAN.goal)}</p>
+          <p className="mt-1 text-xs text-muted">in 52 weeks</p>
+        </div>
+        <LadderBars first={PLAN.start} last={PLAN.last} />
+        <p className="flex justify-between text-xs text-ink-2">
+          <span>Week 1 · {rupees(PLAN.start)}</span>
+          <span>Week 52 · {rupees(PLAN.last)}</span>
+        </p>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-ink-2">Start in the week of</span>
+          <input className="field" type="date" value={from} onChange={(e) => setFrom(e.target.value)} required />
+          <span className="text-xs text-muted">Week 1 runs {formatDay(monday)} to Sunday</span>
+        </label>
+        <button type="submit" className="btn btn-primary" disabled={start.isPending}>
+          {start.isPending ? "Starting…" : "Start the challenge"}
         </button>
-      </div>
+      </form>
     </section>
   );
 }
