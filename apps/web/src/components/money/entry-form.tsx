@@ -11,6 +11,7 @@ import type { IsoDate } from "@/lib/format";
 import { parseAmount, rupees } from "@/lib/money";
 
 import { ReceiptField } from "./receipt-field";
+import { isQueued } from "@/lib/outbox";
 
 type Kind = Entry["kind"];
 
@@ -31,19 +32,21 @@ type Props = {
   categories: Category[];
   today: IsoDate;
   entry?: Entry | null;
+  /** A new entry's starting values (shared from a payment message). */
+  initial?: { kind: "expense" | "income"; amount: number; merchant: string };
   onDone?: () => void;
 };
 
 /** Add an entry in three taps (SPEC 3.10): kind, amount, category. Also edits one. */
-export function EntryForm({ accounts, categories, today, entry = null, onDone }: Props) {
+export function EntryForm({ accounts, categories, today, entry = null, initial, onDone }: Props) {
   const open = accounts.filter((a) => !a.archived);
-  const [kind, setKind] = useState<Kind>(entry?.kind ?? "expense");
-  const [amount, setAmount] = useState(entry ? String(entry.amount) : "");
+  const [kind, setKind] = useState<Kind>(entry?.kind ?? initial?.kind ?? "expense");
+  const [amount, setAmount] = useState(entry ? String(entry.amount) : initial ? String(initial.amount) : "");
   const [accountId, setAccountId] = useState(entry?.account_id ?? open[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(entry?.to_account_id ?? open.find((a) => a.kind === "cash")?.id ?? open[1]?.id ?? "");
   const [date, setDate] = useState(entry?.date ?? today);
   const [categoryId, setCategoryId] = useState<string | null>(entry?.category_id ?? null);
-  const [merchant, setMerchant] = useState(entry?.merchant ?? "");
+  const [merchant, setMerchant] = useState(entry?.merchant ?? initial?.merchant ?? "");
   const [newCategory, setNewCategory] = useState("");
   const save = useSaveEntry();
   const remove = useDeleteEntry();
@@ -81,11 +84,12 @@ export function EntryForm({ accounts, categories, today, entry = null, onDone }:
     const body = entry
       ? { ...common, category_id: transfer ? null : categoryId, ...(transfer ? { to_account_id: toAccountId } : {}) }
       : { ...common, kind, category_id: transfer ? null : categoryId, to_account_id: transfer ? toAccountId : null };
+    const what = `${KINDS.find((k) => k.kind === kind)?.label} of ${rupees(value)}`;
     save.mutate(
-      { id: entry?.id, body },
+      { id: entry?.id, body, label: merchant.trim() ? `${what} (${merchant.trim()})` : what },
       {
-        onSuccess: () => {
-          toast(entry ? "Saved" : `${KINDS.find((k) => k.kind === kind)?.label} of ${rupees(value)} saved`);
+        onSuccess: (result) => {
+          toast(entry ? "Saved" : isQueued(result) ? `${what} saved offline · sent when you’re back online` : `${what} saved`);
           if (!entry) {
             setAmount("");
             setMerchant("");

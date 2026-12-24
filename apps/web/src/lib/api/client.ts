@@ -105,13 +105,25 @@ export function createApiClient({ getToken, onUnauthorized, baseUrl = "", fetch:
     return response;
   }
 
-  return { request, send };
+  /** A JSON call that hands back the raw answer and never throws for a status (the outbox). */
+  async function raw(method: Method, url: string, body?: unknown): Promise<Response> {
+    const token = await getToken();
+    const headers: Record<string, string> = { Accept: "application/json", "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return fetchImpl(`${baseUrl}${url}`, {
+      method: method.toUpperCase(),
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  return { request, send, raw };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
 /** FastAPI sends `detail` as a string, or as a list of validation errors. */
-async function errorMessage(response: Response): Promise<string> {
+export async function errorMessage(response: Response): Promise<string> {
   const fallback = response.status >= 500 ? "Something went wrong on our side. Try again." : `Request failed (${response.status})`;
   try {
     const data: unknown = await response.json();

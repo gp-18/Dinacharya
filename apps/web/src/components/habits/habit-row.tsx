@@ -19,7 +19,7 @@ export function CheckCircle({ habit, today, size = "md" }: { habit: Habit; today
   return (
     <button
       type="button"
-      onClick={() => check.mutate({ id: habit.id, date: today, count: next, today })}
+      onClick={() => check.mutate({ id: habit.id, date: today, count: next, today, name: habit.name })}
       aria-pressed={habit.done_today}
       aria-label={
         habit.done_today ? `Undo ${habit.name}` : counted ? `${habit.today_count}/${habit.target_count}: add one to ${habit.name}` : `Check in ${habit.name}`
@@ -86,7 +86,7 @@ export function HabitRow({
           <button
             type="button"
             aria-label={`One less ${habit.unit ?? ""}`.trim()}
-            onClick={() => check.mutate({ id: habit.id, date: today, count: habit.today_count - 1, today })}
+            onClick={() => check.mutate({ id: habit.id, date: today, count: habit.today_count - 1, today, name: habit.name })}
             className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2"
           >
             <Minus size={14} aria-hidden />
@@ -94,7 +94,7 @@ export function HabitRow({
           <button
             type="button"
             aria-label={`One more ${habit.unit ?? ""}`.trim()}
-            onClick={() => check.mutate({ id: habit.id, date: today, count: habit.today_count + 1, today })}
+            onClick={() => check.mutate({ id: habit.id, date: today, count: habit.today_count + 1, today, name: habit.name })}
             className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2"
           >
             <Plus size={14} aria-hidden />

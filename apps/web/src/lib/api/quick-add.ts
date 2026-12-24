@@ -2,6 +2,8 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { isQueued, orQueue } from "@/lib/outbox";
+
 import { api } from ".";
 import { refreshPlans } from "./goals";
 import { inboxKey } from "./inbox";
@@ -18,11 +20,17 @@ export function useQuickAddPreview(text: string) {
   });
 }
 
+/** Saves the sentence; offline it waits in the outbox and resolves to QUEUED. */
 export function useQuickAdd() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (text: string) => api.request("post", "/api/quick-add", { body: { text } }),
-    onSuccess: (result) =>
-      result.saved_as === "todo" ? refreshPlans(queryClient) : queryClient.invalidateQueries({ queryKey: inboxKey }),
+    mutationFn: (text: string) =>
+      orQueue({ method: "post", url: "/api/quick-add", body: { text }, label: text }, () =>
+        api.request("post", "/api/quick-add", { body: { text } }),
+      ),
+    onSuccess: (result) => {
+      if (isQueued(result)) return;
+      return result.saved_as === "todo" ? refreshPlans(queryClient) : queryClient.invalidateQueries({ queryKey: inboxKey });
+    },
   });
 }

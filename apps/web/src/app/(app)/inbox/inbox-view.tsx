@@ -10,12 +10,14 @@ import { toast } from "@/components/ui/toast";
 import type { InboxItem, InboxSort } from "@/lib/api";
 import { useCaptureInbox, useInbox, useSortInbox } from "@/lib/api/inbox";
 import { useToday } from "@/lib/use-today";
+import { isQueued } from "@/lib/outbox";
 
 const SOURCE = {
   typed: { label: "Typed", tone: "bg-surface-2 text-ink-2" },
   quick_add: { label: "Quick add", tone: "bg-tint-sand text-ink" },
   telegram: { label: "Telegram", tone: "bg-tint-sky text-blue-ink" },
   focus_note: { label: "Focus note", tone: "bg-tint-lavender text-violet-ink" },
+  shared: { label: "Shared", tone: "bg-tint-sage text-green-ink" },
 } as const;
 
 const DONE: Record<InboxSort["to"], string> = {
@@ -141,7 +143,13 @@ function CaptureForm() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    capture.mutate(text.trim(), { onSuccess: () => setText(""), onError: (error) => toast(error.message, "error") });
+    capture.mutate(text.trim(), {
+      onSuccess: (result) => {
+        setText("");
+        if (isQueued(result)) toast("Saved offline · it lands here when you’re back online");
+      },
+      onError: (error) => toast(error.message, "error"),
+    });
   };
   return (
     <form onSubmit={submit} className="card flex gap-2 p-2">

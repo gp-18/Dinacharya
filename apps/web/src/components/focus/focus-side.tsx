@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 import { toast } from "@/components/ui/toast";
 import { useCaptureInbox } from "@/lib/api/inbox";
 import { type FocusStep, loadSteps, saveSteps } from "@/lib/focus";
+import { isQueued } from "@/lib/outbox";
 
 const panel = "rounded-[20px] border border-nav-border bg-nav-active p-4";
 const input =
@@ -80,7 +81,8 @@ export function DistractionNotes() {
     if (!note) return;
     capture.mutate(note, {
       onSuccess: (item) => {
-        setParked((list) => [{ id: item.id, text: item.text }, ...list]);
+        const parkedItem = isQueued(item) ? { id: `offline-${Date.now()}`, text: note } : { id: item.id, text: item.text };
+        setParked((list) => [parkedItem, ...list]);
         setText("");
       },
       onError: (error) => toast(error.message, "error"),

@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { useQuickAdd, useQuickAddPreview } from "@/lib/api/quick-add";
+import { isQueued } from "@/lib/outbox";
 import { summarise } from "@/lib/quick-add";
 import { useDebounced } from "@/lib/use-debounced";
 import { useToday } from "@/lib/use-today";
@@ -33,7 +34,13 @@ function QuickAddForm({ onDone }: { onDone: () => void }) {
     if (!text.trim() || save.isPending) return;
     save.mutate(text.trim(), {
       onSuccess: (result) => {
-        toast(result.saved_as === "todo" ? "Added to your to-dos" : "Saved to your Inbox");
+        toast(
+          isQueued(result)
+            ? "Saved offline · it’s added when you’re back online"
+            : result.saved_as === "todo"
+              ? "Added to your to-dos"
+              : "Saved to your Inbox",
+        );
         onDone();
       },
       onError: (error) => toast(error.message, "error"),

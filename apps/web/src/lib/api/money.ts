@@ -16,6 +16,8 @@ import {
   type ImportResult,
   type SplitCreate,
 } from ".";
+import { isQueued, orQueue } from "@/lib/outbox";
+
 import { buildUrl } from "./client";
 
 /** Money changes show on Today (tiles, bills), the calendar, Progress and goals (jars). */
@@ -85,12 +87,19 @@ export const useMoneyReport = (month: string | null) =>
 
 // ---------- writes ----------
 
-export const useSaveEntry = () =>
-  useMoneyMutation(({ id, body }: { id?: string; body: EntryCreate | EntryUpdate }) =>
-    id
-      ? api.request("patch", "/api/money/entries/{entry_id}", { params: { entry_id: id }, body: body as EntryUpdate })
-      : api.request("post", "/api/money/entries", { body: body as EntryCreate }),
-  );
+/** Edits need a connection; a new entry made offline waits in the outbox (resolves to QUEUED). */
+export function useSaveEntry() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body, label }: { id?: string; body: EntryCreate | EntryUpdate; label?: string }) =>
+      id
+        ? api.request("patch", "/api/money/entries/{entry_id}", { params: { entry_id: id }, body: body as EntryUpdate })
+        : orQueue({ method: "post", url: "/api/money/entries", body, label: label ?? "Money entry" }, () =>
+            api.request("post", "/api/money/entries", { body: body as EntryCreate }),
+          ),
+    onSuccess: (result) => (isQueued(result) ? undefined : refreshMoney(queryClient)),
+  });
+}
 
 export const useDeleteEntry = () =>
   useMoneyMutation((id: string) => api.request("delete", "/api/money/entries/{entry_id}", { params: { entry_id: id } }));

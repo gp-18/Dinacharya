@@ -17,6 +17,14 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/pwa-icon/512", sizes: "512x512", type: "image/png" },
       { src: "/pwa-icon/maskable", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    // Dinacharya in Android's share menu: a payment message becomes an expense preview,
+    // anything else an Inbox item (src/app/(app)/share).
+    share_target: {
+      action: "/share",
+      method: "GET",
+      enctype: "application/x-www-form-urlencoded",
+      params: { title: "title", text: "text", url: "url" },
+    },
     // Long-press the app icon (Android) for these; each can be dragged to the home screen.
     shortcuts: [
       shortcut("Quick add", "Quick add", "Add a to-do, event, expense or note", "/today?open=quick-add", "quick-add"),
