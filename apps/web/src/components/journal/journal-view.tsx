@@ -6,7 +6,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 
 import type { MoodOverview, MoodPeriod } from "@/lib/api";
 import { useJournalDay, useJournalEntries, useMoodOverview } from "@/lib/api/journal";
-import { addDays, formatDay, formatLongDay, type IsoDate } from "@/lib/format";
+import { addDays, formatDay, formatLongDay, type IsoDate, parseDate } from "@/lib/format";
 import { useDebounced } from "@/lib/use-debounced";
 import { prefersReducedMotion } from "@/lib/use-now";
 import { useQueryParams } from "@/lib/use-query-params";
@@ -217,6 +217,17 @@ function PeriodLine({ period, label }: { period: MoodPeriod; label: string }) {
   );
 }
 
+/** "14 / Dec" on two short lines, so eight weeks fit a 320px phone. */
+function WeekLabel({ start, current }: { start: string; current: boolean }) {
+  const date = parseDate(start);
+  return (
+    <span className="flex flex-col items-center text-[10.5px] leading-tight text-muted">
+      <span>{current ? "This" : date.getUTCDate()}</span>
+      <span>{current ? "wk" : date.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}</span>
+    </span>
+  );
+}
+
 function WeeklyMood({ data }: { data: MoodOverview }) {
   const { week } = data;
   const max = 5;
@@ -228,8 +239,8 @@ function WeeklyMood({ data }: { data: MoodOverview }) {
         </h2>
         <span className="text-xs text-muted">Worked out from your daily moods</span>
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="min-w-0">
           <PeriodLine period={week} label="This week" />
           <div className="mt-3">
             <MoodWeek days={week.days} />
@@ -243,18 +254,18 @@ function WeeklyMood({ data }: { data: MoodOverview }) {
             <PeriodLine period={data.month} label="This month" />
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="mb-2 text-[12px] text-muted">Last 8 weeks (average daily mood)</p>
-          <ol className="flex h-40 items-end gap-2" aria-label="Average mood for each of the last 8 weeks">
+          <ol className="flex h-44 items-end gap-1.5 sm:gap-2" aria-label="Average mood for each of the last 8 weeks">
             {data.weeks.map((w, i) => (
-              <li key={w.start} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+              <li key={w.start} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                 <span className="text-[10.5px] text-muted">{w.average ?? ""}</span>
                 <span
                   className={`grow-y w-full max-w-9 rounded-t-md ${w.average === null ? "bg-surface-2" : moodBg(Math.round(w.average))}`}
                   style={{ height: `${w.average === null ? 4 : (w.average / max) * 100}%` }}
                   title={`Week of ${formatDay(w.start)}: ${w.average ?? "no moods"}`}
                 />
-                <span className="text-[10.5px] whitespace-nowrap text-muted">{i === data.weeks.length - 1 ? "This wk" : formatDay(w.start)}</span>
+                <WeekLabel start={w.start} current={i === data.weeks.length - 1} />
               </li>
             ))}
           </ol>

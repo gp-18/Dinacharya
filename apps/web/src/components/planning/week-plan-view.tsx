@@ -128,7 +128,7 @@ function Stepper({ step, onPick }: { step: number; onPick: (step: number) => voi
             >
               {i + 1}
             </span>
-            {label}
+            <span className={i === step ? "" : "max-sm:sr-only"}>{label}</span>
           </button>
         </li>
       ))}

@@ -27,7 +27,7 @@ export function WaterCard({ day }: { day: HealthDay }) {
       </div>
       <ol className="my-4 flex flex-wrap gap-1.5" aria-label={`${day.water} of ${day.targets.water} glasses`}>
         {cups(day.water, day.targets.water).map((full, i) => (
-          <li key={i} className={`h-10 w-8 rounded-b-xl rounded-t-md border-2 border-primary ${full ? "pop bg-primary" : "bg-surface"}`} />
+          <li key={i} className={`h-10 w-7 sm:w-8 rounded-b-xl rounded-t-md border-2 border-primary ${full ? "pop bg-primary" : "bg-surface"}`} />
         ))}
       </ol>
       <div className="flex gap-2">

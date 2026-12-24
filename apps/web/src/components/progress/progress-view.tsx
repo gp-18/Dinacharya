@@ -237,7 +237,7 @@ function Bars({ report }: { report: Report }) {
           aria-label={`${b.label}: ${hours(b.achieved_minutes)} of ${hours(b.planned_minutes)} planned${b.future ? " (coming up)" : ""}`}
         >
           <span className={`mb-1 h-4 text-[11px] font-semibold tabular-nums ${dense ? "max-md:invisible" : ""} ${b.percent === null ? "" : b.percent >= 90 ? "text-green-ink" : b.percent >= 60 ? "text-paper-accent" : "text-danger"}`}>
-            {b.future ? (dense ? "" : "Planned") : b.percent === null ? "" : `${b.percent}%`}
+            {b.future ? dense ? "" : <span className="font-medium text-muted max-md:hidden">Planned</span> : b.percent === null ? "" : `${b.percent}%`}
           </span>
           <div className="flex h-[180px] w-full items-end justify-center gap-0.5 md:gap-1" aria-hidden>
             <span className="grow-y w-full max-w-7 rounded-t-[6px] bg-border-strong" style={{ height: `${(b.planned_minutes / max) * 100}%` }} />
