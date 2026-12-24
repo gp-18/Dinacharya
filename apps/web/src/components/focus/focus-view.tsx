@@ -15,6 +15,7 @@ import * as P from "@/lib/pomodoro";
 import { currentSubscription, pushSupport } from "@/lib/push";
 import { LABEL, usePomodoro } from "@/lib/use-pomodoro";
 import { useToday } from "@/lib/use-today";
+import { useWakeLock } from "@/lib/use-wake-lock";
 
 import { DistractionNotes, StepsCard } from "./focus-side";
 
@@ -56,6 +57,7 @@ export function FocusView() {
 
   const session = sessionOf(focus.count, settings.sessions_before_long_break);
   const breathing = P.running(timer);
+  useWakeLock(breathing); // the screen stays on while the timer runs
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-navy text-on-navy">
