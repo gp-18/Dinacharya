@@ -44,3 +44,4 @@ class FocusAlarmRow(UserOwned, Base):
     fire_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     title: Mapped[str] = mapped_column(String(120))
     body: Mapped[str] = mapped_column(String(300))
+    kind: Mapped[str] = mapped_column(String(5), default="focus")  # focus holds reminders

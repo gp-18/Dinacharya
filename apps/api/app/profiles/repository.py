@@ -53,6 +53,7 @@ def _columns(settings: ProfileSettings) -> dict[str, Any]:
     data = settings.model_dump()
     data["targets"] = settings.targets.model_dump(mode="json")
     data["pomodoro"] = settings.pomodoro.model_dump(mode="json")
+    data["notify"] = settings.notify.model_dump(mode="json")
     return data
 
 

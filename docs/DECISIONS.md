@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-24: Planning nudges, quiet hours, hold during focus, and what to send
+- **New nudges:** each is sent only when there's something to act on.
+  - **Focus block:** at the start of a focus block on today's timeline (one whose to-do isn't done). Tapping it opens `/focus?todo=…`.
+  - **Plan your day:** wake-up + 1 h, if there's no day plan yet.
+  - **Midday check:** 1 pm, if a top-three item is still open. For example, "1 of 3 top items done · Next: …".
+  - **Streak at risk:** 8 pm, for streaks of 7 days or more that are scheduled today, not done and not a day off. With a single habit, Done ticks it; with several, there's no Done button because it would be ambiguous.
+  - **Sunday planning:** 6 pm, if next week isn't locked in.
+  - **Don't miss twice:** a line in the morning brief instead of a push of its own.
+- **Hold during focus:** focus alarms now say `kind` (focus or break). While a focus session's alarm is still in the future, reminders that come due are logged and parked as a snooze that fires when the session ends, so they keep their Done and Snooze buttons. Breaks don't hold anything. Pausing deletes the alarm, so a paused session holds nothing. The focus screen's "Notifications paused until this block ends" is now true for push and Telegram too.
+- **Quiet hours:** from bedtime to wake-up, reminders are held until wake-up, except timed to-dos, events, bills and IPO dates (times you chose, or money deadlines). The morning brief and the bedtime nudge fall outside quiet hours, so they're unaffected.
+- **What to send:** `profiles.notify` (JSONB, migration 0018; `{}` means the defaults) holds a switch for each kind: to-dos, habits, planning, morning brief, evening, water, money, events, plus quiet hours and hold during focus. Everything is on by default. Settings has a "What to send" section. Snoozed and held reminders follow the kind of the item they're about.
+- **Rejected:** a daily cap on pushes, because the nudges are already conditional and capped at once a day each.
+
 ## 2026-12-24: Done on reminders, Share to Dinacharya, offline saving, evening nudge, screen on in focus, gentle rescheduling
 - **Done from the lock screen:** to-do and habit pushes get **✓ Done** next to Snooze. It reuses the signed snooze token (now also carrying the occurrence time) and posts to `POST /api/reminders/done`, which ticks the to-do through the normal service (a goal to-do still logs its progress) or fills the habit's count for the reminder's day. Ticking is idempotent, so the token isn't single-use for Done; only Snooze stays one-time. A snoozed reminder still offers Done: the snooze row remembers the original to-do or habit (`Due.ref`).
 - **Share to Dinacharya:** the manifest's `share_target` (GET, `/share?title&text&url`) puts the app in Android's share menu. Text with an amount (₹, Rs, INR, "/-") opens a filled-in expense, or income when the text says credited, received or refund. The payee comes from "to VPA x@bank", "Paid to X" or "at X". The user still checks and saves it, with a "Not a payment? Save it to the Inbox" button. Anything else goes to an editable Inbox item with the new source `shared` (migration 0017 widens the check). Parsing happens in the browser (`lib/share.ts`); nothing is sent until Save. Shared files and images aren't supported (they need a POST share target and an upload); text and links cover payment messages, links and chats.

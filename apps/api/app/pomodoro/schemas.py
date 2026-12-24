@@ -67,6 +67,9 @@ class AlarmSet(Schema):
     fire_at: dt.datetime = Field(description="When the session or break ends (with a time zone)")
     title: str = Field(min_length=1, max_length=120)
     body: str = Field(default="", max_length=300)
+    kind: Literal["focus", "break"] = Field(
+        default="focus", description="A focus session holds reminders until it ends; breaks don't"
+    )
 
     @field_validator("fire_at")
     @classmethod

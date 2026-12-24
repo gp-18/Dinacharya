@@ -152,7 +152,7 @@ async def set_alarm(
     now = datetime.now(UTC)
     if not now < body.fire_at <= now + ALARM_AHEAD:
         raise invalid("The alarm must be within the next 4 hours")
-    values = {"fire_at": body.fire_at, "title": body.title, "body": body.body}
+    values = {"fire_at": body.fire_at, "title": body.title, "body": body.body, "kind": body.kind}
     await session.execute(
         insert(FocusAlarmRow)
         .values(user_id=user.id, **values)

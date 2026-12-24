@@ -31,6 +31,22 @@ const POMODORO_FIELDS: NumberField<keyof Pomodoro>[] = [
 
 const THEME_LABELS = { light: "Light", dark: "Dark", system: "Match device" } as const;
 
+type Notify = ProfileSettings["notify"];
+const NOTIFY_KINDS: { key: keyof Notify; label: string; hint: string }[] = [
+  { key: "todos", label: "Timed to-dos", hint: "10 minutes before" },
+  { key: "habits", label: "Habits", hint: "10 minutes before, and a streak of 7+ days at risk at 8 pm" },
+  { key: "planning", label: "Planning", hint: "Plan my day, focus blocks, the 1 pm top-three check, Sunday 6 pm planning" },
+  { key: "brief", label: "Morning brief", hint: "At wake-up" },
+  { key: "evening", label: "Evening", hint: "Bedtime / Close the day, tonight’s journal" },
+  { key: "health", label: "Water", hint: "When you’re behind on glasses" },
+  { key: "money", label: "Money", hint: "Bills, savings, month in money, IPO dates" },
+  { key: "events", label: "Birthdays and events", hint: "At each event’s reminder time" },
+];
+const NOTIFY_RULES: { key: keyof Notify; label: string; hint: string }[] = [
+  { key: "quiet_hours", label: "Quiet hours", hint: "Bedtime to wake-up: only timed to-dos, events, bills and IPO dates; the rest waits for the morning" },
+  { key: "hold_in_focus", label: "Hold during focus", hint: "Reminders that come due during a focus session arrive when it ends" },
+];
+
 
 export function SettingsForm() {
   const { data, error, isPending, refetch } = useProfile();
@@ -61,6 +77,7 @@ function Form({ initial }: { initial: ProfileSettings }) {
     setDraft((d) => ({ ...d, targets: { ...d.targets, [key]: value } }));
   const setPomodoro = (key: keyof Pomodoro, value: number) =>
     setDraft((d) => ({ ...d, pomodoro: { ...d.pomodoro, [key]: value } }));
+  const setNotify = (key: keyof Notify, value: boolean) => setDraft((d) => ({ ...d, notify: { ...d.notify, [key]: value } }));
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -164,6 +181,23 @@ function Form({ initial }: { initial: ProfileSettings }) {
           />
           <span className="text-sm text-ink">Schedule hard work in my best focus hours</span>
         </label>
+      </Section>
+
+      <Section title="What to send">
+        {[...NOTIFY_KINDS, ...NOTIFY_RULES].map((k) => (
+          <label key={k.key} className="flex min-h-11 items-start gap-3 py-1">
+            <input
+              type="checkbox"
+              checked={draft.notify[k.key]}
+              onChange={(e) => setNotify(k.key, e.target.checked)}
+              className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
+            />
+            <span className="flex flex-col">
+              <span className="text-sm font-medium text-ink">{k.label}</span>
+              <span className="text-[12.5px] text-muted">{k.hint}</span>
+            </span>
+          </label>
+        ))}
       </Section>
 
       <Section title="Appearance">

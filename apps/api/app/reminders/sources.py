@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 import app.reminders.brief  # registers the morning brief
 import app.reminders.evening  # registers the evening nudge (the bedtime reminder)
+import app.reminders.nudges  # registers the planning nudges
 import app.reminders.snooze  # noqa: F401  (registers snoozed reminders)
 from app.reminders.registry import Due, Tick, reminder_source
 from app.todos.models import TodoRow

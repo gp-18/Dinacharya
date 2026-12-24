@@ -20,6 +20,7 @@ class ProfileRow(UserOwned, Base):
     week_start: Mapped[int] = mapped_column(SmallInteger)
     targets: Mapped[dict[str, Any]] = mapped_column(JSONB)
     pomodoro: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    notify: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     digest_time: Mapped[time]
     telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger)
     apply_target_date: Mapped[date]

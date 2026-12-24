@@ -2917,6 +2917,13 @@ export interface components {
              * @default
              */
             body?: string;
+            /**
+             * Kind
+             * @description A focus session holds reminders until it ends; breaks don't
+             * @default focus
+             * @enum {string}
+             */
+            kind?: "focus" | "break";
         };
         /** AreaRow */
         AreaRow: {
@@ -5490,6 +5497,138 @@ export interface components {
              */
             page_id: string;
         };
+        /**
+         * NotifySettings
+         * @description Which reminders to send (Settings → What to send), quiet hours and focus hold.
+         */
+        "NotifySettings-Input": {
+            /**
+             * Todos
+             * @description Timed to-dos, 10 minutes before
+             * @default true
+             */
+            todos?: boolean;
+            /**
+             * Habits
+             * @description Habit reminders and streak at risk
+             * @default true
+             */
+            habits?: boolean;
+            /**
+             * Planning
+             * @description Plan my day, focus blocks, the midday top-three check, Sunday planning
+             * @default true
+             */
+            planning?: boolean;
+            /**
+             * Health
+             * @description Water
+             * @default true
+             */
+            health?: boolean;
+            /**
+             * Evening
+             * @description Bedtime / Close the day, tonight's journal
+             * @default true
+             */
+            evening?: boolean;
+            /**
+             * Money
+             * @description Bills, savings, month in money, IPO dates
+             * @default true
+             */
+            money?: boolean;
+            /**
+             * Events
+             * @description Birthdays, anniversaries and other events
+             * @default true
+             */
+            events?: boolean;
+            /**
+             * Brief
+             * @description The morning brief
+             * @default true
+             */
+            brief?: boolean;
+            /**
+             * Quiet Hours
+             * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning
+             * @default true
+             */
+            quiet_hours?: boolean;
+            /**
+             * Hold In Focus
+             * @description While a focus session runs, hold reminders until it ends
+             * @default true
+             */
+            hold_in_focus?: boolean;
+        };
+        /**
+         * NotifySettings
+         * @description Which reminders to send (Settings → What to send), quiet hours and focus hold.
+         */
+        "NotifySettings-Output": {
+            /**
+             * Todos
+             * @description Timed to-dos, 10 minutes before
+             * @default true
+             */
+            todos: boolean;
+            /**
+             * Habits
+             * @description Habit reminders and streak at risk
+             * @default true
+             */
+            habits: boolean;
+            /**
+             * Planning
+             * @description Plan my day, focus blocks, the midday top-three check, Sunday planning
+             * @default true
+             */
+            planning: boolean;
+            /**
+             * Health
+             * @description Water
+             * @default true
+             */
+            health: boolean;
+            /**
+             * Evening
+             * @description Bedtime / Close the day, tonight's journal
+             * @default true
+             */
+            evening: boolean;
+            /**
+             * Money
+             * @description Bills, savings, month in money, IPO dates
+             * @default true
+             */
+            money: boolean;
+            /**
+             * Events
+             * @description Birthdays, anniversaries and other events
+             * @default true
+             */
+            events: boolean;
+            /**
+             * Brief
+             * @description The morning brief
+             * @default true
+             */
+            brief: boolean;
+            /**
+             * Quiet Hours
+             * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning
+             * @default true
+             */
+            quiet_hours: boolean;
+            /**
+             * Hold In Focus
+             * @description While a focus session runs, hold reminders until it ends
+             * @default true
+             */
+            hold_in_focus: boolean;
+        };
         /** PackingItem */
         "PackingItem-Input": {
             /** Text */
@@ -5963,6 +6102,7 @@ export interface components {
             week_start: 1 | 7;
             targets: components["schemas"]["Targets-Output"];
             pomodoro: components["schemas"]["PomodoroSettings-Output"];
+            notify: components["schemas"]["NotifySettings-Output"];
             /**
              * Digest Time
              * Format: time
@@ -6052,6 +6192,7 @@ export interface components {
             week_start?: 1 | 7;
             targets?: components["schemas"]["Targets-Input"];
             pomodoro?: components["schemas"]["PomodoroSettings-Input"];
+            notify?: components["schemas"]["NotifySettings-Input"];
             /**
              * Digest Time
              * Format: time

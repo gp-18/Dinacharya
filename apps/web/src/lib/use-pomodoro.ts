@@ -86,7 +86,10 @@ function chime() {
 function setAlarm(t: P.Timer | null, text: { title: string; body: string } | null) {
   const call =
     t && t.endsAt !== null && text
-      ? api.request("put", "/api/pomodoro/alarm", { body: { fire_at: new Date(t.endsAt).toISOString(), ...text } })
+      ? api.request("put", "/api/pomodoro/alarm", {
+          // A focus session also holds other reminders until it ends; a break doesn't.
+          body: { fire_at: new Date(t.endsAt).toISOString(), kind: t.kind === "focus" ? "focus" : "break", ...text },
+        })
       : api.request("delete", "/api/pomodoro/alarm");
   void call.catch(() => undefined);
 }

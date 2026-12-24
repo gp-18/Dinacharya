@@ -1,5 +1,5 @@
 """The morning brief (SPEC 9): one message at my wake-up time with the day at a glance:
-weather, to-dos, the first timed thing and how many habits are due."""
+weather, to-dos, anything not to miss twice, the first timed thing and the habits due."""
 
 from datetime import date, datetime, time
 
@@ -51,6 +51,22 @@ async def _todo_line(tick: Tick, day: date) -> str:
     return f"{len(titles)} to-do{'s' if len(titles) != 1 else ''}: {', '.join(titles[:3])}{more}"
 
 
+async def _dont_miss_line(tick: Tick, day: date) -> str | None:
+    """Yesterday's missed goal to-dos come back smaller today (Don't miss twice)."""
+    titles = (
+        await tick.session.scalars(
+            select(TodoRow.title).where(
+                TodoRow.user_id == tick.user_id,
+                TodoRow.date == day,
+                TodoRow.smaller_version_of.is_not(None),
+                TodoRow.done_at.is_(None),
+                TodoRow.dismissed_at.is_(None),
+            )
+        )
+    ).all()
+    return f"Don't miss twice: {', '.join(titles[:2])}" if titles else None
+
+
 async def _first_line(tick: Tick, day: date) -> str | None:
     timed = [i for i in await calendar_items(tick.session, tick.user_id, day, day) if i.time]
     first = min(timed, key=lambda i: i.time or time.max, default=None)
@@ -94,6 +110,7 @@ async def morning_brief(tick: Tick) -> list[Due]:
     lines = [
         await _weather_line(tick, day),
         await _todo_line(tick, day),
+        await _dont_miss_line(tick, day),
         await _first_line(tick, day),
         await _habit_line(tick, day),
     ]

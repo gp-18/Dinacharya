@@ -33,6 +33,30 @@ class PomodoroSettings(Schema):
     sessions_before_long_break: int = Field(default=4, ge=1, le=12)
 
 
+class NotifySettings(Schema):
+    """Which reminders to send (Settings → What to send), quiet hours and focus hold."""
+
+    todos: bool = Field(default=True, description="Timed to-dos, 10 minutes before")
+    habits: bool = Field(default=True, description="Habit reminders and streak at risk")
+    planning: bool = Field(
+        default=True,
+        description="Plan my day, focus blocks, the midday top-three check, Sunday planning",
+    )
+    health: bool = Field(default=True, description="Water")
+    evening: bool = Field(default=True, description="Bedtime / Close the day, tonight's journal")
+    money: bool = Field(default=True, description="Bills, savings, month in money, IPO dates")
+    events: bool = Field(default=True, description="Birthdays, anniversaries and other events")
+    brief: bool = Field(default=True, description="The morning brief")
+    quiet_hours: bool = Field(
+        default=True,
+        description="From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO "
+        "dates until the morning",
+    )
+    hold_in_focus: bool = Field(
+        default=True, description="While a focus session runs, hold reminders until it ends"
+    )
+
+
 class ProfileSettings(Schema):
     """Everything the user can edit on the Settings page (PUT replaces it whole)."""
 
@@ -45,6 +69,7 @@ class ProfileSettings(Schema):
     week_start: Literal[1, 7] = Field(default=1, description="ISO weekday: 1 = Monday, 7 = Sunday")
     targets: Targets = Field(default_factory=Targets)
     pomodoro: PomodoroSettings = Field(default_factory=PomodoroSettings)
+    notify: NotifySettings = Field(default_factory=NotifySettings)
     digest_time: time = Field(
         default=time(7, 0), description="Unused: the morning brief follows targets.wake_time"
     )

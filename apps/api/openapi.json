@@ -10018,6 +10018,16 @@
             "maxLength": 300,
             "title": "Body",
             "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "focus",
+              "break"
+            ],
+            "title": "Kind",
+            "description": "A focus session holds reminders until it ends; breaks don't",
+            "default": "focus"
           }
         },
         "type": "object",
@@ -16914,6 +16924,152 @@
         ],
         "title": "NotePage"
       },
+      "NotifySettings-Input": {
+        "properties": {
+          "todos": {
+            "type": "boolean",
+            "title": "Todos",
+            "description": "Timed to-dos, 10 minutes before",
+            "default": true
+          },
+          "habits": {
+            "type": "boolean",
+            "title": "Habits",
+            "description": "Habit reminders and streak at risk",
+            "default": true
+          },
+          "planning": {
+            "type": "boolean",
+            "title": "Planning",
+            "description": "Plan my day, focus blocks, the midday top-three check, Sunday planning",
+            "default": true
+          },
+          "health": {
+            "type": "boolean",
+            "title": "Health",
+            "description": "Water",
+            "default": true
+          },
+          "evening": {
+            "type": "boolean",
+            "title": "Evening",
+            "description": "Bedtime / Close the day, tonight's journal",
+            "default": true
+          },
+          "money": {
+            "type": "boolean",
+            "title": "Money",
+            "description": "Bills, savings, month in money, IPO dates",
+            "default": true
+          },
+          "events": {
+            "type": "boolean",
+            "title": "Events",
+            "description": "Birthdays, anniversaries and other events",
+            "default": true
+          },
+          "brief": {
+            "type": "boolean",
+            "title": "Brief",
+            "description": "The morning brief",
+            "default": true
+          },
+          "quiet_hours": {
+            "type": "boolean",
+            "title": "Quiet Hours",
+            "description": "From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning",
+            "default": true
+          },
+          "hold_in_focus": {
+            "type": "boolean",
+            "title": "Hold In Focus",
+            "description": "While a focus session runs, hold reminders until it ends",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "NotifySettings",
+        "description": "Which reminders to send (Settings \u2192 What to send), quiet hours and focus hold."
+      },
+      "NotifySettings-Output": {
+        "properties": {
+          "todos": {
+            "type": "boolean",
+            "title": "Todos",
+            "description": "Timed to-dos, 10 minutes before",
+            "default": true
+          },
+          "habits": {
+            "type": "boolean",
+            "title": "Habits",
+            "description": "Habit reminders and streak at risk",
+            "default": true
+          },
+          "planning": {
+            "type": "boolean",
+            "title": "Planning",
+            "description": "Plan my day, focus blocks, the midday top-three check, Sunday planning",
+            "default": true
+          },
+          "health": {
+            "type": "boolean",
+            "title": "Health",
+            "description": "Water",
+            "default": true
+          },
+          "evening": {
+            "type": "boolean",
+            "title": "Evening",
+            "description": "Bedtime / Close the day, tonight's journal",
+            "default": true
+          },
+          "money": {
+            "type": "boolean",
+            "title": "Money",
+            "description": "Bills, savings, month in money, IPO dates",
+            "default": true
+          },
+          "events": {
+            "type": "boolean",
+            "title": "Events",
+            "description": "Birthdays, anniversaries and other events",
+            "default": true
+          },
+          "brief": {
+            "type": "boolean",
+            "title": "Brief",
+            "description": "The morning brief",
+            "default": true
+          },
+          "quiet_hours": {
+            "type": "boolean",
+            "title": "Quiet Hours",
+            "description": "From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning",
+            "default": true
+          },
+          "hold_in_focus": {
+            "type": "boolean",
+            "title": "Hold In Focus",
+            "description": "While a focus session runs, hold reminders until it ends",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "todos",
+          "habits",
+          "planning",
+          "health",
+          "evening",
+          "money",
+          "events",
+          "brief",
+          "quiet_hours",
+          "hold_in_focus"
+        ],
+        "title": "NotifySettings",
+        "description": "Which reminders to send (Settings \u2192 What to send), quiet hours and focus hold."
+      },
       "PackingItem-Input": {
         "properties": {
           "text": {
@@ -18223,6 +18379,9 @@
           "pomodoro": {
             "$ref": "#/components/schemas/PomodoroSettings-Output"
           },
+          "notify": {
+            "$ref": "#/components/schemas/NotifySettings-Output"
+          },
           "digest_time": {
             "type": "string",
             "format": "time",
@@ -18285,6 +18444,7 @@
           "week_start",
           "targets",
           "pomodoro",
+          "notify",
           "digest_time",
           "apply_target_date",
           "focus_capacity_ratio",
@@ -18350,6 +18510,9 @@
           },
           "pomodoro": {
             "$ref": "#/components/schemas/PomodoroSettings-Input"
+          },
+          "notify": {
+            "$ref": "#/components/schemas/NotifySettings-Input"
           },
           "digest_time": {
             "type": "string",

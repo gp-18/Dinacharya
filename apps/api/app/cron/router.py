@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from redis.asyncio import Redis
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.reminders.sources  # noqa: F401  (registers the built-in sources)
@@ -25,6 +25,8 @@ from app.pomodoro.models import FocusAlarmRow
 from app.profiles.models import ProfileRow
 from app.push.sender import PushSender, get_push_sender
 from app.reminders.deliver import Deliverer
+from app.reminders.models import ReminderSnoozeRow
+from app.reminders.policy import hold_until, notify_of, wanted
 from app.reminders.registry import SOURCES, Due, Tick
 from app.telegram.client import TelegramClient, get_telegram_client
 from app.today.weather import WeatherSource, get_weather_source
@@ -84,10 +86,28 @@ async def run_reminders(
                 for job in JOBS:
                     await job(session, profile, today)
                 tick = Tick(session, profile, now - LOOKBACK, now, weather, redis)
+                notify = notify_of(profile)
+                focus_ends = await session.scalar(
+                    select(FocusAlarmRow.fire_at).where(
+                        FocusAlarmRow.user_id == user_id,
+                        FocusAlarmRow.kind == "focus",
+                        FocusAlarmRow.fire_at > now,
+                    )
+                )
                 for source in SOURCES:
                     for due in await source(tick):
-                        if tick.fires(due) and await deliverer.deliver(profile, due):
+                        if not tick.fires(due) or not wanted(notify, due):
+                            continue
+                        later = hold_until(notify, profile, due, now, focus_ends)
+                        if await deliverer.deliver(profile, due, later):
                             sent += 1
+                # Snoozed and held reminders that have fired: keep the table small.
+                await session.execute(
+                    delete(ReminderSnoozeRow).where(
+                        ReminderSnoozeRow.user_id == user_id,
+                        ReminderSnoozeRow.fire_at < now - dt.timedelta(days=1),
+                    )
+                )
         except Exception:  # one user's bad data must not stop everyone's reminders
             logger.exception("Reminders failed for a user")
     return CronResult(users=len(user_ids), sent=sent)

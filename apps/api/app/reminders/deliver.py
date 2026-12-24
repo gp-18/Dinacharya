@@ -1,6 +1,8 @@
 """Send one due reminder at most once, by push and Telegram (SPEC 9)."""
 
+import hashlib
 from datetime import UTC, datetime
+from uuid import UUID
 
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
@@ -9,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.profiles.models import ProfileRow
 from app.push.models import PushSubscriptionRow
 from app.push.sender import Message, PushSender
-from app.reminders.models import NotificationLogRow
+from app.reminders.models import NotificationLogRow, ReminderSnoozeRow
 from app.reminders.registry import Due
 from app.reminders.snooze import DONE_SOURCES, sign
 from app.telegram.client import TelegramClient
@@ -21,8 +23,11 @@ class Deliverer:
         self.push = push
         self.telegram = telegram
 
-    async def deliver(self, profile: ProfileRow, due: Due) -> bool:
-        """False when it was already sent (the log's unique key)."""
+    async def deliver(
+        self, profile: ProfileRow, due: Due, hold_until: datetime | None = None
+    ) -> bool:
+        """False when it was already sent (the log's unique key). With `hold_until` (quiet
+        hours, a focus session) it's logged now and parked as a snooze that fires then."""
         log_id = await self.session.scalar(
             insert(NotificationLogRow)
             .values(
@@ -37,6 +42,9 @@ class Deliverer:
         )
         if log_id is None:
             return False
+        if hold_until is not None:
+            await self._hold(profile, due, log_id, hold_until)
+            return True
         channels = []
         if await self._push(profile, due):
             channels.append("push")
@@ -48,6 +56,26 @@ class Deliverer:
         if row is not None:
             row.channels = ",".join(channels)
         return True
+
+    async def _hold(self, profile: ProfileRow, due: Due, log_id: UUID, until: datetime) -> None:
+        source, source_id = due.ref
+        await self.session.execute(
+            insert(ReminderSnoozeRow)
+            .values(
+                user_id=profile.user_id,
+                token_hash=hashlib.sha256(f"hold:{log_id}".encode()).hexdigest(),
+                source=source[:20],
+                source_id=source_id,
+                title=due.title[:200],
+                body=due.body[:500],
+                url=due.url[:200],
+                fire_at=until,
+            )
+            .on_conflict_do_nothing(index_elements=[ReminderSnoozeRow.token_hash])
+        )
+        row = await self.session.get(NotificationLogRow, log_id)
+        if row is not None:
+            row.channels = "held"
 
     async def _push(self, profile: ProfileRow, due: Due) -> bool:
         subs = (
