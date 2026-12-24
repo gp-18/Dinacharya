@@ -17679,6 +17679,20 @@
             "minimum": 1.0,
             "title": "Planned Min"
           },
+          "focused_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 240.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focused Min",
+            "description": "Minutes actually focused, pauses excluded. Omitted: end minus start."
+          },
           "completed": {
             "type": "boolean",
             "title": "Completed",

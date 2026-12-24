@@ -146,8 +146,8 @@ class PlanningService:
 
     async def _focus_by_hour(self) -> dict[int, int]:
         since = datetime.combine(self.today - timedelta(days=INSIGHT_DAYS), time(), self.tz)
-        rows = await self.session.execute(
-            select(PomodoroSessionRow.started_at, PomodoroSessionRow.ended_at).where(
+        rows = await self.session.scalars(
+            select(PomodoroSessionRow).where(
                 PomodoroSessionRow.user_id == self.user_id,
                 PomodoroSessionRow.kind == "focus",
                 PomodoroSessionRow.completed.is_(True),
@@ -155,8 +155,8 @@ class PlanningService:
             )
         )
         hours: dict[int, int] = defaultdict(int)
-        for started, ended in rows:
-            hours[started.astimezone(self.tz).hour] += round((ended - started).total_seconds() / 60)
+        for s in rows:
+            hours[s.started_at.astimezone(self.tz).hour] += s.minutes
         return hours
 
     async def insights(self) -> Insights:

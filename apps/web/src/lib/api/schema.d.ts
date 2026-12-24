@@ -5798,6 +5798,11 @@ export interface components {
             /** Planned Min */
             planned_min: number;
             /**
+             * Focused Min
+             * @description Minutes actually focused, pauses excluded. Omitted: end minus start.
+             */
+            focused_min?: number | null;
+            /**
              * Completed
              * @default true
              */

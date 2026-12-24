@@ -15,6 +15,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 from uuid import UUID, uuid4
 
 import asyncpg
@@ -89,7 +90,8 @@ async def _create_database(base_url: str) -> str:
         await conn.execute(f"create database {TEST_DB}")
     finally:
         await conn.close()
-    test_url = base_url.rsplit("/", 1)[0] + f"/{TEST_DB}"
+    # Swap only the path: a socket URL (pgserver on macOS) ends in ?host=/some/dir.
+    test_url = urlunsplit(urlsplit(base_url)._replace(path=f"/{TEST_DB}"))
     conn = await asyncpg.connect(test_url)
     try:
         await conn.execute(SUPABASE_STUBS)

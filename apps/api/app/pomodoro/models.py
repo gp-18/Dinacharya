@@ -20,10 +20,15 @@ class PomodoroSessionRow(UserOwned, Base):
     started_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     planned_min: Mapped[int] = mapped_column(SmallInteger)
+    # Minutes on the clock, pauses excluded; null on rows saved before it existed.
+    focused_min: Mapped[int | None] = mapped_column(SmallInteger)
     completed: Mapped[bool] = mapped_column(default=True)
     steps: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     sound: Mapped[str | None] = mapped_column(String(10))
 
     @property
     def minutes(self) -> int:
+        """Focused minutes: what the timer reported, else (older rows) end minus start."""
+        if self.focused_min is not None:
+            return self.focused_min
         return max(0, round((self.ended_at - self.started_at).total_seconds() / 60))

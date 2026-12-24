@@ -199,7 +199,7 @@ Every table: id uuid primary key, user_id uuid not null (from the JWT), created_
 - categorize_rules: match_text, category_id; bills (title, amount, account_id, category_id, rrule, autopay); bill_payments; budgets; savings_jars; jar_moves
 - splits: transaction_id, title; split_shares: split_id, person_id, amount, settled_on
 - pages: parent_id, title, icon, content jsonb (TipTap JSON), search tsvector (generated), tags text[], favourite, archived, sort_order; page_versions: page_id, content, saved_at; page_links: from_page_id, to_type, to_id
-- pomodoro_sessions: todo_id, goal_id, kind ('focus'|'short'|'long'), started_at, ended_at, planned_min, completed, steps jsonb, sound
+- pomodoro_sessions: todo_id, goal_id, kind ('focus'|'short'|'long'), started_at, ended_at, planned_min, focused_min (pauses excluded), completed, steps jsonb, sound
 - people, chores, lists, list_items, plants, books, reading_logs, learning_topics, learning_logs
 - inbox_items: text, source ('typed'|'quick_add'|'telegram'|'focus_note'), captured_at, sorted_to ('today'|'day'|'note'|'expense'|'deleted'|null), sorted_at
 - day_plans: date (unique per user), top_three uuid[], planned_minutes, capacity_minutes, planned_at

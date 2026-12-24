@@ -138,3 +138,52 @@ async def test_pomodoro_validation(client: AsyncClient, me: Headers, new_user: N
         "/api/pomodoro/sessions", headers=other, json={**ok_times, "todo_id": todo["id"]}
     )
     assert response.status_code == 404
+
+
+@pytestmark_api
+async def test_pomodoro_counts_focused_minutes_not_pauses(client: AsyncClient, me: Headers) -> None:
+    todo = await post(client, me, "/api/todos", {"title": "Read a chapter"})
+    # A 25-minute focus paused for 20 minutes: 45 on the wall clock, 25 focused.
+    paused = await post(
+        client,
+        me,
+        "/api/pomodoro/sessions",
+        {
+            "todo_id": todo["id"],
+            "started_at": "2026-12-19T09:00:00+05:30",
+            "ended_at": "2026-12-19T09:45:00+05:30",
+            "planned_min": 25,
+            "focused_min": 25,
+        },
+    )
+    assert paused["minutes"] == 25
+    # Stopped early after 10 focused minutes: unfinished, but the minutes still count.
+    stopped = await post(
+        client,
+        me,
+        "/api/pomodoro/sessions",
+        {
+            "todo_id": todo["id"],
+            "started_at": "2026-12-19T11:00:00+05:30",
+            "ended_at": "2026-12-19T11:12:00+05:30",
+            "planned_min": 25,
+            "focused_min": 10,
+            "completed": False,
+        },
+    )
+    assert stopped["minutes"] == 10
+    todos = (await client.get("/api/todos", headers=me)).json()["items"]
+    assert next(t for t in todos if t["id"] == todo["id"])["actual_minutes"] == 35
+    day = (await client.get("/api/progress", headers=me, params={"period": "week"})).json()
+    sat = next(b for b in day["bars"] if b["start"] == "2026-12-19")
+    assert sat["achieved_minutes"] == 35
+
+    # Focused minutes can't exceed the time between start and end.
+    too_many = {
+        "started_at": "2026-12-19T13:00:00+05:30",
+        "ended_at": "2026-12-19T13:10:00+05:30",
+        "planned_min": 25,
+        "focused_min": 25,
+    }
+    response = await client.post("/api/pomodoro/sessions", headers=me, json=too_many)
+    assert response.status_code == 422

@@ -23,6 +23,12 @@ class SessionCreate(Schema):
     started_at: dt.datetime
     ended_at: dt.datetime
     planned_min: int = Field(ge=1, le=240)
+    focused_min: int | None = Field(
+        default=None,
+        ge=0,
+        le=240,
+        description="Minutes actually focused, pauses excluded. Omitted: end minus start.",
+    )
     completed: bool = True
     steps: list[SessionStep] = Field(default_factory=list, max_length=50)
     sound: Sound | None = None
@@ -33,6 +39,9 @@ class SessionCreate(Schema):
             raise ValueError("Times need a timezone offset")
         if not dt.timedelta(0) < self.ended_at - self.started_at <= MAX_SESSION:
             raise ValueError("A session ends after it starts and lasts at most 4 hours")
+        wall = (self.ended_at - self.started_at).total_seconds() / 60
+        if self.focused_min is not None and self.focused_min > wall + 1:
+            raise ValueError("Focused minutes can't be more than the time between start and end")
         return self
 
 

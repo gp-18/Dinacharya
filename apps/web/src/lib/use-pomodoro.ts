@@ -99,7 +99,8 @@ export function usePomodoro(today: IsoDate | null) {
   const kind = timer?.kind ?? (picked?.round === round ? picked.kind : next);
   const saving = useRef(false);
 
-  const record = async (t: P.Timer, completed: boolean, endedAt: string) => {
+  // `focusedMin` is the time on the clock, so a pause never counts as focus.
+  const record = async (t: P.Timer, completed: boolean, endedAt: string, focusedMin: number) => {
     if (saving.current) return;
     saving.current = true;
     try {
@@ -111,6 +112,7 @@ export function usePomodoro(today: IsoDate | null) {
           started_at: new Date(t.startedAt).toISOString(),
           ended_at: endedAt,
           planned_min: t.plannedMin,
+          focused_min: focusedMin,
           completed,
         },
       });
@@ -130,7 +132,7 @@ export function usePomodoro(today: IsoDate | null) {
     store.set({ timer: null, next: after, round: round + 1 });
     chime();
     toast(done.kind === "focus" ? `Focus done · time for a ${after === "long" ? "long" : "short"} break` : "Break over · ready to focus?");
-    void record(done, true, new Date(done.endsAt ?? now).toISOString());
+    void record(done, true, new Date(done.endsAt ?? now).toISOString(), done.plannedMin);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run when the clock crosses zero
   }, [timer, now]);
 
@@ -154,7 +156,9 @@ export function usePomodoro(today: IsoDate | null) {
     resume: () => timer && store.set({ timer: P.resume(timer, Date.now()) }),
     /** Stop now; a focus session of a minute or more still counts, as unfinished. */
     reset() {
-      if (timer && timer.kind === "focus" && P.spentMinutes(timer, Date.now()) >= 1) void record(timer, false, new Date().toISOString());
+      const stoppedAt = Date.now();
+      const spent = timer ? P.spentMinutes(timer, stoppedAt) : 0;
+      if (timer && timer.kind === "focus" && spent >= 1) void record(timer, false, new Date(stoppedAt).toISOString(), spent);
       store.set({ timer: null });
     },
   };

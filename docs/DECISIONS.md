@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-24: Pomodoro focus time excludes pauses; one rule for "focused today"
+- **Problem:** a session's minutes were `ended_at - started_at`, so a pause counted as focus (25 minutes paused for 20 counted as 45). This fed Today, Progress, a to-do's actual minutes, goal logs and best focus hours. Today's total also skipped stopped-early sessions while Progress counted them, so the two could disagree.
+- **What:** `pomodoro_sessions.focused_min` (migration 0012, nullable) stores the minutes on the clock, sent by the browser: the planned length when the timer finishes, the planned length minus time left when stopped early. A session's `minutes` is `focused_min`, or end minus start for rows saved before it existed (their pause time can't be recovered). The API rejects a `focused_min` longer than end minus start.
+- **One rule:** "focused today" (Today card, Focus tile, Focus mode) is every focus minute, stopped-early sessions included, the same figure as Progress and to-do actuals. The session count is still only finished sessions. Best focus hours still use completed sessions only (SPEC 7).
+- **Rejected:** storing pause spans and subtracting them on the server (more data for the same answer); backfilling old rows (no way to know how long they were paused).
+
 ## 2026-12-23: New app icon and favicon
 - **What:** the app icon (`src/lib/app-icon.tsx`) is now a small version of Today's paper-art hero: a dawn sky (brand blue fading to peach), a glowing sun, light clouds, and three layered green hills with tiny trees. It's one SVG drawing, rendered to PNG by `ImageResponse` for `/icon`, `/apple-icon` and the `/pwa-icon/*` manifest icons.
 - **Small sizes:** at 64px and under, a simpler drawing is used (bigger sun, two hills, no clouds or trees), so the favicon still reads at 16px.

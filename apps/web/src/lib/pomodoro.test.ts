@@ -14,6 +14,14 @@ describe("pomodoro timer", () => {
     expect(spentMinutes(p, 0)).toBe(5);
   });
 
+  it("counts only time on the clock as spent, never a pause", () => {
+    // 10 minutes in, paused for 20, resumed for 5 more, then stopped: 15 focused, 35 on the wall.
+    const paused = pause(start("focus", 25, 0), 10 * 60_000);
+    const resumed = resume(paused, 30 * 60_000);
+    expect(spentMinutes(resumed, 35 * 60_000)).toBe(15);
+    expect(spentMinutes(paused, 30 * 60_000)).toBe(10); // stopped while paused
+  });
+
   it("picks the next session and formats the clock", () => {
     expect(nextKind("focus", 4, 4)).toBe("long");
     expect(nextKind("focus", 3, 4)).toBe("short");
