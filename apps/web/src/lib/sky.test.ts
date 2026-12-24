@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clock, dayProgress, daylightText, greetingAt, minutesOf, nightProgress, nowMinutes, phaseAt, arcLift } from "./sky";
+import { clock, dayProgress, daylightShort, daylightText, greetingAt, minutesOf, nightProgress, nowMinutes, phaseAt, arcLift } from "./sky";
 
 const RISE = minutesOf("07:16");
 const SET = minutesOf("17:59");
@@ -30,6 +30,10 @@ describe("sky", () => {
     expect(daylightText(minutesOf("13:20"), RISE, SET)).toBe("4 h 39 m of daylight left");
     expect(daylightText(minutesOf("06:46"), RISE, SET)).toBe("30 m until sunrise");
     expect(daylightText(minutesOf("19:00"), RISE, SET)).toBe("The sun set 1 h 1 m ago");
+    expect(daylightShort(minutesOf("16:08"), RISE, SET)).toEqual({ next: "sunset", text: "1 h 51 m of light" });
+    expect(daylightShort(minutesOf("06:46"), RISE, SET)).toEqual({ next: "sunrise", text: "Sunrise in 30 m" });
+    expect(daylightShort(minutesOf("19:00"), RISE, SET)).toEqual({ next: "sunset", text: "Set 1 h 1 m ago" });
+    expect(daylightShort(0, null, null)).toBeNull();
     expect(clock(minutesOf("09:05"))).toBe("09:05");
   });
 

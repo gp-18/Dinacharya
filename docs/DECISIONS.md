@@ -7,6 +7,8 @@ Newest first. One entry per decision: what, why, and what was rejected.
 - **Morning brief at `targets.wake_time`:** replaces the digest at `digest_time`. The column stays (unused, described as such) so no migration drops data; the Settings field is gone and Wake-up time says the brief comes then. Weather comes from the same Open-Meteo call and cache as Today; if it fails the line is left out.
 - **Day off vs freeze:** a freeze repairs a missed day in the past (2 a month); a day off is planned ahead (today up to 7 days), unlimited, and pauses the streak (no +1, no reset), so it can't inflate a streak. Not for times-a-week habits (any day works for them). Checking in on a day off still counts.
 - **Month in money:** 8 pm on the last day of the month, only if something was logged. Spent vs last month, earned and saved %, top three categories, categories over their limit. Links to Money → Reports.
+- **Fix:** the `Permissions-Policy` header had `geolocation=()` (Phase 12 hardening), which made Chrome refuse "Use my location" without asking. It is now `geolocation=(self)`: our own pages may ask, embedded third parties still can't.
+- **Hero on phones:** the weather and time cards stack (big number, one short line: high/low, or "1 h 47 m of light" with a sunset icon) and share the width equally; from 640 px up they keep the wide layout with the daylight track.
 - **Fix:** `PUT /api/me` and `POST /api/me/location` now also drop the per-user summary cache, so Today shows a new city straight away when Redis is on.
 
 ## 2026-12-24: Habit reminders 10 minutes early, location that follows the phone, phone layout pass

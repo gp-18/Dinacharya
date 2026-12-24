@@ -77,7 +77,14 @@ export function readPosition(): Promise<Spot> {
     }
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, timezone: deviceTimezone() }),
-      (e) => reject(new Error(e.code === e.PERMISSION_DENIED ? "Location is blocked for this site." : "Couldn't find your location.")),
+      (e) =>
+        reject(
+          new Error(
+            e.code === e.PERMISSION_DENIED
+              ? "Location is off for Dinacharya. In Chrome: ⋮ → Settings → Site settings → Location → allow this site (and keep phone Location on)."
+              : "Couldn't find your location. Turn on the phone's Location and try again.",
+          ),
+        ),
       { enableHighAccuracy: false, maximumAge: 10 * 60_000, timeout: 15_000 },
     );
   });

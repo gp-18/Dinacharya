@@ -62,6 +62,14 @@ export function daylightText(now: number, sunrise: number | null, sunset: number
   return `The sun set ${spanText(now - sunset)} ago`;
 }
 
+/** The phone's one-liner under the clock: what the sun does next and how soon. */
+export function daylightShort(now: number, sunrise: number | null, sunset: number | null): { next: "sunrise" | "sunset"; text: string } | null {
+  if (sunrise === null || sunset === null) return null;
+  if (now < sunrise) return { next: "sunrise", text: `Sunrise in ${spanText(sunrise - now)}` };
+  if (now < sunset) return { next: "sunset", text: `${spanText(sunset - now)} of light` };
+  return { next: "sunset", text: `Set ${spanText(now - sunset)} ago` };
+}
+
 /** "13:21" */
 export function clock(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;

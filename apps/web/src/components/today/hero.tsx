@@ -21,7 +21,7 @@ import { type CSSProperties, type PointerEvent, useRef, useState } from "react";
 
 import type { TodaySummary, Weather } from "@/lib/api";
 import { formatLongDay } from "@/lib/format";
-import { arcLift, clock, dayProgress, daylightText, greetingAt, minutesOf, nightProgress, phaseAt, spanText } from "@/lib/sky";
+import { arcLift, clock, dayProgress, daylightShort, daylightText, greetingAt, minutesOf, nightProgress, phaseAt, spanText } from "@/lib/sky";
 import { prefersReducedMotion } from "@/lib/use-now";
 
 type Props = {
@@ -168,7 +168,7 @@ export function Hero({ summary, now, name, line, wake, bed, weather }: Props) {
       </div>
 
       {now !== null && (
-        <div className="absolute right-4 bottom-4 left-4 flex items-stretch gap-2 md:right-auto md:bottom-6 md:left-8">
+        <div className="absolute right-4 bottom-4 left-4 flex items-stretch gap-2 *:min-w-0 *:flex-1 *:basis-0 sm:*:flex-none sm:*:basis-auto md:right-auto md:bottom-6 md:left-8">
           {weather && <WeatherCard weather={weather} night={isNight} />}
           <DaylightCard now={now} sunrise={sunrise} sunset={sunset} />
         </div>
@@ -180,28 +180,49 @@ export function Hero({ summary, now, name, line, wake, bed, weather }: Props) {
 function WeatherCard({ weather, night }: { weather: Weather; night: boolean }) {
   const Icon = (night && NIGHT_ICON[weather.condition]) || WEATHER_ICON[weather.condition];
   return (
-    <div className={`${GLASS} flex items-center gap-3`}>
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-tint-sand text-amber sm:size-10">
-        <Icon size={20} strokeWidth={1.8} aria-label={weather.label} />
-      </span>
-      <div>
-        <p className="heading text-[24px] leading-none tabular-nums sm:text-[28px]">{weather.now_c}°</p>
-        <p className="mt-0.5 hidden text-[11.5px] text-ink-2 sm:block">{weather.label}</p>
-      </div>
-      <dl className="flex flex-col gap-0.5 border-l border-border pl-2.5 text-[12px] font-semibold tabular-nums sm:pl-3">
-        <div className="flex items-center gap-1">
-          <dt>
+    <div className={GLASS}>
+      {/* Phone: the number big, high and low on one line under it. */}
+      <div className="flex flex-col gap-1 sm:hidden">
+        <div className="flex items-center gap-2">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-tint-sand text-amber">
+            <Icon size={16} strokeWidth={2} aria-label={weather.label} />
+          </span>
+          <span className="heading text-[26px] leading-none tabular-nums">{weather.now_c}°</span>
+        </div>
+        <p className="flex items-center gap-2.5 text-[12px] font-semibold tabular-nums">
+          <span className="flex items-center gap-0.5">
             <ArrowUp size={12} strokeWidth={2.5} className="text-danger" aria-label="High" />
-          </dt>
-          <dd>{weather.max_c}°</dd>
-        </div>
-        <div className="flex items-center gap-1">
-          <dt>
+            {weather.max_c}°
+          </span>
+          <span className="flex items-center gap-0.5">
             <ArrowDown size={12} strokeWidth={2.5} className="text-blue-ink" aria-label="Low" />
-          </dt>
-          <dd>{weather.min_c}°</dd>
+            {weather.min_c}°
+          </span>
+        </p>
+      </div>
+      <div className="hidden items-center gap-3 sm:flex">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tint-sand text-amber">
+          <Icon size={20} strokeWidth={1.8} aria-label={weather.label} />
+        </span>
+        <div>
+          <p className="heading text-[28px] leading-none tabular-nums">{weather.now_c}°</p>
+          <p className="mt-0.5 text-[11.5px] text-ink-2">{weather.label}</p>
         </div>
-      </dl>
+        <dl className="flex flex-col gap-0.5 border-l border-border pl-3 text-[12px] font-semibold tabular-nums">
+          <div className="flex items-center gap-1">
+            <dt>
+              <ArrowUp size={12} strokeWidth={2.5} className="text-danger" aria-label="High" />
+            </dt>
+            <dd>{weather.max_c}°</dd>
+          </div>
+          <div className="flex items-center gap-1">
+            <dt>
+              <ArrowDown size={12} strokeWidth={2.5} className="text-blue-ink" aria-label="Low" />
+            </dt>
+            <dd>{weather.min_c}°</dd>
+          </div>
+        </dl>
+      </div>
     </div>
   );
 }
@@ -210,31 +231,46 @@ function WeatherCard({ weather, night }: { weather: Weather; night: boolean }) {
 function DaylightCard({ now, sunrise, sunset }: { now: number; sunrise: number | null; sunset: number | null }) {
   const progress = sunrise !== null && sunset !== null ? dayProgress(now, sunrise, sunset) : 0;
   const left = sunrise !== null && sunset !== null && now >= sunrise && now < sunset ? `${spanText(sunset - now)} of daylight left` : daylightText(now, sunrise, sunset);
+  const short = daylightShort(now, sunrise, sunset);
+  const NextIcon = short?.next === "sunrise" ? Sunrise : Sunset;
   return (
-    <div className={`${GLASS} flex min-w-0 items-center gap-2.5 sm:gap-3`}>
-      <p className="heading text-[24px] leading-none tabular-nums sm:text-[28px]">{clock(now)}</p>
-      <div className="min-w-0">
-        <div
-          role="img"
-          aria-label={`${Math.round(progress * 100)}% of daylight gone`}
-          className="relative hidden h-2 w-40 rounded-full sm:block"
-          style={{ background: "var(--scene-dial-track)" }}
-        >
-          <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${progress * 100}%`, background: "var(--scene-dial)" }} />
-          <span
-            className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-surface"
-            style={{ left: `${progress * 100}%`, borderColor: "var(--scene-dial)" }}
-          />
-        </div>
-        <p className="mt-1 hidden justify-between gap-3 text-[10.5px] text-ink-2 sm:flex">
-          <span className="flex items-center gap-1">
-            <Sunrise size={12} aria-hidden /> {sunrise !== null ? clock(sunrise) : "—"}
+    <div className={GLASS}>
+      {/* Phone: the clock big, what the sun does next on one line under it. */}
+      <div className="flex flex-col gap-1 sm:hidden">
+        <p className="heading flex h-7 items-center text-[26px] leading-none tabular-nums">{clock(now)}</p>
+        <p className="flex min-w-0 items-center gap-1 text-[12px] font-semibold whitespace-nowrap" title={left}>
+          {short && <NextIcon size={13} strokeWidth={2.2} className="shrink-0" aria-hidden />}
+          <span className="truncate" aria-hidden>
+            {short?.text ?? left}
           </span>
-          <span className="flex items-center gap-1">
-            {sunset !== null ? clock(sunset) : "—"} <Sunset size={12} aria-hidden />
-          </span>
+          <span className="sr-only">{left}</span>
         </p>
-        <p className="text-[11px] leading-tight font-semibold sm:mt-0.5 sm:text-[11.5px]">{left}</p>
+      </div>
+      <div className="hidden min-w-0 items-center gap-3 sm:flex">
+        <p className="heading text-[28px] leading-none tabular-nums">{clock(now)}</p>
+        <div className="min-w-0">
+          <div
+            role="img"
+            aria-label={`${Math.round(progress * 100)}% of daylight gone`}
+            className="relative h-2 w-40 rounded-full"
+            style={{ background: "var(--scene-dial-track)" }}
+          >
+            <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${progress * 100}%`, background: "var(--scene-dial)" }} />
+            <span
+              className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-surface"
+              style={{ left: `${progress * 100}%`, borderColor: "var(--scene-dial)" }}
+            />
+          </div>
+          <p className="mt-1 flex justify-between gap-3 text-[10.5px] text-ink-2">
+            <span className="flex items-center gap-1">
+              <Sunrise size={12} aria-hidden /> {sunrise !== null ? clock(sunrise) : "—"}
+            </span>
+            <span className="flex items-center gap-1">
+              {sunset !== null ? clock(sunset) : "—"} <Sunset size={12} aria-hidden />
+            </span>
+          </p>
+          <p className="mt-0.5 text-[11.5px] leading-tight font-semibold">{left}</p>
+        </div>
       </div>
     </div>
   );
