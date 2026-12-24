@@ -20,6 +20,7 @@ class Message:
     body: str
     url: str
     tag: str
+    snooze: str | None = None  # signed token for the notification's "Snooze 10 min"
 
 
 class PushSender(Protocol):
@@ -46,6 +47,7 @@ async def vapid_push(sub: PushSubscriptionRow, message: Message) -> bool:
                         "body": message.body,
                         "url": message.url,
                         "tag": message.tag,
+                        "snooze": message.snooze,
                     }
                 ),
                 vapid_private_key=settings.vapid_private_key,

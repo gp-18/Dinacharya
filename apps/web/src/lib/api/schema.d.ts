@@ -749,6 +749,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reminders/snooze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Snooze
+         * @description Send the same reminder again in 10 minutes. Each notification snoozes once.
+         */
+        post: operations["snoozeReminder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/telegram": {
         parameters: {
             query?: never;
@@ -1766,6 +1786,43 @@ export interface paths {
         /** Freeze */
         post: operations["freezeHabit"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/habits/{habit_id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Skip
+         * @description Plan a day off: the streak pauses instead of breaking, and no reminder that day.
+         */
+        post: operations["skipHabit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/habits/{habit_id}/skip/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unskip */
+        delete: operations["unskipHabit"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4257,6 +4314,16 @@ export interface components {
             /** Frozen Yesterday */
             frozen_yesterday: boolean;
             /**
+             * Skipped Today
+             * @description Planned off today: not due, streak paused
+             */
+            skipped_today: boolean;
+            /**
+             * Skips
+             * @description Planned days off from today on
+             */
+            skips: string[];
+            /**
              * Week
              * @description This week's counts, Monday first
              */
@@ -4329,6 +4396,8 @@ export interface components {
             days: components["schemas"]["DayCount"][];
             /** Frozen */
             frozen: string[];
+            /** Skipped */
+            skipped: string[];
         };
         /** HabitImportResult */
         HabitImportResult: {
@@ -4349,7 +4418,7 @@ export interface components {
             /** Name */
             name?: string | null;
             /** Color */
-            color?: ("violet" | "blue" | "green" | "amber" | "coral" | "sky") | null;
+            color?: ("violet" | "sky" | "green" | "amber" | "coral" | "blue") | null;
             /** Frequency */
             frequency?: ("daily" | "weekdays" | "weekly_count") | null;
             /** Times Per Week */
@@ -5797,6 +5866,7 @@ export interface components {
             /**
              * Digest Time
              * Format: time
+             * @description Unused: the morning brief follows targets.wake_time
              * @default 07:00:00
              */
             digest_time: string;
@@ -5885,6 +5955,7 @@ export interface components {
             /**
              * Digest Time
              * Format: time
+             * @description Unused: the morning brief follows targets.wake_time
              * @default 07:00:00
              */
             digest_time?: string;
@@ -6413,6 +6484,14 @@ export interface components {
              */
             first_date: string;
         };
+        /** SkipDay */
+        SkipDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
         /** SleepNight */
         SleepNight: {
             /**
@@ -6422,6 +6501,11 @@ export interface components {
             date: string;
             /** Hours */
             hours: number | null;
+        };
+        /** SnoozeRequest */
+        SnoozeRequest: {
+            /** Token */
+            token: string;
         };
         /** Split */
         Split: {
@@ -8974,6 +9058,37 @@ export interface operations {
             };
         };
     };
+    snoozeReminder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnoozeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getTelegramStatus: {
         parameters: {
             query?: never;
@@ -11263,6 +11378,73 @@ export interface operations {
                 "application/json": components["schemas"]["FreezeDay"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skipHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                habit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkipDay"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Habit"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unskipHabit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                habit_id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

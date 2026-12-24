@@ -4,12 +4,18 @@ every source what falls in the last few minutes for each user."""
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.profiles.models import ProfileRow
+
+if TYPE_CHECKING:
+    from redis.asyncio import Redis
+
+    from app.today.weather import WeatherSource
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +29,7 @@ class Due:
     title: str
     body: str
     url: str
+    snoozable: bool = True  # summaries (morning brief, month in money) aren't
 
     @property
     def fire_at(self) -> datetime:
@@ -37,6 +44,8 @@ class Tick:
     profile: ProfileRow
     lo: datetime
     hi: datetime
+    weather: "WeatherSource | None" = None  # the morning brief's weather line
+    redis: "Redis | None" = None
 
     @property
     def user_id(self) -> UUID:

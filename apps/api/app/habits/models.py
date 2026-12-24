@@ -44,3 +44,13 @@ class HabitFreezeRow(UserOwned, Base):
 
     habit_id: Mapped[UUID] = mapped_column(ForeignKey("habits.id", ondelete="CASCADE"))
     day: Mapped[dt.date]
+
+
+class HabitSkipRow(UserOwned, Base):
+    """A day planned off (travel, rest): the streak pauses instead of breaking."""
+
+    __tablename__ = "habit_skips"
+    __table_args__ = (UniqueConstraint("habit_id", "day", name="habit_skip_once"),)
+
+    habit_id: Mapped[UUID] = mapped_column(ForeignKey("habits.id", ondelete="CASCADE"))
+    day: Mapped[dt.date]

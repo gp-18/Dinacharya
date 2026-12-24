@@ -1,5 +1,7 @@
 """Send one due reminder at most once, by push and Telegram (SPEC 9)."""
 
+from datetime import UTC, datetime
+
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,6 +11,7 @@ from app.push.models import PushSubscriptionRow
 from app.push.sender import Message, PushSender
 from app.reminders.models import NotificationLogRow
 from app.reminders.registry import Due
+from app.reminders.snooze import sign
 from app.telegram.client import TelegramClient
 
 
@@ -52,8 +55,14 @@ class Deliverer:
                 select(PushSubscriptionRow).where(PushSubscriptionRow.user_id == profile.user_id)
             )
         ).all()
+        if not subs:
+            return False
         message = Message(
-            title=due.title, body=due.body, url=due.url, tag=f"{due.source}:{due.source_id}"
+            title=due.title,
+            body=due.body,
+            url=due.url,
+            tag=f"{due.source}:{due.source_id}",
+            snooze=sign(profile.user_id, due, datetime.now(UTC)) if due.snoozable else None,
         )
         gone = [s.id for s in subs if not await self.push(s, message)]
         if gone:

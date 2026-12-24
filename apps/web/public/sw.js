@@ -1,5 +1,5 @@
 /* Dinacharya service worker (SPEC 9, 12): shows reminders sent by web push, opens
-   the right page when one is tapped, and keeps the last-loaded app usable offline.
+   the right page when one is tapped (or snoozes it for 10 minutes), and keeps the last-loaded app usable offline.
 
    Caching rules (same-origin GET requests only; never non-ok or redirected responses):
    - /_next/static/*, /pwa-icon/*, /icon, /apple-icon: cache first (hashed, immutable).
@@ -94,13 +94,38 @@ self.addEventListener("push", (event) => {
       tag: data.tag || undefined,
       icon: "/pwa-icon/192",
       badge: "/pwa-icon/192",
-      data: { url: data.url || "/today" },
+      data: { url: data.url || "/today", snooze: data.snooze || null },
+      // Android and desktop show the button; iPhone shows the notification without it.
+      actions: data.snooze ? [{ action: "snooze", title: "Snooze 10 min" }] : [],
     }),
   );
 });
 
+async function snooze(token) {
+  try {
+    const response = await fetch("/api/reminders/snooze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (response.ok) return;
+  } catch {
+    // offline: fall through to say so
+  }
+  await self.registration.showNotification("Couldn't snooze", {
+    body: "Open Dinacharya to see the reminder.",
+    icon: "/pwa-icon/192",
+    badge: "/pwa-icon/192",
+  });
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const token = event.notification.data && event.notification.data.snooze;
+  if (event.action === "snooze" && token) {
+    event.waitUntil(snooze(token));
+    return;
+  }
   const path = (event.notification.data && event.notification.data.url) || "/today";
   const target = new URL(path, self.location.origin);
   if (target.origin !== self.location.origin) return; // only ever open our own pages

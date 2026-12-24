@@ -19,6 +19,7 @@ from app.habits.schemas import (
     HabitImportResult,
     HabitOrder,
     HabitUpdate,
+    SkipDay,
 )
 from app.habits.service import IMPORT_MAX_BYTES, HabitService
 from app.profiles.deps import get_today
@@ -101,3 +102,16 @@ async def check_in(habit_id: UUID, body: CheckIn, habits: Habits) -> Habit:
 )
 async def freeze(habit_id: UUID, body: FreezeDay, habits: Habits) -> Habit:
     return await habits.freeze(habit_id, body.date)
+
+
+@router.post("/{habit_id}/skip", response_model=Habit, operation_id="skipHabit", dependencies=WRITE)
+async def skip(habit_id: UUID, body: SkipDay, habits: Habits) -> Habit:
+    """Plan a day off: the streak pauses instead of breaking, and no reminder that day."""
+    return await habits.skip(habit_id, body.date)
+
+
+@router.delete(
+    "/{habit_id}/skip/{day}", response_model=Habit, operation_id="unskipHabit", dependencies=WRITE
+)
+async def unskip(habit_id: UUID, day: date, habits: Habits) -> Habit:
+    return await habits.unskip(habit_id, day)

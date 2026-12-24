@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.crud import Owned
 from app.core.errors import invalid
 from app.habits import stats
-from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow
+from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow, HabitSkipRow
 from app.habits.schemas import (
     CheckIn,
     DayCount,
@@ -27,6 +27,7 @@ from app.habits.schemas import (
 )
 
 FREEZES_PER_MONTH = 2
+SKIP_AHEAD_DAYS = 7
 MAX_HABITS = 100
 IMPORT_MAX_BYTES = 2_000_000
 FALSY = {"", "0", "-1", "false", "no", "n", "x", "skip", "skipped"}
@@ -65,23 +66,36 @@ class HabitService:
             out[habit_id].append((day, count))
         return out
 
-    async def _frozen(self, ids: list[UUID], since: date) -> dict[UUID, set[date]]:
+    async def _days(
+        self, model: type[HabitFreezeRow] | type[HabitSkipRow], ids: list[UUID], since: date
+    ) -> dict[UUID, set[date]]:
+        """Frozen or skipped days per habit, from `since` on (skips can be ahead)."""
         out: dict[UUID, set[date]] = defaultdict(set)
         if not ids:
             return out
         rows = await self.session.execute(
-            select(HabitFreezeRow.habit_id, HabitFreezeRow.day).where(
-                HabitFreezeRow.user_id == self.user_id,
-                HabitFreezeRow.habit_id.in_(ids),
-                HabitFreezeRow.day >= since,
+            select(model.habit_id, model.day).where(
+                model.user_id == self.user_id, model.habit_id.in_(ids), model.day >= since
             )
         )
         for habit_id, day in rows:
             out[habit_id].add(day)
         return out
 
-    def _view(self, row: HabitRow, logs: list[tuple[date, int]], frozen: set[date]) -> Habit:
-        s = stats.stats(logs, rule_of(row), frozen, self.today)
+    async def _frozen(self, ids: list[UUID], since: date) -> dict[UUID, set[date]]:
+        return await self._days(HabitFreezeRow, ids, since)
+
+    async def _skipped(self, ids: list[UUID], since: date) -> dict[UUID, set[date]]:
+        return await self._days(HabitSkipRow, ids, since)
+
+    def _view(
+        self,
+        row: HabitRow,
+        logs: list[tuple[date, int]],
+        frozen: set[date],
+        skipped: set[date],
+    ) -> Habit:
+        s = stats.stats(logs, rule_of(row), frozen, self.today, frozenset(skipped))
         counts = dict(logs)
         monday = stats.week_start(self.today)
         return Habit(
@@ -106,6 +120,8 @@ class HabitService:
             done_today=s.done_today,
             missed_yesterday=s.missed_yesterday,
             frozen_yesterday=(self.today - timedelta(days=1)) in frozen,
+            skipped_today=self.today in skipped and not s.done_today,
+            skips=sorted(d for d in skipped if d >= self.today),
             week=[
                 DayCount(
                     date=monday + timedelta(days=i), count=counts.get(monday + timedelta(days=i), 0)
@@ -120,12 +136,14 @@ class HabitService:
         ids = [r.id for r in rows]
         since = self.today - timedelta(days=stats.LOOKBACK)
         logs, frozen = await self._logs(ids, since), await self._frozen(ids, since)
-        habits = [self._view(r, logs[r.id], frozen[r.id]) for r in rows]
+        skipped = await self._skipped(ids, since)
+        habits = [self._view(r, logs[r.id], frozen[r.id], skipped[r.id]) for r in rows]
         live = [h for h in habits if not h.archived]
         due = [
             h
             for h in live
-            if rule_of_view(h).scheduled(self.today) or h.frequency == "weekly_count"
+            if (rule_of_view(h).scheduled(self.today) or h.frequency == "weekly_count")
+            and not h.skipped_today
         ]
         return HabitBoard(
             habits=habits,
@@ -141,6 +159,7 @@ class HabitService:
             row,
             (await self._logs([row.id], since))[row.id],
             (await self._frozen([row.id], since))[row.id],
+            (await self._skipped([row.id], since))[row.id],
         )
 
     async def history(self, habit_id: UUID) -> HabitHistory:
@@ -148,7 +167,12 @@ class HabitService:
         since = self.today - timedelta(days=stats.HEATMAP_DAYS - 1)
         logs = sorted((await self._logs([row.id], since))[row.id])
         frozen = sorted((await self._frozen([row.id], since))[row.id])
-        return HabitHistory(days=[DayCount(date=d, count=c) for d, c in logs], frozen=frozen)
+        skipped = sorted(
+            d for d in (await self._skipped([row.id], since))[row.id] if d <= self.today
+        )
+        return HabitHistory(
+            days=[DayCount(date=d, count=c) for d, c in logs], frozen=frozen, skipped=skipped
+        )
 
     async def create(self, data: HabitCreate) -> Habit:
         count = await self.session.scalar(
@@ -228,6 +252,42 @@ class HabitService:
             insert(HabitFreezeRow)
             .values(user_id=self.user_id, habit_id=row.id, day=day)
             .on_conflict_do_nothing(constraint="habit_freeze_once")
+        )
+        return await self.one(habit_id)
+
+    async def skip(self, habit_id: UUID, day: date) -> Habit:
+        """A day off, today or up to a week ahead: the streak pauses, the reminder stays quiet."""
+        row = await self.rows.get(habit_id)
+        if row.frequency == "weekly_count":
+            raise invalid("A times-a-week habit can be done on any day, so there's nothing to skip")
+        if not (self.today <= day <= self.today + timedelta(days=SKIP_AHEAD_DAYS)):
+            raise invalid("Skip today or a day in the next week; for a missed day, use a freeze")
+        if not rule_of(row).scheduled(day):
+            raise invalid("That isn't a day for this habit")
+        done = await self.session.scalar(
+            select(HabitLogRow.count).where(
+                HabitLogRow.user_id == self.user_id,
+                HabitLogRow.habit_id == row.id,
+                HabitLogRow.log_date == day,
+            )
+        )
+        if (done or 0) >= row.target_count:
+            raise invalid("Already done that day")
+        await self.session.execute(
+            insert(HabitSkipRow)
+            .values(user_id=self.user_id, habit_id=row.id, day=day)
+            .on_conflict_do_nothing(constraint="habit_skip_once")
+        )
+        return await self.one(habit_id)
+
+    async def unskip(self, habit_id: UUID, day: date) -> Habit:
+        row = await self.rows.get(habit_id)
+        await self.session.execute(
+            delete(HabitSkipRow).where(
+                HabitSkipRow.user_id == self.user_id,
+                HabitSkipRow.habit_id == row.id,
+                HabitSkipRow.day == day,
+            )
         )
         return await self.one(habit_id)
 

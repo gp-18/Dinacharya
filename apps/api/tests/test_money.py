@@ -6,10 +6,13 @@ from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
+import jwt
 import pytest
 from httpx import AsyncClient
 
+from app.core import db
 from app.money import maths
+from app.money.hooks import month_text
 from app.money.importer import guess_mapping, parse_amount, parse_date, parse_rows, row_hash
 from app.money.schemas import ImportMapping
 from tests.conftest import TODAY, Headers, NewUser
@@ -502,3 +505,32 @@ async def test_jars_feed_goals_and_splits_settle(client: AsyncClient, new_user: 
     assert rahul["net"] == 550
     after = (await client.post(f"/api/money/splits/settle/{rahul['person_id']}", headers=me)).json()
     assert after["owed_to_you"] == 500 and [p["person"] for p in after["people"]] == ["Priya"]
+
+
+@pytest.mark.anyio
+async def test_month_in_money_summary(client: AsyncClient, new_user: NewUser) -> None:
+    me = await new_user()
+    uid = jwt.decode(me["Authorization"].split()[1], options={"verify_signature": False})["sub"]
+    async with db.get_sessionmaker()() as session:
+        assert await month_text(session, uid, TODAY) is None  # nothing logged: no message
+    ids = await setup(client, me)
+    await client.patch(
+        f"/api/money/categories/{ids['Food']}", json={"monthly_limit": 1000}, headers=me
+    )
+    rows = [
+        ("expense", 1200, "Food", str(TODAY)),
+        ("expense", 300, "Transport", str(TODAY)),
+        ("income", 50000, "Salary", str(TODAY)),
+        ("expense", 3000, "Food", "2026-11-10"),
+    ]
+    for kind, amount, cat, day in rows:
+        body = {"kind": kind, "amount": amount, "account_id": ids["bank"], "date": day}
+        await post(client, me, "/entries", {**body, "category_id": ids[cat]})
+    async with db.get_sessionmaker()() as session:
+        text = await month_text(session, uid, TODAY)
+    assert text is not None
+    lines = text.split("\n")
+    assert lines[0] == "Spent ₹1,500, 50% less than November"
+    assert lines[1] == "Earned ₹50,000 · saved 97%"
+    assert lines[2] == "Top: Food ₹1,200 · Transport ₹300"
+    assert lines[3] == "Over the limit: Food"

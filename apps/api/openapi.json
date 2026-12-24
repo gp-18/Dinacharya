@@ -2652,6 +2652,41 @@
         ]
       }
     },
+    "/api/reminders/snooze": {
+      "post": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Snooze",
+        "description": "Send the same reminder again in 10 minutes. Each notification snoozes once.",
+        "operationId": "snoozeReminder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnoozeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/telegram": {
       "get": {
         "tags": [
@@ -6373,6 +6408,123 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/habits/{habit_id}/skip": {
+      "post": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Skip",
+        "description": "Plan a day off: the streak pauses instead of breaking, and no reminder that day.",
+        "operationId": "skipHabit",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "habit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Habit Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkipDay"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Habit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/habits/{habit_id}/skip/{day}": {
+      "delete": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Unskip",
+        "operationId": "unskipHabit",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "habit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Habit Id"
+            }
+          },
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -13626,6 +13778,20 @@
             "type": "boolean",
             "title": "Frozen Yesterday"
           },
+          "skipped_today": {
+            "type": "boolean",
+            "title": "Skipped Today",
+            "description": "Planned off today: not due, streak paused"
+          },
+          "skips": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Skips",
+            "description": "Planned days off from today on"
+          },
           "week": {
             "items": {
               "$ref": "#/components/schemas/DayCount"
@@ -13658,6 +13824,8 @@
           "done_today",
           "missed_yesterday",
           "frozen_yesterday",
+          "skipped_today",
+          "skips",
           "week"
         ],
         "title": "Habit"
@@ -13810,12 +13978,21 @@
             },
             "type": "array",
             "title": "Frozen"
+          },
+          "skipped": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Skipped"
           }
         },
         "type": "object",
         "required": [
           "days",
-          "frozen"
+          "frozen",
+          "skipped"
         ],
         "title": "HabitHistory"
       },
@@ -13881,11 +14058,11 @@
                 "type": "string",
                 "enum": [
                   "violet",
-                  "blue",
+                  "sky",
                   "green",
                   "amber",
                   "coral",
-                  "sky"
+                  "blue"
                 ]
               },
               {
@@ -17837,6 +18014,7 @@
             "type": "string",
             "format": "time",
             "title": "Digest Time",
+            "description": "Unused: the morning brief follows targets.wake_time",
             "default": "07:00:00"
           },
           "apply_target_date": {
@@ -17964,6 +18142,7 @@
             "type": "string",
             "format": "time",
             "title": "Digest Time",
+            "description": "Unused: the morning brief follows targets.wake_time",
             "default": "07:00:00"
           },
           "apply_target_date": {
@@ -19240,6 +19419,20 @@
         ],
         "title": "Shloka"
       },
+      "SkipDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "title": "SkipDay"
+      },
       "SleepNight": {
         "properties": {
           "date": {
@@ -19265,6 +19458,21 @@
           "hours"
         ],
         "title": "SleepNight"
+      },
+      "SnoozeRequest": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "SnoozeRequest"
       },
       "Split": {
         "properties": {

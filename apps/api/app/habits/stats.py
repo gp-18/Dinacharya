@@ -49,9 +49,14 @@ def _week_met(counts: dict[date, int], rule: Rule, monday: date) -> bool:
 
 
 def _daily_runs(
-    counts: dict[date, int], rule: Rule, frozen: set[date], today: date
+    counts: dict[date, int],
+    rule: Rule,
+    frozen: set[date],
+    today: date,
+    skipped: frozenset[date] = frozenset(),
 ) -> tuple[int, int]:
-    """(current, best) in days. Today not done yet doesn't break the streak."""
+    """(current, best) in days. Today not done yet doesn't break the streak; a skipped day
+    pauses it (no +1, no reset)."""
     first = max(rule.start, today - timedelta(days=LOOKBACK))
     best = run = 0
     day = first
@@ -60,7 +65,7 @@ def _daily_runs(
             if _done(counts, rule, day) or day in frozen:
                 run += 1
                 best = max(best, run)
-            elif day != today:
+            elif day != today and day not in skipped:
                 run = 0
         day += timedelta(days=1)
     return run, best
@@ -81,8 +86,15 @@ def _weekly_runs(counts: dict[date, int], rule: Rule, today: date) -> tuple[int,
     return run, best
 
 
-def completion(counts: dict[date, int], rule: Rule, frozen: set[date], today: date) -> int | None:
-    """Share of the last 12 weeks' check-ins that were made (frozen days count as kept)."""
+def completion(
+    counts: dict[date, int],
+    rule: Rule,
+    frozen: set[date],
+    today: date,
+    skipped: frozenset[date] = frozenset(),
+) -> int | None:
+    """Share of the last 12 weeks' check-ins that were made (frozen days count as kept,
+    skipped days aren't asked for)."""
     first = max(rule.start, today - timedelta(days=HEATMAP_DAYS - 1))
     if first > today:
         return None
@@ -105,14 +117,21 @@ def completion(counts: dict[date, int], rule: Rule, frozen: set[date], today: da
     planned = kept = 0
     day = first
     while day <= today:
-        if rule.scheduled(day) and (day != today or _done(counts, rule, day)):
+        made = _done(counts, rule, day)
+        if rule.scheduled(day) and (made or (day != today and day not in skipped)):
             planned += 1
-            kept += _done(counts, rule, day) or day in frozen
+            kept += made or day in frozen
         day += timedelta(days=1)
     return round(kept * 100 / planned) if planned else None
 
 
-def stats(logs: Iterable[tuple[date, int]], rule: Rule, frozen: set[date], today: date) -> Stats:
+def stats(
+    logs: Iterable[tuple[date, int]],
+    rule: Rule,
+    frozen: set[date],
+    today: date,
+    skipped: frozenset[date] = frozenset(),
+) -> Stats:
     counts = dict(logs)
     yesterday = today - timedelta(days=1)
     if rule.frequency == "weekly_count":
@@ -120,18 +139,19 @@ def stats(logs: Iterable[tuple[date, int]], rule: Rule, frozen: set[date], today
         unit = "w"
         missed = False
     else:
-        streak, best = _daily_runs(counts, rule, frozen, today)
+        streak, best = _daily_runs(counts, rule, frozen, today, skipped)
         unit = "d"
         missed = (
             rule.scheduled(yesterday)
             and not _done(counts, rule, yesterday)
             and yesterday not in frozen
+            and yesterday not in skipped
         )
     return Stats(
         streak=streak,
         best=best,
         unit=unit,
-        percent=completion(counts, rule, frozen, today),
+        percent=completion(counts, rule, frozen, today, skipped),
         done_today=_done(counts, rule, today),
         missed_yesterday=missed,
     )

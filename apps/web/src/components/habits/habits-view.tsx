@@ -6,10 +6,10 @@ import { type ReactNode, useRef, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { toast } from "@/components/ui/toast";
 import type { Habit } from "@/lib/api";
-import { importHabits, useFreezeHabit, useHabitBoard, useHabitHistory, useOrderHabits, useSaveHabit } from "@/lib/api/habits";
+import { importHabits, useFreezeHabit, useHabitBoard, useHabitHistory, useOrderHabits, useSaveHabit, useSkipHabit } from "@/lib/api/habits";
 import { addDays, formatDay, formatTime, type IsoDate } from "@/lib/format";
 import { useToday } from "@/lib/use-today";
-import { frequencyText, HABIT_COLORS, heatmap } from "@/lib/wellbeing";
+import { frequencyText, HABIT_COLORS, heatmap, scheduledOn } from "@/lib/wellbeing";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { HabitForm } from "./habit-form";
@@ -121,7 +121,7 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
   const order = useOrderHabits();
   const save = useSaveHabit();
   const color = HABIT_COLORS[habit.color];
-  const grid = heatmap(history.data?.days ?? [], history.data?.frozen ?? [], habit.target_count, today);
+  const grid = heatmap(history.data?.days ?? [], history.data?.frozen ?? [], habit.target_count, today, history.data?.skipped ?? []);
   const index = habits.findIndex((h) => h.id === habit.id);
   const move = (by: number) => {
     const ids = habits.map((h) => h.id);
@@ -183,7 +183,7 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
             {week.map((cell) => (
               <span
                 key={cell.date}
-                title={`${formatDay(cell.date)}${cell.frozen ? " · freeze" : ""}`}
+                title={`${formatDay(cell.date)}${cell.frozen ? " · freeze" : cell.skipped ? " · day off" : ""}`}
                 className={`aspect-square w-full rounded-[5px] ${
                   cell.future
                     ? "bg-transparent"
@@ -193,7 +193,9 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
                         ? color.soft
                         : cell.frozen
                           ? "bg-tint-sky outline-1 -outline-offset-1 outline-sky outline-dashed"
-                          : "bg-surface-2"
+                          : cell.skipped
+                            ? "bg-transparent outline-1 -outline-offset-1 outline-border outline-dashed"
+                            : "bg-surface-2"
                 }`}
               />
             ))}
@@ -210,7 +212,62 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
         )}
         {habit.frozen_yesterday && " · yesterday kept with a freeze"}
       </p>
+      {habit.frequency !== "weekly_count" && <DaysOff habit={habit} today={today} />}
     </section>
+  );
+}
+
+/** Plan a day off (travel, rest, a sick day): the streak pauses, and that day has no reminder. */
+function DaysOff({ habit, today }: { habit: Habit; today: IsoDate }) {
+  const skip = useSkipHabit();
+  const tomorrow = addDays(today, 1);
+  const choices = (
+    [
+      [today, "today"],
+      [tomorrow, "tomorrow"],
+    ] as const
+  ).filter(([d]) => scheduledOn(habit, d) && !habit.skips.includes(d) && !(d === today && habit.done_today));
+  const set = (date: IsoDate, off: boolean) =>
+    skip.mutate(
+      { id: habit.id, date, off },
+      {
+        onSuccess: () => toast(off ? "Day off planned · the streak pauses" : "Day off removed"),
+        onError: (e) => toast(e.message, "error"),
+      },
+    );
+  if (!choices.length && !habit.skips.length) return null;
+  return (
+    <div className="mt-4 border-t border-border pt-4">
+      <h3 className="text-[13px] font-semibold text-ink">Day off</h3>
+      <p className="mt-0.5 text-[12px] text-muted">The streak pauses instead of breaking, and there’s no reminder that day. Costs no freeze.</p>
+      {habit.skips.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {habit.skips.map((d) => (
+            <li key={d} className="chip min-h-11 gap-1 bg-surface-2 py-0 pr-1 text-ink-2">
+              {d === today ? "Today" : d === tomorrow ? "Tomorrow" : formatDay(d)}
+              <button
+                type="button"
+                className="min-h-11 rounded-full px-3 font-medium text-primary"
+                aria-label={`Undo day off ${d === today ? "today" : d === tomorrow ? "tomorrow" : formatDay(d)}`}
+                onClick={() => set(d, false)}
+                disabled={skip.isPending}
+              >
+                Undo
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {choices.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {choices.map(([d, label]) => (
+            <button key={d} type="button" className="btn btn-ghost min-h-11" onClick={() => set(d, true)} disabled={skip.isPending}>
+              Skip {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

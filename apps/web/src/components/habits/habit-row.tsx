@@ -63,13 +63,20 @@ export function HabitRow({
       <button type="button" onClick={onSelect} className="min-w-0 flex-1 text-left" aria-current={selected || undefined}>
         <span className="block truncate text-[14px] font-medium text-ink">{habit.name}</span>
         <span className="block truncate text-[12px] text-muted">{frequencyText(habit)}</span>
-        {habit.missed_yesterday && !habit.done_today && (
+        {habit.skipped_today ? (
           <span className="mt-1 inline-flex items-center gap-1.5">
-            <span className="chip bg-tint-peach text-danger">Don’t miss twice</span>
+            <span className="chip bg-surface-2 text-ink-2">Day off · streak paused</span>
           </span>
+        ) : (
+          habit.missed_yesterday &&
+          !habit.done_today && (
+            <span className="mt-1 inline-flex items-center gap-1.5">
+              <span className="chip bg-tint-peach text-danger">Don’t miss twice</span>
+            </span>
+          )
         )}
       </button>
-      {habit.missed_yesterday && !habit.done_today && freezesLeft > 0 && (
+      {habit.missed_yesterday && !habit.done_today && !habit.skipped_today && freezesLeft > 0 && (
         <button type="button" onClick={onFreeze} className="chip min-h-8 bg-tint-sky text-blue-ink" title="Keep the streak with a freeze">
           Use a freeze
         </button>

@@ -1,12 +1,12 @@
 """Habits in other areas: reminders, Progress, quick add ("Gym every Mon Wed Fri 7am")."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, select
 
 from app.habits import stats
-from app.habits.models import HabitLogRow, HabitRow
+from app.habits.models import HabitLogRow, HabitRow, HabitSkipRow
 from app.habits.service import rule_of
 from app.progress.maths import percent
 from app.progress.registry import Window, area_source
@@ -46,11 +46,24 @@ async def habit_reminders(tick: Tick) -> list[Due]:
             )
         ).all()
     }
+    skipped = set(
+        (
+            await tick.session.execute(
+                select(HabitSkipRow.habit_id, HabitSkipRow.day).where(
+                    HabitSkipRow.user_id == tick.user_id, HabitSkipRow.day.in_(days)
+                )
+            )
+        ).all()
+    )
     out = []
     for row in rows:
         assert row.remind_at is not None  # noqa: S101  (filtered above)
         for day in days:
-            if not rule_of(row).scheduled(day) or counts.get((row.id, day), 0) >= row.target_count:
+            if (
+                not rule_of(row).scheduled(day)
+                or counts.get((row.id, day), 0) >= row.target_count
+                or (row.id, day) in skipped
+            ):
                 continue
             due = Due(
                 source="habit",
@@ -93,6 +106,7 @@ async def habits_area(w: Window) -> list[AreaRow]:
         .group_by(HabitLogRow.habit_id)
     )
     done = sum(n for _, n in logs)
+    planned -= await _skipped_in(w, {r.id: r for r in rows}, upto)
     return [
         AreaRow(
             key="habits",
@@ -103,6 +117,41 @@ async def habits_area(w: Window) -> list[AreaRow]:
             percent=percent(done, planned),
         )
     ]
+
+
+async def _skipped_in(w: Window, habits: dict[UUID, HabitRow], upto: date) -> int:
+    """Planned days off in the window that weren't done anyway: not asked for."""
+    skips = (
+        await w.session.execute(
+            select(HabitSkipRow.habit_id, HabitSkipRow.day).where(
+                HabitSkipRow.user_id == w.user_id,
+                HabitSkipRow.habit_id.in_(habits),
+                HabitSkipRow.day >= w.start,
+                HabitSkipRow.day <= w.end,
+            )
+        )
+    ).all()
+    if not skips:
+        return 0
+    made = set(
+        (
+            await w.session.execute(
+                select(HabitLogRow.habit_id, HabitLogRow.log_date).where(
+                    HabitLogRow.user_id == w.user_id,
+                    HabitLogRow.habit_id.in_(habits),
+                    HabitLogRow.log_date >= w.start,
+                    HabitLogRow.log_date <= upto,
+                )
+            )
+        ).all()
+    )
+    return sum(
+        1
+        for habit_id, day in skips
+        if habits[habit_id].frequency != "weekly_count"
+        and rule_of(habits[habit_id]).scheduled(day)
+        and (habit_id, day) not in made
+    )
 
 
 @saver("habit")

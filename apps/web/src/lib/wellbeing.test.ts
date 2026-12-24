@@ -19,12 +19,13 @@ describe("habits", () => {
   });
 
   it("builds a 12-week heatmap ending this week", () => {
-    const grid = heatmap([{ date: "2026-12-18", count: 2 }, { date: "2026-12-17", count: 1 }], ["2026-12-16"], 2, "2026-12-19");
+    const grid = heatmap([{ date: "2026-12-18", count: 2 }, { date: "2026-12-17", count: 1 }], ["2026-12-16"], 2, "2026-12-19", ["2026-12-15"]);
     expect(grid).toHaveLength(12);
     const week = grid[11];
     expect(week[0].date).toBe("2026-12-14");
     expect(week.map((c) => c.level)).toEqual([0, 0, 0, 2, 3, 0, 0]);
     expect(week[2].frozen).toBe(true);
+    expect(week.map((c) => c.skipped)).toEqual([false, true, false, false, false, false, false]);
     expect(week[6].future).toBe(true);
   });
 });

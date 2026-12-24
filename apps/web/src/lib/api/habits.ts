@@ -44,6 +44,14 @@ export const useFreezeHabit = () =>
     api.request("post", "/api/habits/{habit_id}/freeze", { params: { habit_id: id }, body: { date } }),
   );
 
+/** A planned day off: the streak pauses instead of breaking. `off: false` undoes it. */
+export const useSkipHabit = () =>
+  useHabitMutation(({ id, date, off }: { id: string; date: string; off: boolean }) =>
+    off
+      ? api.request("post", "/api/habits/{habit_id}/skip", { params: { habit_id: id }, body: { date } })
+      : api.request("delete", "/api/habits/{habit_id}/skip/{day}", { params: { habit_id: id, day: date } }),
+  );
+
 export const useOrderHabits = () =>
   useHabitMutation((ids: string[]) => api.request("put", "/api/habits/order", { body: { ids } }));
 

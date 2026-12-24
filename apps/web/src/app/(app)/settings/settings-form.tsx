@@ -108,16 +108,13 @@ function Form({ initial }: { initial: ProfileSettings }) {
             <option value={7}>Sunday</option>
           </select>
         </Field>
-        <Field label="Morning digest at">
-          <input className="field" type="time" required value={draft.digest_time.slice(0, 5)} onChange={(e) => set("digest_time", e.target.value)} />
-        </Field>
       </Section>
 
       <Section title="Daily targets">
         {TARGET_FIELDS.map((f) => (
           <NumberInput key={f.key} field={f} value={draft.targets[f.key]} onChange={(v) => setTarget(f.key, v)} />
         ))}
-        <Field label="Wake-up time">
+        <Field label="Wake-up time" hint="Good morning starts here, and your morning brief arrives then.">
           <input
             className="field"
             type="time"

@@ -26,6 +26,7 @@ from app.push.sender import PushSender, get_push_sender
 from app.reminders.deliver import Deliverer
 from app.reminders.registry import SOURCES, Tick
 from app.telegram.client import TelegramClient, get_telegram_client
+from app.today.weather import WeatherSource, get_weather_source
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/cron", tags=["cron"])
@@ -59,6 +60,7 @@ async def run_reminders(
     redis: Redis | None = Depends(get_redis),
     push: PushSender = Depends(get_push_sender),
     telegram: TelegramClient = Depends(get_telegram_client),
+    weather: WeatherSource = Depends(get_weather_source),
 ) -> CronResult:
     if redis is not None and not await redis.set(
         "lock:cron:reminders", "1", nx=True, ex=LOCK_SECONDS
@@ -80,7 +82,7 @@ async def run_reminders(
                 today = now.astimezone(ZoneInfo(profile.timezone)).date()
                 for job in JOBS:
                     await job(session, profile, today)
-                tick = Tick(session, profile, now - LOOKBACK, now)
+                tick = Tick(session, profile, now - LOOKBACK, now, weather, redis)
                 for source in SOURCES:
                     for due in await source(tick):
                         if tick.fires(due) and await deliverer.deliver(profile, due):

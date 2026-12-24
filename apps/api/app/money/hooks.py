@@ -3,7 +3,7 @@ reminders, quick add, the Telegram bot, Progress and the cron (SPEC 4)."""
 
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +16,7 @@ from app.money.bills import BillService
 from app.money.entries import EntryService
 from app.money.models import AccountRow, BillRow, TransactionRow
 from app.money.schemas import BillCreate, EntryCreate
-from app.money.summary import budget_for, spent
+from app.money.summary import budget_for, by_category, month_totals, spent
 from app.profiles.models import ProfileRow
 from app.progress.maths import percent
 from app.progress.registry import Window, area_source
@@ -31,6 +31,7 @@ from app.today.coming import coming_source
 from app.today.schemas import AttentionItem, ComingItem
 
 BILL_REMIND_AT = time(9, 0)
+MONTH_SUMMARY_AT = time(20, 0)  # on the month's last day
 ATTENTION_DAYS = 3
 
 
@@ -132,6 +133,65 @@ async def bill_reminders(tick: Tick) -> list[Due]:
                 )
             )
     return out
+
+
+async def month_text(session: AsyncSession, user_id: UUID, month: date) -> str | None:
+    """The month in money in three short lines; None when nothing was logged."""
+    start, end = maths.month_start(month), maths.month_end(month)
+    totals = await month_totals(session, user_id, start, end)
+    if not totals:
+        return None
+    spent_now = totals.get("expense", Decimal(0))
+    income = totals.get("income", Decimal(0))
+    prev = maths.add_months(start, -1)
+    spent_before = await spent(session, user_id, prev, maths.month_end(prev))
+    line = f"Spent {_rupees(spent_now)}"
+    if spent_before:
+        change = round((spent_now - spent_before) * 100 / spent_before)
+        word = "more" if change > 0 else "less"
+        line += f", {abs(change)}% {word} than {prev:%B}" if change else f", same as {prev:%B}"
+    lines = [line]
+    if income:
+        saved = maths.saved_percent(income, spent_now)
+        lines.append(
+            f"Earned {_rupees(income)}"
+            + (f" · saved {saved}%" if saved is not None and saved > 0 else "")
+        )
+    categories = await by_category(session, user_id, start, end)
+    top = [c for c in categories if c.spent][:3]
+    if top:
+        lines.append("Top: " + " · ".join(f"{c.name} {_rupees(c.spent)}" for c in top))
+    over = [c.name for c in categories if c.limit and c.spent > c.limit]
+    if over:
+        lines.append("Over the limit: " + ", ".join(over))
+    return "\n".join(lines)
+
+
+@reminder_source
+async def month_summary(tick: Tick) -> list[Due]:
+    """8 pm on the last day of the month: where the money went."""
+    tz = tick.tz
+    day = tick.hi.astimezone(tz).date()
+    if day != maths.month_end(day):
+        return []
+    at = datetime.combine(day, MONTH_SUMMARY_AT, tz)
+    if not tick.lo < at <= tick.hi:
+        return []
+    body = await month_text(tick.session, tick.user_id, day)
+    if body is None:
+        return []
+    return [
+        Due(
+            source="month",
+            source_id=uuid5(tick.user_id, f"money:{day:%Y-%m}"),
+            occurrence=at,
+            offset=0,
+            title=f"{day:%B} in money",
+            body=body,
+            url="/money?view=reports",
+            snoozable=False,
+        )
+    ]
 
 
 async def _account_for(session: AsyncSession, user_id: UUID, method: str | None) -> UUID | None:

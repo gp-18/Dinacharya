@@ -54,7 +54,7 @@ async def spent(session: AsyncSession, user_id: UUID, start: date, end: date) ->
     return Decimal(total or 0)
 
 
-async def _totals(
+async def month_totals(
     session: AsyncSession, user_id: UUID, start: date, end: date
 ) -> dict[str, Decimal]:
     rows = await session.execute(
@@ -115,7 +115,7 @@ async def build_summary(
     session: AsyncSession, user_id: UUID, month: date, today: date
 ) -> MonthSummary:
     start, end = maths.month_start(month), maths.month_end(month)
-    totals = await _totals(session, user_id, start, end)
+    totals = await month_totals(session, user_id, start, end)
     income, expenses = totals.get("income", Decimal(0)), totals.get("expense", Decimal(0))
     budget = await budget_for(session, user_id, start)
     left = maths.days_left(start, today)

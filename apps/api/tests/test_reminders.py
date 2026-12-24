@@ -9,13 +9,16 @@ from zoneinfo import ZoneInfo
 import jwt
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select, update
 
 from app.core import db
 from app.core.config import get_settings
-from app.habits.models import HabitLogRow, HabitRow
+from app.habits.models import HabitLogRow, HabitRow, HabitSkipRow
 from app.main import app
 from app.push.sender import get_push_sender
+from app.reminders.models import ReminderSnoozeRow
 from app.telegram.client import get_telegram_client
+from app.today.weather import get_weather_source
 from app.todos.models import TodoRow
 from tests.conftest import TODAY, Headers, NewUser
 
@@ -208,19 +211,106 @@ async def test_habit_pings_ten_minutes_before_and_not_once_done(
         uid = user_id(me)
         rows = {
             name: HabitRow(user_id=uid, name=name, remind_at=at.time(), start_date=at.date())
-            for name, at in (("Stretch", soon), ("Read", later), ("Walk", done))
+            for name, at in (("Stretch", soon), ("Read", later), ("Walk", done), ("Swim", soon))
         }
         session.add_all(rows.values())
         await session.flush()
         session.add(HabitLogRow(user_id=uid, habit_id=rows["Walk"].id, log_date=done.date()))
+        session.add(HabitSkipRow(user_id=uid, habit_id=rows["Swim"].id, day=soon.date()))
     cron = {"Authorization": "Bearer cron-test"}
     await client.post("/api/cron/reminders", headers=cron)
     titles = [m.title for m in push.sent]
     assert "Stretch" in titles  # 5 minutes away: inside the 10-minute lead
     assert "Read" not in titles  # 30 minutes away: not yet
     assert "Walk" not in titles  # already checked in
+    assert "Swim" not in titles  # a planned day off
     stretch = next(m for m in push.sent if m.title == "Stretch")
     assert f"at {soon:%H:%M}" in stretch.body
+
+
+async def test_snooze_sends_it_again_in_ten_minutes(
+    client: AsyncClient, new_user: NewUser, secrets: None, push: FakePush, bot: FakeBot
+) -> None:
+    me = await new_user()
+    profile = (await client.get("/api/me", headers=me)).json()
+    await subscribe(client, me, "https://push.example/snooze")
+    local = dt.datetime.now(ZoneInfo(profile["timezone"])) + dt.timedelta(minutes=5)
+    async with db.get_sessionmaker()() as session, session.begin():
+        session.add(
+            TodoRow(
+                user_id=user_id(me),
+                title="Stand-up",
+                date=local.date(),
+                time=local.time().replace(second=0, microsecond=0),
+                source="own",
+            )
+        )
+    cron = {"Authorization": "Bearer cron-test"}
+    await client.post("/api/cron/reminders", headers=cron)
+    [first] = [m for m in push.sent if m.title == "Stand-up"]
+    assert first.snooze
+
+    for _ in range(2):  # the same notification snoozes once
+        res = await client.post("/api/reminders/snooze", json={"token": first.snooze})
+        assert res.status_code == 204
+    forged = first.snooze[:-2] + ("AA" if not first.snooze.endswith("AA") else "BB")
+    assert (await client.post("/api/reminders/snooze", json={"token": forged})).status_code == 403
+
+    async with db.get_sessionmaker()() as session, session.begin():
+        rows = (
+            await session.scalars(
+                select(ReminderSnoozeRow).where(ReminderSnoozeRow.user_id == user_id(me))
+            )
+        ).all()
+        assert len(rows) == 1
+        wait = rows[0].fire_at - dt.datetime.now(dt.UTC)
+        assert dt.timedelta(minutes=9) < wait <= dt.timedelta(minutes=10)
+        # Ten minutes pass.
+        await session.execute(
+            update(ReminderSnoozeRow)
+            .where(ReminderSnoozeRow.id == rows[0].id)
+            .values(fire_at=dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1))
+        )
+    push.sent.clear()
+    await client.post("/api/cron/reminders", headers=cron)
+    [again] = [m for m in push.sent if m.title == "Stand-up"]
+    assert again.body == first.body
+    assert again.snooze and again.snooze != first.snooze  # can be snoozed again
+
+
+class FakeWeather:
+    async def fetch(self, lat: float, lng: float, timezone: str) -> dict[str, Any]:
+        return {
+            "current": {"temperature_2m": 24.4, "weather_code": 0},
+            "daily": {"temperature_2m_max": [31.0], "temperature_2m_min": [17.2]},
+        }
+
+
+async def test_morning_brief_comes_at_wake_up_time(
+    client: AsyncClient, new_user: NewUser, secrets: None, push: FakePush, bot: FakeBot
+) -> None:
+    me = await new_user()
+    profile = (await client.get("/api/me", headers=me)).json()
+    now = dt.datetime.now(ZoneInfo(profile["timezone"]))
+    if now.hour == 0 and now.minute < 5:
+        pytest.skip("wake-up two minutes ago would be yesterday")
+    wake = (now - dt.timedelta(minutes=2)).time().replace(second=0, microsecond=0)
+    profile.update(display_name="Parth", city="Ahmedabad")
+    profile["targets"]["wake_time"] = wake.isoformat()
+    await client.put("/api/me", headers=me, json=profile)
+    await subscribe(client, me, "https://push.example/brief")
+    async with db.get_sessionmaker()() as session, session.begin():
+        session.add(TodoRow(user_id=user_id(me), title="Ship it", date=now.date(), source="own"))
+    app.dependency_overrides[get_weather_source] = FakeWeather
+    try:
+        await client.post("/api/cron/reminders", headers={"Authorization": "Bearer cron-test"})
+    finally:
+        app.dependency_overrides.pop(get_weather_source, None)
+    [brief] = [m for m in push.sent if m.title == "Good morning, Parth"]
+    lines = brief.body.split("\n")
+    assert lines[0] == "Clear sky, 24° now (low 17°, high 31°) in Ahmedabad"
+    assert lines[1] == "1 to-do: Ship it"
+    assert brief.snooze is None  # a summary, not a task
 
 
 # ---------- telegram ----------

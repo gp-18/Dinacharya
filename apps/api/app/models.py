@@ -5,7 +5,7 @@ from app.events.models import EventRow
 from app.family.models import ChoreRow, ListItemRow, ListRow, PlantRow
 from app.gita.models import GitaReadRow
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
-from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow
+from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow, HabitSkipRow
 from app.inbox.models import InboxItemRow
 from app.ipos.models import IpoApplicationRow, IpoFeedRow
 from app.journal.models import JournalEntryRow
@@ -30,7 +30,7 @@ from app.pomodoro.models import PomodoroSessionRow
 from app.prep.models import MockInterviewRow, PrepItemRow, PrepReviewRow
 from app.profiles.models import ProfileRow
 from app.push.models import PushSubscriptionRow
-from app.reminders.models import NotificationLogRow
+from app.reminders.models import NotificationLogRow, ReminderSnoozeRow
 from app.savings.models import SavingsChallengeRow, SavingsDepositRow
 from app.telegram.models import TelegramLinkCodeRow, TelegramUpdateRow
 from app.todos.models import TodoRow
@@ -56,6 +56,7 @@ __all__ = [
     "HabitFreezeRow",
     "HabitLogRow",
     "HabitRow",
+    "HabitSkipRow",
     "InboxItemRow",
     "IpoApplicationRow",
     "IpoFeedRow",
@@ -80,6 +81,7 @@ __all__ = [
     "ProfileRow",
     "PushSubscriptionRow",
     "ReadingLogRow",
+    "ReminderSnoozeRow",
     "RuleRow",
     "SavingsChallengeRow",
     "SavingsDepositRow",

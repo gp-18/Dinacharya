@@ -70,12 +70,15 @@ class Habit(HabitFields):
     done_today: bool
     missed_yesterday: bool = Field(description="Don't miss twice")
     frozen_yesterday: bool
+    skipped_today: bool = Field(description="Planned off today: not due, streak paused")
+    skips: list[dt.date] = Field(description="Planned days off from today on")
     week: list[DayCount] = Field(description="This week's counts, Monday first")
 
 
 class HabitHistory(Schema):
     days: list[DayCount] = Field(description="The last 12 weeks, oldest first (logged days only)")
     frozen: list[dt.date]
+    skipped: list[dt.date]
 
 
 class HabitBoard(Schema):
@@ -91,6 +94,10 @@ class CheckIn(Schema):
 
 
 class FreezeDay(Schema):
+    date: dt.date
+
+
+class SkipDay(Schema):
     date: dt.date
 
 

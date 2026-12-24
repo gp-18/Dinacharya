@@ -70,7 +70,7 @@ export function NotificationsCard() {
         Notifications
       </h2>
       <p className="text-sm text-ink-2">
-        Reminders 10 minutes before timed to-dos and habits, for events and birthdays, plus a morning summary at your digest time.
+        Reminders 10 minutes before timed to-dos and habits, for events and birthdays, a morning brief at your wake-up time and a money summary on the month’s last evening. On Android and computers, a reminder has a Snooze 10 min button.
         {devices > 0 && ` On for ${devices} ${devices === 1 ? "device" : "devices"}.`}
       </p>
       {status.data && !status.data.configured ? (

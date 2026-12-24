@@ -31,6 +31,17 @@ def test_daily_streaks_and_freezes() -> None:
     assert stats.stats([(day(2), 1)], rule, set(), TODAY).missed_yesterday
 
 
+def test_a_skipped_day_pauses_the_streak() -> None:
+    rule = stats.Rule("daily", start=day(4))
+    logs = [(day(n), 1) for n in (1, 3, 4)]  # day 2 off
+    assert stats.stats(logs, rule, set(), TODAY).streak == 1
+    skipped = stats.stats(logs, rule, set(), TODAY, frozenset({day(2)}))
+    assert skipped.streak == 3  # paused, not broken, and the day off doesn't add one
+    # Not asked for, so it doesn't lower completion; yesterday skipped isn't a miss.
+    assert skipped.percent == 100
+    assert not stats.stats([(day(2), 1)], rule, set(), TODAY, frozenset({day(1)})).missed_yesterday
+
+
 def test_weekday_and_weekly_rules() -> None:
     # TODAY is a Saturday; Mon/Wed/Fri habit done on Mon, Wed, Fri this week and Fri last week.
     mwf = stats.Rule("weekdays", weekdays=(1, 3, 5), start=day(60))
@@ -319,3 +330,45 @@ async def test_health_api(client: AsyncClient, new_user: NewUser) -> None:
         {"week_start": "2026-12-16", "day": 1, "meal": "lunch", "dish": ""},
     )
     assert [m["dish"] for m in week["meals"]] == ["Khichdi"]
+
+
+@pytest.mark.anyio
+async def test_skip_a_day_off(client: AsyncClient, new_user: NewUser) -> None:
+    me = await new_user()
+    gym = (await client.post("/api/habits", json={"name": "Gym"}, headers=me)).json()
+    url = f"/api/habits/{gym['id']}/skip"
+    res = await client.post(url, json={"date": TODAY.isoformat()}, headers=me)
+    assert res.status_code == 200, res.text
+    assert res.json()["skipped_today"] is True
+    board = (await client.get("/api/habits", headers=me)).json()
+    assert board["due_today"] == 0  # a day off isn't due
+    assert board["freezes_left"] == 2  # and costs no freeze
+
+    ahead = (TODAY + D(days=3)).isoformat()
+    assert (await client.post(url, json={"date": ahead}, headers=me)).json()["skips"] == [
+        TODAY.isoformat(),
+        ahead,
+    ]
+    for bad in (day(1), TODAY + D(days=8)):  # the past is for freezes; a week ahead at most
+        assert (
+            await client.post(url, json={"date": bad.isoformat()}, headers=me)
+        ).status_code == 422
+    weekly = (
+        await client.post(
+            "/api/habits",
+            json={"name": "Run", "frequency": "weekly_count", "times_per_week": 3},
+            headers=me,
+        )
+    ).json()
+    res = await client.post(
+        f"/api/habits/{weekly['id']}/skip", json={"date": TODAY.isoformat()}, headers=me
+    )
+    assert res.status_code == 422
+
+    res = await client.delete(f"{url}/{TODAY.isoformat()}", headers=me)
+    assert res.json()["skipped_today"] is False
+    # Done already: nothing to skip.
+    await client.put(
+        f"/api/habits/{gym['id']}/check", json={"date": TODAY.isoformat(), "count": 1}, headers=me
+    )
+    assert (await client.post(url, json={"date": TODAY.isoformat()}, headers=me)).status_code == 422

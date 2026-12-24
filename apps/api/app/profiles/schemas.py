@@ -45,7 +45,9 @@ class ProfileSettings(Schema):
     week_start: Literal[1, 7] = Field(default=1, description="ISO weekday: 1 = Monday, 7 = Sunday")
     targets: Targets = Field(default_factory=Targets)
     pomodoro: PomodoroSettings = Field(default_factory=PomodoroSettings)
-    digest_time: time = time(7, 0)
+    digest_time: time = Field(
+        default=time(7, 0), description="Unused: the morning brief follows targets.wake_time"
+    )
     apply_target_date: date = date(2027, 3, 1)
     focus_capacity_ratio: float = Field(default=0.7, ge=0.1, le=1.0)
     best_hours_on: bool = False

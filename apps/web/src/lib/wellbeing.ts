@@ -46,7 +46,7 @@ export function scheduledOn(h: Pick<Habit, "frequency" | "weekdays" | "start_dat
   return h.weekdays.includes(iso1to7);
 }
 
-export type HeatCell = { date: IsoDate; level: 0 | 1 | 2 | 3; future: boolean; frozen: boolean };
+export type HeatCell = { date: IsoDate; level: 0 | 1 | 2 | 3; future: boolean; frozen: boolean; skipped: boolean };
 
 /** 12 week columns (Monday first) ending this week; level 3 = target met. */
 export function heatmap(
@@ -54,9 +54,11 @@ export function heatmap(
   frozen: IsoDate[],
   target: number,
   today: IsoDate,
+  skipped: IsoDate[] = [],
 ): HeatCell[][] {
   const counts = new Map(days.map((d) => [d.date, d.count]));
   const frozenSet = new Set(frozen);
+  const skippedSet = new Set(skipped);
   const first = addDays(weekStart(today), -77);
   return Array.from({ length: 12 }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
@@ -64,7 +66,7 @@ export function heatmap(
       const count = counts.get(date) ?? 0;
       const ratio = count / Math.max(target, 1);
       const level = (ratio >= 1 ? 3 : ratio >= 0.5 ? 2 : ratio > 0 ? 1 : 0) as HeatCell["level"];
-      return { date, level, future: date > today, frozen: frozenSet.has(date) };
+      return { date, level, future: date > today, frozen: frozenSet.has(date), skipped: skippedSet.has(date) };
     }),
   );
 }
