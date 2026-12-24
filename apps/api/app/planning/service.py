@@ -404,6 +404,8 @@ class PlanningService:
         if row is None or row.done_at or row.date == to:
             return
         row.moved_from_date = row.date
+        if to > row.date:
+            row.times_moved = (row.times_moved or 0) + 1
         row.date = to
         row.pinned = False
 

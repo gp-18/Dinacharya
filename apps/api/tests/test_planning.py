@@ -181,6 +181,7 @@ async def test_plan_my_day(client: AsyncClient, new_user: NewUser) -> None:
     assert {t["title"] for t in planned if t["pinned"]} == {"Deep work", "Reply to Rahul"}
     later = await todos(client, me, TOMORROW + D(days=1))
     assert [(t["title"], t["moved_from_date"]) for t in later] == [("Tidy desk", day)]
+    assert later[0]["times_moved"] == 1
     assert await call(client, me, "GET", "/api/inbox") == []
     again = await call(client, me, "GET", f"/api/plan/day/{day}")
     assert again["planned_at"]

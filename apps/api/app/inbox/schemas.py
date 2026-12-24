@@ -7,7 +7,7 @@ from pydantic import Field
 
 from app.core.schemas import LongText, Schema
 
-InboxSource = Literal["typed", "quick_add", "telegram", "focus_note"]
+InboxSource = Literal["typed", "quick_add", "telegram", "focus_note", "shared"]
 SortedTo = Literal["today", "day", "note", "expense", "deleted"]
 
 
@@ -20,7 +20,7 @@ class InboxItem(Schema):
 
 class InboxItemCreate(Schema):
     text: LongText
-    source: Literal["typed", "focus_note"] = "typed"
+    source: Literal["typed", "focus_note", "shared"] = "typed"
 
 
 class InboxSort(Schema):

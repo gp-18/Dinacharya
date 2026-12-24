@@ -35,3 +35,4 @@ class TodoRow(UserOwned, Base):
     done_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     dismissed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     moved_from_date: Mapped[dt.date | None]
+    times_moved: Mapped[int] = mapped_column(SmallInteger, default=0)  # put off to a later day

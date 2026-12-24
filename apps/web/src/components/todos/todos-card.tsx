@@ -7,9 +7,10 @@ import { type FormEvent, useState } from "react";
 import { CheckButton } from "@/components/ui/check-button";
 import { toast } from "@/components/ui/toast";
 import type { Todo } from "@/lib/api";
-import { useCreateTodo, useTodos, useUpdateTodo } from "@/lib/api/todos";
+import { useCreateTodo, useDeleteTodo, useTodos, useUpdateTodo } from "@/lib/api/todos";
 import { formatAmount, formatDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
+import { firstStepNote, isPutOff } from "@/lib/put-off";
 import { useToday } from "@/lib/use-today";
 
 import { TodoDialog } from "./todo-dialog";
@@ -88,7 +89,7 @@ function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onE
   return (
     <ul>
       {todos.map((todo, i) => (
-        <li key={todo.id} className="flex items-center gap-2 border-t border-border py-0.5">
+        <li key={todo.id} className="flex flex-wrap items-center gap-x-2 border-t border-border py-0.5">
           <CheckButton
             checked={todo.done}
             label={`${todo.done ? "Untick" : "Tick"} ${todo.title}`}
@@ -103,6 +104,7 @@ function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onE
             <TodoMeta todo={todo} today={today} />
           </button>
           <span className="text-xs whitespace-nowrap text-muted">{todo.time ? formatTime(todo.time) : todo.source === "goal" ? "any time" : ""}</span>
+          {isPutOff(todo) && <PutOff todo={todo} today={today} onSchedule={() => onEdit(todo)} />}
         </li>
       ))}
     </ul>
@@ -127,6 +129,72 @@ function TodoMeta({ todo, today }: { todo: Todo; today: IsoDate }) {
       )}
       {parts.length > 0 && <span>{parts.join(" · ")}</span>}
     </span>
+  );
+}
+
+/** Gentle rescheduling (SPEC 3.14): after three moves, ask what to do with it instead of a fourth. */
+function PutOff({ todo, today, onSchedule }: { todo: Todo; today: IsoDate; onSchedule: () => void }) {
+  const [breaking, setBreaking] = useState(false);
+  const [step, setStep] = useState("");
+  const create = useCreateTodo();
+  const drop = useDeleteTodo();
+  const busy = create.isPending || drop.isPending;
+
+  const dropIt = () =>
+    drop.mutate(todo, { onSuccess: () => toast("Dropped. One less thing."), onError: (e) => toast(e.message, "error") });
+
+  const saveStep = (e: FormEvent) => {
+    e.preventDefault();
+    const title = step.trim();
+    if (!title || busy) return;
+    create.mutate(
+      { title, date: today, est_minutes: 15, notes: firstStepNote(todo.title), goal_id: todo.goal_id ?? null },
+      {
+        onSuccess: () => drop.mutate(todo, { onSuccess: () => toast("Swapped for its first small step") }),
+        onError: (err) => toast(err.message, "error"),
+      },
+    );
+  };
+
+  return (
+    <div className="mb-2 ml-12 basis-full rounded-[12px] bg-tint-peach px-3 py-2 text-[13px] text-ink">
+      <p className="font-medium">
+        Moved {todo.times_moved} times: break it down, schedule it, or drop it?
+      </p>
+      {breaking ? (
+        <form onSubmit={saveStep} className="mt-2 flex flex-wrap gap-2">
+          <label className="min-w-0 flex-1 basis-48">
+            <span className="sr-only">First small step for {todo.title}</span>
+            <input
+              className="field min-h-11 rounded-full px-4"
+              value={step}
+              onChange={(e) => setStep(e.target.value)}
+              placeholder="A first step that takes 15 minutes"
+              maxLength={300}
+              autoFocus
+            />
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={!step.trim() || busy}>
+            Swap
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => setBreaking(false)}>
+            Cancel
+          </button>
+        </form>
+      ) : (
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          <button type="button" className="btn btn-ghost min-h-11" onClick={() => setBreaking(true)}>
+            Break it down
+          </button>
+          <button type="button" className="btn btn-ghost min-h-11" onClick={onSchedule}>
+            Schedule it
+          </button>
+          <button type="button" className="btn btn-ghost min-h-11 text-danger" onClick={dropIt} disabled={busy}>
+            Drop it
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

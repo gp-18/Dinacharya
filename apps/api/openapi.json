@@ -2745,6 +2745,48 @@
         }
       }
     },
+    "/api/reminders/done": {
+      "post": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Done",
+        "description": "Tick the to-do or habit the reminder is about, from the lock screen.",
+        "operationId": "doneFromReminder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnoozeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/telegram": {
       "get": {
         "tags": [
@@ -12323,6 +12365,20 @@
         ],
         "title": "Done"
       },
+      "DoneResult": {
+        "properties": {
+          "done": {
+            "type": "boolean",
+            "title": "Done",
+            "description": "False when the item is gone, or there was nothing to tick"
+          }
+        },
+        "type": "object",
+        "required": [
+          "done"
+        ],
+        "title": "DoneResult"
+      },
       "Entry": {
         "properties": {
           "id": {
@@ -14811,7 +14867,8 @@
               "typed",
               "quick_add",
               "telegram",
-              "focus_note"
+              "focus_note",
+              "shared"
             ],
             "title": "Source"
           },
@@ -14842,7 +14899,8 @@
             "type": "string",
             "enum": [
               "typed",
-              "focus_note"
+              "focus_note",
+              "shared"
             ],
             "title": "Source",
             "default": "typed"
@@ -20648,6 +20706,12 @@
             ],
             "title": "Moved From Date"
           },
+          "times_moved": {
+            "type": "integer",
+            "title": "Times Moved",
+            "description": "How often it was put off to a later day",
+            "default": 0
+          },
           "dont_miss_twice": {
             "type": "boolean",
             "title": "Dont Miss Twice",
@@ -20689,6 +20753,7 @@
           "pomodoros_planned",
           "done",
           "moved_from_date",
+          "times_moved",
           "dont_miss_twice",
           "share",
           "chain"

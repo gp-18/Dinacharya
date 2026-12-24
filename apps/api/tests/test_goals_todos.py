@@ -246,6 +246,21 @@ async def test_moving_to_tomorrow_remembers_where_it_came_from(
     assert moved.json()["moved_from_date"] == TODAY.isoformat()
     assert await todos(client, me) == []
     assert len(await todos(client, me, TODAY + timedelta(days=1))) == 1
+    assert moved.json()["times_moved"] == 1
+
+
+async def test_putting_off_is_counted_but_bringing_forward_is_not(
+    client: AsyncClient, me: Headers
+) -> None:
+    todo = (await client.post("/api/todos", headers=me, json={"title": "Taxes"})).json()
+    url = f"/api/todos/{todo['id']}"
+    for days in (1, 2, 3):
+        moved = await client.patch(
+            url, headers=me, json={"date": (TODAY + timedelta(days=days)).isoformat()}
+        )
+    assert moved.json()["times_moved"] == 3  # the "Moved 3 times" chip shows from here
+    back = await client.patch(url, headers=me, json={"date": TODAY.isoformat()})
+    assert back.json()["times_moved"] == 3
 
 
 async def test_own_todo_delete_and_validation(

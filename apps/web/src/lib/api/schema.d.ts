@@ -794,6 +794,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reminders/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Done
+         * @description Tick the to-do or habit the reminder is about, from the lock screen.
+         */
+        post: operations["doneFromReminder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/telegram": {
         parameters: {
             query?: never;
@@ -3808,6 +3828,14 @@ export interface components {
             /** Done */
             done: boolean;
         };
+        /** DoneResult */
+        DoneResult: {
+            /**
+             * Done
+             * @description False when the item is gone, or there was nothing to tick
+             */
+            done: boolean;
+        };
         /** Entry */
         Entry: {
             /**
@@ -4678,7 +4706,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "typed" | "quick_add" | "telegram" | "focus_note";
+            source: "typed" | "quick_add" | "telegram" | "focus_note" | "shared";
             /**
              * Captured At
              * Format: date-time
@@ -4694,7 +4722,7 @@ export interface components {
              * @default typed
              * @enum {string}
              */
-            source?: "typed" | "focus_note";
+            source?: "typed" | "focus_note" | "shared";
         };
         /** InboxSort */
         InboxSort: {
@@ -6992,6 +7020,12 @@ export interface components {
             /** Moved From Date */
             moved_from_date: string | null;
             /**
+             * Times Moved
+             * @description How often it was put off to a later day
+             * @default 0
+             */
+            times_moved: number;
+            /**
              * Dont Miss Twice
              * @description A smaller version of yesterday's missed goal to-do
              */
@@ -9198,6 +9232,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    doneFromReminder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnoozeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneResult"];
+                };
             };
             /** @description Validation Error */
             422: {

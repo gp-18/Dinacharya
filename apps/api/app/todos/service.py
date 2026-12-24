@@ -159,6 +159,8 @@ class TodoService:
         new_date = changes.get("date")
         if new_date and new_date != row.date and not row.done_at:
             changes["moved_from_date"] = row.date
+            if new_date > row.date:
+                changes["times_moved"] = row.times_moved + 1
         for key, value in changes.items():
             setattr(row, key, value)
         if done is not None and done != bool(row.done_at):
@@ -299,6 +301,7 @@ class TodoService:
                     pomodoros_planned=r.pomodoros_planned,
                     done=r.done_at is not None,
                     moved_from_date=r.moved_from_date,
+                    times_moved=r.times_moved or 0,
                     dont_miss_twice=r.smaller_version_of is not None,
                     share=(
                         Share(value=share_value, unit=goals[r.goal_id].unit)
