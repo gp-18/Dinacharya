@@ -318,13 +318,13 @@ function Steps({ goal }: { goal: Goal }) {
               label={`${step.done ? "Untick" : "Tick"} ${step.title}`}
               onToggle={() => update.mutate({ goalId: goal.id, stepId: step.id, done: !step.done }, { onError })}
             />
-            <span className={`min-w-0 flex-1 text-sm ${step.done ? "text-muted line-through" : ""}`}>{step.title}</span>
-            {step.planned_date && <span className="text-xs text-muted">{formatDay(step.planned_date)}</span>}
+            <span className={`min-w-0 flex-1 py-2.5 text-sm ${step.done ? "text-muted line-through" : ""}`}>{step.title}</span>
+            {step.planned_date && <span className="ml-2 shrink-0 text-xs whitespace-nowrap text-muted">{formatDay(step.planned_date)}</span>}
             <button
               type="button"
               onClick={() => remove.mutate({ goalId: goal.id, stepId: step.id }, { onError })}
               aria-label={`Delete step ${step.title}`}
-              className="grid size-11 place-items-center rounded-full text-muted hover:text-danger"
+              className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:text-danger"
             >
               <Trash2 size={16} aria-hidden />
             </button>

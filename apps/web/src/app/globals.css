@@ -264,12 +264,15 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--border-strong) transparent;
   }
   body {
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* A long word or link (LEFT/RIGHT/INNER/…) wraps instead of running over what's next to it. */
+    overflow-wrap: break-word;
   }
   :focus-visible {
     outline: 2px solid var(--focus-ring);
@@ -724,6 +727,7 @@
 
   .dialog {
     margin: auto;
+    scrollbar-width: thin;
     width: min(560px, calc(100vw - 24px));
     max-height: calc(100dvh - 48px);
     padding: 0;
