@@ -1,6 +1,13 @@
 "use client";
 
-import { Check, Flame, Pencil, Sparkles, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Flame,
+  Pencil,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -16,11 +23,25 @@ import {
   useWriteManifestDay,
 } from "@/lib/api/manifest";
 import { formatDay, formatLongDay } from "@/lib/format";
-import { matches, type Part, partAt, PARTS, slots, TOTAL, toLines, writtenCount } from "@/lib/manifest";
+import {
+  matches,
+  type Part,
+  partAt,
+  PARTS,
+  slots,
+  TOTAL,
+  toLines,
+  writtenCount,
+} from "@/lib/manifest";
 import { isQueued } from "@/lib/outbox";
+import { useMedia, WIDE } from "@/lib/use-media";
 import { useNow } from "@/lib/use-now";
 
-const TINT: Record<Part, string> = { morning: "bg-tint-sand", afternoon: "bg-tint-sky", evening: "bg-tint-lavender" };
+const TINT: Record<Part, string> = {
+  morning: "bg-tint-sand",
+  afternoon: "bg-tint-sky",
+  evening: "bg-tint-lavender",
+};
 type SaveState = "idle" | "saving" | "saved" | "offline" | "error";
 /** A timestamp's calendar day on this device (YYYY-MM-DD). */
 const localDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
@@ -33,20 +54,39 @@ export function ManifestView() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <p className="eyebrow">{today ? formatLongDay(today.date) : "Manifestation"}</p>
-        <h1 className="heading text-4xl text-ink md:text-[42px]">Manifestation</h1>
-        <p className="mt-1 max-w-[60ch] text-sm text-ink-2">Write what you want as if it’s already yours. Then make today’s line stick with 3-6-9.</p>
+        <p className="eyebrow">
+          {today ? formatLongDay(today.date) : "Manifestation"}
+        </p>
+        <h1 className="heading text-4xl text-ink md:text-[42px]">
+          Manifestation
+        </h1>
+        <p className="mt-1 max-w-[60ch] text-sm text-ink-2">
+          Write what you want as if it’s already yours. Then make today’s line
+          stick with 3-6-9.
+        </p>
       </header>
 
       {overview.isError ? (
         <section className="card">
-          <p className="text-sm text-danger">Couldn’t load today’s 3-6-9. Check your connection and reload.</p>
+          <p className="text-sm text-danger">
+            Couldn’t load today’s 3-6-9. Check your connection and reload.
+          </p>
         </section>
       ) : !overview.data || !today ? (
-        <div className="card h-80 animate-pulse" aria-busy="true" aria-label="Loading 3-6-9" />
+        <div
+          className="card h-80 animate-pulse"
+          aria-busy="true"
+          aria-label="Loading 3-6-9"
+        />
       ) : (
         // Keyed by day: after midnight the page starts a fresh day.
-        <ThreeSixNine key={today.date} day={today} streak={overview.data.streak} best={overview.data.best_streak} recent={overview.data.recent} />
+        <ThreeSixNine
+          key={today.date}
+          day={today}
+          streak={overview.data.streak}
+          best={overview.data.best_streak}
+          recent={overview.data.recent}
+        />
       )}
 
       <Manifestations />
@@ -59,7 +99,12 @@ export function ManifestView() {
 /** Saves `value` 700 ms after it last changed, and at once when the page hides or unmounts. */
 function useAutosave<T>(value: T, save: (v: T) => void, delay = 700) {
   // `sent` is what was last saved (or loaded): an unchanged value is never saved again.
-  const box = useRef({ value, save, pending: false, sent: JSON.stringify(value) });
+  const box = useRef({
+    value,
+    save,
+    pending: false,
+    sent: JSON.stringify(value),
+  });
   // The latest save function, without restarting the timer on every render.
   useEffect(() => {
     box.current.save = save;
@@ -94,7 +139,17 @@ function useAutosave<T>(value: T, save: (v: T) => void, delay = 700) {
   }, []);
 }
 
-function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak: number; best: number; recent: { date: string; written: number }[] }) {
+function ThreeSixNine({
+  day,
+  streak,
+  best,
+  recent,
+}: {
+  day: ManifestDay;
+  streak: number;
+  best: number;
+  recent: { date: string; written: number }[];
+}) {
   const now = useNow();
   const current = now ? partAt(now.getHours()) : null;
   const write = useWriteManifestDay();
@@ -105,6 +160,11 @@ function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak:
     evening: slots(day.evening, 9),
   });
   const [state, setState] = useState<SaveState>("idle");
+  // On a phone only the current session starts open; the others fold to one line.
+  const wide = useMedia(WIDE);
+  const [unfolded, setUnfolded] = useState<Partial<Record<Part, boolean>>>({});
+  const isOpen = (key: Part) =>
+    unfolded[key] ?? (wide || current === null || current === key);
 
   const save = (body: Parameters<typeof write.mutate>[0]["body"]) => {
     setState("saving");
@@ -120,9 +180,18 @@ function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak:
     );
   };
   useAutosave(affirmation, (value) => save({ affirmation: value.trim() }));
-  useAutosave(lines, (value) => save({ morning: toLines(value.morning), afternoon: toLines(value.afternoon), evening: toLines(value.evening) }));
+  useAutosave(lines, (value) =>
+    save({
+      morning: toLines(value.morning),
+      afternoon: toLines(value.afternoon),
+      evening: toLines(value.evening),
+    }),
+  );
 
-  const total = PARTS.reduce((sum, p) => sum + Math.min(writtenCount(lines[p.key]), p.goal), 0);
+  const total = PARTS.reduce(
+    (sum, p) => sum + Math.min(writtenCount(lines[p.key]), p.goal),
+    0,
+  );
   const chosen = affirmation.trim() !== "";
 
   return (
@@ -132,11 +201,18 @@ function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak:
           <h2 id="t369" className="heading text-[25px]">
             Today’s 3-6-9
           </h2>
-          <p className="text-[13px] text-ink-2">One line, written 3 times in the morning, 6 in the afternoon and 9 in the evening.</p>
+          <p className="text-[13px] text-ink-2">
+            One line, written 3 times in the morning, 6 in the afternoon and 9
+            in the evening.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-          <span className="chip bg-tint-peach text-ink" title={`Best: ${best} days`}>
-            <Flame size={13} aria-hidden className="text-danger" /> {streak} day{streak === 1 ? "" : "s"} in a row
+          <span
+            className="chip bg-tint-peach text-ink"
+            title={`Best: ${best} days`}
+          >
+            <Flame size={13} aria-hidden className="text-danger" /> {streak} day
+            {streak === 1 ? "" : "s"} in a row
           </span>
           <SaveNote state={state} />
         </div>
@@ -152,7 +228,9 @@ function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak:
           maxLength={300}
           autoComplete="off"
         />
-        <span className="text-[12px] text-muted">Present tense, as if it’s already true. Keep the same line all day.</span>
+        <span className="text-[12px] text-muted">
+          Present tense, as if it’s already true. Keep the same line all day.
+        </span>
       </label>
 
       <div>
@@ -160,9 +238,14 @@ function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak:
           <span>
             {total} of {TOTAL} written
           </span>
-          {total === TOTAL && <span className="font-semibold text-green">Done for today ✓</span>}
+          {total === TOTAL && (
+            <span className="font-semibold text-green">Done for today ✓</span>
+          )}
         </div>
-        <ProgressBar percent={(total / TOTAL) * 100} label="Today’s 3-6-9 progress" />
+        <ProgressBar
+          percent={(total / TOTAL) * 100}
+          label="Today’s 3-6-9 progress"
+        />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3">
@@ -174,7 +257,14 @@ function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak:
             affirmation={affirmation}
             disabled={!chosen}
             now={current === p.key}
-            onChange={(values) => setLines((all) => ({ ...all, [p.key]: values }))}
+            open={isOpen(p.key)}
+            foldable={!wide}
+            onToggle={() =>
+              setUnfolded((all) => ({ ...all, [p.key]: !isOpen(p.key) }))
+            }
+            onChange={(values) =>
+              setLines((all) => ({ ...all, [p.key]: values }))
+            }
           />
         ))}
       </div>
@@ -185,9 +275,18 @@ function ThreeSixNine({ day, streak, best, recent }: { day: ManifestDay; streak:
 }
 
 function SaveNote({ state }: { state: SaveState }) {
-  const text = { idle: "", saving: "Saving…", saved: "Saved", offline: "Saved offline · sent when you’re back", error: "Not saved" }[state];
+  const text = {
+    idle: "",
+    saving: "Saving…",
+    saved: "Saved",
+    offline: "Saved offline · sent when you’re back",
+    error: "Not saved",
+  }[state];
   return (
-    <span aria-live="polite" className={state === "error" ? "text-danger" : "text-muted"}>
+    <span
+      aria-live="polite"
+      className={state === "error" ? "text-danger" : "text-muted"}
+    >
       {text}
     </span>
   );
@@ -199,6 +298,9 @@ function SessionCard({
   affirmation,
   disabled,
   now,
+  open,
+  foldable,
+  onToggle,
   onChange,
 }: {
   part: (typeof PARTS)[number];
@@ -206,70 +308,147 @@ function SessionCard({
   affirmation: string;
   disabled: boolean;
   now: boolean;
+  open: boolean;
+  foldable: boolean;
+  onToggle: () => void;
   onChange: (values: string[]) => void;
 }) {
   const count = writtenCount(values);
   const done = count >= part.goal;
   return (
-    <fieldset className={`rounded-[16px] p-3.5 ${TINT[part.key]} ${now ? "ring-2 ring-primary" : ""}`}>
+    <fieldset
+      className={`rounded-[16px] p-3.5 ${TINT[part.key]} ${now ? "ring-2 ring-primary" : ""}`}
+    >
       <legend className="sr-only">
         {part.label}: write it {part.goal} times
       </legend>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-[15px] font-semibold text-ink">
-          {part.label} · {part.goal}×
-          {now && <span className="chip ml-2 bg-primary text-[11px] text-on-primary">Now</span>}
-        </p>
-        <span className={`text-[12.5px] ${done ? "font-semibold text-green" : "text-ink-2"}`}>
-          {done ? "Done ✓" : `${count} of ${part.goal}`}
-        </span>
-      </div>
-      <p className="mb-2 text-[12px] text-ink-2">{part.when}</p>
-      <ol className="flex flex-col gap-1.5">
-        {values.map((value, i) => {
-          const ok = value.trim() !== "" && matches(value, affirmation);
-          return (
-            <li key={i} className="flex items-center gap-2">
-              <span aria-hidden className="w-5 text-right font-mono text-[12px] text-muted">
-                {i + 1}
-              </span>
-              <label className="min-w-0 flex-1">
-                <span className="sr-only">
-                  {part.label}, line {i + 1} of {part.goal}
+      {foldable ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={`session-${part.key}`}
+          className="-m-1 flex min-h-11 w-[calc(100%+0.5rem)] items-center justify-between gap-2 rounded-[12px] p-1 text-left"
+        >
+          <SessionHeading part={part} now={now} count={count} done={done} />
+          <ChevronDown
+            size={18}
+            aria-hidden
+            className={`shrink-0 text-ink-2 transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          <SessionHeading part={part} now={now} count={count} done={done} />
+        </div>
+      )}
+      <div id={`session-${part.key}`} hidden={!open}>
+        <p className="mt-2 mb-2 text-[12px] text-ink-2">{part.when}</p>
+        <ol className="flex flex-col gap-1.5">
+          {values.map((value, i) => {
+            const ok = value.trim() !== "" && matches(value, affirmation);
+            return (
+              <li key={i} className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className="w-5 text-right font-mono text-[12px] text-muted"
+                >
+                  {i + 1}
                 </span>
-                <input
-                  className="field min-h-11 bg-surface"
-                  value={value}
-                  disabled={disabled}
-                  onChange={(e) => onChange(values.map((v, j) => (j === i ? e.target.value : v)))}
-                  placeholder={disabled ? "Choose today’s line first" : "Write it here"}
-                  maxLength={300}
-                  autoComplete="off"
-                  autoCapitalize="sentences"
-                />
-              </label>
-              <span className="w-4" aria-label={ok ? "Matches today’s line" : undefined}>
-                {ok && <Check size={15} aria-hidden className="text-green" />}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+                <label className="min-w-0 flex-1">
+                  <span className="sr-only">
+                    {part.label}, line {i + 1} of {part.goal}
+                  </span>
+                  <input
+                    className="field min-h-11 bg-surface"
+                    value={value}
+                    disabled={disabled}
+                    onChange={(e) =>
+                      onChange(
+                        values.map((v, j) => (j === i ? e.target.value : v)),
+                      )
+                    }
+                    placeholder={
+                      disabled ? "Choose today’s line first" : "Write it here"
+                    }
+                    maxLength={300}
+                    autoComplete="off"
+                    autoCapitalize="sentences"
+                  />
+                </label>
+                <span
+                  className="w-4"
+                  aria-label={ok ? "Matches today’s line" : undefined}
+                >
+                  {ok && <Check size={15} aria-hidden className="text-green" />}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </fieldset>
   );
 }
 
-function RecentDots({ recent, today, todayWritten }: { recent: { date: string; written: number }[]; today: string; todayWritten: number }) {
+function SessionHeading({
+  part,
+  now,
+  count,
+  done,
+}: {
+  part: (typeof PARTS)[number];
+  now: boolean;
+  count: number;
+  done: boolean;
+}) {
+  return (
+    <>
+      <span className="text-[15px] font-semibold text-ink">
+        {part.label} · {part.goal}×
+        {now && (
+          <span className="chip ml-2 bg-primary text-[11px] text-on-primary">
+            Now
+          </span>
+        )}
+      </span>
+      <span
+        className={`ml-auto text-[12.5px] ${done ? "font-semibold text-green" : "text-ink-2"}`}
+      >
+        {done ? "Done ✓" : `${count} of ${part.goal}`}
+      </span>
+    </>
+  );
+}
+
+function RecentDots({
+  recent,
+  today,
+  todayWritten,
+}: {
+  recent: { date: string; written: number }[];
+  today: string;
+  todayWritten: number;
+}) {
   return (
     <div>
       <p className="mb-1.5 text-[12.5px] text-ink-2">Last 14 days</p>
       <ol className="flex flex-wrap gap-1.5">
         {recent.map((d) => {
           const written = d.date === today ? todayWritten : d.written;
-          const tone = written >= TOTAL ? "bg-primary" : written > 0 ? "bg-tint-sky ring-1 ring-primary" : "bg-border";
+          const tone =
+            written >= TOTAL
+              ? "bg-primary"
+              : written > 0
+                ? "bg-tint-sky ring-1 ring-primary"
+                : "bg-border";
           const label = `${formatDay(d.date)}: ${written >= TOTAL ? "all 18 lines" : `${written} of 18 lines`}`;
           return (
-            <li key={d.date} title={label} className={`size-5 rounded-[6px] ${tone}`}>
+            <li
+              key={d.date}
+              title={label}
+              className={`size-5 rounded-[6px] ${tone}`}
+            >
               <span className="sr-only">{label}</span>
             </li>
           );
@@ -290,7 +469,10 @@ function Manifestations() {
     e.preventDefault();
     const body = text.trim();
     if (!body || add.isPending) return;
-    add.mutate(body, { onSuccess: () => setText(""), onError: (error) => toast(error.message, "error") });
+    add.mutate(body, {
+      onSuccess: () => setText(""),
+      onError: (error) => toast(error.message, "error"),
+    });
   };
   const list = entries.data ?? [];
   const came = list.filter((m) => m.manifested_at).length;
@@ -318,17 +500,29 @@ function Manifestations() {
             maxLength={4000}
           />
         </label>
-        <button type="submit" className="btn btn-primary self-end" disabled={!text.trim() || add.isPending}>
+        <button
+          type="submit"
+          className="btn btn-primary self-end"
+          disabled={!text.trim() || add.isPending}
+        >
           <Sparkles size={15} aria-hidden /> {add.isPending ? "Saving…" : "Add"}
         </button>
       </form>
 
       {entries.isError ? (
-        <p className="text-sm text-danger">Couldn’t load what you wrote. Try reloading.</p>
+        <p className="text-sm text-danger">
+          Couldn’t load what you wrote. Try reloading.
+        </p>
       ) : entries.isPending ? (
-        <div className="h-24 animate-pulse rounded-[16px] bg-surface-2" aria-hidden />
+        <div
+          className="h-24 animate-pulse rounded-[16px] bg-surface-2"
+          aria-hidden
+        />
       ) : list.length === 0 ? (
-        <p className="text-sm text-ink-2">Nothing yet. Start with one thing you want, written as if it’s already true.</p>
+        <p className="text-sm text-ink-2">
+          Nothing yet. Start with one thing you want, written as if it’s already
+          true.
+        </p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {list.map((m) => (
@@ -358,48 +552,86 @@ function EntryCard({ entry }: { entry: Manifestation }) {
   const saveEdit = (e: FormEvent) => {
     e.preventDefault();
     if (!draft.trim()) return;
-    update.mutate({ id: entry.id, body: draft.trim() }, { onSuccess: () => setEditing(false), onError: fail });
+    update.mutate(
+      { id: entry.id, body: draft.trim() },
+      { onSuccess: () => setEditing(false), onError: fail },
+    );
   };
 
   return (
-    <li className={`rounded-[16px] border p-3.5 ${came ? "border-green bg-tint-sage" : "border-border bg-surface"}`}>
+    <li
+      className={`rounded-[16px] border p-3.5 ${came ? "border-green bg-tint-sage" : "border-border bg-surface"}`}
+    >
       {editing ? (
         <form onSubmit={saveEdit} className="flex flex-col gap-2">
           <label>
             <span className="sr-only">Edit manifestation</span>
-            <textarea className="field min-h-24 py-2.5" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000} autoFocus />
+            <textarea
+              className="field min-h-24 py-2.5"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={4000}
+              autoFocus
+            />
           </label>
           <div className="flex justify-end gap-2">
-            <button type="button" className="btn btn-ghost" onClick={() => (setEditing(false), setDraft(entry.body))}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => (setEditing(false), setDraft(entry.body))}
+            >
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary" disabled={!draft.trim() || update.isPending}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={!draft.trim() || update.isPending}
+            >
               Save
             </button>
           </div>
         </form>
       ) : (
         <>
-          <p className="text-[15px] break-words whitespace-pre-wrap text-ink">{entry.body}</p>
+          <p className="text-[15px] break-words whitespace-pre-wrap text-ink">
+            {entry.body}
+          </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="mr-auto text-[12px] text-muted">
-              {came && entry.manifested_at ? `Came true ${formatDay(localDay(entry.manifested_at))}` : `Written ${formatDay(localDay(entry.created_at))}`}
+              {came && entry.manifested_at
+                ? `Came true ${formatDay(localDay(entry.manifested_at))}`
+                : `Written ${formatDay(localDay(entry.created_at))}`}
             </span>
             <button
               type="button"
               className={`btn min-h-11 ${came ? "btn-primary" : "btn-ghost"}`}
               aria-pressed={came}
-              onClick={() => update.mutate({ id: entry.id, manifested: !came }, { onError: fail })}
+              onClick={() =>
+                update.mutate(
+                  { id: entry.id, manifested: !came },
+                  { onError: fail },
+                )
+              }
             >
-              <Check size={15} aria-hidden /> {came ? "Manifested" : "It came true"}
+              <Check size={15} aria-hidden />{" "}
+              {came ? "Manifested" : "It came true"}
             </button>
-            <button type="button" className="btn btn-ghost min-h-11" onClick={() => setEditing(true)} aria-label="Edit">
+            <button
+              type="button"
+              className="btn btn-ghost min-h-11"
+              onClick={() => setEditing(true)}
+              aria-label="Edit"
+            >
               <Pencil size={15} aria-hidden />
             </button>
             <button
               type="button"
               className={`btn btn-ghost min-h-11 ${confirming ? "text-danger" : ""}`}
-              onClick={() => (confirming ? remove.mutate(entry.id, { onError: fail }) : setConfirming(true))}
+              onClick={() =>
+                confirming
+                  ? remove.mutate(entry.id, { onError: fail })
+                  : setConfirming(true)
+              }
               aria-label={confirming ? "Tap again to delete" : "Delete"}
             >
               <Trash2 size={15} aria-hidden /> {confirming && "Tap again"}

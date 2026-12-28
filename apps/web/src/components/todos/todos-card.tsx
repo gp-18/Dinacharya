@@ -5,10 +5,11 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
 import { CheckButton } from "@/components/ui/check-button";
+import { SwipeRow } from "@/components/ui/swipe-row";
 import { toast } from "@/components/ui/toast";
 import type { Todo } from "@/lib/api";
 import { useCreateTodo, useDeleteTodo, useTodos, useUpdateTodo } from "@/lib/api/todos";
-import { formatAmount, formatDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
+import { addDays, formatAmount, formatDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
 import { firstStepNote, isPutOff } from "@/lib/put-off";
 import { useToday } from "@/lib/use-today";
@@ -85,11 +86,21 @@ function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onE
   const update = useUpdateTodo();
   const toggle = (todo: Todo) =>
     update.mutate({ todo, body: { done: !todo.done } }, { onError: (error) => toast(error.message, "error") });
+  const tomorrow = (todo: Todo) =>
+    update.mutate(
+      { todo, body: { date: addDays(today, 1) } },
+      { onSuccess: () => toast(`Moved “${todo.title}” to tomorrow`), onError: (error) => toast(error.message, "error") },
+    );
 
   return (
     <ul>
       {todos.map((todo, i) => (
-        <li key={todo.id} className="flex flex-wrap items-center gap-x-2 border-t border-border py-0.5">
+        <SwipeRow
+          key={todo.id}
+          className="flex flex-wrap items-center gap-x-2 border-t border-border py-0.5"
+          right={todo.done ? undefined : { label: "✓ Done", tone: "bg-tint-sage text-green-ink", run: () => toggle(todo) }}
+          left={todo.source === "own" && !todo.done ? { label: "Tomorrow →", tone: "bg-tint-sky text-blue-ink", run: () => tomorrow(todo) } : undefined}
+        >
           <CheckButton
             checked={todo.done}
             label={`${todo.done ? "Untick" : "Tick"} ${todo.title}`}
@@ -105,7 +116,7 @@ function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onE
           </button>
           <span className="text-xs whitespace-nowrap text-muted">{todo.time ? formatTime(todo.time) : todo.source === "goal" ? "any time" : ""}</span>
           {isPutOff(todo) && <PutOff todo={todo} today={today} onSchedule={() => onEdit(todo)} />}
-        </li>
+        </SwipeRow>
       ))}
     </ul>
   );

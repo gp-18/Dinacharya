@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Phone touches: buzz, swipe, pull to refresh
+- **Buzz:** `navigator.vibrate(12)` when ticking (not when unticking), skipped under reduced motion. iPhones have no vibrate API, so nothing happens there.
+- **Swipe:** only on touch screens (`pointer: coarse`), with framer-motion `drag="x"` and direction lock so vertical scrolling still works. Right ticks; left moves an own to-do to tomorrow (it counts towards "moved 3 times"). Goal to-dos can't be swiped left because tomorrow's share is made anyway. Swipes are shortcuts: the tick button and the edit dialog do the same things.
+- **Pull to refresh:** only in the installed app (`display-mode: standalone`), where Android has no pull-to-refresh of its own; in a browser tab the browser's own one is left alone. It refetches every query.
+- **3-6-9 on a phone:** sessions other than the current one fold to their heading (tap to open), so the current one is on screen without scrolling past 9 empty lines.
+
 ## 2026-12-28: Now card, Today layout per device, grouped side menu
 - **Now card:** sits at the top of Today on the phone, beside the hero on a laptop. "Now" prefers a focus block happening now; the top three are the pinned to-dos. Start focus opens `/focus?todo=` with the current block's to-do, falling back to the first open top-three item, then the first open to-do.
 - **Layout is per device, in `localStorage`** (`dina.today-layout`: order plus hidden keys), not in the profile: a phone and a laptop want different cards, and it needs no migration. Unknown keys are dropped and new cards are added in their default place, so adding a card later never breaks a saved layout. Reorder uses up/down buttons (44 px) rather than drag, so it works with a keyboard and on a phone without extra code.

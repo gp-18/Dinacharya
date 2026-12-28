@@ -3,6 +3,8 @@
 import { Check } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 
+import { buzz } from "@/lib/haptics";
+
 const BITS = ["var(--accent-green)", "var(--accent-amber)", "var(--primary)", "var(--accent-coral)", "var(--accent-violet)", "var(--accent-sky)"];
 
 /**
@@ -12,6 +14,7 @@ const BITS = ["var(--accent-green)", "var(--accent-amber)", "var(--primary)", "v
 export function CheckButton({ checked, label, onToggle, cheer }: { checked: boolean; label: string; onToggle: () => void; cheer?: string }) {
   const [burst, setBurst] = useState(0);
   const toggle = () => {
+    if (!checked) buzz();
     if (!checked && cheer) setBurst((n) => n + 1);
     onToggle();
   };

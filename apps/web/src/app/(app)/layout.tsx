@@ -2,6 +2,7 @@ import { CommandsProvider } from "@/components/shell/commands";
 import { LocationSync } from "@/components/shell/location-sync";
 import { OfflineBanner } from "@/components/shell/offline-banner";
 import { OutboxSync } from "@/components/shell/outbox-sync";
+import { PullRefresh } from "@/components/shell/pull-refresh";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TabBar } from "@/components/shell/tab-bar";
 import { ThemeSync } from "@/components/shell/theme-sync";
@@ -23,6 +24,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <ThemeSync />
         <LocationSync />
         <OutboxSync />
+        <PullRefresh />
       </div>
     </CommandsProvider>
   );

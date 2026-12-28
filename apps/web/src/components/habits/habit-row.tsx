@@ -4,6 +4,7 @@ import { Check, Minus, Plus } from "lucide-react";
 
 import type { Habit } from "@/lib/api";
 import { useCheckIn } from "@/lib/api/habits";
+import { buzz } from "@/lib/haptics";
 import type { IsoDate } from "@/lib/format";
 import { frequencyText, HABIT_COLORS, scheduledOn } from "@/lib/wellbeing";
 
@@ -19,7 +20,10 @@ export function CheckCircle({ habit, today, size = "md" }: { habit: Habit; today
   return (
     <button
       type="button"
-      onClick={() => check.mutate({ id: habit.id, date: today, count: next, today, name: habit.name })}
+      onClick={() => {
+        if (next > habit.today_count) buzz();
+        check.mutate({ id: habit.id, date: today, count: next, today, name: habit.name });
+      }}
       aria-pressed={habit.done_today}
       aria-label={
         habit.done_today ? `Undo ${habit.name}` : counted ? `${habit.today_count}/${habit.target_count}: add one to ${habit.name}` : `Check in ${habit.name}`
