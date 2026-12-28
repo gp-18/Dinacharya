@@ -82,7 +82,7 @@ function PlantForm({ people, onDone }: { people: Person[]; onDone: () => void })
       <label className="sr-only" htmlFor="plant-name">
         Plant
       </label>
-      <input id="plant-name" className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Money plant" autoFocus />
+      <input id="plant-name" className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Money plant" autoFocus data-autofocus />
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1 text-[12px] text-ink-2">
           Water every (days)

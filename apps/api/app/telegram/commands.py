@@ -2,13 +2,15 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.profiles.models import ProfileRow
 from app.quick_add.savers import SaveContext
 from app.quick_add.service import save
+from app.telegram.journal import journal_day, write_journal
 from app.todos.schemas import TodoUpdate
 from app.todos.service import TodoService
 
@@ -79,6 +81,12 @@ async def done(ctx: BotContext, args: str) -> str:
         todo.id, TodoUpdate(done=True)
     )
     return f"Done: {todo.title}. Nice!"
+
+
+@command("journal", "/journal a line about today (add mood 4 for the mood)")
+async def journal(ctx: BotContext, args: str) -> str:
+    day = journal_day(datetime.now(UTC), ZoneInfo(ctx.profile.timezone))
+    return await write_journal(ctx.session, ctx.profile, day, args)
 
 
 @command("help", "this list")

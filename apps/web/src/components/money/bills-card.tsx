@@ -194,7 +194,7 @@ function BillForm({ bill, accounts, categories, today, onDone }: { bill: Bill | 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="What">
-        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Electricity" maxLength={120} required autoFocus={!bill} />
+        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Electricity" maxLength={120} required autoFocus={!bill} data-autofocus={!bill || undefined} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Amount (₹)">
@@ -272,7 +272,7 @@ function JarForm({ jar, trips, goals, onDone }: { jar: Jar | null; trips: Trip[]
       className="flex flex-col gap-4"
     >
       <Field label="Saving for">
-        <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rishikesh trip" maxLength={80} required autoFocus={!jar} />
+        <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Rishikesh trip" maxLength={80} required autoFocus={!jar} data-autofocus={!jar || undefined} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Goal (₹)">

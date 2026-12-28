@@ -130,7 +130,7 @@ export function EntryForm({ accounts, categories, today, entry = null, initial, 
           onChange={(e) => setAmount(e.target.value)}
           placeholder="0"
           required
-          autoFocus={!entry}
+          autoFocus={!entry} data-autofocus={!entry || undefined}
           aria-invalid={amount !== "" && value === null}
         />
       </Field>

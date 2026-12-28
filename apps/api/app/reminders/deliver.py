@@ -13,8 +13,9 @@ from app.push.models import PushSubscriptionRow
 from app.push.sender import Message, PushSender
 from app.reminders.models import NotificationLogRow, ReminderSnoozeRow
 from app.reminders.registry import Due
-from app.reminders.snooze import DONE_SOURCES, sign
+from app.reminders.snooze import DONE_LABELS, sign
 from app.telegram.client import Button, TelegramClient
+from app.telegram.journal import JOURNAL_HINT
 
 
 def telegram_buttons(due: Due, log_id: UUID) -> list[Button]:
@@ -24,12 +25,17 @@ def telegram_buttons(due: Due, log_id: UUID) -> list[Button]:
         return []
     source = due.ref[0]
     buttons: list[Button] = []
-    if source in DONE_SOURCES:
-        buttons.append(("✓ Done", f"d:{log_id}"))
+    if source in DONE_LABELS:
+        buttons.append((DONE_LABELS[source], f"d:{log_id}"))
     buttons.append(("Snooze 10 min", f"s:{log_id}"))
     if source == "todo":
         buttons.append(("Tomorrow →", f"t:{log_id}"))
     return buttons
+
+
+def telegram_text(due: Due) -> str:
+    text = f"⏰ {due.title}\n{due.body}"
+    return f"{text}\n{JOURNAL_HINT}" if due.ref[0] == "journal" else text
 
 
 class Deliverer:
@@ -64,7 +70,7 @@ class Deliverer:
         if await self._push(profile, due):
             channels.append("push")
         if profile.telegram_chat_id and await self.telegram.send(
-            profile.telegram_chat_id, f"⏰ {due.title}\n{due.body}", telegram_buttons(due, log_id)
+            profile.telegram_chat_id, telegram_text(due), telegram_buttons(due, log_id)
         ):
             channels.append("telegram")
         row = await self.session.get(NotificationLogRow, log_id)
@@ -107,7 +113,7 @@ class Deliverer:
             url=due.url,
             tag=due.tag or f"{due.source}:{due.source_id}",
             snooze=token,
-            done=token is not None and due.ref[0] in DONE_SOURCES,
+            done=DONE_LABELS.get(due.ref[0]) if token is not None else None,
         )
         gone = [s.id for s in subs if not await self.push(s, message)]
         if gone:

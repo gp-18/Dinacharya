@@ -64,7 +64,7 @@ function QuickAddForm({ onDone }: { onDone: () => void }) {
             onChange={(e) => setText(e.target.value)}
             placeholder={speech.listening ? "Listening…" : "Call Rahul 7pm"}
             maxLength={1000}
-            autoFocus
+            autoFocus data-autofocus
             autoComplete="off"
           />
           {speech.supported && (

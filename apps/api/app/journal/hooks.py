@@ -42,7 +42,7 @@ async def nightly_journal(tick: Tick) -> list[Due]:
         source_id=tick.user_id,
         occurrence=datetime.combine(today, NIGHTLY, tick.tz),
         offset=0,
-        title="Tonight's journal",
+        title="Tonight's journal",  # telegram/journal.py knows a reply by this title
         body="Five short questions and today's mood.",
         url="/journal",
     )

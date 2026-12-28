@@ -13,17 +13,19 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.profiles.models import ProfileRow
-from app.reminders.actions import tick_habit, tick_todo, todo_to_tomorrow
+from app.reminders.actions import do_done, todo_to_tomorrow
 from app.reminders.models import NotificationLogRow, ReminderSnoozeRow
-from app.reminders.snooze import DONE_SOURCES, snooze_until
+from app.reminders.snooze import DONE_LABELS, snooze_until
+from app.telegram.journal import JOURNAL_HINT
 
-URLS = {"todo": "/today", "habit": "/habits"}
+URLS = {"todo": "/today", "habit": "/habits", "water": "/health", "journal": "/journal"}
 EXPIRED = "This reminder is too old to change from here. Open Dinacharya."
 
 
 def _text_parts(text: str) -> tuple[str, str]:
     """Title and body back out of "⏰ title\\nbody"."""
     title, _, body = text.removeprefix("⏰").strip().partition("\n")
+    body = body.replace(JOURNAL_HINT, "")
     return title.strip()[:200] or "Reminder", body.strip()[:500]
 
 
@@ -53,12 +55,10 @@ async def handle_callback(
     tz = ZoneInfo(profile.timezone)
     today = now.astimezone(tz).date()
 
-    if action == "d" and source in DONE_SOURCES:
-        if source == "todo":
-            ticked = await tick_todo(session, profile.user_id, source_id, today)
-        else:
-            day = log.occurrence.astimezone(tz).date()
-            ticked = await tick_habit(session, profile.user_id, source_id, day)
+    if action == "d" and source in DONE_LABELS:
+        ticked = await do_done(session, profile.user_id, source, source_id, log.occurrence, tz)
+        if source == "water":
+            return ("One more glass 💧" if ticked else "That glass is already counted"), True
         return ("Ticked ✓" if ticked else "Already done, or it's gone"), True
     if action == "t" and source == "todo":
         moved = await todo_to_tomorrow(session, profile.user_id, source_id, today)
@@ -80,7 +80,9 @@ async def handle_callback(
                 source_id=source_id,
                 title=title,
                 body=body,
-                url=URLS.get(source, "/today"),
+                url=f"/routine?id={source_id}"
+                if source == "routine"
+                else URLS.get(source, "/today"),
                 fire_at=snooze_until(now),
             )
             .on_conflict_do_nothing(index_elements=[ReminderSnoozeRow.token_hash])

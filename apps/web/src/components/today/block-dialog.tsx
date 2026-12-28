@@ -60,7 +60,7 @@ function BlockForm({ block, date, onDone }: { block: TimeBlock | null; date: Iso
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="What">
-        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Deep work: DSA" maxLength={300} required autoFocus={!block} />
+        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Deep work: DSA" maxLength={300} required autoFocus={!block} data-autofocus={!block || undefined} />
       </Field>
       <Field label="Kind">
         <select className="field" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>

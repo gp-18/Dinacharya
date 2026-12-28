@@ -95,7 +95,7 @@ export function EventForm({ event, date, kind: newKind = "event", onDone }: { ev
           placeholder={kind === "birthday" ? "Asha" : "Dentist"}
           maxLength={300}
           required
-          autoFocus={!event}
+          autoFocus={!event} data-autofocus={!event || undefined}
         />
       </Field>
 

@@ -103,7 +103,7 @@ function Slot({ week, plan, day, meal, editing, onEdit }: { week: IsoDate; plan:
         </label>
         <input
           id={`meal-${day}-${meal}`}
-          autoFocus
+          autoFocus data-autofocus
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onBlur={(e) => e.currentTarget.form?.requestSubmit()}

@@ -3,7 +3,8 @@
 The service worker can't use the user's sign-in, so each push carries a signed snooze token
 (HMAC with a key derived from CRON_SECRET). The token names the reminder, its text and the
 user, expires after a few hours, and snoozes once: its hash is the snooze row's unique key.
-"Done" uses the same token to tick that to-do or habit (ticking twice changes nothing).
+"Done" uses the same token to tick that to-do or habit (ticking twice changes nothing), and
+"+1 glass" to count a glass of water (once per reminder).
 """
 
 import base64
@@ -22,7 +23,8 @@ from app.reminders.registry import Due, Tick, reminder_source
 
 SNOOZE_MINUTES = 10
 TOKEN_HOURS = 6
-DONE_SOURCES = frozenset({"todo", "habit"})  # reminders whose "Done" ticks the item
+# Reminders with a button that acts on the item itself, and what it says.
+DONE_LABELS = {"todo": "✓ Done", "habit": "✓ Done", "water": "+1 glass"}
 
 
 def _key() -> bytes | None:

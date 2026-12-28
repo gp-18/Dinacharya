@@ -282,7 +282,7 @@ function TargetForm({ goalId, unit, editing, onDone }: { goalId: string; unit: s
           : "Its week’s target follows. Set 0 to take the day off."}
       </p>
       <Field label={unit ? `Target (${unit})` : "Target"}>
-        <input className="field" type="number" inputMode="decimal" min={0} step="any" value={value} onChange={(e) => setValue(e.target.value)} required autoFocus />
+        <input className="field" type="number" inputMode="decimal" min={0} step="any" value={value} onChange={(e) => setValue(e.target.value)} required autoFocus data-autofocus />
       </Field>
       {save.error && (
         <p role="alert" className="text-sm text-danger">

@@ -120,7 +120,7 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
           placeholder="Ship my planner v1 and use it every day"
           maxLength={300}
           required
-          autoFocus={!goal}
+          autoFocus={!goal} data-autofocus={!goal || undefined}
         />
       </Field>
 

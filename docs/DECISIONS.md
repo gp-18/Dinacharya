@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: "+1 glass" and answering the journal on Telegram
+- **+1 glass:** water reminders get the same button slot as Done (`DONE_LABELS`), on push and Telegram. Ticking is repeatable but adding isn't, so each reminder counts once, whichever device it's tapped on: a spent row in `reminder_snoozes`, keyed by the reminder's time, remembers it. No new table.
+- **Journal by reply:** a reply to the bot's own "Tonight's journal" message is appended to that day's "what went well" (never replacing text), with the day taken from when the reminder was sent, so answering next morning is right. `/journal` does the same; before 4 am it means the day before. "mood 4" anywhere in the text sets the mood.
+- **Dialogs:** `showModal()` moved the focus to Close, so quick add and the forms didn't open ready to type. The dialog now focuses the field marked `data-autofocus`.
+
 ## 2026-12-28: Voice quick add
 - **What:** the browser's Web Speech API (`en-IN`) fills the quick add field; nothing saves by itself. Free, with no key and no new dependency. Spoken times ("7 p.m.") are rewritten to what the parser reads ("7pm").
 - **Privacy:** Chrome and Safari may send the audio to their own speech service; our API only ever sees the text. `Permissions-Policy` now allows the microphone for our own origin only.

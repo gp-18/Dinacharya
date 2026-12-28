@@ -11,11 +11,23 @@ from sqlalchemy import select, update
 
 from app.core import db
 from app.profiles.models import ProfileRow
+from app.reminders.deliver import Deliverer, telegram_text
 from app.reminders.models import NotificationLogRow, ReminderSnoozeRow
+from app.reminders.registry import Due
 from app.telegram.backup import weekly_backup
+from app.telegram.journal import JOURNAL_TITLE, split_mood
 from app.todos.models import TodoRow
+from app.wellbeing.models import DailyLogRow
 from tests.conftest import Headers, NewUser
-from tests.test_reminders import FakeBot, FakePush, bot, push, secrets, user_id  # noqa: F401
+from tests.test_reminders import (  # noqa: F401
+    FakeBot,
+    FakePush,
+    bot,
+    push,
+    secrets,
+    subscribe,
+    user_id,
+)
 
 pytestmark = pytest.mark.anyio
 HEADERS = {"X-Telegram-Bot-Api-Secret-Token": "tg-test"}
@@ -134,3 +146,88 @@ async def test_weekly_backup_goes_out_once_on_sunday_night(
     assert (to, name) == (chat, "dinacharya-2026-12-20.json")
     data = json.loads(content)
     assert any(t["title"] == "Back me up" for t in data["tables"]["todos"])
+
+
+async def test_a_glass_of_water_counts_once_per_reminder(
+    client: AsyncClient,
+    new_user: NewUser,
+    secrets: None,  # noqa: F811
+    push: FakePush,  # noqa: F811
+    bot: FakeBot,  # noqa: F811
+) -> None:
+    me = await new_user()
+    chat = await linked(client, me)
+    await subscribe(client, me, f"https://push.example/{chat}")
+    at = dt.datetime.now(dt.UTC).replace(microsecond=0)
+    async with db.get_sessionmaker()() as s, s.begin():
+        profile = await s.scalar(select(ProfileRow).where(ProfileRow.user_id == user_id(me)))
+        assert profile is not None
+        water = Due("water", profile.user_id, at, 0, "Water", "2 of 8 glasses", "/health")
+        assert await Deliverer(s, push, bot).deliver(profile, water)
+        day = at.astimezone(ZoneInfo(profile.timezone)).date()
+    message = push.sent[-1]
+    assert (message.done, bot.buttons[-1][0][0]) == ("+1 glass", "+1 glass")
+
+    async def glasses() -> int:
+        async with db.get_sessionmaker()() as s:
+            n = await s.scalar(
+                select(DailyLogRow.water).where(
+                    DailyLogRow.user_id == user_id(me), DailyLogRow.log_date == day
+                )
+            )
+            return n or 0
+
+    token = {"token": message.snooze}
+    assert (await client.post("/api/reminders/done", json=token)).json() == {"done": True}
+    assert (await client.post("/api/reminders/done", json=token)).json() == {"done": False}
+    await tap(client, user_id(me).int % 10**9 * 10 + 1, chat, bot.buttons[-1][0][1])
+    assert bot.answers[-1] == "That glass is already counted"  # same reminder, other device
+    assert await glasses() == 1
+
+
+def test_mood_in_a_journal_line() -> None:
+    assert split_mood("Good day. mood 4") == ("Good day.", 4)
+    assert split_mood("Mood: 2/5, slept badly") == ("slept badly", 2)
+    assert split_mood("mood 5") == ("", 5)
+    assert split_mood("Shipped 3 features, in a good mood") == (
+        "Shipped 3 features, in a good mood",
+        None,
+    )
+
+
+async def test_replying_to_the_journal_reminder_writes_it(
+    client: AsyncClient,
+    new_user: NewUser,
+    secrets: None,  # noqa: F811
+    bot: FakeBot,  # noqa: F811
+) -> None:
+    me = await new_user()
+    chat = await linked(client, me)
+    base = user_id(me).int % 10**9 * 10
+    tz = ZoneInfo("Asia/Kolkata")
+    yesterday = dt.datetime.now(tz).date() - dt.timedelta(days=1)
+    sent = dt.datetime.combine(yesterday, dt.time(21, 30), tz)
+    due = Due("journal", user_id(me), sent, 0, JOURNAL_TITLE, "Five short questions.", "/journal")
+    text = telegram_text(due)
+    assert "Reply to this message" in text
+
+    async def say(n: int, words: str, original: str | None) -> str:
+        message: dict[str, Any] = {"chat": {"id": chat}, "text": words}
+        if original is not None:
+            message["reply_to_message"] = {
+                "from": {"is_bot": True},
+                "text": original,
+                "date": int(sent.timestamp()),
+            }
+        body = {"update_id": base + n, "message": message}
+        r = await client.post("/api/telegram/webhook", json=body, headers=HEADERS)
+        assert r.status_code == 204
+        return bot.sent[-1][1]
+
+    # Answered the next morning, it still belongs to the reminder's day.
+    assert "saved your line and mood" in await say(1, "Shipped the calendar. mood 4", text)
+    await say(2, "Walked home", text)
+    entry = (await client.get(f"/api/journal/day/{yesterday}", headers=me)).json()
+    assert (entry["good"], entry["mood"]) == ("Shipped the calendar.\nWalked home", 4)
+    assert (await say(3, "Buy milk", "⏰ Pay rent\nToday")).startswith("Saved to your Inbox")
+    assert "saved your line" in await say(4, "/journal Quiet day", None)

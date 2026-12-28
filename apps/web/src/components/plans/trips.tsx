@@ -160,7 +160,7 @@ function TripForm({ trip, onDone }: { trip: Trip | null; onDone: () => void }) {
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Where">
-          <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Udaipur" maxLength={300} required autoFocus={!trip} />
+          <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Udaipur" maxLength={300} required autoFocus={!trip} data-autofocus={!trip || undefined} />
         </Field>
         <Field label="Note">
           <input className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="with family" maxLength={300} />

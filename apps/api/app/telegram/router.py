@@ -21,6 +21,7 @@ from app.profiles.models import ProfileRow
 from app.telegram.callbacks import handle_callback
 from app.telegram.client import TelegramClient, get_telegram_client
 from app.telegram.commands import BotContext, handle_text
+from app.telegram.journal import journal_day, reminder_time, write_journal
 from app.telegram.models import TelegramLinkCodeRow, TelegramUpdateRow
 
 router = APIRouter(prefix="/api/telegram", tags=["telegram"])
@@ -127,7 +128,7 @@ async def webhook(
     if not isinstance(chat_id, int) or not isinstance(text, str):
         return done
 
-    reply = await _reply(session, chat_id, text)
+    reply = await _reply(session, chat_id, text, reminder_time(message))
     await bot.send(chat_id, reply)
     return done
 
@@ -154,7 +155,9 @@ async def _button(
         await bot.clear_buttons(chat_id, message["message_id"])
 
 
-async def _reply(session: AsyncSession, chat_id: int, text: str) -> str:
+async def _reply(
+    session: AsyncSession, chat_id: int, text: str, journal_at: dt.datetime | None = None
+) -> str:
     if text.startswith(("/start", "/link")):
         code = text.partition(" ")[2].strip().upper()
         if code:
@@ -165,7 +168,10 @@ async def _reply(session: AsyncSession, chat_id: int, text: str) -> str:
             "Hi! To link this chat, open Dinacharya → Settings → Telegram "
             "and send me /start with the code shown there."
         )
-    today = dt.datetime.now(ZoneInfo(profile.timezone)).date()
+    tz = ZoneInfo(profile.timezone)
+    if journal_at is not None and not text.startswith("/"):  # a reply to tonight's journal
+        return await write_journal(session, profile, journal_day(journal_at, tz), text)
+    today = dt.datetime.now(tz).date()
     return await handle_text(BotContext(session, profile, today), text)
 
 

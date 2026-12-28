@@ -1,5 +1,5 @@
 /* Dinacharya service worker (SPEC 9, 12): shows reminders sent by web push, opens
-   the right page when one is tapped (or ticks it with "Done", or snoozes it for 10 minutes),
+   the right page when one is tapped (or acts on it with "Done" or "+1 glass", or snoozes it for 10 minutes),
    and keeps the last-loaded app usable offline.
 
    Caching rules (same-origin GET requests only; never non-ok or redirected responses):
@@ -98,7 +98,7 @@ self.addEventListener("push", (event) => {
       data: { url: data.url || "/today", snooze: data.snooze || null },
       // Android and desktop show the buttons; iPhone shows the notification without them.
       actions: [
-        ...(data.snooze && data.done ? [{ action: "done", title: "✓ Done" }] : []),
+        ...(data.snooze && data.done ? [{ action: "done", title: typeof data.done === "string" ? data.done : "✓ Done" }] : []),
         ...(data.snooze ? [{ action: "snooze", title: "Snooze 10 min" }] : []),
       ],
     }),
@@ -117,7 +117,7 @@ async function tapButton(action, token) {
   } catch {
     // offline: fall through to say so
   }
-  await self.registration.showNotification(action === "done" ? "Couldn't tick it" : "Couldn't snooze", {
+  await self.registration.showNotification(action === "done" ? "Couldn't save that" : "Couldn't snooze", {
     body: "Open Dinacharya to see the reminder.",
     icon: "/pwa-icon/192",
     badge: "/pwa-icon/192",

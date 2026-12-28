@@ -401,7 +401,7 @@ function EntryCard({ entry }: { entry: Manifestation }) {
         <form onSubmit={saveEdit} className="flex flex-col gap-2">
           <label>
             <span className="sr-only">Edit manifestation</span>
-            <textarea className="field min-h-24 py-2.5" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000} autoFocus />
+            <textarea className="field min-h-24 py-2.5" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000} autoFocus data-autofocus />
           </label>
           <div className="flex justify-end gap-2">
             <button type="button" className="btn btn-ghost" onClick={() => (setEditing(false), setDraft(entry.body))}>

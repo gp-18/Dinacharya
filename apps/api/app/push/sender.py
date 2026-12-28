@@ -21,7 +21,7 @@ class Message:
     url: str
     tag: str
     snooze: str | None = None  # signed token for the notification's "Snooze 10 min"
-    done: bool = False  # also offer "Done" (the same token ticks the to-do or habit)
+    done: str | None = None  # also a button acting on the item: "✓ Done", "+1 glass"
 
 
 class PushSender(Protocol):

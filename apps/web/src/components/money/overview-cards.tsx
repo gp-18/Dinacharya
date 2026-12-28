@@ -202,7 +202,7 @@ function BudgetForm({ month, current, onDone }: { month: IsoDate; current: numbe
     >
       <p className="text-sm text-ink-2">One amount for everything you spend in a month. It carries into later months until you change it.</p>
       <Field label="Budget a month (₹)">
-        <input className="field" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25,000" autoFocus />
+        <input className="field" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25,000" autoFocus data-autofocus />
       </Field>
       <div className="flex gap-2">
         {current && (

@@ -262,7 +262,7 @@ function NewTodoForm({ date, onDone, onBlock, onEvent }: { date: IsoDate; onDone
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="To-do">
-        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Call Rahul" maxLength={300} required autoFocus />
+        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Call Rahul" maxLength={300} required autoFocus data-autofocus />
       </Field>
       <Field label="Time (optional)">
         <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} />

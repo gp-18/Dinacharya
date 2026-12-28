@@ -94,7 +94,7 @@ function ChoreForm({ household, onDone }: { household: Person[]; onDone: () => v
       <label className="sr-only" htmlFor="chore-title">
         Chore
       </label>
-      <input id="chore-title" className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Water the plants" autoFocus />
+      <input id="chore-title" className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Water the plants" autoFocus data-autofocus />
       <fieldset>
         <legend className="mb-1 text-[12px] font-medium text-ink-2">Takes turns, in this order</legend>
         <div className="flex flex-wrap gap-1.5">

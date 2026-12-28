@@ -57,7 +57,7 @@ function Form({ book, onClose }: { book: Book | null; onClose: () => void }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="Title">
-        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required autoFocus />
+        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required autoFocus data-autofocus />
       </Field>
       <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
         <Field label="Author (optional)">

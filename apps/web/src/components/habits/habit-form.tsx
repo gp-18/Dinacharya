@@ -74,7 +74,7 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="Name">
-        <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus placeholder="Read 20 pages" />
+        <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus data-autofocus placeholder="Read 20 pages" />
       </Field>
 
       <fieldset className="flex flex-col gap-1.5">

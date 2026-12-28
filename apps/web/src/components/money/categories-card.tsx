@@ -106,7 +106,7 @@ function CategoryForm({ category, kind, categories, onDone }: { category: Catego
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="Name">
-        <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoFocus={!category} />
+        <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoFocus={!category} data-autofocus={!category || undefined} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         {kind === "expense" && (

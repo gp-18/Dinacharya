@@ -20,9 +20,9 @@ from app.core.redis import get_redis
 from app.core.schemas import Schema
 from app.cron.health import REMINDERS, is_late, last_run
 from app.profiles.models import ProfileRow
-from app.reminders.actions import tick_habit, tick_todo
+from app.reminders.actions import do_done
 from app.reminders.models import ReminderSnoozeRow
-from app.reminders.snooze import DONE_SOURCES, snooze_until, token_hash, verify
+from app.reminders.snooze import DONE_LABELS, snooze_until, token_hash, verify
 
 router = APIRouter(prefix="/api/reminders", tags=["reminders"])
 _DAY = timedelta(days=1)
@@ -96,20 +96,17 @@ async def done(
     session: AsyncSession = Depends(get_session),
     redis: Redis | None = Depends(get_redis),
 ) -> DoneResult:
-    """Tick the to-do or habit the reminder is about, from the lock screen."""
+    """Tick the to-do or habit (or count the glass of water) from the lock screen."""
     payload = verify(body.token, datetime.now(UTC))
-    if payload is None or payload["s"] not in DONE_SOURCES or "o" not in payload:
+    if payload is None or payload["s"] not in DONE_LABELS or "o" not in payload:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "This link has expired")
     user_id, item_id = UUID(payload["u"]), UUID(payload["i"])
     profile = await session.scalar(select(ProfileRow).where(ProfileRow.user_id == user_id))
     if profile is None:
         return DoneResult(done=False)
     tz = ZoneInfo(profile.timezone)
-    day = datetime.fromtimestamp(int(payload["o"]), UTC).astimezone(tz).date()
-    if payload["s"] == "todo":
-        ticked = await tick_todo(session, user_id, item_id, datetime.now(tz).date())
-    else:
-        ticked = await tick_habit(session, user_id, item_id, day)
+    occurrence = datetime.fromtimestamp(int(payload["o"]), UTC)
+    ticked = await do_done(session, user_id, payload["s"], item_id, occurrence, tz)
     if ticked:
         await session.flush()
         await invalidate(redis, user_id)

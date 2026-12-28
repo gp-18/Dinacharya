@@ -52,7 +52,7 @@ function PersonForm({ person, colorIndex, onDone }: { person: Person | null; col
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Name">
-          <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
+          <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus data-autofocus />
         </Field>
         <Field label="Relation (optional)">
           <input className="field" value={relation} onChange={(e) => setRelation(e.target.value)} maxLength={40} placeholder="Mom, friend from college" />

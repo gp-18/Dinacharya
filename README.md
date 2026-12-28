@@ -139,7 +139,7 @@ Everything else works without these; each channel switches on when its keys are 
 - **Telegram:** make a bot with @BotFather and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` and a random `TELEGRAM_WEBHOOK_SECRET`. Point Telegram at the API once:
   `curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=<API_URL>/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>"`
   Then Settings → Telegram → Link Telegram.
-  Reminders on Telegram carry **✓ Done**, **Snooze 10 min** and (to-dos) **Tomorrow →** buttons, and every Sunday at 9 pm the bot sends your data as a JSON file (Settings → What to send → Weekly backup; restore it with Settings → Data → Import).
+  Reminders on Telegram carry **✓ Done**, **Snooze 10 min** and (to-dos) **Tomorrow →** buttons, water has **+1 glass**, and you can reply to the 9:30 pm journal reminder to write it (add "mood 4" for the mood, or send `/journal` any time). Also, and every Sunday at 9 pm the bot sends your data as a JSON file (Settings → What to send → Weekly backup; restore it with Settings → Data → Import).
 - **Is the cron alive?** Settings → Notifications shows when reminders last ran, and a banner appears when they stop. Vercel also calls `/api/cron/watch` once a day (`apps/api/vercel.json`) and sends you a push if the 5-minute job died.
 - **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`

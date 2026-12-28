@@ -101,7 +101,7 @@ function RoutineForm({ routine, habits, onClose }: { routine: Routine | null; ha
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="Name">
-        <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoFocus placeholder="Morning" />
+        <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoFocus data-autofocus placeholder="Morning" />
       </Field>
       <Field label="Remind me at (optional)">
         <input type="time" className="field w-40" value={remind} onChange={(e) => setRemind(e.target.value)} />
