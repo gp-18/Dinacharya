@@ -280,6 +280,131 @@
     cursor: pointer;
   }
 
+  /* Browser controls redrawn in the app's own style. Recolour one with --check. */
+  input:is([type="checkbox"], [type="radio"]) {
+    --check: var(--primary);
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 1.5px solid var(--muted);
+    border-radius: 7px;
+    background: var(--field);
+    cursor: pointer;
+    transition: background-color 0.18s, border-color 0.18s, transform 0.22s var(--ease-spring);
+  }
+  input[type="radio"] {
+    border-radius: 999px;
+  }
+  input:is([type="checkbox"], [type="radio"])::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    background: var(--on-primary);
+    transform: scale(0);
+    transition: transform 0.22s var(--ease-spring);
+  }
+  input[type="checkbox"]::before {
+    clip-path: polygon(14% 47%, 3% 59%, 38% 92%, 98% 22%, 86% 11%, 37% 68%);
+  }
+  input[type="radio"]::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+  }
+  input:is([type="checkbox"], [type="radio"]):hover:not(:disabled) {
+    border-color: var(--check);
+  }
+  input:is([type="checkbox"], [type="radio"]):active:not(:disabled) {
+    transform: scale(0.88);
+  }
+  input:is([type="checkbox"], [type="radio"]):checked {
+    border-color: var(--check);
+    background: var(--check);
+  }
+  input:is([type="checkbox"], [type="radio"]):checked::before {
+    transform: scale(1);
+  }
+  input:is([type="checkbox"], [type="radio"]):disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  input[type="range"] {
+    --track: linear-gradient(to right, var(--primary) var(--fill, 0%), var(--border-strong) var(--fill, 0%));
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+    border: 5px solid var(--primary);
+    border-radius: 999px;
+    background: var(--surface);
+    transition: transform 0.22s var(--ease-spring);
+  }
+  input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    border: 5px solid var(--primary);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  /* Number fields are typed into (arrow keys still step them). */
+  input[type="number"] {
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-left: 8px;
+    background: var(--muted);
+    clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
+    cursor: pointer;
+  }
+  input::file-selector-button {
+    margin-right: 12px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tint-sky);
+    color: var(--blue-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   /* Dark only, so the light theme stays exactly as designed. */
   [data-theme="dark"] ::selection {
     background: color-mix(in srgb, var(--primary) 38%, transparent);
@@ -393,6 +518,203 @@
     outline-offset: 0;
   }
 
+  .btn-danger {
+    background: var(--danger);
+    color: var(--on-primary);
+  }
+
+  /* ---------- Pickers: the button that opens one, and the panel (components/ui/popover.tsx) ---------- */
+  .picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+  .picker:disabled {
+    opacity: 0.55;
+  }
+  .picker-icon {
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: transform 0.25s var(--ease-spring), color 0.2s;
+  }
+  .picker:hover:not(:disabled) .picker-icon {
+    color: var(--ink-2);
+  }
+  .picker[aria-expanded="true"] {
+    border-color: var(--primary);
+  }
+  .picker[aria-expanded="true"] .picker-icon {
+    color: var(--primary);
+  }
+  .picker[role="combobox"][aria-expanded="true"] .picker-icon {
+    transform: rotate(180deg);
+  }
+
+  .popover {
+    position: fixed;
+    inset: auto;
+    top: var(--pop-y, 0);
+    left: var(--pop-x, 0);
+    margin: 0;
+    padding: 0;
+    min-width: var(--pop-min, 0);
+    max-width: min(420px, calc(100vw - 24px));
+    max-height: min(380px, var(--pop-max, 380px));
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-tile);
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    box-shadow: var(--shadow-float);
+  }
+  .popover:popover-open {
+    display: flex;
+    flex-direction: column;
+    animation: pop-in 0.18s var(--ease-out);
+  }
+  /* Calendars and clocks are never squeezed; only lists scroll. */
+  .popover:has([role="dialog"]) {
+    min-width: 0;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  .popover-title {
+    display: none;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .option[data-active] {
+    background: var(--row-active);
+    color: var(--ink);
+  }
+  .option[aria-selected="true"] {
+    background: var(--tint-sky);
+    color: var(--blue-ink);
+    font-weight: 600;
+  }
+  .option[aria-selected="true"][data-active] {
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .picker-cell {
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.22s var(--ease-spring);
+  }
+  .picker-cell:hover:not(:disabled) {
+    background: var(--row-active);
+  }
+  .picker-cell:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+  .picker-cell:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .picker-cell[aria-current="date"] {
+    box-shadow: inset 0 0 0 1.5px var(--primary);
+    font-weight: 600;
+  }
+  .picker-cell:is([aria-pressed="true"], [aria-selected="true"]) {
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+    opacity: 1;
+  }
+  .picker-step {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    color: var(--ink-2);
+  }
+  .picker-step:hover {
+    background: var(--row-active);
+    color: var(--ink);
+  }
+  .picker-action {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .picker-action:hover {
+    background: var(--row-active);
+  }
+  .picker-column {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    scrollbar-width: none;
+  }
+  .picker-column:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* On a phone the panel is a sheet at the bottom, within thumb reach. */
+  @media (max-width: 767px) {
+    .popover,
+    .popover:has([role="dialog"]) {
+      inset: auto 0 0;
+      width: 100%;
+      max-width: none;
+      max-height: 75dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+      border-width: 1px 0 0;
+      border-radius: var(--radius-card) var(--radius-card) 0 0;
+    }
+    .popover-tall {
+      height: 75dvh;
+    }
+    .popover:popover-open {
+      animation: sheet-in 0.28s var(--ease-out);
+    }
+    .popover::backdrop {
+      background: var(--backdrop);
+    }
+    .popover-title {
+      display: block;
+      flex-shrink: 0;
+      padding: 18px 20px 6px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      line-height: 1.1;
+    }
+    .popover-title:empty {
+      display: none;
+    }
+    .option {
+      min-height: 48px;
+      font-size: 15px;
+    }
+  }
+
   .eyebrow {
     font-size: 11px;
     font-weight: 600;
@@ -439,6 +761,12 @@
   .pop { animation: pop 0.4s var(--ease-spring); }
 }
 
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+}
 @keyframes rise {
   from { opacity: 0; transform: translateY(16px); }
 }
@@ -590,7 +918,7 @@
 .note-prose ul[data-type="taskList"] li { display: flex; gap: 0.6em; align-items: flex-start; }
 .note-prose ul[data-type="taskList"] li > label { margin-top: 0.3em; }
 .note-prose ul[data-type="taskList"] li > div { flex: 1; }
-.note-prose ul[data-type="taskList"] input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+.note-prose ul[data-type="taskList"] input[type="checkbox"] { width: 18px; height: 18px; }
 .note-prose ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--muted); text-decoration: line-through; }
 .note-prose blockquote { border-left: 3px solid var(--border-strong); padding-left: 1em; color: var(--ink-2); }
 .note-prose .note-callout { background: var(--tint-sand); border-radius: var(--radius-tile); padding: 0.8em 1em; }

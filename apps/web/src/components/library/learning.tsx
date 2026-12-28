@@ -71,6 +71,10 @@ export function LearningLog({ board, today }: { board: LibraryBoard; today: IsoD
   const [minutes, setMinutes] = useState(30);
   const [note, setNote] = useState("");
 
+  // Topics used before that match what is typed so far: one tap instead of typing.
+  const typed = topic.trim().toLowerCase();
+  const topics = board.topics.filter((t) => t.name.toLowerCase().includes(typed) && t.name.toLowerCase() !== typed).slice(0, 5);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     add.mutate(
@@ -98,17 +102,26 @@ export function LearningLog({ board, today }: { board: LibraryBoard; today: IsoD
         </label>
         <label className="flex flex-col gap-1">
           <span className="sr-only">Topic</span>
-          <input className="field" list={listId} value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={40} placeholder="Topic, e.g. System design" required />
-          <datalist id={listId}>
-            {board.topics.map((t) => (
-              <option key={t.name} value={t.name} />
-            ))}
-          </datalist>
+          <input className="field" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={40} placeholder="Topic, e.g. System design" required />
         </label>
         <label className="flex flex-col gap-1">
           <span className="sr-only">Minutes</span>
           <input className="field" type="number" min={1} max={600} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} aria-describedby={`${listId}-min`} required />
         </label>
+        {topics.length > 0 && (
+          <div role="group" aria-label="Your topics" className="col-span-2 flex flex-wrap gap-1.5">
+            {topics.map((t) => (
+              <button
+                key={t.name}
+                type="button"
+                onClick={() => setTopic(t.name)}
+                className="min-h-11 rounded-full border border-border px-3.5 text-[12.5px] font-medium text-ink-2 hover:border-border-strong hover:bg-surface-2 md:min-h-8"
+              >
+                {t.name}
+              </button>
+            ))}
+          </div>
+        )}
         <label className="col-span-2 flex flex-col gap-1">
           <span className="sr-only">Note (optional)</span>
           <input className="field" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} placeholder="Note (optional)" />

@@ -4,6 +4,7 @@ import { Pause, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Select } from "@/components/ui/select";
 import { useTodos } from "@/lib/api/todos";
 import type { IsoDate } from "@/lib/format";
 import * as P from "@/lib/pomodoro";
@@ -75,14 +76,14 @@ export function PomodoroCard({ today }: { today: IsoDate }) {
       {kind === "focus" && (
         <label className="mt-3 block">
           <span className="sr-only">Working on</span>
-          <select value={timer?.todoId ?? todoId} disabled={timer !== null} onChange={(e) => setTodoId(e.target.value)} className="field w-full text-[13px]">
+          <Select value={timer?.todoId ?? todoId} disabled={timer !== null} onChange={setTodoId} className="field w-full text-[13px]">
             <option value="">No particular to-do</option>
             {open.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.title}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
 

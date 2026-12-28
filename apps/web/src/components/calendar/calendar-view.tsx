@@ -8,6 +8,7 @@ import { BlockDialog } from "@/components/today/block-dialog";
 import { Timeline } from "@/components/today/timeline";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { CalendarItem } from "@/lib/api";
 import { useCalendar, useMoveItem } from "@/lib/api/calendar";
@@ -265,7 +266,7 @@ function NewTodoForm({ date, onDone, onBlock, onEvent }: { date: IsoDate; onDone
         <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Call Rahul" maxLength={300} required autoFocus data-autofocus />
       </Field>
       <Field label="Time (optional)">
-        <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} />
+        <TimeField value={time} onChange={setTime} />
       </Field>
       {create.error && (
         <p role="alert" className="text-sm text-danger">

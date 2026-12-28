@@ -3,7 +3,9 @@
 import { Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
+import { DateField } from "@/components/ui/date-field";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Account, Category, Entry } from "@/lib/api";
 import { useDeleteEntry, useSaveCategory, useSaveEntry } from "@/lib/api/money";
@@ -145,13 +147,13 @@ export function EntryForm({ accounts, categories, today, entry = null, initial, 
           </Field>
         ) : (
           <Field label="Date">
-            <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} required />
+            <DateField value={date} onChange={setDate} required />
           </Field>
         )}
       </div>
       {transfer && (
         <Field label="Date">
-          <input type="date" className="field" value={date} onChange={(e) => setDate(e.target.value)} required />
+          <DateField value={date} onChange={setDate} required />
         </Field>
       )}
 
@@ -226,12 +228,12 @@ export function EntryForm({ accounts, categories, today, entry = null, initial, 
 
 export function AccountSelect({ accounts, value, onChange, id }: { accounts: Account[]; value: string; onChange: (id: string) => void; id?: string }) {
   return (
-    <select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)} required>
+    <Select id={id} value={value} onChange={onChange}>
       {accounts.map((a) => (
         <option key={a.id} value={a.id}>
           {a.name}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

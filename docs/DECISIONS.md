@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: The app's own dropdowns, pickers and confirm dialog
+- **Problem:** the browser draws the menu of a `<select>`, the date and time pickers, tick boxes, sliders and `window.confirm` itself, so they ignored the theme and looked different on every device.
+- **Now:** `components/ui` has `Select` (takes plain `<option>`s; a search box appears past 12), `DateField` (day or month, with year jumps), `TimeField` (hour, minute, am/pm), `Slider` and `confirm()`. Tick boxes, radios, number, search and file fields are still native inputs, restyled in `globals.css`. Panels open beside the field, or as a bottom sheet under 768px.
+- **How:** the browser's Popover API gives the top layer, Escape and the phone's back gesture; a panel opened from a dialog is rendered inside that dialog, because the rest of the page is inert. The tap that closes a panel does nothing else, as with a native menu. No new dependency.
+- **Keyboard:** arrows, Home/End and type-to-jump in lists; arrows and Page Up/Down in the calendar; typed digits in the time columns ("7", "30", "p").
+- *Rejected:* CSS-only `appearance: base-select` (not in every browser, and it can't restyle dates or times); shadcn/Radix (many packages for five controls).
+
 ## 2026-12-28: Side menu: a fixed top and footer
 - **Problem:** with 15 pages the menu is taller than most laptop windows. It was one flex column, so the browser squashed the bottom rows (Quick add, Settings) instead of scrolling, and the name sat against Settings.
 - **Now:** brand, Quick add and Search on top, the page list scrolling on its own (the current page is brought into view), and a footer that keeps its height: Close the day as one compact row, the account card with Settings beside it, and the theme switch. This departs from the mockup, where Quick add, Search and a taller Close the day card sit at the bottom.

@@ -4,6 +4,7 @@ import { Lock, RefreshCw, Search, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { useIpoApplications, useIpoFeed, useRefreshIpos } from "@/lib/api/ipos";
 import { isStale, type Segment, SORTS, type SortKey, type Stage, sortIpos, summarise, type Summary, todayIST } from "@/lib/ipo";
@@ -153,23 +154,23 @@ function IpoList({ ipos, applications, today }: { ipos: Summary[]; applications:
         </div>
         <label className="flex items-center gap-2 text-[13px] text-ink-2">
           <span className="sr-only md:not-sr-only">Stage</span>
-          <select className="field !w-auto" value={stage} onChange={(e) => setStage(e.target.value as Stage | "Any")}>
+          <Select className="field !w-auto" value={stage} onChange={(v) => setStage(v as Stage | "Any")}>
             {STAGES.map((s) => (
               <option key={s} value={s}>
                 {s === "Any" ? "Any stage" : s}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-2 text-[13px] text-ink-2">
           <span className="sr-only md:not-sr-only">Sort</span>
-          <select className="field !w-auto" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+          <Select className="field !w-auto" value={sort} onChange={(v) => setSort(v as SortKey)}>
             {SORTS.map((s) => (
               <option key={s.key} value={s.key}>
                 {s.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="relative min-w-48 flex-1">
           <span className="sr-only">Search company</span>

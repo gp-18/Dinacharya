@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { SplitsOverview } from "@/lib/api";
 import { useCreateSplit, useDeleteSplit, useSettleUp } from "@/lib/api/money";
@@ -82,10 +83,10 @@ function SplitBody({ splits, today }: { splits: SplitsOverview | undefined; toda
             <div key={i} className="grid grid-cols-[minmax(0,1fr)_96px_auto_auto] items-center gap-2">
               <input className="field" value={s.person} onChange={(e) => set(i, { person: e.target.value })} placeholder="Name" maxLength={80} aria-label={`Person ${i + 1}`} />
               <input className="field" inputMode="decimal" value={s.amount} onChange={(e) => set(i, { amount: e.target.value })} placeholder="₹" aria-label={`Share ${i + 1}`} />
-              <select className="field" value={s.owed_by} onChange={(e) => set(i, { owed_by: e.target.value as ShareDraft["owed_by"] })} aria-label={`Who owes, share ${i + 1}`}>
+              <Select value={s.owed_by} onChange={(v) => set(i, { owed_by: v as ShareDraft["owed_by"] })} aria-label={`Who owes, share ${i + 1}`}>
                 <option value="them">owes me</option>
                 <option value="me">I owe</option>
-              </select>
+              </Select>
               <button
                 type="button"
                 className="grid size-11 place-items-center rounded-full text-muted hover:text-danger"

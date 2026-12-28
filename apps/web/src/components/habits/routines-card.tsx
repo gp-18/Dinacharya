@@ -6,6 +6,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Habit, Routine } from "@/lib/api";
 import { useDeleteRoutine, useRoutines, useSaveRoutine } from "@/lib/api/routines";
@@ -104,7 +105,7 @@ function RoutineForm({ routine, habits, onClose }: { routine: Routine | null; ha
         <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required autoFocus data-autofocus placeholder="Morning" />
       </Field>
       <Field label="Remind me at (optional)">
-        <input type="time" className="field w-40" value={remind} onChange={(e) => setRemind(e.target.value)} />
+        <TimeField className="field w-40" value={remind} onChange={setRemind} />
         <span className="text-[12.5px] text-muted">One reminder listing what’s left. It replaces the reminders of the habits inside.</span>
       </Field>
       {chosen.length > 0 && (
@@ -114,7 +115,7 @@ function RoutineForm({ routine, habits, onClose }: { routine: Routine | null; ha
             {chosen.map((h, i) => (
               <li key={h.id} className="flex items-center gap-1">
                 <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 text-[14px] text-ink">
-                  <input type="checkbox" className="size-5 shrink-0 accent-primary" checked onChange={() => setPicked(picked.filter((id) => id !== h.id))} />
+                  <input type="checkbox" checked onChange={() => setPicked(picked.filter((id) => id !== h.id))} />
                   <span className="truncate">{h.name}</span>
                 </label>
                 <MoveButton label={`Move ${h.name} up`} disabled={i === 0} onClick={() => setPicked(reorder(chosen.map((c) => c.id), i, -1))}>
@@ -135,7 +136,7 @@ function RoutineForm({ routine, habits, onClose }: { routine: Routine | null; ha
             {rest.map((h) => (
               <li key={h.id}>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-ink">
-                  <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={false} onChange={() => setPicked([...picked, h.id])} />
+                  <input type="checkbox" checked={false} onChange={() => setPicked([...picked, h.id])} />
                   <span className="min-w-0 flex-1 truncate">{h.name}</span>
                   {h.routine_id && h.routine_id !== routine?.id && <span className="text-xs text-muted">in another routine</span>}
                 </label>

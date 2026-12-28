@@ -3,6 +3,8 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 
+import { DateField } from "@/components/ui/date-field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Account, Category, Entry } from "@/lib/api";
 import { type EntryQuery, exportEntries, useEntries } from "@/lib/api/money";
@@ -42,30 +44,30 @@ export function EntriesView({ accounts, categories, today, month }: { accounts: 
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-8">
         <input className="field col-span-2" type="search" value={q} onChange={(e) => (setQ(e.target.value), setPages(1))} placeholder="Search merchant or note" aria-label="Search" maxLength={100} />
-        <select className="field" value={filter.kind ?? ""} onChange={(e) => set({ kind: (e.target.value || undefined) as EntryQuery["kind"] })} aria-label="Kind">
+        <Select value={filter.kind ?? ""} onChange={(v) => set({ kind: (v || undefined) as EntryQuery["kind"] })} aria-label="Kind">
           <option value="">All kinds</option>
           <option value="expense">Expenses</option>
           <option value="income">Income</option>
           <option value="transfer">Transfers</option>
-        </select>
-        <select className="field" value={filter.account_id ?? ""} onChange={(e) => set({ account_id: e.target.value || undefined })} aria-label="Account">
+        </Select>
+        <Select value={filter.account_id ?? ""} onChange={(v) => set({ account_id: v || undefined })} aria-label="Account">
           <option value="">All accounts</option>
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
           ))}
-        </select>
-        <select className="field" value={filter.category_id ?? ""} onChange={(e) => set({ category_id: e.target.value || undefined })} aria-label="Category">
+        </Select>
+        <Select value={filter.category_id ?? ""} onChange={(v) => set({ category_id: v || undefined })} aria-label="Category">
           <option value="">All categories</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.parent_id ? `↳ ${c.name}` : c.name}
             </option>
           ))}
-        </select>
-        <input className="field" type="date" value={filter.start ?? ""} onChange={(e) => set({ start: e.target.value || undefined })} aria-label="From" />
-        <input className="field" type="date" value={filter.end ?? ""} onChange={(e) => set({ end: e.target.value || undefined })} aria-label="To" />
+        </Select>
+        <DateField value={filter.start ?? ""} onChange={(v) => set({ start: v || undefined })} aria-label="From" />
+        <DateField value={filter.end ?? ""} onChange={(v) => set({ end: v || undefined })} aria-label="To" />
         <input
           className="field"
           inputMode="decimal"

@@ -221,7 +221,7 @@ function LoadStep({ draft, starred, keep, onKeep, onBack, onPlan, saving }: Load
           return (
             <li key={c.key}>
               <label className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-[14px] border px-3 py-1 ${on ? "border-border" : "border-dashed border-border opacity-70"}`}>
-                <input type="checkbox" className="size-4.5 accent-primary" checked={on} disabled={star} onChange={() => onKeep(c.key)} />
+                <input type="checkbox" className="size-4.5" checked={on} disabled={star} onChange={() => onKeep(c.key)} />
                 {star && <Star size={14} className="text-amber" fill="currentColor" aria-label="Top three" />}
                 <Item c={c} />
               </label>

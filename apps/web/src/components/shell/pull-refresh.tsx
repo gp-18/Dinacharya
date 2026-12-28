@@ -23,7 +23,9 @@ export function PullRefresh() {
   useEffect(() => {
     if (!installed || !touch) return;
     const down = (e: TouchEvent) => {
-      start.current = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+      // Scrolling inside a dialog or a picker's sheet is not a pull on the page.
+      const inPanel = e.target instanceof Element && e.target.closest("dialog, [popover]");
+      start.current = !inPanel && window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
       pulled.current = 0;
     };
     const move = (e: TouchEvent) => {

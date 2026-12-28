@@ -4,9 +4,12 @@ import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { CheckButton } from "@/components/ui/check-button";
+import { DateField } from "@/components/ui/date-field";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { Select } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { toast } from "@/components/ui/toast";
 import type { Goal, GoalCreate } from "@/lib/api";
 import { useAddStep, useDeleteGoal, useDeleteStep, useGoals, useLogProgress, useSaveGoal, useUpdateStep } from "@/lib/api/goals";
@@ -132,19 +135,16 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={period === "month" ? "Month" : period === "week" ? "Any day in the week" : "Day"}>
           {period === "month" ? (
-            <input
-              type="month"
-              className="field"
+            <DateField
+              by="month"
               value={start.slice(0, 7)}
-              onChange={(e) => e.target.value && setStart(`${e.target.value}-01`)}
+              onChange={(v) => v && setStart(`${v}-01`)}
               required
             />
           ) : (
-            <input
-              type="date"
-              className="field"
+            <DateField
               value={start}
-              onChange={(e) => e.target.value && setStart(normalise(period, e.target.value))}
+              onChange={(v) => v && setStart(normalise(period, v))}
               required
             />
           )}
@@ -152,14 +152,14 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
         </Field>
         {period !== "month" && (
           <Field label={`Feeds (${period === "week" ? "a monthly" : "a weekly"} goal)`}>
-            <select className="field" value={parentValue} onChange={(e) => setParentId(e.target.value)}>
+            <Select value={parentValue} onChange={setParentId}>
               <option value="">Nothing</option>
               {parents.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title}
                 </option>
               ))}
-            </select>
+            </Select>
           </Field>
         )}
       </div>
@@ -198,17 +198,17 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
 
       {goal && mode === "manual" && (
         <Field label={`Progress: ${manual}%`}>
-          <input type="range" min={0} max={100} step={5} value={manual} onChange={(e) => setManual(Number(e.target.value))} className="accent-primary" />
+          <Slider min={0} max={100} step={5} value={manual} onChange={setManual} />
         </Field>
       )}
 
       {goal && (
         <Field label="Status">
-          <select className="field" value={status} onChange={(e) => setStatus(e.target.value as Goal["status"])}>
+          <Select value={status} onChange={(v) => setStatus(v as Goal["status"])}>
             <option value="active">Active</option>
             <option value="done">Done</option>
             <option value="dropped">Dropped</option>
-          </select>
+          </Select>
         </Field>
       )}
 
@@ -338,13 +338,11 @@ function Steps({ goal }: { goal: Goal }) {
         </label>
         <label className="min-w-[140px] flex-1">
           <span className="sr-only">Planned day (optional)</span>
-          <input
-            type="date"
-            className="field"
+          <DateField
             value={date}
             min={goal.period_start}
             max={goal.period_end}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={setDate}
           />
         </label>
         <button type="submit" className="btn btn-ghost" disabled={!title.trim() || add.isPending}>

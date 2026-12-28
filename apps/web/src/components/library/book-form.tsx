@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 
+import { confirm } from "@/components/ui/confirm";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
@@ -108,8 +109,8 @@ function Form({ book, onClose }: { book: Book | null; onClose: () => void }) {
           <button
             type="button"
             className="btn btn-ghost text-danger"
-            onClick={() =>
-              window.confirm(`Delete “${book.title}” and its reading log?`) &&
+            onClick={async () =>
+              (await confirm({ title: `Delete “${book.title}”?`, body: "Its reading log goes with it.", action: "Delete" })) &&
               remove.mutate(book.id, { onSuccess: onClose, onError: (e) => toast(e.message, "error") })
             }
           >

@@ -4,6 +4,7 @@ import { Bell, CalendarDays, PiggyBank } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
+import { DateField } from "@/components/ui/date-field";
 import { toast } from "@/components/ui/toast";
 import { useSavings, useStartChallenge } from "@/lib/api/savings";
 import { formatDay, type IsoDate, weekStart } from "@/lib/format";
@@ -98,7 +99,7 @@ function StartCard({ today }: { today: IsoDate }) {
         </p>
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-ink-2">Start in the week of</span>
-          <input className="field" type="date" value={from} onChange={(e) => setFrom(e.target.value)} required />
+          <DateField value={from} onChange={setFrom} required />
           <span className="text-xs text-muted">Week 1 runs {formatDay(monday)} to Sunday</span>
         </label>
         <button type="submit" className="btn btn-primary" disabled={start.isPending}>

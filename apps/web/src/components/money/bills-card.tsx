@@ -3,9 +3,11 @@
 import { Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
+import { DateField } from "@/components/ui/date-field";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Account, Bill, Category, Goal, Jar, SplitsOverview, Trip } from "@/lib/api";
 import { useDeleteBill, useDeleteJar, useMoveJar, usePayBill, useSaveBill, useSaveJar } from "@/lib/api/money";
@@ -204,40 +206,40 @@ function BillForm({ bill, accounts, categories, today, onDone }: { bill: Bill | 
           <input className="field" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} required />
         </Field>
         <Field label={freq === "none" ? "Due on" : "First due date"}>
-          <input type="date" className="field" value={start} onChange={(e) => setStart(e.target.value)} required />
+          <DateField value={start} onChange={setStart} required />
         </Field>
         <Field label="Repeats">
-          <select className="field" value={freq} onChange={(e) => setFreq(e.target.value as Freq)}>
+          <Select value={freq} onChange={(v) => setFreq(v as Freq)}>
             {BILL_FREQS.map((f) => (
               <option key={f} value={f}>
                 {f === "none" ? "Just once" : FREQ_LABEL[f]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Paid from">
-          <select className="field" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+          <Select value={accountId} onChange={setAccountId}>
             <option value="">Choose when paying</option>
             {accounts.filter((a) => !a.archived).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       <Field label="Category">
-        <select className="field" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        <Select value={categoryId} onChange={setCategoryId}>
           <option value="">Bills</option>
           {categories.filter((c) => c.kind === "expense" && !c.archived).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <label className="flex min-h-11 items-center gap-3 text-sm">
-        <input type="checkbox" className="size-5 accent-[var(--primary)]" checked={autopay} onChange={(e) => setAutopay(e.target.checked)} disabled={!accountId} />
+        <input type="checkbox" checked={autopay} onChange={(e) => setAutopay(e.target.checked)} disabled={!accountId} />
         Autopay: record it as paid on the due date
       </label>
       <p className="text-xs text-muted">Reminders come the day before and on the day, at 9 am.</p>
@@ -282,26 +284,26 @@ function JarForm({ jar, trips, goals, onDone }: { jar: Jar | null; trips: Trip[]
           <input className="field" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="15,000" required />
         </Field>
         <Field label="For a trip (optional)">
-          <select className="field" value={tripId} onChange={(e) => setTripId(e.target.value)}>
+          <Select value={tripId} onChange={setTripId}>
             <option value="">None</option>
             {trips.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.title}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       {moneyGoals.length > 0 && (
         <Field label="Counts towards goal (optional)">
-          <select className="field" value={goalId} onChange={(e) => setGoalId(e.target.value)}>
+          <Select value={goalId} onChange={setGoalId}>
             <option value="">None</option>
             {moneyGoals.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.title}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       )}
       <p className="text-xs text-muted">A jar sets money aside on paper; account balances don&apos;t change. Money put in counts towards the goal you pick.</p>

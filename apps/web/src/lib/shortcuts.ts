@@ -27,6 +27,6 @@ export function isQuickAddKey(event: KeyboardEvent): boolean {
     !event.altKey &&
     !event.repeat &&
     !isTypingTarget(event.target) &&
-    !document.querySelector("dialog[open]")
+    !document.querySelector("dialog[open], [popover]")
   );
 }

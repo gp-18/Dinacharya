@@ -2,8 +2,11 @@
 
 import { type FormEvent, useState } from "react";
 
+import { confirm } from "@/components/ui/confirm";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Habit, HabitCreate } from "@/lib/api";
 import { useDeleteHabit, useSaveHabit } from "@/lib/api/habits";
@@ -153,16 +156,16 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Reminder time (optional)">
-          <input type="time" value={remind} onChange={(e) => setRemind(e.target.value)} className="field" />
+          <TimeField value={remind} onChange={setRemind} />
         </Field>
         <Field label="Ticks itself">
-          <select value={source} onChange={(e) => setSource(e.target.value as NonNullable<HabitCreate["source"]>)} className="field">
+          <Select value={source} onChange={(v) => setSource(v as NonNullable<HabitCreate["source"]>)}>
             {SOURCES.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       {remind && <p className="-mt-2 text-[12px] text-muted">You’ll get a ping 10 minutes before, at {minutesBefore(remind)}, on days it’s still open.</p>}
@@ -172,8 +175,8 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
           <button
             type="button"
             className="btn btn-ghost text-danger"
-            onClick={() =>
-              window.confirm(`Delete “${habit.name}” and all its check-ins?`) &&
+            onClick={async () =>
+              (await confirm({ title: `Delete “${habit.name}”?`, body: "All its check-ins go with it.", action: "Delete" })) &&
               remove.mutate(habit.id, { onSuccess: onClose, onError: (e) => toast(e.message, "error") })
             }
           >

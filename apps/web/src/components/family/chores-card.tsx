@@ -3,6 +3,8 @@
 import { Plus, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
+import { confirm } from "@/components/ui/confirm";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Chore, Person } from "@/lib/api";
 import { useAddChore, useDeleteChore, useMarkChore } from "@/lib/api/family";
@@ -57,7 +59,7 @@ export function ChoresCard({ chores, people }: { chores: Chore[]; people: Person
               <button
                 type="button"
                 aria-label={`Delete ${c.title}`}
-                onClick={() => window.confirm(`Delete "${c.title}"?`) && remove.mutate(c.id, { onError: fail })}
+                onClick={async () => (await confirm({ title: `Delete “${c.title}”?`, action: "Delete" })) && remove.mutate(c.id, { onError: fail })}
                 className="grid size-11 place-items-center rounded-full text-muted opacity-60 hover:text-danger group-hover:opacity-100 md:size-8"
               >
                 <X size={14} aria-hidden />
@@ -108,10 +110,10 @@ function ChoreForm({ household, onDone }: { household: Person[]; onDone: () => v
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-[13px] text-ink-2">
           Turns change
-          <select className="field w-auto" value={every} onChange={(e) => setEvery(e.target.value as "week" | "day")}>
+          <Select className="field w-auto" value={every} onChange={(v) => setEvery(v as "week" | "day")}>
             <option value="week">every week</option>
             <option value="day">every day</option>
-          </select>
+          </Select>
         </label>
         <div className="flex gap-2">
           <button type="button" className="btn btn-ghost" onClick={onDone}>

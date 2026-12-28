@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Todo } from "@/lib/api";
 import { useDeleteTodo, useUpdateTodo } from "@/lib/api/todos";
@@ -83,7 +84,7 @@ function TodoForm({ todo, onDone }: { todo: Todo; onDone: () => void }) {
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Time (optional)">
-          <input type="time" className="field" value={time} onChange={(e) => setTime(e.target.value)} />
+          <TimeField value={time} onChange={setTime} />
         </Field>
         <Field label="Estimate (minutes)">
           <input
@@ -108,7 +109,7 @@ function TodoForm({ todo, onDone }: { todo: Todo; onDone: () => void }) {
         />
       </Field>
       <label className="flex min-h-11 items-center gap-2.5 text-sm">
-        <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="size-4 accent-primary" />
+        <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="size-4" />
         Pin to the top
       </label>
 

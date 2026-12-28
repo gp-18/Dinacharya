@@ -204,6 +204,7 @@ See 3.14.
   - Today's hero: drifting clouds, a softly glowing sun, birds crossing, a sparkle trail that follows the pointer, and a house that hops when tapped.
   - Focus mode: a breathing ring and twinkling stars. Rituals slide between steps; weekly planning ends with falling confetti; Inbox zero shows a floating paper plane.
   - Under prefers-reduced-motion every animation, confetti, sparkle and auto-advance is off; the UI shows the final state immediately.
+- Form controls follow the theme too: dropdowns, date and time pickers, sliders, tick boxes and confirm dialogs are the app's own (components/ui), opening beside the field on a laptop and as a bottom sheet on a phone. Never the browser's default menus or pop-ups.
 - Accessible: real buttons and labels, 44px touch targets, 4.5:1 text contrast.
 
 ## 6. Data model (Postgres, Alembic migrations)

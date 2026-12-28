@@ -123,7 +123,7 @@ function BestHoursCard({ insights }: { insights: Insights }) {
           </span>
           <span className="block text-xs text-ink-2">Plan my day puts goal work there first</span>
         </span>
-        <input type="checkbox" className="size-5 accent-primary" checked={on} disabled={!profile || save.isPending} onChange={toggle} />
+        <input type="checkbox" checked={on} disabled={!profile || save.isPending} onChange={toggle} />
       </label>
     </section>
   );

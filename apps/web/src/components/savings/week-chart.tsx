@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 
+import { confirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import type { SavingsChallenge } from "@/lib/api";
 import { useResetChallenge, useTickWeek } from "@/lib/api/savings";
@@ -26,8 +27,8 @@ export function WeekChart({ challenge: c, today }: { challenge: SavingsChallenge
   const reset = useResetChallenge();
   const toggle = (week: number, saved: boolean) => tick.mutate({ week, saved, today }, { onError: (error) => toast(error.message, "error") });
 
-  const startOver = () => {
-    if (!window.confirm(`Start over? The ${c.weeks_saved} ticked weeks will be cleared. This can’t be undone.`)) return;
+  const startOver = async () => {
+    if (!(await confirm({ title: "Start over?", body: `The ${c.weeks_saved} ticked weeks will be cleared. This can’t be undone.`, action: "Start over" }))) return;
     reset.mutate(undefined, { onSuccess: () => toast("Challenge cleared"), onError: (error) => toast(error.message, "error") });
   };
 

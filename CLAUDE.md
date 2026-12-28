@@ -27,6 +27,7 @@ supabase/  SQL for pg_cron, RLS helpers and seeds that aren't Alembic migrations
   - `create-next-app` enables `cacheComponents`. Reading `cookies()`/`headers()` (e.g. the Supabase session) must happen inside a `<Suspense>` boundary or in `use cache: private` functions, or the build fails. Keep session reads in a small data-access layer.
   - Tailwind v4 is wired through the Turbopack loader in `next.config.ts`; theme tokens live in `src/app/globals.css` under `@theme`.
 - Design tokens: every colour, radius and shadow is a CSS variable from SPEC section 5 (light + dark). No hard-coded hex in components.
+- Form controls: use `Select`, `DateField`, `TimeField`, `Slider` and `confirm()` from `src/components/ui`; never a native `<select>`, date/time input or `window.confirm`.
 - Fonts via `next/font/google`: Geist, Instrument Serif, Noto Serif Devanagari, Geist Mono.
 - Data fetching: TanStack Query + a typed client generated from the API's OpenAPI (`npm run gen:api`). Browser calls go to `/api/...` (rewritten to the API project); attach the Supabase access token as `Authorization: Bearer`.
 - Motion: follow SPEC section 5. CSS for hovers/entrances, framer-motion for step transitions and list changes. Everything off under `prefers-reduced-motion`.

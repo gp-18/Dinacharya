@@ -13,6 +13,7 @@ import {
 import { ChevronRight, FileText, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { confirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import type { PageNode, TemplateKey } from "@/lib/api";
 import { useDeletePage, useEmptyTrash, useMovePage, useNoteSearch, useRestorePage } from "@/lib/api/notes";
@@ -290,7 +291,7 @@ function TrashList({ pages, onOpen }: { pages: PageNode[]; onOpen: (id: string) 
           <button
             type="button"
             aria-label={`Delete ${p.title || "Untitled"} for good`}
-            onClick={() => window.confirm("Delete this page and its sub-pages for good?") && remove.mutate(p.id)}
+            onClick={async () => (await confirm({ title: "Delete this page for good?", body: "Its sub-pages go with it. This can’t be undone.", action: "Delete" })) && remove.mutate(p.id)}
             className="grid size-9 place-items-center rounded-md text-muted hover:text-danger"
           >
             <Trash2 size={14} aria-hidden />
@@ -299,7 +300,7 @@ function TrashList({ pages, onOpen }: { pages: PageNode[]; onOpen: (id: string) 
       ))}
       <button
         type="button"
-        onClick={() => window.confirm("Delete everything in the trash for good?") && empty.mutate()}
+        onClick={async () => (await confirm({ title: "Empty the trash?", body: "Every page in it is deleted for good.", action: "Empty trash" })) && empty.mutate()}
         className="mt-1 min-h-9 rounded-lg px-2 text-left text-[12px] text-danger hover:bg-surface-2"
       >
         Empty trash

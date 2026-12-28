@@ -4,6 +4,7 @@ import { ReceiptText, Target, Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
+import { confirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import type { IpoApplication } from "@/lib/api";
 import { useDeleteApplication, useUpdateApplication } from "@/lib/api/ipos";
@@ -103,8 +104,8 @@ function ApplicationCard({ application: a, ipo, today }: { application: IpoAppli
           type="button"
           className="btn btn-ghost text-danger"
           disabled={remove.isPending}
-          onClick={() => {
-            if (window.confirm(`Remove ${a.ipo_name} from your applications?`)) remove.mutate(a.id, { onError: (e) => toast(e.message, "error") });
+          onClick={async () => {
+            if (await confirm({ title: `Remove ${a.ipo_name}?`, body: "It leaves your applications.", action: "Remove" })) remove.mutate(a.id, { onError: (e) => toast(e.message, "error") });
           }}
         >
           <Trash2 size={15} aria-hidden /> Remove

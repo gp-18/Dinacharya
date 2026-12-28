@@ -5,6 +5,7 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 
 import { CommandPalette } from "@/components/command-palette";
 import { QuickAddDialog } from "@/components/quick-add-dialog";
+import { Confirmer } from "@/components/ui/confirm";
 import { Toaster } from "@/components/ui/toast";
 import { isCommandK, isQuickAddKey } from "@/lib/shortcuts";
 
@@ -69,6 +70,7 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
       </button>
       <QuickAddDialog open={open === "quick-add"} onClose={close} />
       <CommandPalette open={open === "search"} onClose={close} onQuickAdd={commands.openQuickAdd} />
+      <Confirmer />
       <Toaster />
     </CommandsContext.Provider>
   );

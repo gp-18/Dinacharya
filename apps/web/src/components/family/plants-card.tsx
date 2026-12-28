@@ -3,6 +3,8 @@
 import { Droplets, Plus, Sprout, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
+import { confirm } from "@/components/ui/confirm";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Person, Plant } from "@/lib/api";
 import { useAddPlant, useDeletePlant, useWaterPlant } from "@/lib/api/family";
@@ -49,7 +51,7 @@ export function PlantsCard({ plants, people }: { plants: Plant[]; people: Person
             <button
               type="button"
               aria-label={`Delete ${p.name}`}
-              onClick={() => window.confirm(`Delete ${p.name}?`) && remove.mutate(p.id, { onError: fail })}
+              onClick={async () => (await confirm({ title: `Delete ${p.name}?`, action: "Delete" })) && remove.mutate(p.id, { onError: fail })}
               className="absolute top-1.5 right-1.5 grid size-11 place-items-center rounded-full text-muted opacity-60 hover:text-danger group-hover:opacity-100 md:size-8"
             >
               <X size={14} aria-hidden />
@@ -90,7 +92,7 @@ function PlantForm({ people, onDone }: { people: Person[]; onDone: () => void })
         </label>
         <label className="flex flex-col gap-1 text-[12px] text-ink-2">
           Who waters
-          <select className="field" value={person} onChange={(e) => setPerson(e.target.value)}>
+          <Select value={person} onChange={setPerson}>
             <option value="">Anyone</option>
             {people
               .filter((p) => p.household)
@@ -99,7 +101,7 @@ function PlantForm({ people, onDone }: { people: Person[]; onDone: () => void })
                   {p.name}
                 </option>
               ))}
-          </select>
+          </Select>
         </label>
       </div>
       <div className="flex justify-end gap-2">

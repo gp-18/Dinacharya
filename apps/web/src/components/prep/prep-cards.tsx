@@ -4,6 +4,7 @@ import { ChevronDown, Trash2 } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 
 import { CheckButton } from "@/components/ui/check-button";
+import { DateField } from "@/components/ui/date-field";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -270,7 +271,7 @@ export function MockDialog({ open, onClose, today }: { open: boolean; onClose: (
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Date">
-            <input className="field" type="date" max={today} required value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateField max={today} required value={date} onChange={setDate} />
           </Field>
           <Field label="Score (1–5)">
             <input className="field" type="number" min={1} max={5} required value={score} onChange={(e) => setScore(Number(e.target.value))} />

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { Select } from "@/components/ui/select";
 import type { Todo } from "@/lib/api";
 import { useTodos } from "@/lib/api/todos";
 import { loadSound, playAmbient, saveSound, type Sound, SOUNDS } from "@/lib/ambient";
@@ -92,9 +93,9 @@ export function FocusView() {
             {items.filter((t) => !t.done).length > 1 && !timer && (
               <label className="mt-3">
                 <span className="sr-only">Switch task</span>
-                <select
+                <Select
                   value={task?.id ?? ""}
-                  onChange={(e) => pick(e.target.value)}
+                  onChange={pick}
                   className="min-h-11 max-w-[320px] rounded-full border border-nav-border bg-navy px-4 text-[13px] text-nav-ink"
                 >
                   {items
@@ -104,7 +105,7 @@ export function FocusView() {
                         {t.title}
                       </option>
                     ))}
-                </select>
+                </Select>
               </label>
             )}
 

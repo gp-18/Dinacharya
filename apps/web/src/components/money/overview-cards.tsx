@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Account, Category, Entry, MonthSummary } from "@/lib/api";
 import { useDeleteAccount, useSaveAccount, useSetBudget } from "@/lib/api/money";
@@ -99,13 +100,13 @@ function AccountForm({ account, onDone }: { account: Account; onDone: () => void
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Type">
-          <select className="field" value={kind} onChange={(e) => setKind(e.target.value as Account["kind"])}>
+          <Select value={kind} onChange={(v) => setKind(v as Account["kind"])}>
             {Object.entries(KIND_LABEL).map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Opening amount (₹)">
           <input className="field" type="number" step="0.01" value={opening} onChange={(e) => setOpening(e.target.value)} required />

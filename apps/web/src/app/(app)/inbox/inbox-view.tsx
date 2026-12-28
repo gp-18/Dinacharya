@@ -6,6 +6,7 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
+import { DateField } from "@/components/ui/date-field";
 import { toast } from "@/components/ui/toast";
 import type { InboxItem, InboxSort } from "@/lib/api";
 import { useCaptureInbox, useInbox, useSortInbox } from "@/lib/api/inbox";
@@ -105,7 +106,7 @@ function InboxRow({ item }: { item: InboxItem }) {
         <form onSubmit={pick} className="flex flex-wrap items-center gap-1.5">
           <label>
             <span className="sr-only">Day for “{item.text}”</span>
-            <input type="date" className="field min-h-11" min={today ?? undefined} value={day} onChange={(e) => setDay(e.target.value)} required />
+            <DateField className="field min-h-11" min={today ?? undefined} value={day} onChange={setDay} required />
           </label>
           <button type="submit" className="btn btn-primary" disabled={!day || sort.isPending}>
             Move

@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { DateField } from "@/components/ui/date-field";
 import type { MoodOverview, MoodPeriod } from "@/lib/api";
 import { useJournalDay, useJournalEntries, useMoodOverview } from "@/lib/api/journal";
 import { addDays, formatDay, formatLongDay, type IsoDate, parseDate } from "@/lib/format";
@@ -157,7 +158,7 @@ function PastEntries({
             )}
             <label className="flex items-center gap-2 text-[12px] text-muted">
               Jump to
-              <input type="date" max={today} value={current} onChange={(e) => e.target.value && onRead(e.target.value)} className="field h-9 text-[12px]" />
+              <DateField max={today} value={current} onChange={(v) => v && onRead(v)} className="field h-9 text-[12px]" />
             </label>
           </div>
         </div>

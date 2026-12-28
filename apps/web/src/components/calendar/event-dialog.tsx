@@ -3,8 +3,11 @@
 import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
+import { DateField } from "@/components/ui/date-field";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { CalEvent } from "@/lib/api";
 import { useDeleteEvent, useSaveEvent } from "@/lib/api/events";
@@ -118,22 +121,22 @@ export function EventForm({ event, date, kind: newKind = "event", onDone }: { ev
 
       <div className="grid grid-cols-2 gap-4">
         <Field label={kind === "birthday" ? "Birth date" : kind === "anniversary" ? "Wedding date" : "Date"}>
-          <input type="date" className="field" value={start} onChange={(e) => setStart(e.target.value)} required />
+          <DateField value={start} onChange={setStart} required />
         </Field>
         <Field label="Time (empty = all day)">
-          <input type="time" className="field" value={time} onChange={(e) => (setTime(e.target.value), setOffsets(null))} />
+          <TimeField value={time} onChange={(v) => (setTime(v), setOffsets(null))} />
         </Field>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <Field label="Repeats">
-          <select className="field" value={freq} onChange={(e) => setFreq(e.target.value as Freq)}>
+          <Select value={freq} onChange={(v) => setFreq(v as Freq)}>
             {(Object.keys(FREQ_LABEL) as Freq[]).map((f) => (
               <option key={f} value={f}>
                 {FREQ_LABEL[f]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         {freq !== "none" && (
           <Field label="Every">
@@ -152,22 +155,21 @@ export function EventForm({ event, date, kind: newKind = "event", onDone }: { ev
       {freq !== "none" && (
         <div className="grid grid-cols-2 gap-4">
           <Field label="Ends">
-            <select
-              className="field"
+            <Select
               value={ends.kind}
-              onChange={(e) => {
-                const k = e.target.value as Ends["kind"];
+              onChange={(v) => {
+                const k = v as Ends["kind"];
                 setEnds(k === "on" ? { kind: "on", date: start } : k === "after" ? { kind: "after", count: 10 } : { kind: "never" });
               }}
             >
               <option value="never">Never</option>
               <option value="on">On a date</option>
               <option value="after">After a number of times</option>
-            </select>
+            </Select>
           </Field>
           {ends.kind === "on" && (
             <Field label="Last date">
-              <input type="date" className="field" min={start} value={ends.date} onChange={(e) => setEnds({ kind: "on", date: e.target.value })} required />
+              <DateField min={start} value={ends.date} onChange={(v) => setEnds({ kind: "on", date: v })} required />
             </Field>
           )}
           {ends.kind === "after" && (

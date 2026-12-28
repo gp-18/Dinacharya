@@ -5,6 +5,8 @@ import { type FormEvent, useState } from "react";
 
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { TimeBlock } from "@/lib/api";
 import { useDeleteBlock, useSaveBlock } from "@/lib/api/today";
@@ -63,20 +65,20 @@ function BlockForm({ block, date, onDone }: { block: TimeBlock | null; date: Iso
         <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Deep work: DSA" maxLength={300} required autoFocus={!block} data-autofocus={!block || undefined} />
       </Field>
       <Field label="Kind">
-        <select className="field" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+        <Select value={kind} onChange={(v) => setKind(v as Kind)}>
           {Object.entries(KIND_LABEL).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Starts">
-          <input type="time" step={900} className="field" value={start} onChange={(e) => setStart(e.target.value)} required />
+          <TimeField step={15} value={start} onChange={setStart} required />
         </Field>
         <Field label="Ends">
-          <input type="time" step={900} className="field" value={end} onChange={(e) => setEnd(e.target.value)} required />
+          <TimeField step={15} value={end} onChange={setEnd} required />
         </Field>
       </div>
       {save.error && (

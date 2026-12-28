@@ -32,7 +32,7 @@ export function TodayLayoutCard() {
           return (
             <li key={key} className="flex items-center gap-2 border-t border-border py-1">
               <label className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
-                <input type="checkbox" checked={visible} onChange={(e) => toggle(key, e.target.checked)} className="size-5 shrink-0 accent-[var(--primary)]" />
+                <input type="checkbox" checked={visible} onChange={(e) => toggle(key, e.target.checked)} />
                 <span className={`text-sm ${visible ? "text-ink" : "text-muted line-through"}`}>{label(key)}</span>
               </label>
               <button

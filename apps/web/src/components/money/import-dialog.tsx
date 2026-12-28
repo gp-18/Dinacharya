@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Account, ImportMapping, ImportPreview, ImportResult } from "@/lib/api";
 import { previewImport, useImport } from "@/lib/api/money";
@@ -96,10 +97,9 @@ function ImportFlow({ accounts, onDone }: { accounts: Account[]; onDone: () => v
           <div className="grid gap-3 sm:grid-cols-2">
             {COLUMNS.map((c) => (
               <Field key={c.key} label={c.hint ? `${c.label} · ${c.hint}` : c.label}>
-                <select
-                  className="field"
+                <Select
                   value={mapping[c.key] ?? ""}
-                  onChange={(e) => setMapping({ ...mapping, [c.key]: e.target.value === "" ? null : Number(e.target.value) })}
+                  onChange={(v) => setMapping({ ...mapping, [c.key]: v === "" ? null : Number(v) })}
                 >
                   <option value="">Not in this file</option>
                   {preview.headers.map((h, i) => (
@@ -107,15 +107,15 @@ function ImportFlow({ accounts, onDone }: { accounts: Account[]; onDone: () => v
                       {h || `Column ${i + 1}`}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             ))}
             <Field label="Dates are written">
-              <select className="field" value={mapping.date_format} onChange={(e) => setMapping({ ...mapping, date_format: e.target.value as ImportMapping["date_format"] })}>
+              <Select value={mapping.date_format} onChange={(v) => setMapping({ ...mapping, date_format: v as ImportMapping["date_format"] })}>
                 <option value="auto">Day first (19/12/2026), or work it out</option>
                 <option value="mdy">Month first (12/19/2026)</option>
                 <option value="ymd">Year first (2026-12-19)</option>
-              </select>
+              </Select>
             </Field>
           </div>
           <div className="max-h-56 overflow-auto rounded-[12px] border border-border">

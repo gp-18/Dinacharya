@@ -4,8 +4,10 @@ import { Plus, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
+import { DateField } from "@/components/ui/date-field";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { PackingItem, Trip } from "@/lib/api";
 import { useDeleteTrip, useSaveTrip, useTrips } from "@/lib/api/plans";
@@ -166,19 +168,19 @@ function TripForm({ trip, onDone }: { trip: Trip | null; onDone: () => void }) {
           <input className="field" value={note} onChange={(e) => setNote(e.target.value)} placeholder="with family" maxLength={300} />
         </Field>
         <Field label="From">
-          <input type="date" className="field" value={start} onChange={(e) => setStart(e.target.value)} />
+          <DateField value={start} onChange={setStart} />
         </Field>
         <Field label="To">
-          <input type="date" className="field" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} />
+          <DateField value={end} min={start || undefined} onChange={setEnd} />
         </Field>
         <Field label="Scene">
-          <select className="field" value={scene} onChange={(e) => setScene(e.target.value as Trip["scene"])}>
+          <Select value={scene} onChange={(v) => setScene(v as Trip["scene"])}>
             {SCENES.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Budget (₹)">
           <input type="number" inputMode="decimal" min={0} step="any" className="field" value={budget} onChange={(e) => setBudget(e.target.value)} />
@@ -198,7 +200,7 @@ function TripForm({ trip, onDone }: { trip: Trip | null; onDone: () => void }) {
               <label className="flex min-h-11 flex-1 items-center gap-2.5 text-sm">
                 <input
                   type="checkbox"
-                  className="size-4 accent-primary"
+                  className="size-4"
                   checked={p.done}
                   onChange={() => setPacking((list) => list.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))}
                 />

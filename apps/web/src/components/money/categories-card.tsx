@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Category } from "@/lib/api";
 import { useCreateRule, useDeleteCategory, useDeleteRule, useReorderCategories, useRules, useSaveCategory } from "@/lib/api/money";
@@ -115,14 +116,14 @@ function CategoryForm({ category, kind, categories, onDone }: { category: Catego
           </Field>
         )}
         <Field label="Inside (optional)">
-          <select className="field" value={parentId} onChange={(e) => setParentId(e.target.value)}>
+          <Select value={parentId} onChange={setParentId}>
             <option value="">Top level</option>
             {parents.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
       </div>
       {category && !category.archived && (

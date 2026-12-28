@@ -2,6 +2,10 @@
 
 import { type FormEvent, type ReactNode, useMemo, useState } from "react";
 
+import { DateField } from "@/components/ui/date-field";
+import { Select } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { TimeField } from "@/components/ui/time-field";
 import { ApiError, type ProfileSettings } from "@/lib/api";
 import { toSettings, useProfile, useSaveProfile } from "@/lib/api/profile";
 import { THEMES } from "@/lib/theme";
@@ -105,11 +109,11 @@ function Form({ initial }: { initial: ProfileSettings }) {
 
       <Section title="Time and money">
         <Field label="Time zone">
-          <select className="field" value={draft.timezone} onChange={(e) => set("timezone", e.target.value)}>
+          <Select value={draft.timezone} onChange={(v) => set("timezone", v)}>
             {timezones.map((tz) => (
               <option key={tz}>{tz}</option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Currency" hint="Three-letter code, e.g. INR.">
           <input
@@ -122,10 +126,10 @@ function Form({ initial }: { initial: ProfileSettings }) {
           />
         </Field>
         <Field label="Week starts on">
-          <select className="field" value={draft.week_start} onChange={(e) => set("week_start", Number(e.target.value) as 1 | 7)}>
+          <Select value={draft.week_start} onChange={(v) => set("week_start", Number(v) as 1 | 7)}>
             <option value={1}>Monday</option>
             <option value={7}>Sunday</option>
-          </select>
+          </Select>
         </Field>
       </Section>
 
@@ -134,21 +138,17 @@ function Form({ initial }: { initial: ProfileSettings }) {
           <NumberInput key={f.key} field={f} value={draft.targets[f.key]} onChange={(v) => setTarget(f.key, v)} />
         ))}
         <Field label="Wake-up time" hint="Good morning starts here, and your morning brief arrives then.">
-          <input
-            className="field"
-            type="time"
+          <TimeField
             required
             value={(draft.targets.wake_time ?? "07:00").slice(0, 5)}
-            onChange={(e) => setDraft((d) => ({ ...d, targets: { ...d.targets, wake_time: e.target.value } }))}
+            onChange={(v) => setDraft((d) => ({ ...d, targets: { ...d.targets, wake_time: v } }))}
           />
         </Field>
         <Field label="Bedtime">
-          <input
-            className="field"
-            type="time"
+          <TimeField
             required
             value={(draft.targets.bedtime ?? "23:00").slice(0, 5)}
-            onChange={(e) => setDraft((d) => ({ ...d, targets: { ...d.targets, bedtime: e.target.value } }))}
+            onChange={(v) => setDraft((d) => ({ ...d, targets: { ...d.targets, bedtime: v } }))}
           />
         </Field>
       </Section>
@@ -161,25 +161,16 @@ function Form({ initial }: { initial: ProfileSettings }) {
 
       <Section title="Planning">
         <Field label="Job-switch target date" hint="Drives the countdown on Today and Interview prep.">
-          <input className="field" type="date" required value={draft.apply_target_date} onChange={(e) => set("apply_target_date", e.target.value)} />
+          <DateField required value={draft.apply_target_date} onChange={(v) => set("apply_target_date", v)} />
         </Field>
         <Field label={`Focus capacity: ${Math.round(draft.focus_capacity_ratio * 100)}%`} hint="Share of free time you can really spend on focused work.">
-          <input
-            type="range"
-            min={0.1}
-            max={1}
-            step={0.05}
-            value={draft.focus_capacity_ratio}
-            onChange={(e) => set("focus_capacity_ratio", e.target.valueAsNumber)}
-            className="h-11 w-full accent-[var(--primary)]"
-          />
+          <Slider min={0.1} max={1} step={0.05} value={draft.focus_capacity_ratio} onChange={(v) => set("focus_capacity_ratio", v)} />
         </Field>
         <label className="flex min-h-11 items-center gap-3 sm:col-span-2">
           <input
             type="checkbox"
             checked={draft.best_hours_on}
             onChange={(e) => set("best_hours_on", e.target.checked)}
-            className="size-5 accent-[var(--primary)]"
           />
           <span className="text-sm text-ink">Schedule hard work in my best focus hours</span>
         </label>
@@ -192,7 +183,7 @@ function Form({ initial }: { initial: ProfileSettings }) {
               type="checkbox"
               checked={draft.notify[k.key]}
               onChange={(e) => setNotify(k.key, e.target.checked)}
-              className="mt-0.5 size-5 shrink-0 accent-[var(--primary)]"
+              className="mt-0.5"
             />
             <span className="flex flex-col">
               <span className="text-sm font-medium text-ink">{k.label}</span>
@@ -211,7 +202,7 @@ function Form({ initial }: { initial: ProfileSettings }) {
                 key={t}
                 className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-sm has-checked:border-primary has-checked:bg-tint-sky"
               >
-                <input type="radio" name="theme" value={t} checked={draft.theme === t} onChange={() => set("theme", t)} className="accent-[var(--primary)]" />
+                <input type="radio" name="theme" value={t} checked={draft.theme === t} onChange={() => set("theme", t)} />
                 {THEME_LABELS[t]}
               </label>
             ))}

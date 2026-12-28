@@ -6,6 +6,7 @@ import Link from "next/link";
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Page, PageNode, TemplateKey } from "@/lib/api";
 import { exportPage, useCreatePage, useMovePage, useNoteTree, usePage, useRestorePage, useSavePage, useTrashPage } from "@/lib/api/notes";
@@ -316,13 +317,13 @@ function PageHeader({
           <label htmlFor="page-parent" className="sr-only">
             Move to
           </label>
-          <select
+          <Select
             id="page-parent"
             value={page.parent_id ?? ""}
             disabled={page.trashed}
-            onChange={(e) =>
+            onChange={(v) =>
               move.mutate(
-                { id: page.id, parent_id: e.target.value || null, index: 10_000 },
+                { id: page.id, parent_id: v || null, index: 10_000 },
                 { onError: (error) => toast(error.message, "error") },
               )
             }
@@ -334,7 +335,7 @@ function PageHeader({
                 Inside: {n.title || "Untitled"}
               </option>
             ))}
-          </select>
+          </Select>
           {!page.trashed && (
             <button type="button" onClick={onNewChild} className="btn btn-ghost min-h-9 text-[12px]">
               + Sub-page

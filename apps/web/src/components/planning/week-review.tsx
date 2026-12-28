@@ -58,7 +58,6 @@ export function CarryOver({ todos, start, daysOff }: { todos: Review["open_todos
             <label className="flex min-h-11 cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
-                className="size-5 shrink-0 accent-primary"
                 checked={chosen.includes(t)}
                 onChange={(e) => setPicks({ ...picks, [t.id]: e.target.checked })}
               />

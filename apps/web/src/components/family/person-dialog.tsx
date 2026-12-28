@@ -3,8 +3,10 @@
 import { Trash2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
+import { confirm } from "@/components/ui/confirm";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { FamilyColor, Person } from "@/lib/api";
 import { useAddPerson, useDeletePerson, useUpdatePerson } from "@/lib/api/family";
@@ -59,17 +61,17 @@ function PersonForm({ person, colorIndex, onDone }: { person: Person | null; col
         </Field>
       </div>
       <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
-        <input type="checkbox" className="size-5 accent-primary" checked={household} onChange={(e) => setHousehold(e.target.checked)} />
+        <input type="checkbox" checked={household} onChange={(e) => setHousehold(e.target.checked)} />
         Lives at home (takes turns with chores)
       </label>
       <Field label="Keep in touch">
-        <select className="field" value={every ?? ""} onChange={(e) => setEvery(e.target.value ? Number(e.target.value) : null)}>
+        <Select value={every ?? ""} onChange={(v) => setEvery(v ? Number(v) : null)}>
           {rhythms.map((r) => (
             <option key={r.label} value={r.days ?? ""}>
               {r.label}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium text-ink-2">Colour</legend>
@@ -93,8 +95,8 @@ function PersonForm({ person, colorIndex, onDone }: { person: Person | null; col
           <button
             type="button"
             className="btn btn-ghost text-danger"
-            onClick={() => {
-              if (window.confirm(`Remove ${person.name}? They also leave every chore rotation.`))
+            onClick={async () => {
+              if (await confirm({ title: `Remove ${person.name}?`, body: "They also leave every chore rotation.", action: "Remove" }))
                 remove.mutate(person.id, { onSuccess: onDone, onError: (err) => toast(err.message, "error") });
             }}
           >

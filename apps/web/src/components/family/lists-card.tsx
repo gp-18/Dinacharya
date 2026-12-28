@@ -4,6 +4,7 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import { CheckButton } from "@/components/ui/check-button";
+import { confirm } from "@/components/ui/confirm";
 import { toast } from "@/components/ui/toast";
 import type { SharedList } from "@/lib/api";
 import { useAddList, useAddListItem, useClearDone, useDeleteList, useDeleteListItem, useFromMeals, useUpdateListItem } from "@/lib/api/family";
@@ -112,7 +113,7 @@ function ListBody({ list, today }: { list: SharedList; today: IsoDate }) {
             type="button"
             aria-label={`Delete the ${list.name} list`}
             className="grid size-11 place-items-center rounded-full text-muted hover:text-danger md:size-8"
-            onClick={() => window.confirm(`Delete the "${list.name}" list and its items?`) && removeList.mutate(list.id, { onError: fail })}
+            onClick={async () => (await confirm({ title: `Delete the “${list.name}” list?`, body: "Its items go with it.", action: "Delete" })) && removeList.mutate(list.id, { onError: fail })}
           >
             <Trash2 size={14} aria-hidden />
           </button>

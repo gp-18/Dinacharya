@@ -41,7 +41,7 @@ export function StepsCard({ todoId }: { todoId: string | null }) {
                   type="checkbox"
                   checked={s.done}
                   onChange={() => update(steps.map((x) => (x.id === s.id ? { ...x, done: !x.done } : x)))}
-                  className="size-4 accent-on-navy-green"
+                  className="size-4 [--check:var(--on-navy-green)]"
                 />
                 <span className={s.done ? "text-nav-muted line-through" : ""}>{s.text}</span>
               </label>
