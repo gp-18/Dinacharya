@@ -61,6 +61,7 @@ class Habit(HabitFields):
     id: UUID
     archived: bool
     sort_order: int
+    routine_id: UUID | None
     start_date: dt.date
     streak: int
     best_streak: int

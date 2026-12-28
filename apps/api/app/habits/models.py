@@ -25,6 +25,8 @@ class HabitRow(UserOwned, Base):
     start_date: Mapped[dt.date]
     archived: Mapped[bool] = mapped_column(Boolean, default=False)
     sort_order: Mapped[int] = mapped_column(SmallInteger, default=0)
+    routine_id: Mapped[UUID | None] = mapped_column(ForeignKey("routines.id", ondelete="SET NULL"))
+    routine_order: Mapped[int] = mapped_column(SmallInteger, default=0)
 
 
 class HabitLogRow(UserOwned, Base):

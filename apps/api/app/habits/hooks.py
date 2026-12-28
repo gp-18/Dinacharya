@@ -7,13 +7,14 @@ from sqlalchemy import func, select
 
 from app.habits import stats
 from app.habits.models import HabitLogRow, HabitRow, HabitSkipRow
-from app.habits.service import rule_of
+from app.habits.service import open_habits, rule_of
 from app.progress.maths import percent
 from app.progress.registry import Window, area_source
 from app.progress.schemas import AreaRow
 from app.quick_add.savers import SaveContext, saver
 from app.quick_add.schemas import QuickAddPreview
 from app.reminders.registry import Due, Tick, reminder_source
+from app.routines.models import RoutineRow
 
 HABIT_LEAD_MIN = 10  # like a timed to-do, a habit pings 10 minutes before its time
 
@@ -22,48 +23,22 @@ HABIT_LEAD_MIN = 10  # like a timed to-do, a habit pings 10 minutes before its t
 async def habit_reminders(tick: Tick) -> list[Due]:
     lead = timedelta(minutes=HABIT_LEAD_MIN)
     # A 00:05 habit fires at 23:55 the day before, so look at both days the window touches.
-    days = sorted(
-        {(tick.lo + lead).astimezone(tick.tz).date(), (tick.hi + lead).astimezone(tick.tz).date()}
-    )
-    rows = (
+    days = {
+        (tick.lo + lead).astimezone(tick.tz).date(),
+        (tick.hi + lead).astimezone(tick.tz).date(),
+    }
+    # A routine with its own reminder speaks for its habits.
+    covered = set(
         await tick.session.scalars(
-            select(HabitRow).where(
-                HabitRow.user_id == tick.user_id,
-                HabitRow.archived.is_(False),
-                HabitRow.remind_at.is_not(None),
+            select(RoutineRow.id).where(
+                RoutineRow.user_id == tick.user_id, RoutineRow.remind_at.is_not(None)
             )
         )
-    ).all()
-    if not rows:
-        return []
-    counts = {
-        (habit_id, day): n
-        for habit_id, day, n in (
-            await tick.session.execute(
-                select(HabitLogRow.habit_id, HabitLogRow.log_date, HabitLogRow.count).where(
-                    HabitLogRow.user_id == tick.user_id, HabitLogRow.log_date.in_(days)
-                )
-            )
-        ).all()
-    }
-    skipped = set(
-        (
-            await tick.session.execute(
-                select(HabitSkipRow.habit_id, HabitSkipRow.day).where(
-                    HabitSkipRow.user_id == tick.user_id, HabitSkipRow.day.in_(days)
-                )
-            )
-        ).all()
     )
     out = []
-    for row in rows:
-        assert row.remind_at is not None  # noqa: S101  (filtered above)
-        for day in days:
-            if (
-                not rule_of(row).scheduled(day)
-                or counts.get((row.id, day), 0) >= row.target_count
-                or (row.id, day) in skipped
-            ):
+    for day in sorted(days):
+        for row in await open_habits(tick.session, tick.user_id, day):
+            if row.remind_at is None or row.routine_id in covered:
                 continue
             due = Due(
                 source="habit",

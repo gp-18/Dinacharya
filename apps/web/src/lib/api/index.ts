@@ -12,6 +12,8 @@ export type Profile = components["schemas"]["Profile"];
 export type ProfileSettings = Omit<Profile, "id" | "created_at" | "updated_at">;
 
 type Schemas = components["schemas"];
+export type Routine = Schemas["Routine"];
+export type RoutineSave = Schemas["RoutineSave"];
 export type Goal = Schemas["Goal"];
 export type GoalCreate = Schemas["GoalCreate"];
 export type GoalUpdate = Schemas["GoalUpdate"];

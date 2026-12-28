@@ -8,7 +8,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from dateutil import parser as dateparser
-from sqlalchemy import delete, func, select
+from sqlalchemy import and_, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,6 +27,7 @@ from app.habits.schemas import (
     HabitUpdate,
     ReminderSuggestion,
 )
+from app.routines.models import RoutineRow
 
 FREEZES_PER_MONTH = 2
 SKIP_AHEAD_DAYS = 7
@@ -119,6 +120,7 @@ class HabitService:
             source=row.source,
             archived=row.archived,
             sort_order=row.sort_order,
+            routine_id=row.routine_id,
             start_date=row.start_date,
             streak=s.streak,
             best_streak=s.best,
@@ -171,6 +173,9 @@ class HabitService:
                 HabitRow.archived.is_(False),
                 HabitLogRow.log_date >= since,
                 HabitLogRow.count > 0,
+                ~select(RoutineRow.id)
+                .where(RoutineRow.id == HabitRow.routine_id, RoutineRow.remind_at.is_not(None))
+                .exists(),
             )
         )
         times: dict[UUID, list[datetime]] = defaultdict(list)
@@ -452,3 +457,22 @@ async def auto_tick(
     )
     for habit_id, target in rows:
         await set_count(session, user_id, habit_id, day, target if done else 0)
+
+
+async def open_habits(session: AsyncSession, user_id: UUID, day: date) -> list[HabitRow]:
+    """Habits asked for on `day` that aren't done or planned off, in checklist order."""
+    rows = await session.execute(
+        select(HabitRow, func.coalesce(HabitLogRow.count, 0))
+        .outerjoin(
+            HabitLogRow, and_(HabitLogRow.habit_id == HabitRow.id, HabitLogRow.log_date == day)
+        )
+        .where(
+            HabitRow.user_id == user_id,
+            HabitRow.archived.is_(False),
+            ~select(HabitSkipRow.id)
+            .where(HabitSkipRow.habit_id == HabitRow.id, HabitSkipRow.day == day)
+            .exists(),
+        )
+        .order_by(HabitRow.routine_order, HabitRow.sort_order)
+    )
+    return [h for h, count in rows if count < h.target_count and rule_of(h).scheduled(day)]

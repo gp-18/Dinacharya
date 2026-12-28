@@ -3,18 +3,24 @@
 import Link from "next/link";
 
 import { CheckCircle } from "@/components/habits/habit-row";
+import { RoutineLink } from "@/components/habits/routines-card";
 import { MoodWeek } from "@/components/journal/mood-week";
 import { MoodPicker } from "@/components/journal/today-entry";
 import { useHabitBoard } from "@/lib/api/habits";
 import { useJournalDay, useMoodOverview } from "@/lib/api/journal";
+import { useRoutines } from "@/lib/api/routines";
 import type { IsoDate } from "@/lib/format";
+import { stepsToday } from "@/lib/routines";
 import { scheduledOn } from "@/lib/wellbeing";
 
 /** Today's habits with streaks (SPEC 3.1); "Don't miss twice" ones first. */
 export function HabitsCard({ today }: { today: IsoDate }) {
   const board = useHabitBoard();
+  const routines = (useRoutines().data ?? []).filter((r) => stepsToday(r, board.data?.habits ?? [], today).length > 0);
   const habits = (board.data?.habits ?? [])
     .filter((h) => !h.archived && (scheduledOn(h, today) || h.frequency === "weekly_count"))
+    // Routine habits are ticked in their routine; one missed yesterday still shows here.
+    .filter((h) => !routines.some((r) => r.id === h.routine_id) || (h.missed_yesterday && !h.done_today))
     .sort((a, b) => Number(b.missed_yesterday && !b.done_today) - Number(a.missed_yesterday && !a.done_today));
   return (
     <section className="card card-lift" aria-labelledby="today-habits-h">
@@ -28,7 +34,16 @@ export function HabitsCard({ today }: { today: IsoDate }) {
           </span>
         )}
       </div>
-      {board.data && habits.length === 0 ? (
+      {routines.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-2">
+          {routines.map((r) => (
+            <li key={r.id} className="flex rounded-[16px] bg-surface-2">
+              <RoutineLink routine={r} habits={board.data?.habits ?? []} today={today} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {board.data && habits.length === 0 && routines.length === 0 ? (
         <p className="mt-1 text-sm text-ink-2">
           Nothing due today.{" "}
           <Link href="/habits" className="font-medium text-primary">

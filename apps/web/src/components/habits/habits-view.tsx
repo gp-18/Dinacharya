@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { toast } from "@/components/ui/toast";
 import type { Habit } from "@/lib/api";
 import { importHabits, useFreezeHabit, useHabitBoard, useHabitHistory, useOrderHabits, useSaveHabit, useSkipHabit } from "@/lib/api/habits";
+import { useRoutines } from "@/lib/api/routines";
 import { addDays, formatDay, formatTime, type IsoDate } from "@/lib/format";
 import { useToday } from "@/lib/use-today";
 import { frequencyText, HABIT_COLORS, heatmap, scheduledOn } from "@/lib/wellbeing";
@@ -15,6 +16,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { HabitForm } from "./habit-form";
 import { HabitRow } from "./habit-row";
 import { ReminderTips } from "./reminder-tips";
+import { RoutinesCard } from "./routines-card";
 
 /** Habits (SPEC 3.8): today's check-ins on the left, the chosen habit's history on the right. */
 export function HabitsView() {
@@ -68,6 +70,7 @@ export function HabitsView() {
       ) : (
         <>
           <ReminderTips habits={live} />
+          <RoutinesCard habits={live} today={today} />
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <section className="card" aria-labelledby="habits-today">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -124,6 +127,7 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
   const history = useHabitHistory(habit.id);
   const order = useOrderHabits();
   const save = useSaveHabit();
+  const routine = useRoutines().data?.find((r) => r.id === habit.routine_id);
   const color = HABIT_COLORS[habit.color];
   const grid = heatmap(history.data?.days ?? [], history.data?.frozen ?? [], habit.target_count, today, history.data?.skipped ?? []);
   const index = habits.findIndex((h) => h.id === habit.id);
@@ -207,7 +211,11 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
         ))}
       </div>
       <p className="mt-3 text-[12.5px] text-ink-2">
-        {habit.remind_at ? (
+        {routine?.remind_at ? (
+          <>
+            <span className="font-semibold">Reminder:</span> with the {routine.name} routine, {formatTime(routine.remind_at)}
+          </>
+        ) : habit.remind_at ? (
           <>
             <span className="font-semibold">Reminder:</span> {formatTime(habit.remind_at)}
           </>

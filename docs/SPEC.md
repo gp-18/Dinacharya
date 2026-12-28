@@ -104,6 +104,7 @@ See 3.14.
 - Streaks, best streak, completion % for 12 weeks, a 12-week heatmap per habit, two streak freezes a month.
 - Reminders per habit, 10 minutes before its time (like timed to-dos), only while it's still open; a planned day off (today or up to a week ahead, daily and weekday habits) pauses the streak instead of breaking it, isn't counted against completion or Progress, silences that day's reminder and costs no freeze; auto-habits that tick themselves (reading pages, shloka read, gym from workouts, journal written, 3-6-9 complete).
 - Better reminder times: when a habit has 5+ same-day check-ins in the last 4 weeks and its usual time (the median, to 5 minutes) is 30+ minutes from its reminder, or it has no reminder, the Habits page suggests "Remind at 7:35 am" (one tap) or can be dismissed on that device.
+- Routines: habits done together (Morning: water, shloka, walk, 3-6-9) as one checklist ticked on one screen (/routine), in the order I choose. A routine can have one reminder, listing what's left, which replaces its habits' own reminders. A habit is in one routine at most; removing a routine keeps its habits. Today's Habits card shows routines first.
 - Archive, reorder, colours; import from my old app's CSV export.
 
 ### 3.9 Health and self-care

@@ -32,6 +32,7 @@ from app.push import router as push
 from app.quick_add import router as quick_add
 from app.reminders import router as reminders
 from app.review import router as review
+from app.routines import router as routines
 from app.savings import router as savings
 from app.search import router as search
 from app.telegram import router as telegram
@@ -44,6 +45,7 @@ ROUTERS = [
     health.router,
     profiles.router,
     goals.router,
+    routines.router,
     todos.router,
     inbox.router,
     quick_add.router,

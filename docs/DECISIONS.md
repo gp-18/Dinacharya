@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Routines
+- **What:** a `routines` table (name, reminder time) and `habits.routine_id` / `routine_order` (migration 0022). A habit belongs to one routine at most; deleting a routine sets the column to null. Check-ins, streaks and Progress are untouched, because a routine only groups habits.
+- **One reminder:** source `routine`, at its exact time (not 10 minutes before), naming what's left; nothing goes out when all is done or off that day. Habits inside a routine with a reminder don't send their own and get no "better time" tip. Without a routine time they remind as before.
+- **Habit reminders and routines share `open_habits`**, one query for "asked for that day, not done, not planned off".
+- **Today:** routine habits are shown as one line per routine; one missed yesterday still shows by itself.
+
 ## 2026-12-28: Weekly review: what slipped, and carrying it over
 - **What:** step 1 of weekly planning gained to-dos done of all, focus and mood against the week before, each habit's week and streak, and the own to-dos still open from that week (or up to 3 weeks earlier), most put off first. "Moved 3+ times" stands out.
 - **Carry:** one button (`POST /api/plan/week/carry`) moves the ticked ones into the week, each onto the day with the fewest open to-dos, skipping days off and days gone by. It counts as a move, so the put-off count stays honest. To-dos dated later than today start unticked, since they may still get done. Goal to-dos aren't listed: the week's targets already re-spread what's left.

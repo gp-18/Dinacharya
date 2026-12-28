@@ -33,6 +33,7 @@ from app.prep.models import MockInterviewRow, PrepItemRow, PrepReviewRow
 from app.profiles.models import ProfileRow
 from app.push.models import PushSubscriptionRow
 from app.reminders.models import NotificationLogRow, ReminderSnoozeRow
+from app.routines.models import RoutineRow
 from app.savings.models import SavingsChallengeRow, SavingsDepositRow
 from app.telegram.models import TelegramLinkCodeRow, TelegramUpdateRow
 from app.todos.models import TodoRow
@@ -88,6 +89,7 @@ __all__ = [
     "PushSubscriptionRow",
     "ReadingLogRow",
     "ReminderSnoozeRow",
+    "RoutineRow",
     "RuleRow",
     "SavingsChallengeRow",
     "SavingsDepositRow",

@@ -18,6 +18,7 @@ KIND = {
     "todo": "todos",
     "habit": "habits",
     "streak": "habits",
+    "routine": "habits",
     "plan": "planning",
     "block": "planning",
     "midday": "planning",
