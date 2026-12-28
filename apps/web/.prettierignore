@@ -1,0 +1,3 @@
+# The code is formatted by hand (long lines, ESLint checks it). Formatting it with Prettier
+# would rewrite nearly every file, so any Prettier run (npx, editor) skips it.
+*

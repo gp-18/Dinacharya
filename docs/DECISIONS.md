@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Weekly backups in Storage, and noticing when reminders stop
+- **Backups:** the 5-minute run saves Sunday 9 pm's `dinacharya-YYYY-MM-DD.json` to a private `backups` bucket (one folder per user, newest 8 kept), once a week, logged in `notification_log` (source `store`). The API makes the bucket itself on the first upload. Settings lists them with 5-minute signed links and has Back up now. Without `SUPABASE_SECRET_KEY` it says so and does nothing.
+- **Limit of this:** the files live in the same Supabase project as the data. They cover a bad import or a mistaken delete, not losing the project; the Telegram copy or a manual export covers that. Photos aren't in any backup.
+- **Heartbeat:** `cron_runs` keeps when the reminder job last ran. Over 20 minutes is late: Settings says so, and a banner shows on every page (only if it ever ran, and only when online).
+- **Watchdog:** pg_cron can't report its own death, so Vercel's free once-a-day cron (`apps/api/vercel.json`, 10:00 am IST) calls `GET /api/cron/watch`. It warns by push and Telegram, and retries a failed backup. Vercel sends `CRON_SECRET` as the bearer by itself. Everything else still runs on pg_cron.
+- **No Prettier:** at any line width it would rewrite about 128 of 280 web files, and it isn't a dependency. `apps/web/.prettierignore` ignores everything, so a stray `npx prettier --write` or an editor plugin can't reformat files. ESLint stays the check. *Rejected:* one huge formatting commit.
+
 ## 2026-12-28: Telegram buttons and the weekly backup
 - **Buttons:** a Telegram button's data is at most 64 bytes, too small for the signed push token. Each button carries `<action>:<notification log id>` instead. It's trusted because Telegram's webhook is checked with our secret, and the tap must come from the chat linked to that log row's user. Taps older than 2 days are refused. For a snoozed or held reminder, the action applies to the item behind it. Done and Tomorrow use the same code as the push Done (`app/reminders/actions.py`). Snooze makes a snooze row keyed to the log id, so it snoozes once. The buttons are removed after a tap.
 - **Backup:** each 5-minute cron run checks, per linked user, whether Sunday 9 pm (their time) falls in the window. If so it sends `export_data` as `dinacharya-YYYY-MM-DD.json` with `sendDocument`, logged in `notification_log` so it goes out once. Files over 45 MB get a message instead (the bot limit is 50 MB). A `backup` switch was added to What to send (JSON field, no migration).

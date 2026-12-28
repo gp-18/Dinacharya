@@ -4,8 +4,10 @@ import { Bell, BellOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { toast } from "@/components/ui/toast";
-import { removePushSubscription, savePushSubscription, usePushStatus, useTestPush } from "@/lib/api/notifications";
+import { removePushSubscription, savePushSubscription, usePushStatus, useReminderHealth, useTestPush } from "@/lib/api/notifications";
+import { ago } from "@/lib/format";
 import { currentSubscription, pushSupport, type PushSupport, subscribe } from "@/lib/push";
+import { useNow } from "@/lib/use-now";
 
 async function readDevice() {
   const support = pushSupport();
@@ -16,6 +18,8 @@ async function readDevice() {
 /** Reminders on this device by web push (SPEC 9). */
 export function NotificationsCard() {
   const status = usePushStatus();
+  const health = useReminderHealth();
+  const now = useNow();
   const test = useTestPush();
   const [support, setSupport] = useState<PushSupport | null>(null);
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
@@ -111,6 +115,15 @@ export function NotificationsCard() {
             </button>
           )}
         </div>
+      )}
+      {health.data && now && (
+        <p className={`text-[13px] ${health.data.late ? "font-medium text-ink" : "text-muted"}`}>
+          {!health.data.last_run_at
+            ? "Reminders have never run. Check the cron job in Supabase (supabase/cron.sql)."
+            : health.data.late
+              ? `Reminders have stopped: they last ran ${ago(health.data.last_run_at, now)}. Check the cron job in Supabase (supabase/cron.sql).`
+              : `Reminders are running: last checked ${ago(health.data.last_run_at, now)}.`}
+        </p>
       )}
     </section>
   );

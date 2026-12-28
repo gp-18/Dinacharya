@@ -2710,6 +2710,33 @@
         ]
       }
     },
+    "/api/reminders/health": {
+      "get": {
+        "tags": [
+          "reminders"
+        ],
+        "summary": "Health",
+        "description": "Are reminders still going out? (Settings, and a banner when they aren't.)",
+        "operationId": "reminderHealth",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderHealth"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/reminders/snooze": {
       "post": {
         "tags": [
@@ -10042,6 +10069,107 @@
         ]
       }
     },
+    "/api/backup/stored": {
+      "get": {
+        "tags": [
+          "backup"
+        ],
+        "summary": "Stored",
+        "description": "The weekly backups kept in Supabase Storage.",
+        "operationId": "storedBackups",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredBackups"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "backup"
+        ],
+        "summary": "Back Up Now",
+        "description": "Save today's backup to Storage now (replaces an earlier one from today).",
+        "operationId": "backUpNow",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredBackups"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/backup/stored/{name}": {
+      "get": {
+        "tags": [
+          "backup"
+        ],
+        "summary": "Stored Link",
+        "description": "A short-lived download link for one of your own stored backups.",
+        "operationId": "storedBackupLink",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^dinacharya-\\d{4}-\\d{2}-\\d{2}\\.json$",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredLink"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cron/reminders": {
       "post": {
         "tags": [
@@ -10074,6 +10202,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CronResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cron/watch": {
+      "get": {
+        "tags": [
+          "cron"
+        ],
+        "summary": "Watch",
+        "description": "Once a day from Vercel's own cron (vercel.json), so it runs even when Supabase's\npg_cron doesn't: warn when reminders have stopped, and catch up on a failed backup.",
+        "operationId": "watchCron",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchResult"
                 }
               }
             }
@@ -19787,6 +19965,34 @@
         ],
         "title": "ReadMark"
       },
+      "ReminderHealth": {
+        "properties": {
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At",
+            "description": "When the 5-minute job last ran"
+          },
+          "late": {
+            "type": "boolean",
+            "title": "Late",
+            "description": "20 minutes or more without a run"
+          }
+        },
+        "type": "object",
+        "required": [
+          "last_run_at",
+          "late"
+        ],
+        "title": "ReminderHealth"
+      },
       "ReminderSuggestion": {
         "properties": {
           "habit_id": {
@@ -21026,6 +21232,75 @@
         },
         "type": "object",
         "title": "StepUpdate"
+      },
+      "StoredBackups": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "False until SUPABASE_SECRET_KEY is set on the API"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/StoredFile"
+            },
+            "type": "array",
+            "title": "Files",
+            "description": "Newest first; the last 8 are kept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "files"
+        ],
+        "title": "StoredBackups"
+      },
+      "StoredFile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size",
+            "description": "Bytes"
+          },
+          "saved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "size",
+          "saved_at"
+        ],
+        "title": "StoredFile"
+      },
+      "StoredLink": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Works for 5 minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "StoredLink"
       },
       "Subscription": {
         "properties": {
@@ -22575,6 +22850,31 @@
           "saved_at"
         ],
         "title": "Version"
+      },
+      "WatchResult": {
+        "properties": {
+          "late": {
+            "type": "boolean",
+            "title": "Late",
+            "description": "The 5-minute job hasn't run for 20 minutes or more"
+          },
+          "warned": {
+            "type": "integer",
+            "title": "Warned"
+          },
+          "stored": {
+            "type": "integer",
+            "title": "Stored",
+            "description": "Weekly backups saved now after failing earlier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "late",
+          "warned",
+          "stored"
+        ],
+        "title": "WatchResult"
       },
       "Weather": {
         "properties": {

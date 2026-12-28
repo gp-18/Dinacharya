@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   addMonths,
+  ago,
   daysBetween,
   formatAmount,
   formatDay,
@@ -80,5 +81,15 @@ describe("minutesBefore", () => {
     expect(minutesBefore("09:00")).toBe("08:50");
     expect(minutesBefore("07:05")).toBe("06:55");
     expect(minutesBefore("00:05")).toBe("23:55");
+  });
+});
+
+describe("ago", () => {
+  it("reads like a person would say it", () => {
+    const now = new Date("2026-12-19T12:00:00Z");
+    expect(ago("2026-12-19T11:59:40Z", now)).toBe("just now");
+    expect(ago("2026-12-19T11:48:00Z", now)).toBe("12 min ago");
+    expect(ago("2026-12-19T09:00:00Z", now)).toBe("3 h ago");
+    expect(ago("2026-12-14T09:00:00Z", now)).toBe("5 days ago");
   });
 });

@@ -42,3 +42,13 @@ export async function savePushSubscription(sub: PushSubscription) {
 export async function removePushSubscription(endpoint: string) {
   await api.request("post", "/api/push/unsubscribe", { body: { endpoint } });
 }
+
+/** Whether the server's 5-minute reminder job is still running. */
+export function useReminderHealth() {
+  return useQuery({
+    queryKey: ["reminder-health"],
+    queryFn: () => api.request("get", "/api/reminders/health"),
+    staleTime: 5 * 60_000,
+    refetchInterval: 10 * 60_000,
+  });
+}

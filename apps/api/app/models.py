@@ -1,6 +1,7 @@
 """Imports every model so the metadata (Alembic, foreign keys) knows all tables."""
 
 from app.blocks.models import TimeBlockRow
+from app.cron.health import CronRunRow
 from app.events.models import EventRow
 from app.family.models import ChoreRow, ListItemRow, ListRow, PlantRow
 from app.gita.models import GitaReadRow
@@ -46,6 +47,7 @@ __all__ = [
     "BudgetRow",
     "CategoryRow",
     "ChoreRow",
+    "CronRunRow",
     "DailyLogRow",
     "DayPlanRow",
     "EventRow",

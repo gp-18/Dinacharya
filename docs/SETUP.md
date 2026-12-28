@@ -71,6 +71,6 @@ Then in the app: Settings → Link Telegram, and send the code to your bot.
 - **iPhone (Safari):** Share → Add to Home Screen → open it from the home screen → enable notifications in Settings (iOS 16.4+).
 
 ## Free-plan limits to remember
-- Supabase Free pauses after about a week of low activity; the 5-minute cron and daily use keep it awake. It has no automatic backups, so use Settings → Export weekly.
-- Vercel Hobby is for personal, non-commercial use. Its own cron runs only once a day, which is why reminders use Supabase.
+- Supabase Free pauses after about a week of low activity; the 5-minute cron and daily use keep it awake. It has no automatic backups; the app saves its own every Sunday when `SUPABASE_SECRET_KEY` is set (Settings → Your data). Download one now and then, since they live in the same project.
+- Vercel Hobby is for personal, non-commercial use. Its own cron runs only once a day, which is why reminders use Supabase; it only runs the daily check that reminders are still going out.
 - Upstash Free: 256 MB and 500K commands a month, plenty for one person.

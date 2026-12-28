@@ -774,6 +774,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reminders/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health
+         * @description Are reminders still going out? (Settings, and a banner when they aren't.)
+         */
+        get: operations["reminderHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reminders/snooze": {
         parameters: {
             query?: never;
@@ -2907,6 +2927,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/backup/stored": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stored
+         * @description The weekly backups kept in Supabase Storage.
+         */
+        get: operations["storedBackups"];
+        put?: never;
+        /**
+         * Back Up Now
+         * @description Save today's backup to Storage now (replaces an earlier one from today).
+         */
+        post: operations["backUpNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/stored/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stored Link
+         * @description A short-lived download link for one of your own stored backups.
+         */
+        get: operations["storedBackupLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cron/reminders": {
         parameters: {
             query?: never;
@@ -2918,6 +2982,27 @@ export interface paths {
         put?: never;
         /** Run Reminders */
         post: operations["runReminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cron/watch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Watch
+         * @description Once a day from Vercel's own cron (vercel.json), so it runs even when Supabase's
+         *     pg_cron doesn't: warn when reminders have stopped, and catch up on a failed backup.
+         */
+        get: operations["watchCron"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6710,6 +6795,19 @@ export interface components {
              */
             date: string;
         };
+        /** ReminderHealth */
+        ReminderHealth: {
+            /**
+             * Last Run At
+             * @description When the 5-minute job last ran
+             */
+            last_run_at: string | null;
+            /**
+             * Late
+             * @description 20 minutes or more without a run
+             */
+            late: boolean;
+        };
         /** ReminderSuggestion */
         ReminderSuggestion: {
             /**
@@ -7209,6 +7307,39 @@ export interface components {
             planned_date?: string | null;
             /** Done */
             done?: boolean | null;
+        };
+        /** StoredBackups */
+        StoredBackups: {
+            /**
+             * Enabled
+             * @description False until SUPABASE_SECRET_KEY is set on the API
+             */
+            enabled: boolean;
+            /**
+             * Files
+             * @description Newest first; the last 8 are kept
+             */
+            files: components["schemas"]["StoredFile"][];
+        };
+        /** StoredFile */
+        StoredFile: {
+            /** Name */
+            name: string;
+            /**
+             * Size
+             * @description Bytes
+             */
+            size: number;
+            /** Saved At */
+            saved_at: string | null;
+        };
+        /** StoredLink */
+        StoredLink: {
+            /**
+             * Url
+             * @description Works for 5 minutes
+             */
+            url: string;
         };
         /**
          * Subscription
@@ -7771,6 +7902,21 @@ export interface components {
              * Format: date-time
              */
             saved_at: string;
+        };
+        /** WatchResult */
+        WatchResult: {
+            /**
+             * Late
+             * @description The 5-minute job hasn't run for 20 minutes or more
+             */
+            late: boolean;
+            /** Warned */
+            warned: number;
+            /**
+             * Stored
+             * @description Weekly backups saved now after failing earlier
+             */
+            stored: number;
         };
         /**
          * Weather
@@ -9785,6 +9931,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PushStatus"];
+                };
+            };
+        };
+    };
+    reminderHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderHealth"];
                 };
             };
         };
@@ -14422,6 +14588,77 @@ export interface operations {
             };
         };
     };
+    storedBackups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredBackups"];
+                };
+            };
+        };
+    };
+    backUpNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredBackups"];
+                };
+            };
+        };
+    };
+    storedBackupLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredLink"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     runReminders: {
         parameters: {
             query?: never;
@@ -14440,6 +14677,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CronResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    watchCron: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchResult"];
                 };
             };
             /** @description Validation Error */

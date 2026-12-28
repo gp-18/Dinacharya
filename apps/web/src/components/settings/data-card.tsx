@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { StoredBackups } from "@/components/settings/stored-backups";
 import { Dialog } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
@@ -84,6 +85,7 @@ export function DataCard() {
           }}
         />
       </div>
+      <StoredBackups />
       <Dialog open={file !== null} onClose={() => setFile(null)} title="Import this backup?">
         <p className="text-sm text-ink-2">
           <strong className="text-ink">{file?.name}</strong> will be merged into this account. It adds what&apos;s missing; nothing is deleted, and your

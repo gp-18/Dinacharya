@@ -7,15 +7,19 @@ import logging
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
+from pydantic import Field
 from redis.asyncio import Redis
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.reminders.sources  # noqa: F401  (registers the built-in sources)
+from app.backup.store import BackupStore, get_backup_store
+from app.backup.weekly import weekly_store
 from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.redis import get_redis
 from app.core.schemas import Schema
+from app.cron.health import REMINDERS, is_late, last_run, record_run
 from app.cron.jobs import JOBS
 from app.ipos.router import get_downloader
 from app.ipos.schemas import IpoUpdateResult
@@ -65,6 +69,7 @@ async def run_reminders(
     push: PushSender = Depends(get_push_sender),
     telegram: TelegramClient = Depends(get_telegram_client),
     weather: WeatherSource = Depends(get_weather_source),
+    store: BackupStore = Depends(get_backup_store),
 ) -> CronResult:
     if redis is not None and not await redis.set(
         "lock:cron:reminders", "1", nx=True, ex=LOCK_SECONDS
@@ -102,8 +107,6 @@ async def run_reminders(
                         later = hold_until(notify, profile, due, now, focus_ends)
                         if await deliverer.deliver(profile, due, later):
                             sent += 1
-                if await weekly_backup(session, profile, now - LOOKBACK, now, telegram):
-                    sent += 1
                 # Snoozed and held reminders that have fired: keep the table small.
                 await session.execute(
                     delete(ReminderSnoozeRow).where(
@@ -113,7 +116,67 @@ async def run_reminders(
                 )
         except Exception:  # one user's bad data must not stop everyone's reminders
             logger.exception("Reminders failed for a user")
+            continue
+        try:  # on its own savepoint: a failed backup must not undo the reminders just sent
+            async with session.begin_nested():
+                if await weekly_backup(session, profile, now - LOOKBACK, now, telegram):
+                    sent += 1
+                await weekly_store(session, profile, now, store)
+        except Exception:
+            logger.exception("Weekly backup failed for a user")
+    await record_run(session, REMINDERS, now)
     return CronResult(users=len(user_ids), sent=sent)
+
+
+class WatchResult(Schema):
+    late: bool = Field(description="The 5-minute job hasn't run for 20 minutes or more")
+    warned: int
+    stored: int = Field(description="Weekly backups saved now after failing earlier")
+
+
+@router.get(
+    "/watch",
+    response_model=WatchResult,
+    operation_id="watchCron",
+    dependencies=[Depends(check_cron_secret)],
+)
+async def watch(
+    session: AsyncSession = Depends(get_session),
+    push: PushSender = Depends(get_push_sender),
+    telegram: TelegramClient = Depends(get_telegram_client),
+    store: BackupStore = Depends(get_backup_store),
+) -> WatchResult:
+    """Once a day from Vercel's own cron (vercel.json), so it runs even when Supabase's
+    pg_cron doesn't: warn when reminders have stopped, and catch up on a failed backup."""
+    now = dt.datetime.now(dt.UTC)
+    ran_at = await last_run(session, REMINDERS)
+    late = is_late(ran_at, now)
+    deliverer = Deliverer(session, push, telegram)
+    warned = stored = 0
+    for profile in (await session.scalars(select(ProfileRow))).all():
+        if late:
+            when = (
+                f"They last ran {ran_at.astimezone(ZoneInfo(profile.timezone)):%d %b at %H:%M}."
+                if ran_at
+                else "They have never run."
+            )
+            note = Due(
+                source="watch",
+                source_id=profile.user_id,
+                occurrence=now,
+                offset=0,
+                title="Reminders have stopped",
+                body=f"{when} Check the cron job in Supabase.",
+                url="/settings",
+                snoozable=False,
+            )
+            warned += await deliverer.deliver(profile, note)
+        try:
+            async with session.begin_nested():
+                stored += await weekly_store(session, profile, now, store, retry_failed=True)
+        except Exception:
+            logger.exception("Weekly backup failed for a user")
+    return WatchResult(late=late, warned=warned, stored=stored)
 
 
 IPO_LOCK_SECONDS = 600

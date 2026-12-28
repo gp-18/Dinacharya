@@ -3,6 +3,7 @@ import { LocationSync } from "@/components/shell/location-sync";
 import { OfflineBanner } from "@/components/shell/offline-banner";
 import { OutboxSync } from "@/components/shell/outbox-sync";
 import { PullRefresh } from "@/components/shell/pull-refresh";
+import { RemindersBanner } from "@/components/shell/reminders-banner";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TabBar } from "@/components/shell/tab-bar";
 import { ThemeSync } from "@/components/shell/theme-sync";
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           className="stagger mx-auto flex w-full max-w-[1200px] min-w-0 flex-1 flex-col gap-5 px-4 pt-6 pb-40 md:px-8 md:pt-8 md:pb-10"
         >
           <OfflineBanner />
+          <RemindersBanner />
           {children}
         </main>
         <TabBar />

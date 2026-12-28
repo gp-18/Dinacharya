@@ -48,7 +48,7 @@ The code is finished and on GitHub (`gp-18/Dinacharya`, branch `main`). Four set
   | `DATABASE_URL` | from Step 1 (pooler, port 6543, `postgresql+asyncpg://`) |
   | `SUPABASE_URL` | the Project URL |
   | `SUPABASE_JWKS_URL` | the JWKS URL |
-  | `SUPABASE_SECRET_KEY` | the secret key (images in Notion imports) |
+  | `SUPABASE_SECRET_KEY` | the secret key (weekly backups, images in Notion imports) |
   | `CRON_SECRET` | the secret you just made |
   | `UPSTASH_REDIS_URL` | optional, from Step 1 |
 
@@ -78,7 +78,7 @@ The code is finished and on GitHub (`gp-18/Dinacharya`, branch `main`). Four set
   3. Add a goal and a to-do, try quick add (**N**), and open **Plan my day**.
   4. Turn on **Notifications on this device**, and link **Telegram** if you set it up.
   5. Install the app: on your laptop, use the install icon in the address bar. On Android, Chrome menu → Install app. On iPhone, Safari → Share → Add to Home Screen.
-  6. Settings → **Export everything (JSON)** gives you a backup. The free Supabase plan has no automatic backups, so do this weekly.
+  6. Settings → **Export everything (JSON)** gives you a backup. With `SUPABASE_SECRET_KEY` set, the app also saves one to Supabase Storage every Sunday (last 8 kept, listed on the same card). Those live in the same project as your data, so download one now and then.
 
 **After future code changes:** pushing to `main` redeploys both projects by itself. When a change adds a migration, also run `cd apps/api && uv run alembic upgrade head` from your laptop.
 
@@ -140,6 +140,7 @@ Everything else works without these; each channel switches on when its keys are 
   `curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=<API_URL>/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>"`
   Then Settings → Telegram → Link Telegram.
   Reminders on Telegram carry **✓ Done**, **Snooze 10 min** and (to-dos) **Tomorrow →** buttons, and every Sunday at 9 pm the bot sends your data as a JSON file (Settings → What to send → Weekly backup; restore it with Settings → Data → Import).
+- **Is the cron alive?** Settings → Notifications shows when reminders last ran, and a banner appears when they stop. Vercel also calls `/api/cron/watch` once a day (`apps/api/vercel.json`) and sends you a push if the 5-minute job died.
 - **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`
 - **Reminder timing:** timed to-dos and habits ping 10 minutes before their time; events use their own reminder offset. On Android and desktop a push has **Snooze 10 min**, and to-do and habit pushes also have **✓ Done**, which ticks the item without opening the app (both need `CRON_SECRET`, which signs them). The bedtime reminder lists what's still open and opens Close the day. Planning nudges (focus block, Plan your day, 1 pm top three, streak at risk, Sunday planning) only go out when there's something to do; Settings → What to send turns kinds off, and quiet hours and hold-during-focus delay the rest. The morning brief comes at your wake-up time (Settings → Daily targets); the month in money at 8 pm on the month's last day.
