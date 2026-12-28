@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Now card, Today layout per device, grouped side menu
+- **Now card:** sits at the top of Today on the phone, beside the hero on a laptop. "Now" prefers a focus block happening now; the top three are the pinned to-dos. Start focus opens `/focus?todo=` with the current block's to-do, falling back to the first open top-three item, then the first open to-do.
+- **Layout is per device, in `localStorage`** (`dina.today-layout`: order plus hidden keys), not in the profile: a phone and a laptop want different cards, and it needs no migration. Unknown keys are dropped and new cards are added in their default place, so adding a card later never breaks a saved layout. Reorder uses up/down buttons (44 px) rather than drag, so it works with a keyboard and on a phone without extra code.
+- **Side menu headings:** Plan / Track / Grow / Life. Notes moved to Life beside Family (personal reference), and Interview prep to Grow. Search keeps one flat "Pages" list.
+
 ## 2026-12-28: Manifestation page with a daily 3-6-9
 - **What:** a new side-menu page, `/manifest`. It has free-written manifestations (`manifestations`: body, `manifested_at` when one comes true) and one row a day for 3-6-9 (`manifest_days`: the line plus 3 morning, 6 afternoon and 9 evening lines). These are kept as arrays that hold each line's place, so a blank line stays blank. Migration 0019. API at `/api/manifest`.
 - **Sessions aren't locked to the clock:** morning, afternoon and evening are labelled (until noon, noon to 5 pm, from 5 pm) and the current one is highlighted, but any can be written. Missing a session by a few minutes shouldn't stop the practice, and the simplest reading of the request is "a block per part of the day". Only today can be written; earlier days are read-only, so a streak can't be backfilled. A line counts when it's written; a tick shows when it matches today's line. Requiring an exact match was rejected because a typo would block the count.

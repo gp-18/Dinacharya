@@ -52,6 +52,8 @@ Hosting (all free plans)
 - Goals card: this month -> this week -> today, with progress.
 - "Your day" timeline: time blocks (focus, family, errands, health, reading) and free gaps; drag to move or resize; busy-hours bars above it.
 - Today's to-dos in two groups. From your goals: created every morning from today's share of the active monthly and weekly goals (their day targets and steps), each showing its goal chain (e.g. Week 51 -> Ship planner v1), progress and a time estimate; ticking one logs progress to that goal. Your own: one-off to-dos I add for today with quick add or the input under the list; unfinished ones can move to tomorrow in Close the day. There is no separate recurring-task list: anything that repeats is a habit, a bill or an event.
+- Now card: the block happening now and the next one ("in 45 m"), today's top three with ticks, and Start focus on the current block's to-do (or the first open top-three item); "Plan my day" when there's no top three. A 3-6-9 card shows today's progress and streak.
+- Cards can be hidden and reordered per device (Settings → Today on this device); on a laptop the hero, Now, shloka, strips and tiles stay on top, the rest in two columns.
 - Pomodoro card (with a "Full-screen focus mode" button), Needs attention (bills due, birthdays without a gift, plants overdue, reading behind, revisions due, reviews due, people to call), habits with streaks, mood this week with today's picker.
 
 ### 3.2 Inbox
@@ -169,7 +171,7 @@ See 3.14.
 - Reminders (Settings → What to send → 3-6-9): 30 minutes after wake-up, 2 pm and 7 pm, only while that session isn't written and only if I've done a 3-6-9 in the last 14 days.
 
 ### 3.15 Everywhere
-- Desktop: navy side menu with Inbox (with a count badge) and the other 15 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
+- Desktop: navy side menu with Inbox (with a count badge) and the other 15 pages under four headings (Plan: Today, Inbox, Calendar, Plans and goals, Progress; Track: Habits, Health, Money, Savings, Investments; Grow: Interview prep, Journal, Manifestation, Library; Life: Notes, Family). The phone's More page uses the same headings. Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
 - Phone under 768px: bottom tab bar (Today, Calendar, Focus, Money, More) and a floating + for quick add. The installed app has shortcuts on its icon (long-press): Quick add, Start focus, Add expense, Tonight's journal.
 - Telegram bot: link my account with a one-time code from Settings. Free text goes to quick add; /today lists today's plan; /spent 340 lunch adds an expense; /done 2 ticks item 2; reminders, the morning brief and the month in money are also sent here.
 - Settings: name, city, timezone (or "Use my location": a per-device opt-in that moves city, coordinates and time zone after a move of 10 km or more, nearest city from a bundled GeoNames list), currency, week start, targets, Pomodoro lengths, budget, reminder defaults, theme, notifications on this device, Telegram link, job-switch target date, focus capacity ratio, best-hours scheduling on/off, JSON export and import of everything.

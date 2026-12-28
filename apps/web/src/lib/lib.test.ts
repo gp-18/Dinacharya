@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { findPage, isActive, SECTIONS, TAB_BAR } from "./nav";
+import { findPage, groupedSections, isActive, SECTIONS, TAB_BAR } from "./nav";
 import { isPublicPath, safeNextPath } from "./supabase/config";
 import { isTheme, resolveTheme } from "./theme";
 
 describe("nav", () => {
-  it("has the 15 side-menu pages with unique slugs", () => {
+  it("has the 16 side-menu pages with unique slugs", () => {
     expect(SECTIONS).toHaveLength(16);
     expect(new Set(SECTIONS.map((s) => s.slug)).size).toBe(SECTIONS.length);
+  });
+
+  it("puts every page under one heading, in menu order", () => {
+    const flat = groupedSections().flatMap((g) => g.items);
+    expect(flat.map((s) => s.slug)).toEqual(SECTIONS.map((s) => s.slug));
+    expect(groupedSections().every((g) => g.items.length > 0)).toBe(true);
   });
 
   it("has a page for every tab except More", () => {

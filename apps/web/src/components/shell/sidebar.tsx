@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 import { useInbox } from "@/lib/api/inbox";
 import { useProfile } from "@/lib/api/profile";
-import { hrefFor, isActive, type PageSlug, SECTIONS } from "@/lib/nav";
+import { groupedSections, hrefFor, isActive, type PageSlug } from "@/lib/nav";
 
 import { useCommands } from "./commands";
 import { ThemeSwitch } from "./theme-switch";
@@ -35,28 +35,35 @@ export function Sidebar({ badges: extra = {} }: Props) {
         <span className="mt-1.5 block text-xs text-nav-muted">Your day on one calm screen</span>
       </Link>
 
-      {SECTIONS.map(({ slug, label, icon: Icon }) => {
-        const href = hrefFor(slug);
-        const current = isActive(pathname, href);
-        const badge = badges[slug];
-        return (
-          <Link
-            key={slug}
-            href={href}
-            aria-current={current ? "page" : undefined}
-            className={`${rowClass} aria-[current=page]:bg-nav-active aria-[current=page]:text-on-navy`}
-          >
-            <Icon size={18} strokeWidth={1.8} aria-hidden />
-            <span className="flex-1">{label}</span>
-            {badge && (
-              <span className="text-[11px] text-nav-badge">
-                {badge}
-                <span className="sr-only"> items</span>
-              </span>
-            )}
-          </Link>
-        );
-      })}
+      {groupedSections().map(({ group, items }) => (
+        <div key={group} role="group" aria-labelledby={`nav-${group}`} className="flex flex-col gap-0.5">
+          <p id={`nav-${group}`} className="mt-3 mb-0.5 px-3 text-[11px] font-semibold tracking-[0.08em] text-nav-ink uppercase">
+            {group}
+          </p>
+          {items.map(({ slug, label, icon: Icon }) => {
+            const href = hrefFor(slug);
+            const current = isActive(pathname, href);
+            const badge = badges[slug];
+            return (
+              <Link
+                key={slug}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className={`${rowClass} aria-[current=page]:bg-nav-active aria-[current=page]:text-on-navy`}
+              >
+                <Icon size={18} strokeWidth={1.8} aria-hidden />
+                <span className="flex-1">{label}</span>
+                {badge && (
+                  <span className="text-[11px] text-nav-badge">
+                    {badge}
+                    <span className="sr-only"> items</span>
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
 
       <div className="min-h-7 flex-1" />
 
