@@ -5,6 +5,7 @@ import { DataCard } from "@/components/settings/data-card";
 import { LocationCard } from "@/components/settings/location-card";
 import { NotificationsCard } from "@/components/settings/notifications-card";
 import { TelegramCard } from "@/components/settings/telegram-card";
+import { TodayLayoutCard } from "@/components/settings/today-layout-card";
 import { SignOutButton } from "@/components/sign-out-button";
 
 import { SettingsForm } from "./settings-form";
@@ -21,6 +22,7 @@ export default function SettingsPage() {
         <NotificationsCard />
         <TelegramCard />
         <DataCard />
+        <TodayLayoutCard />
       </div>
       <SignOutButton />
     </>
