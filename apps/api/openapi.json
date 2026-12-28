@@ -2770,6 +2770,171 @@
         }
       }
     },
+    "/api/google": {
+      "get": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Google Status",
+        "operationId": "getGoogleStatus",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Disconnect",
+        "description": "Stop syncing. The events stay on both sides.",
+        "operationId": "disconnectGoogle",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/google/connect": {
+      "post": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Connect",
+        "description": "Where to send the browser to sign in with Google and allow the calendar.",
+        "operationId": "connectGoogle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleConnect"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleConsent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/google/callback": {
+      "post": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Callback",
+        "description": "Finish signing in with the code Google sent back. The first sync comes next.",
+        "operationId": "finishGoogle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleCallback"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleStatus"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/google/sync": {
+      "post": {
+        "tags": [
+          "google"
+        ],
+        "summary": "Sync Now",
+        "description": "Both ways, now. It runs by itself every 5 minutes too.",
+        "operationId": "syncGoogle",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/push": {
       "get": {
         "tags": [
@@ -13824,6 +13989,42 @@
             ],
             "title": "Time"
           },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "tz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tz",
+            "description": "The zone of these times; null: the user's own"
+          },
           "rrule": {
             "anyOf": [
               {
@@ -13854,6 +14055,9 @@
           "kind",
           "start_date",
           "time",
+          "end_date",
+          "end_time",
+          "tz",
           "rrule",
           "remind_offsets",
           "note"
@@ -13895,6 +14099,32 @@
               }
             ],
             "title": "Time"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date",
+            "description": "The last day, when it runs over more than one"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time",
+            "description": "Timed events; earlier than the start means the next day"
           },
           "rrule": {
             "anyOf": [
@@ -13978,6 +14208,42 @@
             ],
             "title": "Time"
           },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "tz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tz",
+            "description": "The zone of these times; null: the user's own"
+          },
           "rrule": {
             "anyOf": [
               {
@@ -14005,6 +14271,19 @@
             "format": "date",
             "title": "Date"
           },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until",
+            "description": "The last day, when it isn't `date`"
+          },
           "years": {
             "anyOf": [
               {
@@ -14030,14 +14309,19 @@
           "kind",
           "start_date",
           "time",
+          "end_date",
+          "end_time",
+          "tz",
           "rrule",
           "remind_offsets",
           "note",
           "date",
+          "until",
           "years",
           "gift_sorted"
         ],
-        "title": "EventOccurrence"
+        "title": "EventOccurrence",
+        "description": "One time it happens; `date`, `time`, `until` and `end_time` are in the user's zone."
       },
       "EventUpdate": {
         "properties": {
@@ -14094,6 +14378,32 @@
               }
             ],
             "title": "Time"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date",
+            "description": "The last day, when it runs over more than one"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time",
+            "description": "Timed events; earlier than the start means the next day"
           },
           "rrule": {
             "anyOf": [
@@ -14741,6 +15051,126 @@
         "type": "object",
         "title": "GoalUpdate",
         "description": "Only the fields sent are changed."
+      },
+      "GoogleCallback": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "state"
+        ],
+        "title": "GoogleCallback"
+      },
+      "GoogleConnect": {
+        "properties": {
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Redirect Uri",
+            "description": "This site's /settings/google page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "redirect_uri"
+        ],
+        "title": "GoogleConnect"
+      },
+      "GoogleConsent": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Google's sign-in page, to open in this tab"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "GoogleConsent"
+      },
+      "GoogleStatus": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured",
+            "description": "False until GOOGLE_CLIENT_ID and _SECRET are set"
+          },
+          "connected": {
+            "type": "boolean",
+            "title": "Connected"
+          },
+          "account": {
+            "type": "string",
+            "title": "Account",
+            "description": "The name of the connected calendar, usually the address"
+          },
+          "synced_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced At"
+          },
+          "signed_out": {
+            "type": "boolean",
+            "title": "Signed Out",
+            "description": "Google ended the sign-in: connect again"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice",
+            "description": "The last change one side didn't accept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured",
+          "connected",
+          "account",
+          "synced_at",
+          "signed_out",
+          "problem",
+          "notice"
+        ],
+        "title": "GoogleStatus"
       },
       "Grocery": {
         "properties": {

@@ -231,7 +231,7 @@ function Agenda({ date, items, onAdd }: { date: IsoDate; items: CalendarItem[]; 
               ) : (
                 <span className={`min-w-0 flex-1 truncate ${item.done ? "text-muted line-through" : ""}`}>{item.title}</span>
               )}
-              <span className="text-[11px] text-muted">{KINDS[item.kind].label}</span>
+              <span className="shrink-0 text-[11px] text-muted">{item.end_time ? `until ${formatTime(item.end_time)}` : KINDS[item.kind].label}</span>
             </li>
           ))}
         </ul>

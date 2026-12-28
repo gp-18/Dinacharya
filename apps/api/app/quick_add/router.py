@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.rate_limit import WRITE
+from app.google.deps import push_after_write
 from app.profiles.deps import get_today
 from app.quick_add import service
 from app.quick_add.savers import SaveContext
@@ -25,7 +26,7 @@ async def preview(body: QuickAddText, today: date = Depends(get_today)) -> Quick
     response_model=QuickAddResult,
     status_code=status.HTTP_201_CREATED,
     operation_id="quickAdd",
-    dependencies=WRITE,
+    dependencies=[Depends(push_after_write), *WRITE],
 )
 async def quick_add(
     body: QuickAddText,

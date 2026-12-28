@@ -37,6 +37,7 @@ Hosting (all free plans)
 - Supabase Free: Postgres, Auth, Storage (covers, photos, receipts), pg_cron + pg_net
 - Upstash Redis Free
 - Telegram Bot API (free)
+- Google Calendar API (free): two-way sync of events, through httpx, with the user's own Google Cloud OAuth client
 - Open-Meteo forecast API (free, no key): today's weather on the Today hero, fetched by the API with the city's rounded coordinates
 - BeautifulSoup (Python) to read public IPO/GMP pages (ipomarket.in, ipomaster.net, ipoguide.in, ipo4u.in) for the private Investments page; a site that refuses or shows a robot check is left out, never worked around
 - Locale: INR in en-IN format (1,23,456 with the rupee sign), timezone Asia/Kolkata, week starts Monday
@@ -61,7 +62,9 @@ See 3.14.
 
 ### 3.3 Calendar
 - Month, week and day views. Goals, dated to-dos, events, birthdays, anniversaries, bills, trips, reviews, habits and prep blocks, each in its own colour with filter chips.
-- Drag and drop to another day (desktop), tap a day for its agenda (phone), click an empty slot to create. Optional read-only import of a Google Calendar private iCal link.
+- Drag and drop to another day (desktop), tap a day for its agenda (phone), click an empty slot to create.
+- Events have an optional end time and last day (overnight and several-day events), and can be kept in another time zone (a weekly call set in New York time).
+- Two-way sync with the main Google calendar (Settings → Google Calendar): events, birthdays, anniversaries and reminders. A change here goes over at once, a change there arrives with the 5-minute job, and the latest change wins. To-dos, goals, habits and time blocks stay here. Each side reminds about the events made on it.
 - Side panel: this month's, this week's and today's goals.
 
 ### 3.4 Plans and goals

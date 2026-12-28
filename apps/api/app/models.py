@@ -6,6 +6,7 @@ from app.events.models import EventRow
 from app.family.models import ChoreRow, ListItemRow, ListRow, PlantRow
 from app.gita.models import GitaReadRow
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
+from app.google.models import GoogleEventRow, GoogleLinkRow
 from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow, HabitSkipRow
 from app.inbox.models import InboxItemRow
 from app.ipos.models import IpoApplicationRow, IpoFeedRow
@@ -58,6 +59,8 @@ __all__ = [
     "GoalRow",
     "GoalStepRow",
     "GoalTargetRow",
+    "GoogleEventRow",
+    "GoogleLinkRow",
     "HabitFreezeRow",
     "HabitLogRow",
     "HabitRow",

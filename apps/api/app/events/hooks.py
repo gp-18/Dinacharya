@@ -10,6 +10,7 @@ from app.calendar.schemas import CalendarItem
 from app.calendar.sources import calendar_source
 from app.events.schemas import EventCreate, EventOccurrence
 from app.events.service import EventService
+from app.goals.periods import days
 from app.quick_add.savers import SaveContext, saver
 from app.quick_add.schemas import QuickAddPreview
 from app.reminders.registry import Due, Tick, reminder_source
@@ -26,11 +27,22 @@ def _when(o: EventOccurrence, today: date) -> str:
     return "Today" if days == 0 else "Tomorrow" if days == 1 else f"In {days} days"
 
 
+def days_of(o: EventOccurrence, lo: date, hi: date) -> list[date]:
+    """The days it shows on. Something overnight, under 24 hours, stays on its first day."""
+    if o.until is None or (
+        o.time and o.end_time and (o.until - o.date).days == 1 and o.end_time <= o.time
+    ):
+        return [o.date] if lo <= o.date <= hi else []
+    return days(max(o.date, lo), min(o.until, hi))
+
+
 def _label(o: EventOccurrence) -> str:
     if o.kind == "birthday" and o.years:
         return f"Turns {o.years}"
     if o.kind == "anniversary" and o.years:
         return f"{o.years} years"
+    if o.time and o.end_time:
+        return f"{o.time:%H:%M} to {o.end_time:%H:%M}"
     return o.time.strftime("%H:%M") if o.time else o.kind.capitalize()
 
 
@@ -43,12 +55,14 @@ async def calendar(
             kind="event" if o.kind == "reminder" else o.kind,
             ref_id=o.id,
             title=o.title,
-            date=o.date,
-            time=o.time,
-            movable=o.rrule is None,
-            href=f"/calendar?view=day&date={o.date}&event={o.id}",
+            date=day,
+            time=o.time if day == o.date else None,
+            end_time=o.end_time if day == o.date and o.until is None else None,
+            movable=o.rrule is None and o.until is None,
+            href=f"/calendar?view=day&date={day}&event={o.id}",
         )
-        for o in await EventService(session, user_id).between(start, end)
+        for o in await EventService(session, user_id).between(start, end, running=True)
+        for day in days_of(o, start, end)
     ]
 
 

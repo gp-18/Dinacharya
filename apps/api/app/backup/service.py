@@ -39,6 +39,8 @@ EXCLUDED = frozenset(
         "reminder_snoozes",
         "focus_alarms",
         "telegram_link_codes",
+        "google_links",
+        "google_events",
     }
 )
 PROFILE = ProfileRow.__tablename__

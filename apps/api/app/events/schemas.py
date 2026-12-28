@@ -16,6 +16,12 @@ class EventCreate(Schema):
     kind: EventKind = "event"
     start_date: dt.date
     time: dt.time | None = None
+    end_date: dt.date | None = Field(
+        default=None, description="The last day, when it runs over more than one"
+    )
+    end_time: dt.time | None = Field(
+        default=None, description="Timed events; earlier than the start means the next day"
+    )
     rrule: str | None = Field(
         default=None, description="RRULE body, e.g. FREQ=YEARLY. Birthdays default to yearly."
     )
@@ -30,6 +36,12 @@ class EventUpdate(Schema):
     kind: EventKind | None = None
     start_date: dt.date | None = None
     time: dt.time | None = None
+    end_date: dt.date | None = Field(
+        default=None, description="The last day, when it runs over more than one"
+    )
+    end_time: dt.time | None = Field(
+        default=None, description="Timed events; earlier than the start means the next day"
+    )
     rrule: str | None = None
     remind_offsets: Offsets | None = None
     note: str | None = Field(default=None, max_length=1000)
@@ -41,13 +53,19 @@ class Event(Schema):
     kind: EventKind
     start_date: dt.date
     time: dt.time | None
+    end_date: dt.date | None
+    end_time: dt.time | None
+    tz: str | None = Field(description="The zone of these times; null: the user's own")
     rrule: str | None
     remind_offsets: list[int]
     note: str
 
 
 class EventOccurrence(Event):
+    """One time it happens; `date`, `time`, `until` and `end_time` are in the user's zone."""
+
     date: dt.date
+    until: dt.date | None = Field(description="The last day, when it isn't `date`")
     years: int | None = Field(description="Age or years married on this date, when known")
     gift_sorted: bool = Field(description="Birthdays: a gift is sorted for this year")
 

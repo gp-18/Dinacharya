@@ -1,5 +1,7 @@
 /** Repeat rules and reminder offsets for the event dialog (SPEC 3.3). Pure, so it's tested. */
 
+import { daysBetween } from "./format";
+
 export type Freq = "none" | "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
 export type Ends = { kind: "never" } | { kind: "on"; date: string } | { kind: "after"; count: number };
 export type Repeat = { freq: Freq; interval: number; ends: Ends };
@@ -60,6 +62,29 @@ export function parseRrule(rule: string | null | undefined): Repeat {
       : { kind: "never" };
   return { freq: freq as Freq, interval: Math.max(1, Number(map.get("INTERVAL")) || 1), ends };
 }
+
+/** Ends the next day, within 24 hours (10 pm to 6 am): its end time says it all. */
+export function isOvernight(e: { start_date: string; time: string | null; end_date: string | null; end_time: string | null }): boolean {
+  return !!(e.end_date && e.time && e.end_time) && daysBetween(e.start_date, e.end_date) === 1 && e.end_time <= e.time;
+}
+
+/**
+ * The rule to save: the event's own one until someone changes the repeat here. A rule from
+ * Google can say more than these fields show (Mon, Wed and Fri), and must survive an edit.
+ */
+export function ruleToSave(original: string | null | undefined, repeat: Repeat): string | null {
+  const untouched = buildRrule(repeat) === buildRrule(parseRrule(original));
+  return untouched && original ? original : buildRrule(repeat);
+}
+
+/** What a rule says beyond "every N weeks until X", or null. */
+export function repeatExtra(rule: string | null | undefined): string | null {
+  const days = /BYDAY=([^;]+)/i.exec(rule ?? "")?.[1].toUpperCase().split(",");
+  if (days?.every((d) => d in WEEKDAY)) return `On ${days.map((d) => WEEKDAY[d]).join(", ")}`;
+  return /;BY(?!DAY)[A-Z]+=|BYDAY=/i.test(rule ?? "") ? "On the days set in Google Calendar" : null;
+}
+
+const WEEKDAY: Record<string, string> = { MO: "Mon", TU: "Tue", WE: "Wed", TH: "Thu", FR: "Fri", SA: "Sat", SU: "Sun" };
 
 export function repeatText(repeat: Repeat): string {
   if (repeat.freq === "none") return FREQ_LABEL.none;

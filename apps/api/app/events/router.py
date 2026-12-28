@@ -8,10 +8,12 @@ from app.core.errors import invalid
 from app.core.rate_limit import WRITE
 from app.events.schemas import Event, EventCreate, EventOccurrence, EventUpdate, GiftMark
 from app.events.service import EventService, get_event_service
+from app.google.deps import push_after_write
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
 MAX_DAYS = 400
+SYNCED = [Depends(push_after_write), *WRITE]  # and on to Google Calendar, when connected
 
 
 @router.get("", response_model=list[EventOccurrence], operation_id="listEventOccurrences")
@@ -36,7 +38,7 @@ async def list_events(events: EventService = Depends(get_event_service)) -> list
     response_model=Event,
     status_code=status.HTTP_201_CREATED,
     operation_id="createEvent",
-    dependencies=WRITE,
+    dependencies=SYNCED,
 )
 async def create_event(
     body: EventCreate, events: EventService = Depends(get_event_service)
@@ -44,7 +46,7 @@ async def create_event(
     return await events.create(body)
 
 
-@router.patch("/{event_id}", response_model=Event, operation_id="updateEvent", dependencies=WRITE)
+@router.patch("/{event_id}", response_model=Event, operation_id="updateEvent", dependencies=SYNCED)
 async def update_event(
     event_id: UUID, body: EventUpdate, events: EventService = Depends(get_event_service)
 ) -> Event:
@@ -55,7 +57,7 @@ async def update_event(
     "/{event_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     operation_id="deleteEvent",
-    dependencies=WRITE,
+    dependencies=SYNCED,
 )
 async def delete_event(
     event_id: UUID, events: EventService = Depends(get_event_service)

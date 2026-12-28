@@ -65,7 +65,18 @@ curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-api>.verc
 ```
 Then in the app: Settings → Link Telegram, and send the code to your bot.
 
-## 9. Install on your devices
+## 9. Google Calendar, both ways
+Free. Use the Google account whose calendar you want (a work account's admin may block it). In [Google Cloud Console](https://console.cloud.google.com):
+1. **Project:** top bar → New project → name it `Dinacharya` → Create, then select it.
+2. **API:** APIs & Services → Library → search "Google Calendar API" → **Enable**.
+3. **Sign-in screen:** Google Auth Platform → Get started → app name `Dinacharya`, your email. For the audience pick **Personal** if it's offered; otherwise **External**, and afterwards Audience → **Publish app**, so it says "In production". Left in "Testing", Google signs the app out every 7 days.
+4. **Client:** Google Auth Platform → Clients → Create client → **Web application** → under *Authorised redirect URIs* add `https://<your-web>.vercel.app/settings/google` (and `http://localhost:3000/settings/google` for local dev) → Create. Copy the client ID and the client secret.
+5. **Vercel:** the **api** project → Settings → Environment Variables → `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` → Save, then Deployments → ⋯ → Redeploy.
+6. **Connect:** Dinacharya → Settings → Google Calendar → Connect. If Google says it hasn't verified the app: Advanced → Go to Dinacharya (it's your own app). Leave the calendar box ticked.
+
+It then syncs by itself: at once when you change something here, and every 5 minutes with the reminder job (section 7) for changes in Google. Changing the client secret later means connecting again.
+
+## 10. Install on your devices
 - **Laptop (Chrome/Edge):** open the web URL → install icon in the address bar → pin it.
 - **Android (Chrome):** menu → Install app → allow notifications in Settings.
 - **iPhone (Safari):** Share → Add to Home Screen → open it from the home screen → enable notifications in Settings (iOS 16.4+).

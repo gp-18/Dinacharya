@@ -15,6 +15,7 @@ from app.events import router as events
 from app.family import router as family
 from app.gita import router as gita
 from app.goals import router as goals
+from app.google import router as google
 from app.habits import router as habits
 from app.inbox import router as inbox
 from app.ipos import router as ipos
@@ -58,6 +59,7 @@ ROUTERS = [
     pomodoro.router,
     progress.router,
     events.router,
+    google.router,
     push.router,
     reminders.router,
     telegram.router,

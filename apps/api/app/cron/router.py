@@ -21,6 +21,7 @@ from app.core.redis import get_redis
 from app.core.schemas import Schema
 from app.cron.health import REMINDERS, is_late, last_run, record_run
 from app.cron.jobs import JOBS
+from app.google.deps import sync_after_run
 from app.ipos.router import get_downloader
 from app.ipos.schemas import IpoUpdateResult
 from app.ipos.service import FeedService
@@ -61,7 +62,7 @@ def check_cron_secret(authorization: str | None = Header(default=None)) -> None:
     "/reminders",
     response_model=CronResult,
     operation_id="runReminders",
-    dependencies=[Depends(check_cron_secret)],
+    dependencies=[Depends(check_cron_secret), Depends(sync_after_run)],
 )
 async def run_reminders(
     session: AsyncSession = Depends(get_session),

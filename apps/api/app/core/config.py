@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     telegram_webhook_secret: str = ""
     telegram_bot_username: str = ""
 
+    # Two-way Google Calendar sync. Empty: the Settings card says it isn't set up.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+
     @property
     def jwt_issuer(self) -> str:
         return f"{self.supabase_url.rstrip('/')}/auth/v1"

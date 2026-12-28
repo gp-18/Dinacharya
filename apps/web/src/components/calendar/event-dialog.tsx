@@ -11,17 +11,20 @@ import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { CalEvent } from "@/lib/api";
 import { useDeleteEvent, useSaveEvent } from "@/lib/api/events";
+import { useProfile } from "@/lib/api/profile";
 import {
-  buildRrule,
   type Ends,
   FREQ_LABEL,
   type Freq,
+  isOvernight,
   OFFSETS_ALL_DAY,
   OFFSETS_TIMED,
   offsetLabel,
   parseRrule,
+  repeatExtra,
+  ruleToSave,
 } from "@/lib/events";
-import type { IsoDate } from "@/lib/format";
+import { addDays, daysBetween, type IsoDate, shiftTime } from "@/lib/format";
 
 type Kind = CalEvent["kind"];
 
@@ -51,22 +54,38 @@ export function EventForm({ event, date, kind: newKind = "event", onDone }: { ev
   const [kind, setKind] = useState<Kind>(event?.kind ?? newKind);
   const [start, setStart] = useState(event?.start_date ?? date);
   const [time, setTime] = useState(event?.time?.slice(0, 5) ?? "");
+  const [lastDay, setLastDay] = useState(event && !isOvernight(event) ? (event.end_date ?? "") : "");
+  const [endTime, setEndTime] = useState(event?.end_time?.slice(0, 5) ?? "");
   const [freq, setFreq] = useState<Freq>(initial.freq);
   const [interval, setInterval] = useState(initial.interval);
   const [ends, setEnds] = useState<Ends>(initial.ends);
   const [offsets, setOffsets] = useState<number[] | null>(event?.remind_offsets ?? null);
   const [note, setNote] = useState(event?.note ?? "");
+  const zone = useProfile().data?.timezone;
   const save = useSaveEvent();
   const remove = useDeleteEvent();
 
   const allDay = !time;
   // Until someone picks reminders, show the API's defaults (on the day at 9 am, or 30 min before).
   const chosen = offsets ?? (allDay ? [0] : [30]);
+  const oneDay = YEARLY.includes(kind);
+  const rrule = ruleToSave(event?.rrule, { freq, interval, ends });
+  const extra = rrule && rrule === event?.rrule ? repeatExtra(rrule) : null;
   const choices = allDay ? OFFSETS_ALL_DAY : OFFSETS_TIMED;
 
   const pickKind = (next: Kind) => {
     setKind(next);
     if (YEARLY.includes(next) && freq === "none") setFreq("YEARLY");
+  };
+  // A new start takes the end along with it, so the event stays as long as it was.
+  const pickStart = (next: IsoDate) => {
+    if (lastDay) setLastDay(addDays(next, daysBetween(start, lastDay)));
+    setStart(next);
+  };
+  const pickTime = (next: string) => {
+    if (next && time && endTime) setEndTime(shiftTime(endTime, time, next));
+    setTime(next);
+    if (offsets?.length !== 0) setOffsets(null); // someone who wants no reminders still doesn't
   };
   const toggleOffset = (m: number) =>
     setOffsets(chosen.includes(m) ? chosen.filter((o) => o !== m) : [...chosen, m].sort((a, b) => a - b));
@@ -78,7 +97,10 @@ export function EventForm({ event, date, kind: newKind = "event", onDone }: { ev
       kind,
       start_date: start,
       time: time || null,
-      rrule: buildRrule({ freq, interval, ends }),
+      // Overnight (10 pm to 6 am) needs no last day: the API works out that it's the next one.
+      end_date: oneDay ? null : lastDay || null,
+      end_time: oneDay || !time ? null : endTime || null,
+      rrule,
       remind_offsets: chosen,
       note: note.trim(),
     };
@@ -121,12 +143,28 @@ export function EventForm({ event, date, kind: newKind = "event", onDone }: { ev
 
       <div className="grid grid-cols-2 gap-4">
         <Field label={kind === "birthday" ? "Birth date" : kind === "anniversary" ? "Wedding date" : "Date"}>
-          <DateField value={start} onChange={setStart} required />
+          <DateField value={start} onChange={pickStart} required />
         </Field>
         <Field label="Time (empty = all day)">
-          <TimeField value={time} onChange={(v) => (setTime(v), setOffsets(null))} />
+          <TimeField value={time} onChange={pickTime} />
         </Field>
       </div>
+
+      {!oneDay && (
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Last day (optional)">
+            <DateField min={start} value={lastDay} onChange={setLastDay} />
+          </Field>
+          {!allDay && (
+            <Field label="Ends at (optional)">
+              <TimeField value={endTime} onChange={setEndTime} />
+            </Field>
+          )}
+        </div>
+      )}
+      {event?.tz && event.tz !== zone && !allDay && (
+        <p className="text-[13px] text-ink-2">These times are on {event.tz.split("/").pop()?.replaceAll("_", " ")}’s clock. The calendar shows yours.</p>
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <Field label="Repeats">
@@ -151,6 +189,8 @@ export function EventForm({ event, date, kind: newKind = "event", onDone }: { ev
           </Field>
         )}
       </div>
+
+      {extra && <p className="-mt-2 text-[13px] text-ink-2">{extra}. Changing the repeat replaces this.</p>}
 
       {freq !== "none" && (
         <div className="grid grid-cols-2 gap-4">

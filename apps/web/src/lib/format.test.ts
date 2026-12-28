@@ -16,6 +16,7 @@ import {
   monthEnd,
   periodEnd,
   periodLabel,
+  shiftTime,
   todayIn,
   weekStart,
 } from "./format";
@@ -91,5 +92,13 @@ describe("ago", () => {
     expect(ago("2026-12-19T11:48:00Z", now)).toBe("12 min ago");
     expect(ago("2026-12-19T09:00:00Z", now)).toBe("3 h ago");
     expect(ago("2026-12-14T09:00:00Z", now)).toBe("5 days ago");
+  });
+});
+
+describe("shiftTime", () => {
+  it("moves the end by as much as the start moved, past midnight too", () => {
+    expect(shiftTime("11:00", "10:00", "10:30")).toBe("11:30");
+    expect(shiftTime("11:00", "10:00", "08:45")).toBe("09:45");
+    expect(shiftTime("23:30", "22:30", "23:15")).toBe("00:15");
   });
 });

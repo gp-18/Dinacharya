@@ -742,6 +742,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Google Status */
+        get: operations["getGoogleStatus"];
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect
+         * @description Stop syncing. The events stay on both sides.
+         */
+        delete: operations["disconnectGoogle"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/google/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect
+         * @description Where to send the browser to sign in with Google and allow the calendar.
+         */
+        post: operations["connectGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Callback
+         * @description Finish signing in with the code Google sent back. The first sync comes next.
+         */
+        post: operations["finishGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/google/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Now
+         * @description Both ways, now. It runs by itself every 5 minutes too.
+         */
+        post: operations["syncGoogle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/push": {
         parameters: {
             query?: never;
@@ -4354,6 +4435,15 @@ export interface components {
             start_date: string;
             /** Time */
             time: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** End Time */
+            end_time: string | null;
+            /**
+             * Tz
+             * @description The zone of these times; null: the user's own
+             */
+            tz: string | null;
             /** Rrule */
             rrule: string | null;
             /** Remind Offsets */
@@ -4379,6 +4469,16 @@ export interface components {
             /** Time */
             time?: string | null;
             /**
+             * End Date
+             * @description The last day, when it runs over more than one
+             */
+            end_date?: string | null;
+            /**
+             * End Time
+             * @description Timed events; earlier than the start means the next day
+             */
+            end_time?: string | null;
+            /**
              * Rrule
              * @description RRULE body, e.g. FREQ=YEARLY. Birthdays default to yearly.
              */
@@ -4394,7 +4494,10 @@ export interface components {
              */
             note?: string;
         };
-        /** EventOccurrence */
+        /**
+         * EventOccurrence
+         * @description One time it happens; `date`, `time`, `until` and `end_time` are in the user's zone.
+         */
         EventOccurrence: {
             /**
              * Id
@@ -4415,6 +4518,15 @@ export interface components {
             start_date: string;
             /** Time */
             time: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** End Time */
+            end_time: string | null;
+            /**
+             * Tz
+             * @description The zone of these times; null: the user's own
+             */
+            tz: string | null;
             /** Rrule */
             rrule: string | null;
             /** Remind Offsets */
@@ -4426,6 +4538,11 @@ export interface components {
              * Format: date
              */
             date: string;
+            /**
+             * Until
+             * @description The last day, when it isn't `date`
+             */
+            until: string | null;
             /**
              * Years
              * @description Age or years married on this date, when known
@@ -4447,6 +4564,16 @@ export interface components {
             start_date?: string | null;
             /** Time */
             time?: string | null;
+            /**
+             * End Date
+             * @description The last day, when it runs over more than one
+             */
+            end_date?: string | null;
+            /**
+             * End Time
+             * @description Timed events; earlier than the start means the next day
+             */
+            end_time?: string | null;
             /** Rrule */
             rrule?: string | null;
             /** Remind Offsets */
@@ -4662,6 +4789,58 @@ export interface components {
             manual_progress?: number | null;
             /** Work Days */
             work_days?: number[] | null;
+        };
+        /** GoogleCallback */
+        GoogleCallback: {
+            /** Code */
+            code: string;
+            /** State */
+            state: string;
+        };
+        /** GoogleConnect */
+        GoogleConnect: {
+            /**
+             * Redirect Uri
+             * @description This site's /settings/google page
+             */
+            redirect_uri: string;
+        };
+        /** GoogleConsent */
+        GoogleConsent: {
+            /**
+             * Url
+             * @description Google's sign-in page, to open in this tab
+             */
+            url: string;
+        };
+        /** GoogleStatus */
+        GoogleStatus: {
+            /**
+             * Configured
+             * @description False until GOOGLE_CLIENT_ID and _SECRET are set
+             */
+            configured: boolean;
+            /** Connected */
+            connected: boolean;
+            /**
+             * Account
+             * @description The name of the connected calendar, usually the address
+             */
+            account: string;
+            /** Synced At */
+            synced_at: string | null;
+            /**
+             * Signed Out
+             * @description Google ended the sign-in: connect again
+             */
+            signed_out: boolean;
+            /** Problem */
+            problem: string | null;
+            /**
+             * Notice
+             * @description The last change one side didn't accept
+             */
+            notice: string | null;
         };
         /** Grocery */
         Grocery: {
@@ -10164,6 +10343,130 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getGoogleStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleStatus"];
+                };
+            };
+        };
+    };
+    disconnectGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    connectGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleConnect"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleConsent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finishGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleCallback"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    syncGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleStatus"];
                 };
             };
         };

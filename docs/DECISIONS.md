@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Two-way Google Calendar sync
+- **What syncs:** events, birthdays, anniversaries and reminders, with the main ("primary") calendar. To-dos, goals, habits and blocks don't: they would flood it. Approved by Parth, including the new service. Scope: `calendar.events.owned`, the narrowest that reads and writes a calendar's events.
+- **No new cron job or dependency.** A change here is sent right after the request commits (a dependency that works after its `yield`); changes in Google come with the 5-minute job, after the reminders are committed, so Google can't delay or undo a reminder. *Rejected:* Google's push channels (they expire, need renewing and still need the poll as a fallback).
+- **Links, not columns:** `google_events` holds the Google id, the fields both sides last agreed on (`base`) and the event's `updated_at` at that moment (`seen_at`). Different `updated_at` = something to send, however the row was changed. `event_id` is `ON DELETE SET NULL`, so any deletion leaves a row behind that says what still has to be deleted in Google.
+- **Only changed fields are sent,** compared with `base`, so guests, places, video links and descriptions over 1,000 characters survive an edit here. Guests are never emailed (`sendUpdates=none`; Google's default would).
+- **Conflicts:** changed on both sides → the later change wins for the whole event. Deleting wins over editing. A change Google refuses (an event someone else runs) goes back to Google's version, with a note in Settings.
+- **No doubles:** events made here use their own id in Google, so a retry can't add a second one. On the first sync, events with the same title, day and time on both sides are joined. It looks back 90 days (repeating events always count).
+- **Reminders aren't synced:** each side reminds about what was made on it, so nothing rings twice. An event from Google arrives with no reminders; they can be added here.
+- **Repeats:** a series keeps its own time zone, so a New York meeting moves with its daylight saving. An occurrence moved or cancelled in Google becomes a `skip_dates` entry on the series, plus an event of its own if it moved. Rules the dialog can't show (Mon, Wed, Fri) are kept unless the repeat is changed. Series Google allows and we can't show (hourly, extra `RDATE` days) are left out, as are declined invitations, working-location markers and birthdays copied from Contacts.
+- **Ends:** `end_time` and `end_date` are new and optional. Google needs an end, so an event without one is 30 minutes there and stays open-ended here.
+- **Sign-in:** Google returns to `/settings/google` in the web app, which posts the code with the user's own token; `state` is signed and tied to the user. The refresh token is encrypted with a key made from the client secret. Neither table is in the backup file. If Google signs the app out, syncing stops, and Settings and Today say so.
+- **Disconnecting** leaves all events on both sides.
+
 ## 2026-12-28: The app's own dropdowns, pickers and confirm dialog
 - **Problem:** the browser draws the menu of a `<select>`, the date and time pickers, tick boxes, sliders and `window.confirm` itself, so they ignored the theme and looked different on every device.
 - **Now:** `components/ui` has `Select` (takes plain `<option>`s; a search box appears past 12), `DateField` (day or month, with year jumps), `TimeField` (hour, minute, am/pm), `Slider` and `confirm()`. Tick boxes, radios, number, search and file fields are still native inputs, restyled in `globals.css`. Panels open beside the field, or as a bottom sheet under 768px.
