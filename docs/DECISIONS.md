@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Year in review
+- **What:** `GET /api/review/year?year=` builds one year's numbers from existing tables (no migration, nothing stored), and `/review` shows them. A `year` reminder source sends "Your 2026 in Dinacharya" at 8:30 pm on 31 December, only when there's something to say.
+- **8:30, not 8 pm:** 31 December is also a month end, so the month in money already goes out at 8. The push falls under the morning-brief switch ("brief"), because both are summaries, and it follows quiet hours like other summaries.
+- **Not in the side menu:** it matters once a year. It's linked from Progress, Search and the push.
+
 ## 2026-12-28: Patterns on Progress
 - **What:** `GET /api/plan/patterns` compares averages on days with and without something: sleep at or above the profile's sleep target, a finished workout, 60+ focus minutes. Each is set against mood, focus minutes or to-dos done. The Progress page shows each as one sentence.
 - **Averages, not correlation coefficients:** "mood 4.1 vs 3.2 on other days" is readable at a glance; an r value isn't. The 5-days-each-side minimum and per-measure thresholds keep noise off the card. Today is left out because it isn't over. Sleep logged on a day is taken as the night before it.

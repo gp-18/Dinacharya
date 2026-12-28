@@ -13,6 +13,7 @@ import {
   Menu,
   Moon,
   Mountain,
+  PartyPopper,
   PenLine,
   PiggyBank,
   Sparkles,
@@ -66,6 +67,7 @@ export const EXTRA_PAGES = [
   { slug: "plan-day", label: "Plan my day", icon: Sunrise },
   { slug: "week-plan", label: "Weekly planning", icon: CalendarCheck },
   { slug: "close-day", label: "Close the day", icon: Moon },
+  { slug: "review", label: "Year in review", icon: PartyPopper },
 ] as const satisfies readonly NavItem[];
 
 export type PageSlug = (typeof SECTIONS)[number]["slug"] | (typeof EXTRA_PAGES)[number]["slug"];

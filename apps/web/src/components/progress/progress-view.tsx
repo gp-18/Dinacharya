@@ -73,6 +73,9 @@ export function ProgressView() {
               </button>
             ))}
           </div>
+          <Link href="/review" className="btn btn-ghost min-h-11">
+            Year in review
+          </Link>
         </div>
       </header>
 

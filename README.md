@@ -147,6 +147,7 @@ Everything else works without these; each channel switches on when its keys are 
 - **Manifestation (3-6-9):** the Manifestation page holds anything you want to manifest and today's 3-6-9 (one line, written 3 / 6 / 9 times morning, afternoon, evening). Its reminders follow Settings → What to send.
 - **Today on this device:** Settings → Today on this device hides cards and moves them up or down; each phone or laptop keeps its own layout. The Now card at the top shows the current block, the next one and your top three.
 - **Phone gestures:** swipe a to-do right to tick it or left to move it to tomorrow; in the installed app, pull down at the top to refresh.
+- **Year in review:** Progress → Year in review (or search "Year"); a push comes at 8:30 pm on 31 December.
 - **Share to Dinacharya:** once installed, the app is in Android's share menu. Share a UPI, bank or card message to get a filled-in expense, or anything else (a link, a chat) to save it to the Inbox. Like shortcuts, it appears after Android refreshes the app.
 - **Offline:** quick add, new expenses, habit ticks and Inbox captures work offline and are sent when the connection is back (the banner says how many are waiting).
 - **Location:** Settings → Location → Use my location (per device) lets weather, sunrise and reminder times follow the phone. City names come from a bundled GeoNames file (CC BY 4.0); rebuild it with `uv run python scripts/build_cities.py cities15000.txt` (see the script's header).

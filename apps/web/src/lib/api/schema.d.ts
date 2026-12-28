@@ -2034,6 +2034,26 @@ export interface paths {
         patch: operations["updateManifestation"];
         trace?: never;
     };
+    "/api/review/year": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Year
+         * @description One year's focus, to-dos, habits, journal, money, reading and manifestations.
+         */
+        get: operations["yearReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/day/{day}": {
         parameters: {
             query?: never;
@@ -3163,6 +3183,19 @@ export interface components {
              */
             future: boolean;
         };
+        /** BestDay */
+        BestDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Good
+             * @description The first line of what went well
+             */
+            good: string;
+        };
         /** Bill */
         Bill: {
             /**
@@ -3525,6 +3558,16 @@ export interface components {
             movable: boolean;
             /** Href */
             href: string | null;
+        };
+        /** CameTrue */
+        CameTrue: {
+            /** Body */
+            body: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
         };
         /** Candidate */
         Candidate: {
@@ -5718,6 +5761,13 @@ export interface components {
             best: components["schemas"]["DayMood"] | null;
             worst: components["schemas"]["DayMood"] | null;
         };
+        /** Named */
+        Named: {
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+        };
         /** NoteHit */
         NoteHit: {
             /**
@@ -5790,7 +5840,7 @@ export interface components {
             events?: boolean;
             /**
              * Brief
-             * @description The morning brief
+             * @description The morning brief and the year in review
              * @default true
              */
             brief?: boolean;
@@ -5862,7 +5912,7 @@ export interface components {
             events: boolean;
             /**
              * Brief
-             * @description The morning brief
+             * @description The morning brief and the year in review
              * @default true
              */
             brief: boolean;
@@ -7059,6 +7109,13 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** Spend */
+        Spend: {
+            /** Name */
+            name: string;
+            /** Amount */
+            amount: number;
+        };
         /** Split */
         Split: {
             /**
@@ -7876,6 +7933,61 @@ export interface components {
             title?: string;
             /** Exercises */
             exercises: components["schemas"]["Exercise-Input"][];
+        };
+        /** YearReview */
+        YearReview: {
+            /** Year */
+            year: number;
+            /**
+             * Complete
+             * @description False while the year is still running
+             */
+            complete: boolean;
+            /** Focus Minutes */
+            focus_minutes: number;
+            /** Focus Sessions */
+            focus_sessions: number;
+            /**
+             * Best Focus Month
+             * @description 1-12
+             */
+            best_focus_month: number | null;
+            /** Todos Done */
+            todos_done: number;
+            /** Habit Checkins */
+            habit_checkins: number;
+            /** Top Habits */
+            top_habits: components["schemas"]["Named"][];
+            /** Journal Entries */
+            journal_entries: number;
+            /** Average Mood */
+            average_mood: number | null;
+            /**
+             * Best Days
+             * @description Up to 3 days with mood 5, newest first
+             */
+            best_days: components["schemas"]["BestDay"][];
+            /** Spent */
+            spent: number;
+            /** Earned */
+            earned: number;
+            /** Saved Percent */
+            saved_percent: number | null;
+            /** Top Categories */
+            top_categories: components["schemas"]["Spend"][];
+            /** Books Finished */
+            books_finished: string[];
+            /** Pages Read */
+            pages_read: number;
+            /** Shlokas Read */
+            shlokas_read: number;
+            /**
+             * Three Six Nine Days
+             * @description Days with all 18 lines written
+             */
+            three_six_nine_days: number;
+            /** Manifested */
+            manifested: components["schemas"]["CameTrue"][];
         };
         /** EntryPage */
         app__journal__schemas__EntryPage: {
@@ -12446,6 +12558,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Manifestation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    yearReview: {
+        parameters: {
+            query?: {
+                /** @description Defaults to this year */
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearReview"];
                 };
             };
             /** @description Validation Error */

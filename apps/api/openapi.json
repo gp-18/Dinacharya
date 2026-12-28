@@ -7231,6 +7231,63 @@
         }
       }
     },
+    "/api/review/year": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Year",
+        "description": "One year's focus, to-dos, habits, journal, money, reading and manifestations.",
+        "operationId": "yearReview",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to this year",
+              "title": "Year"
+            },
+            "description": "Defaults to this year"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YearReview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health/day/{day}": {
       "get": {
         "tags": [
@@ -10624,6 +10681,26 @@
         ],
         "title": "Bar"
       },
+      "BestDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "good": {
+            "type": "string",
+            "title": "Good",
+            "description": "The first line of what went well"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "good"
+        ],
+        "title": "BestDay"
+      },
       "Bill": {
         "properties": {
           "id": {
@@ -11629,6 +11706,25 @@
           "href"
         ],
         "title": "CalendarItem"
+      },
+      "CameTrue": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body",
+          "date"
+        ],
+        "title": "CameTrue"
       },
       "Candidate": {
         "properties": {
@@ -17536,6 +17632,24 @@
         ],
         "title": "MoodPeriod"
       },
+      "Named": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count"
+        ],
+        "title": "Named"
+      },
       "NoteHit": {
         "properties": {
           "id": {
@@ -17622,7 +17736,7 @@
           "brief": {
             "type": "boolean",
             "title": "Brief",
-            "description": "The morning brief",
+            "description": "The morning brief and the year in review",
             "default": true
           },
           "manifest": {
@@ -17695,7 +17809,7 @@
           "brief": {
             "type": "boolean",
             "title": "Brief",
-            "description": "The morning brief",
+            "description": "The morning brief and the year in review",
             "default": true
           },
           "manifest": {
@@ -20619,6 +20733,24 @@
         ],
         "title": "SnoozeRequest"
       },
+      "Spend": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "amount"
+        ],
+        "title": "Spend"
+      },
       "Split": {
         "properties": {
           "id": {
@@ -22860,6 +22992,154 @@
           "exercises"
         ],
         "title": "WorkoutWrite"
+      },
+      "YearReview": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False while the year is still running"
+          },
+          "focus_minutes": {
+            "type": "integer",
+            "title": "Focus Minutes"
+          },
+          "focus_sessions": {
+            "type": "integer",
+            "title": "Focus Sessions"
+          },
+          "best_focus_month": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Focus Month",
+            "description": "1-12"
+          },
+          "todos_done": {
+            "type": "integer",
+            "title": "Todos Done"
+          },
+          "habit_checkins": {
+            "type": "integer",
+            "title": "Habit Checkins"
+          },
+          "top_habits": {
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            },
+            "type": "array",
+            "title": "Top Habits"
+          },
+          "journal_entries": {
+            "type": "integer",
+            "title": "Journal Entries"
+          },
+          "average_mood": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Mood"
+          },
+          "best_days": {
+            "items": {
+              "$ref": "#/components/schemas/BestDay"
+            },
+            "type": "array",
+            "title": "Best Days",
+            "description": "Up to 3 days with mood 5, newest first"
+          },
+          "spent": {
+            "type": "number",
+            "title": "Spent"
+          },
+          "earned": {
+            "type": "number",
+            "title": "Earned"
+          },
+          "saved_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved Percent"
+          },
+          "top_categories": {
+            "items": {
+              "$ref": "#/components/schemas/Spend"
+            },
+            "type": "array",
+            "title": "Top Categories"
+          },
+          "books_finished": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Books Finished"
+          },
+          "pages_read": {
+            "type": "integer",
+            "title": "Pages Read"
+          },
+          "shlokas_read": {
+            "type": "integer",
+            "title": "Shlokas Read"
+          },
+          "three_six_nine_days": {
+            "type": "integer",
+            "title": "Three Six Nine Days",
+            "description": "Days with all 18 lines written"
+          },
+          "manifested": {
+            "items": {
+              "$ref": "#/components/schemas/CameTrue"
+            },
+            "type": "array",
+            "title": "Manifested"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "complete",
+          "focus_minutes",
+          "focus_sessions",
+          "best_focus_month",
+          "todos_done",
+          "habit_checkins",
+          "top_habits",
+          "journal_entries",
+          "average_mood",
+          "best_days",
+          "spent",
+          "earned",
+          "saved_percent",
+          "top_categories",
+          "books_finished",
+          "pages_read",
+          "shlokas_read",
+          "three_six_nine_days",
+          "manifested"
+        ],
+        "title": "YearReview"
       },
       "app__journal__schemas__EntryPage": {
         "properties": {

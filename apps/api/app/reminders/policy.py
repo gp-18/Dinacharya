@@ -31,6 +31,7 @@ KIND = {
     "ipo": "money",
     "event": "events",
     "digest": "brief",
+    "year": "brief",
     "manifest": "manifest",
 }
 # Things with a time the user chose, or money deadlines: these come even in quiet hours.

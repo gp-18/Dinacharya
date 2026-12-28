@@ -147,3 +147,4 @@ export type WeekPlanDraft = Schemas["WeekPlanDraft"];
 export type WeekPlanSave = Schemas["WeekPlanSave"];
 export type WeekTarget = Schemas["WeekTarget"];
 export type InboxSort = Schemas["InboxSort"];
+export type YearReview = Schemas["YearReview"];

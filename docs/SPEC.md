@@ -80,6 +80,7 @@ See 3.14.
 - By area: focus time, to-dos, DSA problems, system design hours, reading, gym, spending, savings: done vs planned.
 - Commitments list: what I said I'd do in that period (top three, weekly goals, monthly goals) with status: done, on track, behind, not yet.
 - Estimate vs actual and Best focus hours cards (see 3.14).
+- Year in review (`/review`, linked from Progress and Search): focus hours (and the best month), to-dos done, habit check-ins and the top three habits, journal days with average mood and up to three mood-5 days with what went well, money spent, earned, saved % and top categories, pages read and books finished, shlokas read, full 3-6-9 days, and manifestations that came true. Earlier years with the arrows. A push at 8:30 pm on 31 December (after the month in money) under the morning-brief switch.
 - Patterns card: over the last 8 weeks (today left out), how days differ when I slept my sleep target or more (mood, focus minutes), worked out (mood) or focused 60+ minutes (to-dos done). Shown only with 5+ days on each side and a difference worth noticing (mood 0.3, focus 15 m and 15%, to-dos 1 and 20%), with a note that it's a comparison, not a cause.
 - Planned values come from time blocks, goal day targets and habit targets; achieved values from completions, Pomodoro sessions and logs. Compute in the API and cache in Redis.
 
