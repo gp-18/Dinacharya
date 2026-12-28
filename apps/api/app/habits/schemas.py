@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 from app.core.schemas import Schema
 
 Frequency = Literal["daily", "weekdays", "weekly_count"]
-Source = Literal["manual", "reading", "shloka", "workout", "journal"]
+Source = Literal["manual", "reading", "shloka", "workout", "journal", "manifest"]
 Color = Literal["violet", "sky", "green", "amber", "coral", "blue"]
 Weekday = Field(ge=1, le=7)
 

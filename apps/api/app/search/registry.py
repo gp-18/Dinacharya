@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.schemas import Schema
 
-HitKind = Literal["todo", "goal", "inbox", "note", "entry", "person"]
+HitKind = Literal["todo", "goal", "inbox", "note", "entry", "person", "manifest"]
 PER_KIND = 8
 
 

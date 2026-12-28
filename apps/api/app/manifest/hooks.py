@@ -1,16 +1,17 @@
 """3-6-9 reminders (SPEC 3.18): morning (30 minutes after wake-up), 2 pm and 7 pm, each only
 while that session isn't written, and only for someone who did a 3-6-9 in the last two weeks
-(no nagging before it's been tried)."""
+(no nagging before it's been tried). Manifestations also show in Ctrl+K search."""
 
 from datetime import datetime, time, timedelta
 
 from sqlalchemy import select
 
-from app.manifest.models import ManifestDayRow
+from app.manifest.models import ManifestationRow, ManifestDayRow
 from app.manifest.schemas import GOALS
 from app.manifest.service import written
 from app.reminders.brief import wake_time
 from app.reminders.registry import Due, Tick, reminder_source
+from app.search.registry import PER_KIND, Query, SearchHit, search_source
 
 AFTER_WAKE = timedelta(minutes=30)
 AFTERNOON = time(14, 0)
@@ -68,3 +69,17 @@ async def three_six_nine(tick: Tick) -> list[Due]:
             )
         )
     return out
+
+
+@search_source
+async def manifestations(q: Query) -> list[SearchHit]:
+    rows = await q.session.execute(
+        select(ManifestationRow.id, ManifestationRow.body, ManifestationRow.created_at)
+        .where(ManifestationRow.user_id == q.user_id, ManifestationRow.body.ilike(q.like))
+        .order_by(ManifestationRow.created_at.desc())
+        .limit(PER_KIND)
+    )
+    return [
+        SearchHit(kind="manifest", id=i, title=body[:120], date=created.date())
+        for i, body, created in rows
+    ]

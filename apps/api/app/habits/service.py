@@ -408,7 +408,8 @@ async def set_count(
 async def auto_tick(
     session: AsyncSession, user_id: UUID, source: str, day: date, done: bool = True
 ) -> None:
-    """Shloka read, journal written, workout done, pages logged: tick (or untick) those habits."""
+    """Shloka read, journal written, workout done, pages logged, 3-6-9 complete: tick (or untick)
+    those habits."""
     rows = await session.execute(
         select(HabitRow.id, HabitRow.target_count).where(
             HabitRow.user_id == user_id, HabitRow.source == source, HabitRow.archived.is_(False)

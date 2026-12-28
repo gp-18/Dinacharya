@@ -19,6 +19,7 @@ const SOURCES: { value: NonNullable<HabitCreate["source"]>; label: string }[] = 
   { value: "journal", label: "When the journal is written" },
   { value: "workout", label: "When today's workout is done" },
   { value: "reading", label: "When reading pages are logged" },
+  { value: "manifest", label: "When today's 3-6-9 is complete" },
 ];
 
 type Props = { habit: Habit | null; open: boolean; onClose: () => void };

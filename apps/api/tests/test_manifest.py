@@ -160,3 +160,36 @@ async def test_three_six_nine_reminders_only_for_open_sessions(
         me, client, hooks.three_six_nine, dt.datetime.combine(day, dt.time(19, 1), IST)
     )
     assert evening.title == "3-6-9 · Evening"
+
+
+async def test_a_complete_3_6_9_ticks_its_habit(client: AsyncClient, me: Headers) -> None:
+    habit = (
+        await client.post("/api/habits", headers=me, json={"name": "3-6-9", "source": "manifest"})
+    ).json()
+
+    async def done() -> bool:
+        [h] = (await client.get("/api/habits", headers=me)).json()["habits"]
+        assert h["id"] == habit["id"]
+        return bool(h["done_today"])
+
+    await client.put(DAY, headers=me, json={"affirmation": "I am calm", **ALL})
+    assert await done() is True
+    short = {**ALL, "evening": ["I am calm"] * 8}
+    await client.put(DAY, headers=me, json=short)
+    assert await done() is False  # unticked again when a line is cleared
+
+
+async def test_manifestations_show_in_search(
+    client: AsyncClient, me: Headers, new_user: NewUser
+) -> None:
+    entry = (
+        await client.post("/api/manifest/entries", headers=me, json={"body": "A flat by the sea"})
+    ).json()
+    hits = (await client.get("/api/search", headers=me, params={"q": "by the sea"})).json()
+    assert [(h["kind"], h["id"]) for h in hits if h["kind"] == "manifest"] == [
+        ("manifest", entry["id"])
+    ]
+    others = (
+        await client.get("/api/search", headers=await new_user(), params={"q": "by the sea"})
+    ).json()
+    assert not any(h["kind"] == "manifest" for h in others)

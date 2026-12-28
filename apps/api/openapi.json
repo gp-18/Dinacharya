@@ -14254,7 +14254,8 @@
               "reading",
               "shloka",
               "workout",
-              "journal"
+              "journal",
+              "manifest"
             ],
             "title": "Source",
             "description": "Auto-habits tick themselves from that area",
@@ -14493,7 +14494,8 @@
               "reading",
               "shloka",
               "workout",
-              "journal"
+              "journal",
+              "manifest"
             ],
             "title": "Source",
             "description": "Auto-habits tick themselves from that area",
@@ -14706,7 +14708,8 @@
                   "reading",
                   "shloka",
                   "workout",
-                  "journal"
+                  "journal",
+                  "manifest"
                 ]
               },
               {
@@ -19853,7 +19856,8 @@
               "inbox",
               "note",
               "entry",
-              "person"
+              "person",
+              "manifest"
             ],
             "title": "Kind"
           },

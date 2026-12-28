@@ -9,6 +9,7 @@ import {
   Mountain,
   Plus,
   Settings,
+  Sparkles,
   Sun,
   UserRound,
   Users,
@@ -52,6 +53,7 @@ const HIT_ICON: Record<SearchHit["kind"], LucideIcon> = {
   note: FileText,
   entry: IndianRupee,
   person: Users,
+  manifest: Sparkles,
 };
 const HIT_GROUP: Record<SearchHit["kind"], string> = {
   goal: "Goals",
@@ -60,6 +62,7 @@ const HIT_GROUP: Record<SearchHit["kind"], string> = {
   note: "Notes",
   entry: "Money",
   person: "People",
+  manifest: "Manifestation",
 };
 
 function hitHref(hit: SearchHit): string {
@@ -68,6 +71,7 @@ function hitHref(hit: SearchHit): string {
   if (hit.kind === "note") return `/notes?page=${hit.id}`;
   if (hit.kind === "entry") return "/money?view=entries";
   if (hit.kind === "person") return "/money";
+  if (hit.kind === "manifest") return "/manifest";
   return hit.kind === "inbox" ? "/inbox" : "/today";
 }
 

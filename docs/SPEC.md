@@ -168,6 +168,7 @@ See 3.14.
 ### 3.18 Manifestation
 - What I'm manifesting: write anything (up to 4,000 characters each), as many as I like, newest first; edit, delete (tap twice), and mark one "It came true" (shows the date; can be undone); a count of how many came true.
 - Today's 3-6-9: choose today's line (present tense, up to 300 characters), then write it 3 times in the morning (until noon), 6 in the afternoon (noon to 5 pm) and 9 in the evening (from 5 pm). The current session is highlighted but any can be written; lines can't be written until the line is chosen; a tick shows when a written line matches today's line. Saves as I type (and offline, through the outbox). 18 lines complete the day; a streak counts complete days in a row (today still open doesn't break it), with the best streak and the last 14 days as dots. Only today can be written; earlier days are read-only.
+- A habit can tick itself when today's 3-6-9 is complete (habit source "When today's 3-6-9 is complete"); it unticks if a line is cleared. Manifestations show in Ctrl/Cmd+K search. Today has a 3-6-9 card.
 - Reminders (Settings → What to send → 3-6-9): 30 minutes after wake-up, 2 pm and 7 pm, only while that session isn't written and only if I've done a 3-6-9 in the last 14 days.
 
 ### 3.15 Everywhere

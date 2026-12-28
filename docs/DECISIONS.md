@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: 3-6-9 as a habit source, manifestations in search
+- **What:** habits get a sixth source, `manifest` (migration 0020 widens the `habit_source` check; the column is already 8 characters). Each 3-6-9 save ticks such habits when all 18 lines are written and unticks them otherwise, the same way the journal does. A `manifest` search source matches manifestation text and opens `/manifest`.
+- **Why a habit and not just the streak on the page:** the habit board, streak freezes, "don't miss twice" and the streak-at-risk nudge all work on habits already, so the 3-6-9 gets them for free. Today's line itself isn't searched: it's repeated 18 times a day and would crowd the results.
+
 ## 2026-12-28: Phone touches: buzz, swipe, pull to refresh
 - **Buzz:** `navigator.vibrate(12)` when ticking (not when unticking), skipped under reduced motion. iPhones have no vibrate API, so nothing happens there.
 - **Swipe:** only on touch screens (`pointer: coarse`), with framer-motion `drag="x"` and direction lock so vertical scrolling still works. Right ticks; left moves an own to-do to tomorrow (it counts towards "moved 3 times"). Goal to-dos can't be swiped left because tomorrow's share is made anyway. Swipes are shortcuts: the tick button and the edit dialog do the same things.

@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import app.manifest.hooks  # noqa: F401  (3-6-9 reminders)
+import app.manifest.hooks  # noqa: F401  (3-6-9 reminders, search)
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.rate_limit import WRITE

@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import invalid, not_found
+from app.habits.service import auto_tick
 from app.manifest.models import ManifestationRow, ManifestDayRow
 from app.manifest.schemas import (
     GOALS,
@@ -109,7 +110,10 @@ class ManifestService:
             await self.session.execute(
                 stmt.on_conflict_do_update(constraint="manifest_day_once", set_=values)
             )
-        return await self.day(day)
+        row = await self._day_row(day)
+        if values:
+            await auto_tick(self.session, self.user_id, "manifest", day, done=is_complete(row))
+        return self._view(day, row)
 
     async def overview(self) -> ManifestOverview:
         since = self.today - timedelta(days=STREAK_LOOKBACK)

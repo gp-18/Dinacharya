@@ -4473,7 +4473,7 @@ export interface components {
              * @default manual
              * @enum {string}
              */
-            source: "manual" | "reading" | "shloka" | "workout" | "journal";
+            source: "manual" | "reading" | "shloka" | "workout" | "journal" | "manifest";
             /**
              * Id
              * Format: uuid
@@ -4585,7 +4585,7 @@ export interface components {
              * @default manual
              * @enum {string}
              */
-            source?: "manual" | "reading" | "shloka" | "workout" | "journal";
+            source?: "manual" | "reading" | "shloka" | "workout" | "journal" | "manifest";
         };
         /** HabitHistory */
         HabitHistory: {
@@ -4632,7 +4632,7 @@ export interface components {
             /** Remind At */
             remind_at?: string | null;
             /** Source */
-            source?: ("manual" | "reading" | "shloka" | "workout" | "journal") | null;
+            source?: ("manual" | "reading" | "shloka" | "workout" | "journal" | "manifest") | null;
             /** Archived */
             archived?: boolean | null;
         };
@@ -6725,7 +6725,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "todo" | "goal" | "inbox" | "note" | "entry" | "person";
+            kind: "todo" | "goal" | "inbox" | "note" | "entry" | "person" | "manifest";
             /**
              * Id
              * Format: uuid
