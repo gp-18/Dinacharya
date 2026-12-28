@@ -143,6 +143,10 @@ export const useSaveBill = () =>
       : api.request("post", "/api/money/bills", { body }),
   );
 
+/** Monthly payments in the entries that aren't bills yet. */
+export const useSubscriptions = () =>
+  useQuery({ queryKey: ["money", "subscriptions"], queryFn: () => api.request("get", "/api/money/subscriptions"), staleTime: 60 * 60 * 1000 });
+
 export const useDeleteBill = () =>
   useMoneyMutation((id: string) => api.request("delete", "/api/money/bills/{bill_id}", { params: { bill_id: id } }));
 

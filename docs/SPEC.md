@@ -115,6 +115,8 @@ See 3.14.
 - Accounts: as many as I want with just a name and an opening amount (e.g. Union Bank, SBI, Kotak, Cash); an optional type (bank, cash, card, wallet). Balance = opening amount + income - expenses +/- transfers.
 - Every entry is an Expense, an Income or a Transfer. Expense: amount, paid from (account), expense category, note, date. Income: amount, received in (account), income category (Salary, Freelance, Interest, Refund...), note, date. Transfer: amount, from account, to account, note (e.g. an ATM withdrawal moves money from Union Bank to Cash). Add one in three taps; also by Telegram or quick add.
 - Categories are mine: separate expense and income lists that I can add to (also inline while adding an entry), rename, archive and reorder, each with an optional monthly limit and optional sub-categories.
+- Limit alerts: a push and Telegram message when a category reaches 80% of its monthly limit and again at 100%, once each a month.
+- Subscriptions: a payment to the same merchant 3+ months in a row, once a month, around the same day and amount, that isn't a bill yet, is offered under Bills as "Add as bill" (or dismissed on that device).
 - Month summary: income, expenses, saved (and % of income), overall monthly budget, today vs daily budget, "safe to spend per day" = (budget - spent) / days left.
 - Bills: recurring, with due dates, the account they're paid from, reminders and status; paying one creates the transaction and removes it from the calendar.
 - Savings jars with goals, linked to trips or goals.

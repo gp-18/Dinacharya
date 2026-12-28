@@ -52,7 +52,9 @@ from app.money.schemas import (
     Split,
     SplitCreate,
     SplitsOverview,
+    Subscription,
 )
+from app.money.subscriptions import find_subscriptions
 from app.money.summary import build_report, build_summary, set_budget
 from app.profiles.deps import get_today
 
@@ -312,6 +314,12 @@ async def bill_dues(
     if (end - start).days > 400 or end < start:
         raise invalid("Ask for at most 400 days")
     return await BillService(session, user.id).dues(start, end, today)
+
+
+@router.get("/subscriptions", response_model=list[Subscription], operation_id="findSubscriptions")
+async def subscriptions(session: Session, user: User, today: Today) -> list[Subscription]:
+    """Monthly payments in the entries that aren't bills yet (3+ months in a row)."""
+    return await find_subscriptions(session, user.id, today)
 
 
 @router.post(

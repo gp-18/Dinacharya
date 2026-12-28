@@ -8,6 +8,7 @@ from uuid import UUID, uuid5
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import app.money.limits  # noqa: F401  (the limit alerts)
 from app.calendar.schemas import CalendarItem
 from app.calendar.sources import calendar_source
 from app.cron.jobs import daily_job

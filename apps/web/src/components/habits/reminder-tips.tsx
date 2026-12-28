@@ -1,41 +1,23 @@
 "use client";
 
 import { BellRing, X } from "lucide-react";
-import { useState } from "react";
 
 import { toast } from "@/components/ui/toast";
 import type { Habit } from "@/lib/api";
 import { useHabitSuggestions, useSaveHabit } from "@/lib/api/habits";
 import { formatTime } from "@/lib/format";
-
-const KEY = "dina.habit-tips-dismissed";
-
-function readDismissed(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const list: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [];
-  } catch {
-    return [];
-  }
-}
+import { useDismissed } from "@/lib/use-dismissed";
 
 /** "You usually do Walk around 7:30": move its reminder there in one tap (SPEC 3.8). */
 export function ReminderTips({ habits }: { habits: Habit[] }) {
   const { data } = useHabitSuggestions();
   const save = useSaveHabit();
-  const [dismissed, setDismissed] = useState(readDismissed);
+  const { dismissed, dismiss } = useDismissed("dina.habit-tips-dismissed");
 
   const tips = (data ?? [])
     .map((s) => ({ ...s, habit: habits.find((h) => h.id === s.habit_id), key: `${s.habit_id}@${s.at}` }))
     .filter((s) => s.habit && !dismissed.includes(s.key));
   if (!tips.length) return null;
-
-  const dismiss = (key: string) => {
-    const next = [...dismissed, key].slice(-50);
-    setDismissed(next);
-    localStorage.setItem(KEY, JSON.stringify(next));
-  };
 
   return (
     <section className="card flex flex-col gap-2" aria-labelledby="reminder-tips">

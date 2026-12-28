@@ -248,6 +248,18 @@ class BillDue(Schema):
     status: BillStatus
 
 
+class Subscription(Schema):
+    """A monthly payment found in the entries that isn't a bill yet."""
+
+    key: str
+    merchant: str
+    amount: Amount = Field(description="The latest payment")
+    months: int = Field(description="Payments in a row, a month apart")
+    next_due: dt.date
+    account_id: UUID | None
+    category_id: UUID | None
+
+
 class BillPay(Schema):
     due_date: dt.date
     amount: Positive | None = Field(default=None, description="Defaults to the bill's amount")

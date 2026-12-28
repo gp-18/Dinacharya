@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Limit alerts and subscription suggestions
+- **Limit alerts:** a `limit` reminder source checks this month's spending on every 5-minute run (sub-categories roll up). Each category sends once at 80% and once at 100% a month: the id is a uuid5 of category, month and mark, looked up in `notification_log`. If a large expense jumps past both, only the 100% one goes out. Under the Money switch in What to send.
+- **Subscriptions:** worked out when the Money page asks (`GET /api/money/subscriptions`), nothing stored. The rule: 3 payments in a row about a month apart (4 days either way), only one a month, highest amount at most 1.35 times the lowest, last one not overdue by more than 4 days, and no bill with a similar name. Statement numbers in the merchant text are ignored. Dismissals are kept per device, like the reminder tips.
+
 ## 2026-12-28: "+1 glass" and answering the journal on Telegram
 - **+1 glass:** water reminders get the same button slot as Done (`DONE_LABELS`), on push and Telegram. Ticking is repeatable but adding isn't, so each reminder counts once, whichever device it's tapped on: a spent row in `reminder_snoozes`, keyed by the reminder's time, remembers it. No new table.
 - **Journal by reply:** a reply to the bot's own "Tonight's journal" message is appended to that day's "what went well" (never replacing text), with the day taken from when the reminder was sent, so answering next morning is right. `/journal` does the same; before 4 am it means the day before. "mood 4" anywhere in the text sets the mood.

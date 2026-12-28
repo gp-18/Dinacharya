@@ -2808,7 +2808,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Subscription"
+                "$ref": "#/components/schemas/Subscription-Input"
               }
             }
           },
@@ -2970,7 +2970,7 @@
           "reminders"
         ],
         "summary": "Done",
-        "description": "Tick the to-do or habit the reminder is about, from the lock screen.",
+        "description": "Tick the to-do or habit (or count the glass of water) from the lock screen.",
         "operationId": "doneFromReminder",
         "requestBody": {
           "content": {
@@ -4493,6 +4493,37 @@
             }
           }
         }
+      }
+    },
+    "/api/money/subscriptions": {
+      "get": {
+        "tags": [
+          "money"
+        ],
+        "summary": "Subscriptions",
+        "description": "Monthly payments in the entries that aren't bills yet (3+ months in a row).",
+        "operationId": "findSubscriptions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Subscription-Output"
+                  },
+                  "type": "array",
+                  "title": "Response Findsubscriptions"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/money/bills/{bill_id}": {
@@ -21684,7 +21715,7 @@
         ],
         "title": "StoredLink"
       },
-      "Subscription": {
+      "Subscription-Input": {
         "properties": {
           "endpoint": {
             "type": "string",
@@ -21710,6 +21741,69 @@
         ],
         "title": "Subscription",
         "description": "The browser's PushSubscription.toJSON()."
+      },
+      "Subscription-Output": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "merchant": {
+            "type": "string",
+            "title": "Merchant"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount",
+            "description": "The latest payment"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months",
+            "description": "Payments in a row, a month apart"
+          },
+          "next_due": {
+            "type": "string",
+            "format": "date",
+            "title": "Next Due"
+          },
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "category_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "merchant",
+          "amount",
+          "months",
+          "next_due",
+          "account_id",
+          "category_id"
+        ],
+        "title": "Subscription",
+        "description": "A monthly payment found in the entries that isn't a bill yet."
       },
       "Sun": {
         "properties": {

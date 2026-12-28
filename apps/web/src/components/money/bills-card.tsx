@@ -13,6 +13,8 @@ import { buildRrule, FREQ_LABEL, type Freq, parseRrule, repeatText } from "@/lib
 import { formatDay, isRupees, type IsoDate } from "@/lib/format";
 import { parseAmount, rupees } from "@/lib/money";
 
+import { SubscriptionTips } from "./subscription-tips";
+
 const STATUS: Record<Bill["status"], { label: string; chip: string }> = {
   overdue: { label: "Overdue", chip: "bg-tint-peach text-danger" },
   due_today: { label: "Due today", chip: "bg-tint-sand text-paper-accent" },
@@ -48,6 +50,7 @@ export function BillsCard({ bills, jars, splits, accounts, categories, trips, go
         </h2>
         <span className="text-xs text-muted">Paid bills leave the calendar</span>
       </div>
+      <SubscriptionTips />
       <ul>
         {open.map((b) => (
           <li key={b.id} className="flex min-h-14 items-center gap-3 border-t border-border py-2 first:border-t-0">

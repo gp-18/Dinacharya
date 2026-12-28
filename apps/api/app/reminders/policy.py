@@ -28,6 +28,7 @@ KIND = {
     "journal": "evening",
     "bill": "money",
     "month": "money",
+    "limit": "money",
     "savings": "money",
     "ipo": "money",
     "event": "events",

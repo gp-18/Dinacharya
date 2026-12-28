@@ -867,7 +867,7 @@ export interface paths {
         put?: never;
         /**
          * Done
-         * @description Tick the to-do or habit the reminder is about, from the lock screen.
+         * @description Tick the to-do or habit (or count the glass of water) from the lock screen.
          */
         post: operations["doneFromReminder"];
         delete?: never;
@@ -1222,6 +1222,26 @@ export interface paths {
         };
         /** Bill Dues */
         get: operations["listBillDues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/money/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Subscriptions
+         * @description Monthly payments in the entries that aren't bills yet (3+ months in a row).
+         */
+        get: operations["findSubscriptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7455,7 +7475,7 @@ export interface components {
          * Subscription
          * @description The browser's PushSubscription.toJSON().
          */
-        Subscription: {
+        "Subscription-Input": {
             /** Endpoint */
             endpoint: string;
             keys: components["schemas"]["Keys"];
@@ -7464,6 +7484,35 @@ export interface components {
              * @default
              */
             user_agent?: string;
+        };
+        /**
+         * Subscription
+         * @description A monthly payment found in the entries that isn't a bill yet.
+         */
+        "Subscription-Output": {
+            /** Key */
+            key: string;
+            /** Merchant */
+            merchant: string;
+            /**
+             * Amount
+             * @description The latest payment
+             */
+            amount: number;
+            /**
+             * Months
+             * @description Payments in a row, a month apart
+             */
+            months: number;
+            /**
+             * Next Due
+             * Format: date
+             */
+            next_due: string;
+            /** Account Id */
+            account_id: string | null;
+            /** Category Id */
+            category_id: string | null;
         };
         /** Sun */
         Sun: {
@@ -10148,7 +10197,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Subscription"];
+                "application/json": components["schemas"]["Subscription-Input"];
             };
         };
         responses: {
@@ -11127,6 +11176,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    findSubscriptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription-Output"][];
                 };
             };
         };
