@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Voice quick add
+- **What:** the browser's Web Speech API (`en-IN`) fills the quick add field; nothing saves by itself. Free, with no key and no new dependency. Spoken times ("7 p.m.") are rewritten to what the parser reads ("7pm").
+- **Privacy:** Chrome and Safari may send the audio to their own speech service; our API only ever sees the text. `Permissions-Policy` now allows the microphone for our own origin only.
+- *Rejected:* a hosted transcription service (paid, and audio would pass through us).
+
 ## 2026-12-28: Routines
 - **What:** a `routines` table (name, reminder time) and `habits.routine_id` / `routine_order` (migration 0022). A habit belongs to one routine at most; deleting a routine sets the column to null. Check-ins, streaks and Progress are untouched, because a routine only groups habits.
 - **One reminder:** source `routine`, at its exact time (not 10 minutes before), naming what's left; nothing goes out when all is done or off that day. Habits inside a routine with a reminder don't send their own and get no "better time" tip. Without a routine time they remind as before.

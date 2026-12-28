@@ -90,6 +90,7 @@ See 3.14.
 - Recurrence engine (RFC 5545 RRULE, expanded with dateutil in my timezone): daily, weekdays, chosen weekdays, every N days, monthly on day N or "last Friday", yearly; ends never, on a date or after N times. Used by habits, bills, events, reminders and chores, not by to-dos.
 - Quick add (press N anywhere, and from Telegram) parses plain sentences and previews before saving: "Call Rahul 7pm", "Gym every Mon Wed Fri 7am" (habit), "Pay internet on 5th every month 999 #bills" (bill), "Mom's birthday 22 Dec" (event), "Spent 340 on lunch upi" (expense), "Note: rate limiter ideas" (note). Anything without a date goes to the Inbox.
 - Ctrl/Cmd+K: jump to any page, search everything (to-dos, notes, transactions, people), run actions.
+- Voice: a mic button in quick add turns speech into the sentence (the browser's own recognition, English (India)); I check the preview and save. Hidden where the browser has no speech recognition.
 
 ### 3.7 Interview prep
 - Tracks with progress: DSA (Top 150 by pattern), system design topics, Core CS (OS, CN, DBMS), LLD, Python OOP; prep streak; the job-switch countdown in the header.
