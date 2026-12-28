@@ -1,5 +1,5 @@
 import type { components } from "@/lib/api/schema";
-import { formatAmount, formatNumber } from "@/lib/format";
+import { formatAmount, formatMinutes, formatNumber } from "@/lib/format";
 
 type Area = components["schemas"]["AreaRow"];
 
@@ -37,4 +37,19 @@ export function signedPercent(n: number): string {
 /** The areas whose future estimates are scaled, e.g. "DSA problems +40%". */
 export function adjustedAreas(areas: { area: string; scale: number }[]): string[] {
   return areas.filter((a) => a.scale !== 1).map((a) => `${a.area} ${signedPercent(Math.round((a.scale - 1) * 100))}`);
+}
+
+type Pattern = components["schemas"]["Pattern"];
+
+/** One plain sentence for a pattern: "On days you slept 7.5 h or more, your mood averaged 4.1 out of 5, against 3.2 on other days." */
+export function patternText(p: Pattern): string {
+  const value = (n: number) =>
+    p.measure === "mood" ? formatNumber(n) : p.measure === "focus" ? formatMinutes(Math.round(n)) : formatNumber(Math.round(n));
+  const what =
+    p.measure === "mood"
+      ? `your mood averaged ${value(p.with_value)} out of 5`
+      : p.measure === "focus"
+        ? `you focused ${value(p.with_value)} on average`
+        : `you finished ${value(p.with_value)} to-dos on average`;
+  return `On days you ${p.condition}, ${what}, against ${value(p.without_value)} on other days.`;
 }

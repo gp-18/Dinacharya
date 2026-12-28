@@ -80,6 +80,7 @@ See 3.14.
 - By area: focus time, to-dos, DSA problems, system design hours, reading, gym, spending, savings: done vs planned.
 - Commitments list: what I said I'd do in that period (top three, weekly goals, monthly goals) with status: done, on track, behind, not yet.
 - Estimate vs actual and Best focus hours cards (see 3.14).
+- Patterns card: over the last 8 weeks (today left out), how days differ when I slept my sleep target or more (mood, focus minutes), worked out (mood) or focused 60+ minutes (to-dos done). Shown only with 5+ days on each side and a difference worth noticing (mood 0.3, focus 15 m and 15%, to-dos 1 and 20%), with a note that it's a comparison, not a cause.
 - Planned values come from time blocks, goal day targets and habit targets; achieved values from completions, Pomodoro sessions and logs. Compute in the API and cache in Redis.
 
 ### 3.6 To-dos (from goals, plus my own)

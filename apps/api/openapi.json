@@ -9659,6 +9659,33 @@
         ]
       }
     },
+    "/api/plan/patterns": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Patterns",
+        "description": "How days differ with enough sleep, a workout or an hour of focus (last 8 weeks).",
+        "operationId": "planPatterns",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Patterns"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/plan/close/{day}": {
       "get": {
         "tags": [
@@ -18118,6 +18145,84 @@
           "pages"
         ],
         "title": "PagesLog"
+      },
+      "Pattern": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition",
+            "description": "What the days had, e.g. \"slept 7.5 h or more\""
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "mood",
+              "focus",
+              "todos"
+            ],
+            "title": "Measure",
+            "description": "mood 1-5, focus minutes or to-dos done"
+          },
+          "with_value": {
+            "type": "number",
+            "title": "With Value"
+          },
+          "without_value": {
+            "type": "number",
+            "title": "Without Value"
+          },
+          "days_with": {
+            "type": "integer",
+            "title": "Days With"
+          },
+          "days_without": {
+            "type": "integer",
+            "title": "Days Without"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "condition",
+          "measure",
+          "with_value",
+          "without_value",
+          "days_with",
+          "days_without"
+        ],
+        "title": "Pattern"
+      },
+      "Patterns": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Pattern"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "Differences big enough to notice, 5+ days each side"
+          },
+          "days_logged": {
+            "type": "integer",
+            "title": "Days Logged",
+            "description": "Days with anything to compare in the window"
+          },
+          "window_days": {
+            "type": "integer",
+            "title": "Window Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "days_logged",
+          "window_days"
+        ],
+        "title": "Patterns"
       },
       "Person": {
         "properties": {

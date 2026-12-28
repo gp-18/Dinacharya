@@ -2782,6 +2782,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plan/patterns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Patterns
+         * @description How days differ with enough sleep, a workout or an hour of focus (last 8 weeks).
+         */
+        get: operations["planPatterns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plan/close/{day}": {
         parameters: {
             query?: never;
@@ -6010,6 +6030,45 @@ export interface components {
              * @description Defaults to today
              */
             date?: string | null;
+        };
+        /** Pattern */
+        Pattern: {
+            /** Key */
+            key: string;
+            /**
+             * Condition
+             * @description What the days had, e.g. "slept 7.5 h or more"
+             */
+            condition: string;
+            /**
+             * Measure
+             * @description mood 1-5, focus minutes or to-dos done
+             * @enum {string}
+             */
+            measure: "mood" | "focus" | "todos";
+            /** With Value */
+            with_value: number;
+            /** Without Value */
+            without_value: number;
+            /** Days With */
+            days_with: number;
+            /** Days Without */
+            days_without: number;
+        };
+        /** Patterns */
+        Patterns: {
+            /**
+             * Items
+             * @description Differences big enough to notice, 5+ days each side
+             */
+            items: components["schemas"]["Pattern"][];
+            /**
+             * Days Logged
+             * @description Days with anything to compare in the window
+             */
+            days_logged: number;
+            /** Window Days */
+            window_days: number;
         };
         /** Person */
         Person: {
@@ -13997,6 +14056,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Insights"];
+                };
+            };
+        };
+    };
+    planPatterns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Patterns"];
                 };
             };
         };

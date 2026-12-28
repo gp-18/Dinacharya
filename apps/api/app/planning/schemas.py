@@ -154,3 +154,22 @@ class WeekPlanSave(Schema):
     lesson: str = Field(default="", max_length=2000)
     days_off: list[int] = Field(default_factory=list, max_length=7)
     targets: list[TargetSet] = Field(default_factory=list, max_length=50)
+
+
+PatternMeasure = Literal["mood", "focus", "todos"]
+
+
+class Pattern(Schema):
+    key: str
+    condition: str = Field(description='What the days had, e.g. "slept 7.5 h or more"')
+    measure: PatternMeasure = Field(description="mood 1-5, focus minutes or to-dos done")
+    with_value: float
+    without_value: float
+    days_with: int
+    days_without: int
+
+
+class Patterns(Schema):
+    items: list[Pattern] = Field(description="Differences big enough to notice, 5+ days each side")
+    days_logged: int = Field(description="Days with anything to compare in the window")
+    window_days: int

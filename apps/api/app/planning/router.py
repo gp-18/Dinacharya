@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.rate_limit import WRITE
+from app.planning.patterns import patterns as find_patterns
 from app.planning.schemas import (
     CloseDay,
     CloseDayResult,
@@ -15,6 +16,7 @@ from app.planning.schemas import (
     DayPlanResult,
     DayPlanSave,
     Insights,
+    Patterns,
     WeekPlanDraft,
     WeekPlanSave,
 )
@@ -55,6 +57,17 @@ async def save_day_plan(day: date, body: DayPlanSave, planning: Planning) -> Day
 async def insights(planning: Planning) -> Insights:
     """Estimate vs actual by area and best focus hours, over the last 4 weeks."""
     return await planning.insights()
+
+
+@router.get("/patterns", response_model=Patterns, operation_id="planPatterns")
+async def patterns(
+    user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+    profile: Profile = Depends(get_profile),
+    today: date = Depends(get_today),
+) -> Patterns:
+    """How days differ with enough sleep, a workout or an hour of focus (last 8 weeks)."""
+    return await find_patterns(session, user.id, today, profile)
 
 
 @router.get("/close/{day}", response_model=CloseDay, operation_id="closeDay")

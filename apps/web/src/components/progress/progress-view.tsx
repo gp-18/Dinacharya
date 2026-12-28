@@ -13,6 +13,7 @@ import { useQueryParams } from "@/lib/use-query-params";
 import { useToday } from "@/lib/use-today";
 
 import { InsightsCards } from "./insights-cards";
+import { PatternsCard } from "./patterns-card";
 
 type Report = components["schemas"]["ProgressReport"];
 type Commitment = components["schemas"]["Commitment"];
@@ -157,6 +158,7 @@ function ReportBody({ report }: { report: Report }) {
       </div>
 
       <InsightsCards />
+      <PatternsCard />
 
       <section className="card" aria-labelledby="commit-heading">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">

@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Patterns on Progress
+- **What:** `GET /api/plan/patterns` compares averages on days with and without something: sleep at or above the profile's sleep target, a finished workout, 60+ focus minutes. Each is set against mood, focus minutes or to-dos done. The Progress page shows each as one sentence.
+- **Averages, not correlation coefficients:** "mood 4.1 vs 3.2 on other days" is readable at a glance; an r value isn't. The 5-days-each-side minimum and per-measure thresholds keep noise off the card. Today is left out because it isn't over. Sleep logged on a day is taken as the night before it.
+- **No new data or migration:** everything comes from tables that already exist.
+
 ## 2026-12-28: Plan my day says why the plan is longer than the estimates
 - **What:** estimate scaling already existed (SPEC 3.14), but silently: a 50-minute DSA to-do showed as 70 minutes with no reason. Each candidate now carries its `area` and `scale`, and the capacity step lists the scaled areas among what's kept ("Times include +40% for DSA and −15% for your own to-dos…"). The over-capacity warning itself is unchanged.
 - **Why not a separate warning on Today:** Plan my day is where the load is decided; the morning brief and the 1 pm top-three nudge already cover the rest of the day.

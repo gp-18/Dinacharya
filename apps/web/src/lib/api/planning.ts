@@ -49,3 +49,7 @@ export const useWeekPlan = (start: string | null) =>
 
 export const useSaveWeekPlan = (start: string | null) =>
   usePlanMutation((body: WeekPlanSave) => api.request("put", "/api/plan/week", { query: start ? { start } : {}, body }));
+
+/** How days differ with enough sleep, a workout or an hour of focus (last 8 weeks). */
+export const usePatterns = () =>
+  useQuery({ queryKey: ["plan", "patterns"], queryFn: () => api.request("get", "/api/plan/patterns"), staleTime: 60 * 60 * 1000 });
