@@ -6,13 +6,14 @@ import { useSearchParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
+import { CarryOver, WeekHabits } from "@/components/planning/week-review";
 import { Confetti } from "@/components/ui/confetti";
 import { toast } from "@/components/ui/toast";
 import { StepSlide } from "@/components/ui/step-slide";
 import type { WeekPlanDraft } from "@/lib/api";
 import { useSaveWeekPlan, useWeekPlan } from "@/lib/api/planning";
 import { formatAmount, formatDay, formatRange, isoWeek } from "@/lib/format";
-import { focusLine, nudge, toggleDay, weekDays } from "@/lib/week-plan";
+import { focusLine, moodVersus, nudge, toggleDay, versusBefore, weekDays } from "@/lib/week-plan";
 
 const STEPS = ["Review", "Targets", "Days", "Done"] as const;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -79,7 +80,7 @@ function Planner({ draft, start }: { draft: WeekPlanDraft; start: string | null 
         <p className="eyebrow text-muted">
           Sunday ritual · about 20 minutes · {formatRange(draft.week_start, draft.week_end)}
         </p>
-        {step === 0 && <Review draft={draft} lesson={lesson} onLesson={setLesson} />}
+        {step === 0 && <Review draft={draft} start={start} daysOff={daysOff} lesson={lesson} onLesson={setLesson} />}
         {step === 1 && (
           <Targets
             draft={draft}
@@ -144,23 +145,29 @@ function Heading({ children }: { children: ReactNode }) {
   );
 }
 
-function Review({ draft, lesson, onLesson }: { draft: WeekPlanDraft; lesson: string; onLesson: (lesson: string) => void }) {
+type ReviewProps = { draft: WeekPlanDraft; start: string | null; daysOff: number[]; lesson: string; onLesson: (lesson: string) => void };
+
+function Review({ draft, start, daysOff, lesson, onLesson }: ReviewProps) {
   const r = draft.review;
+  const focusChange = versusBefore(r.focus_done_minutes, r.focus_before_minutes);
+  const moodChange = moodVersus(r.mood, r.mood_before);
   const focus = focusLine(r.focus_done_minutes, r.focus_planned_minutes);
   return (
     <>
       <Heading>How did week {isoWeek(r.start)} go?</Heading>
       <p className="mt-1 text-[13px] text-muted">{formatRange(r.start, r.end)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat tone="bg-navy text-on-navy ring-1 ring-navy-border ring-inset" valueTone="text-amber" value={r.achievement == null ? "–" : `${r.achievement}%`} note="of what you planned" />
-        <Stat tone="bg-tint-lavender text-ink" value={focus.value} note={focus.note} />
-        <Stat tone="bg-tint-sage text-ink" value={r.mood_word ?? "–"} note={r.mood == null ? "average mood" : `average mood (${r.mood.toFixed(1)})`} />
+        <Stat tone="bg-navy text-on-navy ring-1 ring-navy-border ring-inset" valueTone="text-amber" value={r.achievement == null ? "–" : `${r.achievement}%`} note={r.todos_total ? `of the plan · ${r.todos_done} of ${r.todos_total} to-dos` : "of what you planned"} />
+        <Stat tone="bg-tint-lavender text-ink" value={focus.value} note={focusChange ? `${focus.note} · ${focusChange}` : focus.note} />
+        <Stat tone="bg-tint-sage text-ink" value={r.mood_word ?? "–"} note={r.mood == null ? "average mood" : `average mood (${r.mood.toFixed(1)})${moodChange ? ` · ${moodChange}` : ""}`} />
         <Stat tone="bg-tint-sand text-ink" value={r.accuracy == null ? "–" : `${r.accuracy}%`} note="estimate accuracy" />
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <Bullets title="Wins (from your journal)" tone="text-green-ink" items={r.wins} empty="No wins written in the journal this week." />
         <Bullets title="Misses" tone="text-danger" items={r.misses} empty="Nothing behind. Nice." />
       </div>
+      <WeekHabits habits={r.habits} />
+      <CarryOver todos={r.open_todos} start={start} daysOff={daysOff} />
       <label className="mt-4 block">
         <span className="text-[13px] font-semibold text-ink">One lesson to carry into next week</span>
         <textarea

@@ -9997,6 +9997,72 @@
         }
       }
     },
+    "/api/plan/week/carry": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Carry Into Week",
+        "description": "Move unfinished own to-dos into the week, each onto its emptiest day.",
+        "operationId": "carryIntoWeek",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeekCarry"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekCarryResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/backup/export": {
       "get": {
         "tags": [
@@ -18039,6 +18105,36 @@
         "title": "NotifySettings",
         "description": "Which reminders to send (Settings \u2192 What to send), quiet hours and focus hold."
       },
+      "OpenTodo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "times_moved": {
+            "type": "integer",
+            "title": "Times Moved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "date",
+          "times_moved"
+        ],
+        "title": "OpenTodo"
+      },
       "PackingItem-Input": {
         "properties": {
           "text": {
@@ -22970,6 +23066,91 @@
         ],
         "title": "WeekCard"
       },
+      "WeekCarry": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Ids"
+          },
+          "days_off": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Days Off",
+            "description": "ISO weekdays to leave empty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "WeekCarry"
+      },
+      "WeekCarryResult": {
+        "properties": {
+          "moved": {
+            "type": "integer",
+            "title": "Moved"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "description": "Over how many days they were spread"
+          }
+        },
+        "type": "object",
+        "required": [
+          "moved",
+          "days"
+        ],
+        "title": "WeekCarryResult"
+      },
+      "WeekHabit": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done",
+            "description": "Days (or check-ins) kept in the reviewed week"
+          },
+          "planned": {
+            "type": "integer",
+            "title": "Planned"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak"
+          },
+          "streak_unit": {
+            "type": "string",
+            "enum": [
+              "d",
+              "w"
+            ],
+            "title": "Streak Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "done",
+          "planned",
+          "streak",
+          "streak_unit"
+        ],
+        "title": "WeekHabit"
+      },
       "WeekMood": {
         "properties": {
           "start": {
@@ -23163,6 +23344,45 @@
           "last_lesson": {
             "type": "string",
             "title": "Last Lesson"
+          },
+          "todos_done": {
+            "type": "integer",
+            "title": "Todos Done"
+          },
+          "todos_total": {
+            "type": "integer",
+            "title": "Todos Total"
+          },
+          "focus_before_minutes": {
+            "type": "integer",
+            "title": "Focus Before Minutes",
+            "description": "Focus in the week before this one"
+          },
+          "mood_before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood Before"
+          },
+          "habits": {
+            "items": {
+              "$ref": "#/components/schemas/WeekHabit"
+            },
+            "type": "array",
+            "title": "Habits"
+          },
+          "open_todos": {
+            "items": {
+              "$ref": "#/components/schemas/OpenTodo"
+            },
+            "type": "array",
+            "title": "Open Todos",
+            "description": "Own to-dos not done from this week or the 3 before it, most put off first"
           }
         },
         "type": "object",
@@ -23177,7 +23397,13 @@
           "accuracy",
           "wins",
           "misses",
-          "last_lesson"
+          "last_lesson",
+          "todos_done",
+          "todos_total",
+          "focus_before_minutes",
+          "mood_before",
+          "habits",
+          "open_todos"
         ],
         "title": "WeekReview"
       },

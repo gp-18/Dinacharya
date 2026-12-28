@@ -2887,6 +2887,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plan/week/carry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Carry Into Week
+         * @description Move unfinished own to-dos into the week, each onto its emptiest day.
+         */
+        post: operations["carryIntoWeek"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/backup/export": {
         parameters: {
             query?: never;
@@ -6032,6 +6052,23 @@ export interface components {
              */
             hold_in_focus: boolean;
         };
+        /** OpenTodo */
+        OpenTodo: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Times Moved */
+            times_moved: number;
+        };
         /** PackingItem */
         "PackingItem-Input": {
             /** Text */
@@ -7964,6 +8001,45 @@ export interface components {
             /** Days */
             days: components["schemas"]["DayCell"][];
         };
+        /** WeekCarry */
+        WeekCarry: {
+            /** Ids */
+            ids: string[];
+            /**
+             * Days Off
+             * @description ISO weekdays to leave empty
+             */
+            days_off?: number[];
+        };
+        /** WeekCarryResult */
+        WeekCarryResult: {
+            /** Moved */
+            moved: number;
+            /**
+             * Days
+             * @description Over how many days they were spread
+             */
+            days: number;
+        };
+        /** WeekHabit */
+        WeekHabit: {
+            /** Name */
+            name: string;
+            /**
+             * Done
+             * @description Days (or check-ins) kept in the reviewed week
+             */
+            done: number;
+            /** Planned */
+            planned: number;
+            /** Streak */
+            streak: number;
+            /**
+             * Streak Unit
+             * @enum {string}
+             */
+            streak_unit: "d" | "w";
+        };
         /** WeekMood */
         WeekMood: {
             /**
@@ -8038,6 +8114,24 @@ export interface components {
             misses: string[];
             /** Last Lesson */
             last_lesson: string;
+            /** Todos Done */
+            todos_done: number;
+            /** Todos Total */
+            todos_total: number;
+            /**
+             * Focus Before Minutes
+             * @description Focus in the week before this one
+             */
+            focus_before_minutes: number;
+            /** Mood Before */
+            mood_before: number | null;
+            /** Habits */
+            habits: components["schemas"]["WeekHabit"][];
+            /**
+             * Open Todos
+             * @description Own to-dos not done from this week or the 3 before it, most put off first
+             */
+            open_todos: components["schemas"]["OpenTodo"][];
         };
         /** WeekTarget */
         WeekTarget: {
@@ -14522,6 +14616,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeekPlanDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    carryIntoWeek: {
+        parameters: {
+            query?: {
+                start?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekCarry"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekCarryResult"];
                 };
             };
             /** @description Validation Error */

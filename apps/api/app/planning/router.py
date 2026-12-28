@@ -17,6 +17,8 @@ from app.planning.schemas import (
     DayPlanSave,
     Insights,
     Patterns,
+    WeekCarry,
+    WeekCarryResult,
     WeekPlanDraft,
     WeekPlanSave,
 )
@@ -102,3 +104,15 @@ async def save_week_plan(
 ) -> WeekPlanDraft:
     """Lock in the week: targets spread over the days that are on."""
     return await planning.save_week(start or planning.default_week(), body)
+
+
+@router.post(
+    "/week/carry", response_model=WeekCarryResult, operation_id="carryIntoWeek", dependencies=WRITE
+)
+async def carry_into_week(
+    body: WeekCarry,
+    planning: Planning,
+    start: date | None = Query(default=None),
+) -> WeekCarryResult:
+    """Move unfinished own to-dos into the week, each onto its emptiest day."""
+    return await planning.carry(start or planning.default_week(), body)

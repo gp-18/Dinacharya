@@ -307,3 +307,53 @@ async def test_weekly_planning(client: AsyncClient, new_user: NewUser) -> None:
     await call(client, me, "PUT", "/api/plan/week", {"days_off": [1, 2, 3, 4, 5, 6, 7]}, 422)
     nxt = await call(client, me, "GET", "/api/plan/week?start=2026-12-28")
     assert nxt["review"]["last_lesson"] == "DSA before the phone"
+
+
+@pytest.mark.anyio
+async def test_the_week_in_review_and_carrying_it_over(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    me, other = await new_user(), await new_user()
+
+    async def todo(title: str, day: str) -> dict[str, Any]:
+        made: dict[str, Any] = await call(
+            client, me, "POST", "/api/todos", {"title": title, "date": day}, 201
+        )
+        return made
+
+    done = await todo("Done one", "2026-12-15")
+    await call(client, me, "PATCH", f"/api/todos/{done['id']}", {"done": True})
+    slipped = await todo("Call the bank", "2026-12-14")
+    for day in ("2026-12-15", "2026-12-16", "2026-12-17"):
+        await call(client, me, "PATCH", f"/api/todos/{slipped['id']}", {"date": day})
+    late = await todo("Fix the tap", "2026-12-16")
+    await todo("Too old", "2026-11-01")
+    await todo("Already there", "2026-12-21")
+    habit = await call(client, me, "POST", "/api/habits", {"name": "Walk"}, 201)
+    await call(
+        client, me, "PUT", f"/api/habits/{habit['id']}/check", {"date": str(TODAY), "count": 1}
+    )
+    await call(client, me, "PUT", "/api/journal/day/2026-12-08", {"mood": 2})
+
+    review = (await call(client, me, "GET", "/api/plan/week"))["review"]
+    assert (review["todos_done"], review["todos_total"]) == (1, 3)
+    assert [(t["title"], t["times_moved"]) for t in review["open_todos"]] == [
+        ("Call the bank", 3),
+        ("Fix the tap", 0),
+    ]
+    assert review["habits"] == [
+        {"name": "Walk", "done": 1, "planned": 1, "streak": 1, "streak_unit": "d"}
+    ]
+    assert (review["mood_before"], review["focus_before_minutes"]) == (2, 0)
+
+    ids = [slipped["id"], late["id"], done["id"]]
+    theirs = await call(client, other, "POST", "/api/plan/week/carry", {"ids": ids})
+    assert theirs["moved"] == 0
+    r = await call(client, me, "POST", "/api/plan/week/carry", {"ids": ids, "days_off": [3]})
+    assert r == {"moved": 2, "days": 2}
+    # Monday has one already, Wednesday is off.
+    assert [t["title"] for t in await todos(client, me, date(2026, 12, 22))] == ["Call the bank"]
+    assert [t["title"] for t in await todos(client, me, date(2026, 12, 24))] == ["Fix the tap"]
+    assert (await call(client, me, "GET", "/api/plan/week"))["review"]["open_todos"] == []
+    every_day = {"ids": ids, "days_off": [1, 2, 3, 4, 5, 6, 7]}
+    await call(client, me, "POST", "/api/plan/week/carry", every_day, 422)

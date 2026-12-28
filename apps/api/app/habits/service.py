@@ -90,6 +90,12 @@ class HabitService:
     async def _skipped(self, ids: list[UUID], since: date) -> dict[UUID, set[date]]:
         return await self._days(HabitSkipRow, ids, since)
 
+    async def skipped_between(
+        self, ids: list[UUID], start: date, end: date
+    ) -> dict[UUID, set[date]]:
+        days = await self._skipped(ids, start)
+        return {habit_id: {d for d in found if d <= end} for habit_id, found in days.items()}
+
     def _view(
         self,
         row: HabitRow,

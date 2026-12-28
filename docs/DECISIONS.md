@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Weekly review: what slipped, and carrying it over
+- **What:** step 1 of weekly planning gained to-dos done of all, focus and mood against the week before, each habit's week and streak, and the own to-dos still open from that week (or up to 3 weeks earlier), most put off first. "Moved 3+ times" stands out.
+- **Carry:** one button (`POST /api/plan/week/carry`) moves the ticked ones into the week, each onto the day with the fewest open to-dos, skipping days off and days gone by. It counts as a move, so the put-off count stays honest. To-dos dated later than today start unticked, since they may still get done. Goal to-dos aren't listed: the week's targets already re-spread what's left.
+- No separate review page: the look back belongs right before setting targets.
+
 ## 2026-12-28: Weekly backups in Storage, and noticing when reminders stop
 - **Backups:** the 5-minute run saves Sunday 9 pm's `dinacharya-YYYY-MM-DD.json` to a private `backups` bucket (one folder per user, newest 8 kept), once a week, logged in `notification_log` (source `store`). The API makes the bucket itself on the first upload. Settings lists them with 5-minute signed links and has Back up now. Without `SUPABASE_SECRET_KEY` it says so and does nothing.
 - **Limit of this:** the files live in the same Supabase project as the data. They cover a bad import or a mistaken delete, not losing the project; the Telegram copy or a manual export covers that. Photos aren't in any backup.

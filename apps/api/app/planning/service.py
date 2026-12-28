@@ -1,8 +1,10 @@
 """The productivity system (SPEC 3.14): Plan my day, insights, Close the day, weekly planning."""
 
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import ROUND_CEILING, Decimal
+from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -17,7 +19,8 @@ from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
 from app.goals.periods import month_weeks, period_end
 from app.goals.plan import PlanService
 from app.goals.schemas import TargetEdit
-from app.habits.service import HabitService
+from app.habits.service import HabitService, rule_of_view
+from app.habits.stats import planned_between
 from app.inbox.models import InboxItemRow
 from app.inbox.service import InboxService
 from app.journal.models import JournalEntryRow
@@ -36,7 +39,11 @@ from app.planning.schemas import (
     FirstBlock,
     HourBar,
     Insights,
+    OpenTodo,
     PlacedBlock,
+    WeekCarry,
+    WeekCarryResult,
+    WeekHabit,
     WeekPlanDraft,
     WeekPlanSave,
     WeekReview,
@@ -55,6 +62,7 @@ DEFAULT_TODO_MINUTES = 30
 DEFAULT_INBOX_MINUTES = 15
 HABIT_MINUTES = 10
 INSIGHT_DAYS = 28
+CARRY_BACK_DAYS = 21  # open to-dos this much older than the reviewed week still show
 SOURCE_LABEL = {
     "typed": "typed",
     "quick_add": "quick add",
@@ -527,7 +535,116 @@ class PlanningService:
                 if c.status == "behind"
             ][:3],
             last_lesson=plan.lesson if plan else "",
+            todos_done=report.todos_done,
+            todos_total=report.todos_total,
+            **await self._week_before(start),
+            habits=await self._week_habits(start, end),
+            open_todos=[
+                OpenTodo(id=t.id, title=t.title, date=t.date, times_moved=t.times_moved)
+                for t in await self._open_todos(start, end)
+            ],
         )
+
+    async def _week_before(self, start: date) -> dict[str, Any]:
+        """The week before's focus and mood, to compare with."""
+        before = start - timedelta(days=7)
+        sessions = await self.session.scalars(
+            select(PomodoroSessionRow).where(
+                PomodoroSessionRow.user_id == self.user_id,
+                PomodoroSessionRow.kind == "focus",
+                PomodoroSessionRow.started_at >= datetime.combine(before, time(), self.tz),
+                PomodoroSessionRow.started_at < datetime.combine(start, time(), self.tz),
+            )
+        )
+        mood = await self.session.scalar(
+            select(func.avg(JournalEntryRow.mood)).where(
+                JournalEntryRow.user_id == self.user_id,
+                JournalEntryRow.entry_date >= before,
+                JournalEntryRow.entry_date < start,
+            )
+        )
+        return {
+            "focus_before_minutes": sum(s.minutes for s in sessions),
+            "mood_before": round(float(mood), 1) if mood is not None else None,
+        }
+
+    async def _week_habits(self, start: date, end: date) -> list[WeekHabit]:
+        """Each habit's week, with the streak as it stood at the week's end."""
+        last = min(end, self.today)
+        habits = HabitService(self.session, self.user_id, last)
+        live = [h for h in (await habits.board()).habits if h.start_date <= last]
+        off = await habits.skipped_between([h.id for h in live], start, last)
+        out = []
+        for h in live:
+            done = sum(1 for d in h.week if d.count >= h.target_count)
+            planned = planned_between(rule_of_view(h), start, last)
+            if h.frequency != "weekly_count":
+                planned -= sum(1 for d in off.get(h.id, ()) if rule_of_view(h).scheduled(d))
+            if planned > 0 or done:
+                out.append(
+                    WeekHabit(
+                        name=h.name,
+                        done=done,
+                        planned=max(planned, done),
+                        streak=h.streak,
+                        streak_unit=h.streak_unit,
+                    )
+                )
+        return sorted(out, key=lambda h: (-h.done / h.planned, -h.streak))
+
+    async def _open_todos(self, start: date, end: date) -> Sequence[TodoRow]:
+        return (
+            await self.session.scalars(
+                select(TodoRow)
+                .where(
+                    TodoRow.user_id == self.user_id,
+                    TodoRow.source == "own",
+                    TodoRow.date >= start - timedelta(days=CARRY_BACK_DAYS),
+                    TodoRow.date <= end,
+                    TodoRow.done_at.is_(None),
+                    TodoRow.dismissed_at.is_(None),
+                )
+                .order_by(TodoRow.times_moved.desc(), TodoRow.date, TodoRow.created_at)
+                .limit(100)
+            )
+        ).all()
+
+    async def carry(self, week_start: date, data: WeekCarry) -> WeekCarryResult:
+        """Move the chosen open to-dos into the week, each onto the day with the fewest."""
+        start, end = report_window("week", week_start)
+        days = [
+            d
+            for i in range(7)
+            if (d := start + timedelta(days=i)) >= self.today
+            and d.isoweekday() not in data.days_off
+        ]
+        if not days:
+            raise invalid("No days left in that week to move them to")
+        counts = await self.session.execute(
+            select(TodoRow.date, func.count())
+            .where(
+                TodoRow.user_id == self.user_id,
+                TodoRow.date >= days[0],
+                TodoRow.date <= end,
+                TodoRow.done_at.is_(None),
+                TodoRow.dismissed_at.is_(None),
+            )
+            .group_by(TodoRow.date)
+        )
+        load: dict[date, int] = {day: n for day, n in counts}
+        wanted = set(data.ids)
+        used = set()
+        moved = 0
+        for row in await self._open_todos(start - timedelta(days=7), start - timedelta(days=1)):
+            if row.id not in wanted:
+                continue
+            day = min(days, key=lambda d: (load.get(d, 0), d))
+            await self._move(row.id, day)
+            load[day] = load.get(day, 0) + 1
+            used.add(day)
+            moved += 1
+        await self.session.flush()
+        return WeekCarryResult(moved=moved, days=len(used))
 
     async def _targets(self, start: date, end: date) -> list[WeekTarget]:
         goals = (

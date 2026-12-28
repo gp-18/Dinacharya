@@ -107,6 +107,21 @@ class CloseDayResult(Schema):
     moved: int
 
 
+class WeekHabit(Schema):
+    name: str
+    done: int = Field(description="Days (or check-ins) kept in the reviewed week")
+    planned: int
+    streak: int
+    streak_unit: Literal["d", "w"]
+
+
+class OpenTodo(Schema):
+    id: UUID
+    title: str
+    date: dt.date
+    times_moved: int
+
+
 class WeekReview(Schema):
     start: dt.date
     end: dt.date
@@ -119,6 +134,14 @@ class WeekReview(Schema):
     wins: list[str]
     misses: list[str]
     last_lesson: str
+    todos_done: int
+    todos_total: int
+    focus_before_minutes: int = Field(description="Focus in the week before this one")
+    mood_before: float | None
+    habits: list[WeekHabit]
+    open_todos: list[OpenTodo] = Field(
+        description="Own to-dos not done from this week or the 3 before it, most put off first"
+    )
 
 
 class WeekTarget(Schema):
@@ -143,6 +166,18 @@ class WeekPlanDraft(Schema):
     days_off: list[int]
     lesson: str
     locked_at: dt.datetime | None
+
+
+class WeekCarry(Schema):
+    ids: list[UUID] = Field(min_length=1, max_length=100)
+    days_off: list[int] = Field(
+        default_factory=list, max_length=7, description="ISO weekdays to leave empty"
+    )
+
+
+class WeekCarryResult(Schema):
+    moved: int
+    days: int = Field(description="Over how many days they were spread")
 
 
 class TargetSet(Schema):
