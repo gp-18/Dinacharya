@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Side menu: a fixed top and footer
+- **Problem:** with 15 pages the menu is taller than most laptop windows. It was one flex column, so the browser squashed the bottom rows (Quick add, Settings) instead of scrolling, and the name sat against Settings.
+- **Now:** brand, Quick add and Search on top, the page list scrolling on its own (the current page is brought into view), and a footer that keeps its height: Close the day as one compact row, the account card with Settings beside it, and the theme switch. This departs from the mockup, where Quick add, Search and a taller Close the day card sit at the bottom.
+
 ## 2026-12-28: Speed and accessibility of Today
 - **Measured** with a one-off `npx lighthouse` (not a dependency), mobile settings, signed in, local production build at phone size. Accessibility 100 and best practices 100 on Today; accessibility 100 on Habits, Routine, Money, Weekly planning and Settings.
 - **Fixed:** the first cards faded in from invisible after a delay, so the greeting counted as painted late; the first four now slide without fading (largest paint 5.5 s to about 4 s on Lighthouse's slow-phone simulation). That exposed layout shifts the fade had hidden (0.22 on Today, 0.38 on Habits): the Now card has a placeholder of its own height from the first paint, and Habits waits for its cards together. Shift is now about 0.02 on both.
