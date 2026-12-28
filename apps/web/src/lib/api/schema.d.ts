@@ -3528,6 +3528,17 @@ export interface components {
              */
             minutes: number;
             /**
+             * Area
+             * @description The goal tree (or 'Your own') it's scaled by; None for Inbox
+             */
+            area: string | null;
+            /**
+             * Scale
+             * @description How the estimate was scaled: actual / estimate over 4 weeks
+             * @default 1
+             */
+            scale: number;
+            /**
              * Hard
              * @description Goal work: placed in your best focus hours when that's on
              */

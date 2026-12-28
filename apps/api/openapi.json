@@ -11632,6 +11632,24 @@
             "title": "Minutes",
             "description": "The estimate, scaled for areas you usually under- or overestimate"
           },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area",
+            "description": "The goal tree (or 'Your own') it's scaled by; None for Inbox"
+          },
+          "scale": {
+            "type": "number",
+            "title": "Scale",
+            "description": "How the estimate was scaled: actual / estimate over 4 weeks",
+            "default": 1.0
+          },
           "hard": {
             "type": "boolean",
             "title": "Hard",
@@ -11666,6 +11684,8 @@
           "title",
           "meta",
           "minutes",
+          "area",
+          "scale",
           "hard",
           "dont_miss_twice",
           "starred",

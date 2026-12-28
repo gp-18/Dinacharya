@@ -161,6 +161,8 @@ async def test_plan_my_day(client: AsyncClient, new_user: NewUser) -> None:
     keys = {c["title"]: c["key"] for c in draft["candidates"]}
     assert keys["Reply to Rahul"] == f"inbox:{inbox['id']}"
     assert {c["minutes"] for c in draft["candidates"] if c["title"] == "Call Dadi"} == {20}
+    dadi = next(c for c in draft["candidates"] if c["title"] == "Call Dadi")
+    assert (dadi["area"], dadi["scale"]) == ("Your own", 1.0)  # too few samples to scale
 
     await call(client, me, "PUT", f"/api/plan/day/{day}", {"top_three": ["inbox:x", "todo:y"]}, 422)
     result = await call(

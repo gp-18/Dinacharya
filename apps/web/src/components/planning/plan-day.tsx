@@ -11,7 +11,7 @@ import { StepSlide } from "@/components/ui/step-slide";
 import type { Candidate, DayPlanDraft, DayPlanResult } from "@/lib/api";
 import { useDayPlan, useSaveDayPlan } from "@/lib/api/planning";
 import { formatLongDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
-import { initialKept, MAX_STARS, overMessage, plannedMinutes, toggleStar } from "@/lib/plan-day";
+import { initialKept, MAX_STARS, overMessage, plannedMinutes, scaleNote, toggleStar } from "@/lib/plan-day";
 import { useToday } from "@/lib/use-today";
 
 const STEPS = ["Pick your top three", "Check the load", "Your day"] as const;
@@ -186,6 +186,7 @@ function LoadStep({ draft, starred, keep, onKeep, onBack, onPlan, saving }: Load
   const planned = plannedMinutes(draft.candidates, keep, starred, draft.habits_minutes);
   const capacity = draft.capacity_minutes;
   const warning = overMessage(planned, capacity);
+  const note = scaleNote(draft.candidates, keep, starred);
   const percent = capacity ? (planned / capacity) * 100 : planned ? 100 : 0;
   return (
     <>
@@ -208,6 +209,7 @@ function LoadStep({ draft, starred, keep, onKeep, onBack, onPlan, saving }: Load
         <ProgressBar percent={percent} fill={warning ? "bg-danger" : "bg-green"} label="Planned against capacity" />
       </div>
       {draft.habits_minutes > 0 && <p className="mt-2 text-[12px] text-muted">Includes {formatMinutes(draft.habits_minutes)} for habits still due today.</p>}
+      {note && <p className="mt-1 text-[12px] text-muted">{note}</p>}
       <p role="status" className={`mt-3 rounded-[14px] px-3 py-2 text-[13px] ${warning ? "bg-tint-peach text-danger" : "bg-tint-sage text-green-ink"}`}>
         {warning ?? "It fits. Untick anything you’d rather do tomorrow."}
       </p>

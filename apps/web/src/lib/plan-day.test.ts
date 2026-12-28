@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import type { Candidate } from "@/lib/api";
 
-import { initialKept, overMessage, plannedMinutes, toggleStar } from "./plan-day";
+import { initialKept, overMessage, plannedMinutes, scaleNote, toggleStar } from "./plan-day";
 
-const c = (key: string, kind: Candidate["kind"], minutes: number): Candidate => ({
+const c = (key: string, kind: Candidate["kind"], minutes: number, area: string | null = null, scale = 1): Candidate => ({
   key,
   kind,
   title: key,
   meta: "",
   minutes,
+  area,
+  scale,
   hard: kind === "goal",
   dont_miss_twice: false,
   starred: false,
@@ -38,5 +40,14 @@ describe("plan my day", () => {
   it("warns only when over capacity", () => {
     expect(overMessage(300, 300)).toBeNull();
     expect(overMessage(390, 300)).toContain("1 h 30 m over");
+  });
+
+  it("explains scaled estimates for what's kept", () => {
+    const scaled = [c("todo:d", "goal", 70, "DSA", 1.4), c("todo:e", "own", 25, "Your own", 0.85), c("todo:f", "goal", 30, "HLD", 1)];
+    expect(scaleNote(scaled, new Set(["todo:d", "todo:e", "todo:f"]), new Set())).toBe(
+      "Times include +40% for DSA and −15% for your own to-dos, from how long these took against your estimates over the last 4 weeks.",
+    );
+    expect(scaleNote(scaled, new Set(["todo:f"]), new Set())).toBeNull();
+    expect(scaleNote(scaled, new Set(), new Set(["todo:d"]))).toContain("+40% for DSA, from");
   });
 });

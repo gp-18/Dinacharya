@@ -212,9 +212,13 @@ class PlanningService:
             )
         }
 
+        def area_of(t: Todo) -> str:
+            return roots.get(t.goal_id, OWN_AREA) if t.goal_id else OWN_AREA
+
         def todo_minutes(t: Todo) -> int:
-            area = roots.get(t.goal_id, OWN_AREA) if t.goal_id else OWN_AREA
-            return maths.round_up((t.est_minutes or DEFAULT_TODO_MINUTES) * scales.get(area, 1.0))
+            return maths.round_up(
+                (t.est_minutes or DEFAULT_TODO_MINUTES) * scales.get(area_of(t), 1.0)
+            )
 
         candidates = [
             Candidate(
@@ -223,6 +227,8 @@ class PlanningService:
                 title=t.title,
                 meta=_chain_meta(t),
                 minutes=todo_minutes(t),
+                area=area_of(t),
+                scale=scales.get(area_of(t), 1.0),
                 hard=t.source == "goal",
                 dont_miss_twice=t.dont_miss_twice,
                 starred=str(t.id) in starred,

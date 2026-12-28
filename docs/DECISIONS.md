@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Plan my day says why the plan is longer than the estimates
+- **What:** estimate scaling already existed (SPEC 3.14), but silently: a 50-minute DSA to-do showed as 70 minutes with no reason. Each candidate now carries its `area` and `scale`, and the capacity step lists the scaled areas among what's kept ("Times include +40% for DSA and −15% for your own to-dos…"). The over-capacity warning itself is unchanged.
+- **Why not a separate warning on Today:** Plan my day is where the load is decided; the morning brief and the 1 pm top-three nudge already cover the rest of the day.
+
 ## 2026-12-28: Suggested habit reminder times
 - **What:** `GET /api/habits/suggestions` returns, per habit, the median time of day its check-ins were first made over the last 28 days (rounded to 5 minutes). It's only returned with 5+ samples, and only when there's no reminder or the reminder is 30+ minutes off. The Habits page shows these with "Remind at …" and a dismiss (kept per device in `localStorage`).
 - **Same-day check-ins only:** a check-in made the next morning for yesterday would pull the time to the wrong hour, so only logs whose `created_at` (in the user's time zone) falls on their own day count. `created_at` is set once, so re-ticking doesn't move it. No migration: the data was already there.

@@ -31,3 +31,20 @@ export function overMessage(planned: number, capacity: number): string | null {
   const amount = formatMinutes(over);
   return `You’re ${amount} over. Untick about ${amount} of work; unticked to-dos move to tomorrow.`;
 }
+
+const pct = (scale: number) => {
+  const p = Math.round((scale - 1) * 100);
+  return p > 0 ? `+${p}%` : `−${-p}%`;
+};
+
+/** Why the planned time is more (or less) than the estimates: areas you usually misjudge. */
+export function scaleNote(candidates: readonly Candidate[], kept: ReadonlySet<string>, starred: ReadonlySet<string>): string | null {
+  const areas = new Map<string, number>();
+  for (const c of candidates) {
+    if ((kept.has(c.key) || starred.has(c.key)) && c.area && Math.round((c.scale - 1) * 100) !== 0) areas.set(c.area, c.scale);
+  }
+  if (!areas.size) return null;
+  const parts = [...areas].map(([area, scale]) => `${pct(scale)} for ${area === "Your own" ? "your own to-dos" : area}`);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
+  return `Times include ${list}, from how long these took against your estimates over the last 4 weeks.`;
+}

@@ -19,6 +19,12 @@ class Candidate(Schema):
     minutes: int = Field(
         description="The estimate, scaled for areas you usually under- or overestimate"
     )
+    area: str | None = Field(
+        default=None, description="The goal tree (or 'Your own') it's scaled by; None for Inbox"
+    )
+    scale: float = Field(
+        default=1.0, description="How the estimate was scaled: actual / estimate over 4 weeks"
+    )
     hard: bool = Field(description="Goal work: placed in your best focus hours when that's on")
     dont_miss_twice: bool
     starred: bool
