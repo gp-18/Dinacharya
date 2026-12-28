@@ -14,6 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { HabitForm } from "./habit-form";
 import { HabitRow } from "./habit-row";
+import { ReminderTips } from "./reminder-tips";
 
 /** Habits (SPEC 3.8): today's check-ins on the left, the chosen habit's history on the right. */
 export function HabitsView() {
@@ -65,6 +66,8 @@ export function HabitsView() {
           7am” in quick add.
         </EmptyState>
       ) : (
+        <>
+          <ReminderTips habits={live} />
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <section className="card" aria-labelledby="habits-today">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -110,6 +113,7 @@ export function HabitsView() {
           </section>
           {selected && <HabitDetail habit={selected} today={today} habits={live} onEdit={() => setForm({ habit: selected })} />}
         </div>
+        </>
       )}
       <HabitForm habit={form?.habit ?? null} open={form !== null} onClose={() => setForm(null)} />
     </div>

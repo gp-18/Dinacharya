@@ -1727,6 +1727,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/habits/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggestions
+         * @description Reminder times to suggest: when each habit is usually done (5+ check-ins in 4 weeks).
+         */
+        get: operations["habitSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/habits/order": {
         parameters: {
             query?: never;
@@ -6557,6 +6577,22 @@ export interface components {
              * Format: date
              */
             date: string;
+        };
+        /** ReminderSuggestion */
+        ReminderSuggestion: {
+            /**
+             * Habit Id
+             * Format: uuid
+             */
+            habit_id: string;
+            /**
+             * At
+             * Format: time
+             * @description The usual check-in time over the last four weeks
+             */
+            at: string;
+            /** Samples */
+            samples: number;
         };
         /** Report */
         Report: {
@@ -11698,6 +11734,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    habitSuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSuggestion"][];
                 };
             };
         };

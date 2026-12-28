@@ -1,6 +1,7 @@
 from datetime import date
 from typing import Annotated
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,10 +20,12 @@ from app.habits.schemas import (
     HabitImportResult,
     HabitOrder,
     HabitUpdate,
+    ReminderSuggestion,
     SkipDay,
 )
 from app.habits.service import IMPORT_MAX_BYTES, HabitService
-from app.profiles.deps import get_today
+from app.profiles.deps import get_profile, get_today
+from app.profiles.schemas import Profile
 
 router = APIRouter(prefix="/api/habits", tags=["habits"])
 
@@ -42,6 +45,16 @@ Habits = Annotated[HabitService, Depends(get_habits)]
 async def board(habits: Habits, archived: bool = False) -> HabitBoard:
     """Every habit with streaks, this week's check-ins and today's count."""
     return await habits.board(include_archived=archived)
+
+
+@router.get(
+    "/suggestions", response_model=list[ReminderSuggestion], operation_id="habitSuggestions"
+)
+async def suggestions(
+    habits: Habits, profile: Profile = Depends(get_profile)
+) -> list[ReminderSuggestion]:
+    """Reminder times to suggest: when each habit is usually done (5+ check-ins in 4 weeks)."""
+    return await habits.suggestions(ZoneInfo(profile.timezone))
 
 
 @router.post(

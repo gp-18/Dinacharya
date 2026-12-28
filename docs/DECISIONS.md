@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Suggested habit reminder times
+- **What:** `GET /api/habits/suggestions` returns, per habit, the median time of day its check-ins were first made over the last 28 days (rounded to 5 minutes). It's only returned with 5+ samples, and only when there's no reminder or the reminder is 30+ minutes off. The Habits page shows these with "Remind at …" and a dismiss (kept per device in `localStorage`).
+- **Same-day check-ins only:** a check-in made the next morning for yesterday would pull the time to the wrong hour, so only logs whose `created_at` (in the user's time zone) falls on their own day count. `created_at` is set once, so re-ticking doesn't move it. No migration: the data was already there.
+- **Suggest, never move it automatically:** a reminder is a promise to yourself; changing it silently would be surprising.
+
 ## 2026-12-28: 3-6-9 as a habit source, manifestations in search
 - **What:** habits get a sixth source, `manifest` (migration 0020 widens the `habit_source` check; the column is already 8 characters). Each 3-6-9 save ticks such habits when all 18 lines are written and unticks them otherwise, the same way the journal does. A `manifest` search source matches manifestation text and opens `/manifest`.
 - **Why a habit and not just the streak on the page:** the habit board, streak freezes, "don't miss twice" and the streak-at-risk nudge all work on habits already, so the 3-6-9 gets them for free. Today's line itself isn't searched: it's repeated 18 times a day and would crowd the results.

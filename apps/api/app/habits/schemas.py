@@ -81,6 +81,12 @@ class HabitHistory(Schema):
     skipped: list[dt.date]
 
 
+class ReminderSuggestion(Schema):
+    habit_id: UUID
+    at: dt.time = Field(description="The usual check-in time over the last four weeks")
+    samples: int
+
+
 class HabitBoard(Schema):
     habits: list[Habit]
     done_today: int

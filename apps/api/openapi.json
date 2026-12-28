@@ -6177,6 +6177,37 @@
         }
       }
     },
+    "/api/habits/suggestions": {
+      "get": {
+        "tags": [
+          "habits"
+        ],
+        "summary": "Suggestions",
+        "description": "Reminder times to suggest: when each habit is usually done (5+ check-ins in 4 weeks).",
+        "operationId": "habitSuggestions",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReminderSuggestion"
+                  },
+                  "type": "array",
+                  "title": "Response Habitsuggestions"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/habits/order": {
       "put": {
         "tags": [
@@ -19503,6 +19534,32 @@
           "date"
         ],
         "title": "ReadMark"
+      },
+      "ReminderSuggestion": {
+        "properties": {
+          "habit_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Habit Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "time",
+            "title": "At",
+            "description": "The usual check-in time over the last four weeks"
+          },
+          "samples": {
+            "type": "integer",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "habit_id",
+          "at",
+          "samples"
+        ],
+        "title": "ReminderSuggestion"
       },
       "Report": {
         "properties": {

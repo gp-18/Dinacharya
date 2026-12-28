@@ -104,3 +104,11 @@ export async function importHabits(file: File) {
     skipped_rows: number;
   }>;
 }
+
+/** Reminder times worth suggesting: when each habit is usually ticked. */
+export const useHabitSuggestions = () =>
+  useQuery({
+    queryKey: ["habits", "suggestions"],
+    queryFn: () => api.request("get", "/api/habits/suggestions"),
+    staleTime: 60 * 60 * 1000,
+  });

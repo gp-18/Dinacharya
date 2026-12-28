@@ -3,8 +3,9 @@
 import csv
 import io
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from dateutil import parser as dateparser
 from sqlalchemy import delete, func, select
@@ -13,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crud import Owned
 from app.core.errors import invalid
-from app.habits import stats
+from app.habits import stats, timing
 from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow, HabitSkipRow
 from app.habits.schemas import (
     CheckIn,
@@ -24,6 +25,7 @@ from app.habits.schemas import (
     HabitHistory,
     HabitImportResult,
     HabitUpdate,
+    ReminderSuggestion,
 )
 
 FREEZES_PER_MONTH = 2
@@ -151,6 +153,33 @@ class HabitService:
             due_today=len(due),
             freezes_left=await self.freezes_left(),
         )
+
+    async def suggestions(self, tz: ZoneInfo) -> list[ReminderSuggestion]:
+        """Habits whose reminder could move to when they're usually done (see `timing`)."""
+        since = self.today - timedelta(days=timing.WINDOW_DAYS)
+        rows = await self.session.execute(
+            select(HabitRow.id, HabitRow.remind_at, HabitLogRow.log_date, HabitLogRow.created_at)
+            .join(HabitLogRow, HabitLogRow.habit_id == HabitRow.id)
+            .where(
+                HabitRow.user_id == self.user_id,
+                HabitRow.archived.is_(False),
+                HabitLogRow.log_date >= since,
+                HabitLogRow.count > 0,
+            )
+        )
+        times: dict[UUID, list[datetime]] = defaultdict(list)
+        current: dict[UUID, time | None] = {}
+        for habit_id, remind_at, day, created in rows:
+            current[habit_id] = remind_at
+            local = created.astimezone(tz)
+            if local.date() == day:
+                times[habit_id].append(local)
+        out = []
+        for habit_id, made in times.items():
+            at = timing.suggest([m.time() for m in made], current[habit_id])
+            if at is not None:
+                out.append(ReminderSuggestion(habit_id=habit_id, at=at, samples=len(made)))
+        return out
 
     async def one(self, habit_id: UUID) -> Habit:
         row = await self.rows.get(habit_id)
