@@ -18,8 +18,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           id="main"
           className="stagger mx-auto flex w-full max-w-[1200px] min-w-0 flex-1 flex-col gap-5 px-4 pt-6 pb-40 md:px-8 md:pt-8 md:pb-10"
         >
-          <OfflineBanner />
-          <RemindersBanner />
+          <div className="contents">
+            <OfflineBanner />
+            <RemindersBanner />
+          </div>
           {children}
         </main>
         <TabBar />

@@ -14,7 +14,7 @@ import { useTodayLayout } from "@/lib/use-today-layout";
 
 import { Hero } from "./hero";
 import { ManifestCard } from "./manifest-card";
-import { NowCard } from "./now-card";
+import { NowCard, NowSkeleton } from "./now-card";
 import { ShlokaCard } from "./shloka-card";
 import { PomodoroCard } from "./pomodoro-card";
 import { AttentionCard, ComingUpCard } from "./side-cards";
@@ -56,7 +56,7 @@ export function TodayView() {
           />
         );
       case "now":
-        return today && <NowCard key={key} today={today} />;
+        return today ? <NowCard key={key} today={today} /> : <NowSkeleton key={key} />;
       case "wisdom":
         return (
           <div key={key} className="flex flex-wrap items-stretch gap-[18px]">

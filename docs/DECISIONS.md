@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Speed and accessibility of Today
+- **Measured** with a one-off `npx lighthouse` (not a dependency), mobile settings, signed in, local production build at phone size. Accessibility 100 and best practices 100 on Today; accessibility 100 on Habits, Routine, Money, Weekly planning and Settings.
+- **Fixed:** the first cards faded in from invisible after a delay, so the greeting counted as painted late; the first four now slide without fading (largest paint 5.5 s to about 4 s on Lighthouse's slow-phone simulation). That exposed layout shifts the fade had hidden (0.22 on Today, 0.38 on Habits): the Now card has a placeholder of its own height from the first paint, and Habits waits for its cards together. Shift is now about 0.02 on both.
+- **Left alone:** what remains is mostly JavaScript size (React, Supabase auth, framer-motion). Trimming it means dropping features or swapping libraries, for a page the service worker already caches.
+
 ## 2026-12-28: Limit alerts and subscription suggestions
 - **Limit alerts:** a `limit` reminder source checks this month's spending on every 5-minute run (sub-categories roll up). Each category sends once at 80% and once at 100% a month: the id is a uuid5 of category, month and mark, looked up in `notification_log`. If a large expense jumps past both, only the 100% one goes out. Under the Money switch in What to send.
 - **Subscriptions:** worked out when the Money page asks (`GET /api/money/subscriptions`), nothing stored. The rule: 3 payments in a row about a month apart (4 days either way), only one a month, highest amount at most 1.35 times the lowest, last one not overdue by more than 4 days, and no bill with a similar name. Statement numbers in the merchant text are ignored. Dismissals are kept per device, like the reminder tips.

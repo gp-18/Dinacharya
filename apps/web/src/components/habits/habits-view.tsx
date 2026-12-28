@@ -6,7 +6,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { toast } from "@/components/ui/toast";
 import type { Habit } from "@/lib/api";
-import { importHabits, useFreezeHabit, useHabitBoard, useHabitHistory, useOrderHabits, useSaveHabit, useSkipHabit } from "@/lib/api/habits";
+import { importHabits, useFreezeHabit, useHabitBoard, useHabitHistory, useHabitSuggestions, useOrderHabits, useSaveHabit, useSkipHabit } from "@/lib/api/habits";
 import { useRoutines } from "@/lib/api/routines";
 import { addDays, formatDay, formatTime, type IsoDate } from "@/lib/format";
 import { useToday } from "@/lib/use-today";
@@ -24,6 +24,9 @@ export function HabitsView() {
   const [showArchived, setShowArchived] = useState(false);
   const board = useHabitBoard(showArchived);
   const freeze = useFreezeHabit();
+  // The cards above the list load together with it, so nothing jumps.
+  const routines = useRoutines();
+  const suggestions = useHabitSuggestions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [form, setForm] = useState<{ habit: Habit | null } | null>(null);
 
@@ -36,12 +39,12 @@ export function HabitsView() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          {board.data && (
-            <p className="eyebrow">
-              {board.data.done_today} of {board.data.due_today} done today · {board.data.freezes_left} streak{" "}
-              {board.data.freezes_left === 1 ? "freeze" : "freezes"} left this month
-            </p>
-          )}
+          <p className="eyebrow min-h-4">
+            {board.data &&
+              `${board.data.done_today} of ${board.data.due_today} done today · ${board.data.freezes_left} streak ${
+                board.data.freezes_left === 1 ? "freeze" : "freezes"
+              } left this month`}
+          </p>
           <h1 className="heading text-4xl text-ink md:text-[42px]">Habits</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -52,7 +55,7 @@ export function HabitsView() {
         </div>
       </header>
 
-      {board.isPending || !today ? (
+      {board.isPending || routines.isPending || suggestions.isPending || !today ? (
         <div className="card h-80 animate-pulse" aria-busy />
       ) : live.length === 0 && archived.length === 0 ? (
         <EmptyState

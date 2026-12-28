@@ -15,6 +15,11 @@ import { useNow } from "@/lib/use-now";
 
 const clock = (minutes: number) => formatTime(`${Math.floor(minutes / 60)}:${minutes % 60}`);
 
+/** As tall as the card with nothing on, so the sky under it doesn't jump when the day loads. */
+export function NowSkeleton() {
+  return <div className="card h-[244px] animate-pulse sm:h-[194px]" aria-hidden />;
+}
+
 /** Now (top of Today): what's on, what's next, today's top three and one button to focus. */
 export function NowCard({ today }: { today: IsoDate }) {
   const now = useNow();
@@ -22,7 +27,7 @@ export function NowCard({ today }: { today: IsoDate }) {
   const todos = useTodos(today);
   const blocks = useTimeBlocks(today);
   const update = useUpdateTodo();
-  if (!now || !todos.data) return <div className="card h-40 animate-pulse" aria-hidden />;
+  if (!now || !todos.data) return <NowSkeleton />;
 
   const minute = nowMinutes(profile?.timezone, now);
   const s = nowState(todos.data.items, blocks.data ?? [], minute);
