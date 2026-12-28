@@ -6895,6 +6895,311 @@
         }
       }
     },
+    "/api/manifest": {
+      "get": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Overview",
+        "description": "Today's 3-6-9, the streak and the last 14 days.",
+        "operationId": "manifestOverview",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestOverview"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/manifest/days/{day}": {
+      "get": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Get Day",
+        "operationId": "manifestDay",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Write Day",
+        "description": "Save today's line or written lines (only today can be written).",
+        "operationId": "writeManifestDay",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "day",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Day"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestDayWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestDay"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manifest/entries": {
+      "get": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Entries",
+        "description": "Everything written, newest first.",
+        "operationId": "listManifestations",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Manifestation"
+                  },
+                  "type": "array",
+                  "title": "Response Listmanifestations"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Create",
+        "operationId": "createManifestation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifestation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/manifest/entries/{entry_id}": {
+      "patch": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Update",
+        "description": "Edit it, or mark it as come true (or undo that).",
+        "operationId": "updateManifestation",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifestation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Delete",
+        "operationId": "deleteManifestation",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/health/day/{day}": {
       "get": {
         "tags": [
@@ -12175,6 +12480,25 @@
         ],
         "title": "DayCount"
       },
+      "DayDot": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "written": {
+            "type": "integer",
+            "title": "Written"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "written"
+        ],
+        "title": "DayDot"
+      },
       "DayMood": {
         "properties": {
           "date": {
@@ -16376,6 +16700,252 @@
         ],
         "title": "LogCreate"
       },
+      "ManifestDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "affirmation": {
+            "type": "string",
+            "title": "Affirmation"
+          },
+          "morning": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Morning"
+          },
+          "afternoon": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Afternoon"
+          },
+          "evening": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evening"
+          },
+          "written": {
+            "type": "integer",
+            "title": "Written",
+            "description": "Lines written so far, out of 18"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "editable": {
+            "type": "boolean",
+            "title": "Editable",
+            "description": "Only today can be written"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "affirmation",
+          "morning",
+          "afternoon",
+          "evening",
+          "written",
+          "complete",
+          "editable"
+        ],
+        "title": "ManifestDay",
+        "description": "One day's 3-6-9."
+      },
+      "ManifestDayWrite": {
+        "properties": {
+          "affirmation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affirmation"
+          },
+          "morning": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "type": "array",
+                "maxItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Morning"
+          },
+          "afternoon": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "type": "array",
+                "maxItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Afternoon"
+          },
+          "evening": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "type": "array",
+                "maxItems": 9
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evening"
+          }
+        },
+        "type": "object",
+        "title": "ManifestDayWrite",
+        "description": "Only the parts sent change. Lists keep their places: an empty string is a line not\nwritten yet."
+      },
+      "ManifestOverview": {
+        "properties": {
+          "today": {
+            "$ref": "#/components/schemas/ManifestDay"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak",
+            "description": "Days in a row with all 18 lines, up to today"
+          },
+          "best_streak": {
+            "type": "integer",
+            "title": "Best Streak"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/DayDot"
+            },
+            "type": "array",
+            "title": "Recent",
+            "description": "The last 14 days, oldest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "today",
+          "streak",
+          "best_streak",
+          "recent"
+        ],
+        "title": "ManifestOverview"
+      },
+      "Manifestation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "manifested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifested At",
+            "description": "When it came true; null until then"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "body",
+          "manifested_at",
+          "created_at"
+        ],
+        "title": "Manifestation"
+      },
+      "ManifestationCreate": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "ManifestationCreate"
+      },
+      "ManifestationUpdate": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "manifested": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifested",
+            "description": "Mark it as come true, or undo"
+          }
+        },
+        "type": "object",
+        "title": "ManifestationUpdate",
+        "description": "Only the fields sent change."
+      },
       "MealSlot": {
         "properties": {
           "day": {
@@ -16974,6 +17544,12 @@
             "description": "The morning brief",
             "default": true
           },
+          "manifest": {
+            "type": "boolean",
+            "title": "Manifest",
+            "description": "3-6-9: morning, 2 pm and 7 pm",
+            "default": true
+          },
           "quiet_hours": {
             "type": "boolean",
             "title": "Quiet Hours",
@@ -17041,6 +17617,12 @@
             "description": "The morning brief",
             "default": true
           },
+          "manifest": {
+            "type": "boolean",
+            "title": "Manifest",
+            "description": "3-6-9: morning, 2 pm and 7 pm",
+            "default": true
+          },
           "quiet_hours": {
             "type": "boolean",
             "title": "Quiet Hours",
@@ -17064,6 +17646,7 @@
           "money",
           "events",
           "brief",
+          "manifest",
           "quiet_hours",
           "hold_in_focus"
         ],

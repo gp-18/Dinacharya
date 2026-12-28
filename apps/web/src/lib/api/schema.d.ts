@@ -1931,6 +1931,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Today's 3-6-9, the streak and the last 14 days.
+         */
+        get: operations["manifestOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manifest/days/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Day */
+        get: operations["manifestDay"];
+        /**
+         * Write Day
+         * @description Save today's line or written lines (only today can be written).
+         */
+        put: operations["writeManifestDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manifest/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Entries
+         * @description Everything written, newest first.
+         */
+        get: operations["listManifestations"];
+        put?: never;
+        /** Create */
+        post: operations["createManifestation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manifest/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete */
+        delete: operations["deleteManifestation"];
+        options?: never;
+        head?: never;
+        /**
+         * Update
+         * @description Edit it, or mark it as come true (or undo that).
+         */
+        patch: operations["updateManifestation"];
+        trace?: never;
+    };
     "/api/health/day/{day}": {
         parameters: {
             query?: never;
@@ -3746,6 +3829,16 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** DayDot */
+        DayDot: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Written */
+            written: number;
+        };
         /** DayMood */
         DayMood: {
             /**
@@ -5266,6 +5359,106 @@ export interface components {
              */
             date?: string | null;
         };
+        /**
+         * ManifestDay
+         * @description One day's 3-6-9.
+         */
+        ManifestDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Affirmation */
+            affirmation: string;
+            /** Morning */
+            morning: string[];
+            /** Afternoon */
+            afternoon: string[];
+            /** Evening */
+            evening: string[];
+            /**
+             * Written
+             * @description Lines written so far, out of 18
+             */
+            written: number;
+            /** Complete */
+            complete: boolean;
+            /**
+             * Editable
+             * @description Only today can be written
+             */
+            editable: boolean;
+        };
+        /**
+         * ManifestDayWrite
+         * @description Only the parts sent change. Lists keep their places: an empty string is a line not
+         *     written yet.
+         */
+        ManifestDayWrite: {
+            /** Affirmation */
+            affirmation?: string | null;
+            /** Morning */
+            morning?: string[] | null;
+            /** Afternoon */
+            afternoon?: string[] | null;
+            /** Evening */
+            evening?: string[] | null;
+        };
+        /** ManifestOverview */
+        ManifestOverview: {
+            today: components["schemas"]["ManifestDay"];
+            /**
+             * Streak
+             * @description Days in a row with all 18 lines, up to today
+             */
+            streak: number;
+            /** Best Streak */
+            best_streak: number;
+            /**
+             * Recent
+             * @description The last 14 days, oldest first
+             */
+            recent: components["schemas"]["DayDot"][];
+        };
+        /** Manifestation */
+        Manifestation: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Body */
+            body: string;
+            /**
+             * Manifested At
+             * @description When it came true; null until then
+             */
+            manifested_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ManifestationCreate */
+        ManifestationCreate: {
+            /** Body */
+            body: string;
+        };
+        /**
+         * ManifestationUpdate
+         * @description Only the fields sent change.
+         */
+        ManifestationUpdate: {
+            /** Body */
+            body?: string | null;
+            /**
+             * Manifested
+             * @description Mark it as come true, or undo
+             */
+            manifested?: boolean | null;
+        };
         /** MealSlot */
         MealSlot: {
             /**
@@ -5551,6 +5744,12 @@ export interface components {
              */
             brief?: boolean;
             /**
+             * Manifest
+             * @description 3-6-9: morning, 2 pm and 7 pm
+             * @default true
+             */
+            manifest?: boolean;
+            /**
              * Quiet Hours
              * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning
              * @default true
@@ -5616,6 +5815,12 @@ export interface components {
              * @default true
              */
             brief: boolean;
+            /**
+             * Manifest
+             * @description 3-6-9: morning, 2 pm and 7 pm
+             * @default true
+             */
+            manifest: boolean;
             /**
              * Quiet Hours
              * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning
@@ -11912,6 +12117,209 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JournalEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    manifestOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManifestOverview"];
+                };
+            };
+        };
+    };
+    manifestDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManifestDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    writeManifestDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManifestDayWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManifestDay"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listManifestations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifestation"][];
+                };
+            };
+        };
+    };
+    createManifestation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManifestationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifestation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteManifestation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateManifestation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManifestationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifestation"];
                 };
             };
             /** @description Validation Error */

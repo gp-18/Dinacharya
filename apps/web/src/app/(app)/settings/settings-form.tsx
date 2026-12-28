@@ -37,6 +37,7 @@ const NOTIFY_KINDS: { key: keyof Notify; label: string; hint: string }[] = [
   { key: "habits", label: "Habits", hint: "10 minutes before, and a streak of 7+ days at risk at 8 pm" },
   { key: "planning", label: "Planning", hint: "Plan my day, focus blocks, the 1 pm top-three check, Sunday 6 pm planning" },
   { key: "brief", label: "Morning brief", hint: "At wake-up" },
+  { key: "manifest", label: "3-6-9", hint: "30 minutes after wake-up, 2 pm and 7 pm, while that session isn’t written" },
   { key: "evening", label: "Evening", hint: "Bedtime / Close the day, tonight’s journal" },
   { key: "health", label: "Water", hint: "When you’re behind on glasses" },
   { key: "money", label: "Money", hint: "Bills, savings, month in money, IPO dates" },

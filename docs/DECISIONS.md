@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Manifestation page with a daily 3-6-9
+- **What:** a new side-menu page, `/manifest`. It has free-written manifestations (`manifestations`: body, `manifested_at` when one comes true) and one row a day for 3-6-9 (`manifest_days`: the line plus 3 morning, 6 afternoon and 9 evening lines). These are kept as arrays that hold each line's place, so a blank line stays blank. Migration 0019. API at `/api/manifest`.
+- **Sessions aren't locked to the clock:** morning, afternoon and evening are labelled (until noon, noon to 5 pm, from 5 pm) and the current one is highlighted, but any can be written. Missing a session by a few minutes shouldn't stop the practice, and the simplest reading of the request is "a block per part of the day". Only today can be written; earlier days are read-only, so a streak can't be backfilled. A line counts when it's written; a tick shows when it matches today's line. Requiring an exact match was rejected because a typo would block the count.
+- **Saving:** it saves as you type (700 ms after the last change, and at once when the page is hidden or left). Each save sends whole sessions, so it goes through the offline outbox safely. An unchanged value is never re-sent.
+- **Reminders:** a new `manifest` switch under What to send, for 30 minutes after wake-up, 2 pm and 7 pm. Each goes out only if that session is still unwritten and you've done a 3-6-9 in the last 14 days, so nobody is nagged before trying it. Like other nudges, they follow quiet hours and are held during focus.
+- **Backup:** both tables are part of the JSON export and import automatically (user-owned tables).
+
 ## 2026-12-24: Planning nudges, quiet hours, hold during focus, and what to send
 - **New nudges:** each is sent only when there's something to act on.
   - **Focus block:** at the start of a focus block on today's timeline (one whose to-do isn't done). Tapping it opens `/focus?todo=…`.

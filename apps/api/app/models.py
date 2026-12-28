@@ -10,6 +10,7 @@ from app.inbox.models import InboxItemRow
 from app.ipos.models import IpoApplicationRow, IpoFeedRow
 from app.journal.models import JournalEntryRow
 from app.library.models import BookRow, LearningLogRow, LearningTopicRow, ReadingLogRow
+from app.manifest.models import ManifestationRow, ManifestDayRow
 from app.money.models import (
     AccountRow,
     BillPaymentRow,
@@ -68,6 +69,8 @@ __all__ = [
     "LearningTopicRow",
     "ListItemRow",
     "ListRow",
+    "ManifestDayRow",
+    "ManifestationRow",
     "MealRow",
     "MockInterviewRow",
     "NotificationLogRow",

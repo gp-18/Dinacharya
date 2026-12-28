@@ -47,6 +47,7 @@ class NotifySettings(Schema):
     money: bool = Field(default=True, description="Bills, savings, month in money, IPO dates")
     events: bool = Field(default=True, description="Birthdays, anniversaries and other events")
     brief: bool = Field(default=True, description="The morning brief")
+    manifest: bool = Field(default=True, description="3-6-9: morning, 2 pm and 7 pm")
     quiet_hours: bool = Field(
         default=True,
         description="From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO "

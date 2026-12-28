@@ -163,8 +163,13 @@ See 3.14.
 - Reminders for each application, by push and Telegram: 3:30 pm on the closing day (approve the UPI mandate by 5 pm), 6 pm on the allotment day (until marked), 9:30 am on the listing day with the GMP's price.
 - Never invent a missing GMP, date or count; "not available" is never ₹0. The disclaimer stays on the page.
 
+### 3.18 Manifestation
+- What I'm manifesting: write anything (up to 4,000 characters each), as many as I like, newest first; edit, delete (tap twice), and mark one "It came true" (shows the date; can be undone); a count of how many came true.
+- Today's 3-6-9: choose today's line (present tense, up to 300 characters), then write it 3 times in the morning (until noon), 6 in the afternoon (noon to 5 pm) and 9 in the evening (from 5 pm). The current session is highlighted but any can be written; lines can't be written until the line is chosen; a tick shows when a written line matches today's line. Saves as I type (and offline, through the outbox). 18 lines complete the day; a streak counts complete days in a row (today still open doesn't break it), with the best streak and the last 14 days as dots. Only today can be written; earlier days are read-only.
+- Reminders (Settings → What to send → 3-6-9): 30 minutes after wake-up, 2 pm and 7 pm, only while that session isn't written and only if I've done a 3-6-9 in the last 14 days.
+
 ### 3.15 Everywhere
-- Desktop: navy side menu with Inbox (with a count badge) and the other 14 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
+- Desktop: navy side menu with Inbox (with a count badge) and the other 15 pages, Quick add (N), Search and commands (Ctrl/Cmd+K), a Close the day card, Light/Dark switch.
 - Phone under 768px: bottom tab bar (Today, Calendar, Focus, Money, More) and a floating + for quick add. The installed app has shortcuts on its icon (long-press): Quick add, Start focus, Add expense, Tonight's journal.
 - Telegram bot: link my account with a one-time code from Settings. Free text goes to quick add; /today lists today's plan; /spent 340 lunch adds an expense; /done 2 ticks item 2; reminders, the morning brief and the month in money are also sent here.
 - Settings: name, city, timezone (or "Use my location": a per-device opt-in that moves city, coordinates and time zone after a move of 10 km or more, nearest city from a bundled GeoNames list), currency, week start, targets, Pomodoro lengths, budget, reminder defaults, theme, notifications on this device, Telegram link, job-switch target date, focus capacity ratio, best-hours scheduling on/off, JSON export and import of everything.

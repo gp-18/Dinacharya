@@ -6,7 +6,7 @@ import { isTheme, resolveTheme } from "./theme";
 
 describe("nav", () => {
   it("has the 15 side-menu pages with unique slugs", () => {
-    expect(SECTIONS).toHaveLength(15);
+    expect(SECTIONS).toHaveLength(16);
     expect(new Set(SECTIONS.map((s) => s.slug)).size).toBe(SECTIONS.length);
   });
 

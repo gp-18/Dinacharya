@@ -20,6 +20,7 @@ from app.inbox import router as inbox
 from app.ipos import router as ipos
 from app.journal import router as journal
 from app.library import router as library
+from app.manifest import router as manifest
 from app.money import router as money
 from app.notes import router as notes
 from app.planning import router as planning
@@ -63,6 +64,7 @@ ROUTERS = [
     notes.router,
     habits.router,
     journal.router,
+    manifest.router,
     wellbeing.router,
     prep.router,
     family.router,
