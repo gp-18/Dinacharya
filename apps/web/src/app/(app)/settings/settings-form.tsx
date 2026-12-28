@@ -38,6 +38,7 @@ const NOTIFY_KINDS: { key: keyof Notify; label: string; hint: string }[] = [
   { key: "planning", label: "Planning", hint: "Plan my day, focus blocks, the 1 pm top-three check, Sunday 6 pm planning" },
   { key: "brief", label: "Morning brief", hint: "At wake-up" },
   { key: "manifest", label: "3-6-9", hint: "30 minutes after wake-up, 2 pm and 7 pm, while that session isn’t written" },
+  { key: "backup", label: "Weekly backup", hint: "Sundays at 9 pm, all your data as a file on Telegram" },
   { key: "evening", label: "Evening", hint: "Bedtime / Close the day, tonight’s journal" },
   { key: "health", label: "Water", hint: "When you’re behind on glasses" },
   { key: "money", label: "Money", hint: "Bills, savings, month in money, IPO dates" },

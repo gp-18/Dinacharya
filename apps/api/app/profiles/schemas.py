@@ -48,6 +48,9 @@ class NotifySettings(Schema):
     events: bool = Field(default=True, description="Birthdays, anniversaries and other events")
     brief: bool = Field(default=True, description="The morning brief and the year in review")
     manifest: bool = Field(default=True, description="3-6-9: morning, 2 pm and 7 pm")
+    backup: bool = Field(
+        default=True, description="Every Sunday at 9 pm, all your data as a file on Telegram"
+    )
     quiet_hours: bool = Field(
         default=True,
         description="From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO "

@@ -17745,6 +17745,12 @@
             "description": "3-6-9: morning, 2 pm and 7 pm",
             "default": true
           },
+          "backup": {
+            "type": "boolean",
+            "title": "Backup",
+            "description": "Every Sunday at 9 pm, all your data as a file on Telegram",
+            "default": true
+          },
           "quiet_hours": {
             "type": "boolean",
             "title": "Quiet Hours",
@@ -17818,6 +17824,12 @@
             "description": "3-6-9: morning, 2 pm and 7 pm",
             "default": true
           },
+          "backup": {
+            "type": "boolean",
+            "title": "Backup",
+            "description": "Every Sunday at 9 pm, all your data as a file on Telegram",
+            "default": true
+          },
           "quiet_hours": {
             "type": "boolean",
             "title": "Quiet Hours",
@@ -17842,6 +17854,7 @@
           "events",
           "brief",
           "manifest",
+          "backup",
           "quiet_hours",
           "hold_in_focus"
         ],

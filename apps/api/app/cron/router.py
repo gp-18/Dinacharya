@@ -28,6 +28,7 @@ from app.reminders.deliver import Deliverer
 from app.reminders.models import ReminderSnoozeRow
 from app.reminders.policy import hold_until, notify_of, wanted
 from app.reminders.registry import SOURCES, Due, Tick
+from app.telegram.backup import weekly_backup
 from app.telegram.client import TelegramClient, get_telegram_client
 from app.today.weather import WeatherSource, get_weather_source
 
@@ -101,6 +102,8 @@ async def run_reminders(
                         later = hold_until(notify, profile, due, now, focus_ends)
                         if await deliverer.deliver(profile, due, later):
                             sent += 1
+                if await weekly_backup(session, profile, now - LOOKBACK, now, telegram):
+                    sent += 1
                 # Snoozed and held reminders that have fired: keep the table small.
                 await session.execute(
                     delete(ReminderSnoozeRow).where(

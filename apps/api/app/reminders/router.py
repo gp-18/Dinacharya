@@ -1,7 +1,7 @@
 """The notification's buttons, "Snooze 10 min" and "Done" (no sign-in; the signed token
 is the permission): POST /api/reminders/snooze and /api/reminders/done."""
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -17,14 +17,10 @@ from app.core.cache import invalidate
 from app.core.db import get_session
 from app.core.redis import get_redis
 from app.core.schemas import Schema
-from app.habits.models import HabitLogRow, HabitRow
-from app.habits.service import rule_of, set_count
 from app.profiles.models import ProfileRow
+from app.reminders.actions import tick_habit, tick_todo
 from app.reminders.models import ReminderSnoozeRow
 from app.reminders.snooze import DONE_SOURCES, snooze_until, token_hash, verify
-from app.todos.models import TodoRow
-from app.todos.schemas import TodoUpdate
-from app.todos.service import TodoService
 
 router = APIRouter(prefix="/api/reminders", tags=["reminders"])
 _DAY = timedelta(days=1)
@@ -92,44 +88,10 @@ async def done(
     tz = ZoneInfo(profile.timezone)
     day = datetime.fromtimestamp(int(payload["o"]), UTC).astimezone(tz).date()
     if payload["s"] == "todo":
-        ticked = await _tick_todo(session, user_id, item_id, datetime.now(tz).date())
+        ticked = await tick_todo(session, user_id, item_id, datetime.now(tz).date())
     else:
-        ticked = await _tick_habit(session, user_id, item_id, day)
+        ticked = await tick_habit(session, user_id, item_id, day)
     if ticked:
         await session.flush()
         await invalidate(redis, user_id)
     return DoneResult(done=ticked)
-
-
-async def _tick_todo(session: AsyncSession, user_id: UUID, todo_id: UUID, today: date) -> bool:
-    row = await session.scalar(
-        select(TodoRow).where(
-            TodoRow.id == todo_id, TodoRow.user_id == user_id, TodoRow.dismissed_at.is_(None)
-        )
-    )
-    if row is None or row.done_at is not None:
-        return False
-    # Through the service, so a goal to-do logs its progress like a tap in the app.
-    await TodoService(session, user_id, today).update(todo_id, TodoUpdate(done=True))
-    return True
-
-
-async def _tick_habit(session: AsyncSession, user_id: UUID, habit_id: UUID, day: date) -> bool:
-    row = await session.scalar(
-        select(HabitRow).where(
-            HabitRow.id == habit_id, HabitRow.user_id == user_id, HabitRow.archived.is_(False)
-        )
-    )
-    if row is None or not rule_of(row).scheduled(day):
-        return False
-    count = await session.scalar(
-        select(HabitLogRow.count).where(
-            HabitLogRow.user_id == user_id,
-            HabitLogRow.habit_id == habit_id,
-            HabitLogRow.log_date == day,
-        )
-    )
-    if (count or 0) >= row.target_count:
-        return False
-    await set_count(session, user_id, habit_id, day, row.target_count)
-    return True

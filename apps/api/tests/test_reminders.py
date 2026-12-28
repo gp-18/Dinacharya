@@ -1,7 +1,7 @@
 """Phase 6: events, push, cron reminders and the Telegram bot."""
 
 import datetime as dt
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -45,9 +45,26 @@ class FakePush:
 class FakeBot:
     def __init__(self) -> None:
         self.sent: list[tuple[int, str]] = []
+        self.buttons: list[list[tuple[str, str]]] = []
+        self.answers: list[str] = []
+        self.cleared: list[int] = []
+        self.files: list[tuple[int, str, bytes]] = []
 
-    async def send(self, chat_id: int, text: str) -> bool:
+    async def send(self, chat_id: int, text: str, buttons: Sequence[tuple[str, str]] = ()) -> bool:
         self.sent.append((chat_id, text))
+        self.buttons.append(list(buttons))
+        return True
+
+    async def answer(self, callback_id: str, text: str) -> None:
+        self.answers.append(text)
+
+    async def clear_buttons(self, chat_id: int, message_id: int) -> None:
+        self.cleared.append(message_id)
+
+    async def send_document(
+        self, chat_id: int, filename: str, content: bytes, caption: str
+    ) -> bool:
+        self.files.append((chat_id, filename, content))
         return True
 
 

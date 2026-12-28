@@ -5,16 +5,20 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
+from redis.asyncio import Redis
 from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import CurrentUser, get_current_user
+from app.core.cache import invalidate
 from app.core.config import get_settings
 from app.core.db import get_session
 from app.core.rate_limit import WRITE
+from app.core.redis import get_redis
 from app.core.schemas import Schema
 from app.profiles.models import ProfileRow
+from app.telegram.callbacks import handle_callback
 from app.telegram.client import TelegramClient, get_telegram_client
 from app.telegram.commands import BotContext, handle_text
 from app.telegram.models import TelegramLinkCodeRow, TelegramUpdateRow
@@ -92,8 +96,9 @@ async def webhook(
     secret: str | None = Header(default=None, alias="X-Telegram-Bot-Api-Secret-Token"),
     session: AsyncSession = Depends(get_session),
     bot: TelegramClient = Depends(get_telegram_client),
+    redis: Redis | None = Depends(get_redis),
 ) -> Response:
-    """Telegram calls this for every message. Checked by the secret token header."""
+    """Telegram calls this for every message and button tap. Checked by the secret token header."""
     expected = get_settings().telegram_webhook_secret
     if not expected or not hmac.compare_digest(secret or "", expected):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Bad secret token")
@@ -111,6 +116,11 @@ async def webhook(
     if first is None:
         return done  # a retry of an update already handled
 
+    query = update_body.get("callback_query")
+    if isinstance(query, dict):
+        await _button(session, bot, redis, query)
+        return done
+
     message = update_body.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id")
     text = message.get("text")
@@ -120,6 +130,28 @@ async def webhook(
     reply = await _reply(session, chat_id, text)
     await bot.send(chat_id, reply)
     return done
+
+
+async def _button(
+    session: AsyncSession, bot: TelegramClient, redis: Redis | None, query: dict[str, Any]
+) -> None:
+    """A tap on a reminder's button: Done, Snooze 10 min or Tomorrow."""
+    message = query.get("message") or {}
+    chat_id = (message.get("chat") or {}).get("id")
+    query_id, data = query.get("id"), query.get("data")
+    if not isinstance(query_id, str) or not isinstance(chat_id, int) or not isinstance(data, str):
+        return
+    profile = await session.scalar(select(ProfileRow).where(ProfileRow.telegram_chat_id == chat_id))
+    if profile is None:
+        await bot.answer(query_id, "This chat isn't linked to Dinacharya any more.")
+        return
+    reply, finished = await handle_callback(session, profile, data, str(message.get("text") or ""))
+    await bot.answer(query_id, reply)
+    if finished:
+        await session.flush()
+        await invalidate(redis, profile.user_id)
+    if finished and isinstance(message.get("message_id"), int):
+        await bot.clear_buttons(chat_id, message["message_id"])
 
 
 async def _reply(session: AsyncSession, chat_id: int, text: str) -> str:

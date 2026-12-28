@@ -14,7 +14,22 @@ from app.push.sender import Message, PushSender
 from app.reminders.models import NotificationLogRow, ReminderSnoozeRow
 from app.reminders.registry import Due
 from app.reminders.snooze import DONE_SOURCES, sign
-from app.telegram.client import TelegramClient
+from app.telegram.client import Button, TelegramClient
+
+
+def telegram_buttons(due: Due, log_id: UUID) -> list[Button]:
+    """Done / Snooze 10 min / Tomorrow under a Telegram reminder (see app.telegram.callbacks).
+    The callback names the notification log row; the chat it comes from proves the user."""
+    if not due.snoozable:
+        return []
+    source = due.ref[0]
+    buttons: list[Button] = []
+    if source in DONE_SOURCES:
+        buttons.append(("✓ Done", f"d:{log_id}"))
+    buttons.append(("Snooze 10 min", f"s:{log_id}"))
+    if source == "todo":
+        buttons.append(("Tomorrow →", f"t:{log_id}"))
+    return buttons
 
 
 class Deliverer:
@@ -49,7 +64,7 @@ class Deliverer:
         if await self._push(profile, due):
             channels.append("push")
         if profile.telegram_chat_id and await self.telegram.send(
-            profile.telegram_chat_id, f"⏰ {due.title}\n{due.body}"
+            profile.telegram_chat_id, f"⏰ {due.title}\n{due.body}", telegram_buttons(due, log_id)
         ):
             channels.append("telegram")
         row = await self.session.get(NotificationLogRow, log_id)

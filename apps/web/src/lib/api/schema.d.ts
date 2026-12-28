@@ -5851,6 +5851,12 @@ export interface components {
              */
             manifest?: boolean;
             /**
+             * Backup
+             * @description Every Sunday at 9 pm, all your data as a file on Telegram
+             * @default true
+             */
+            backup?: boolean;
+            /**
              * Quiet Hours
              * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning
              * @default true
@@ -5922,6 +5928,12 @@ export interface components {
              * @default true
              */
             manifest: boolean;
+            /**
+             * Backup
+             * @description Every Sunday at 9 pm, all your data as a file on Telegram
+             * @default true
+             */
+            backup: boolean;
             /**
              * Quiet Hours
              * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning

@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-28: Telegram buttons and the weekly backup
+- **Buttons:** a Telegram button's data is at most 64 bytes, too small for the signed push token. Each button carries `<action>:<notification log id>` instead. It's trusted because Telegram's webhook is checked with our secret, and the tap must come from the chat linked to that log row's user. Taps older than 2 days are refused. For a snoozed or held reminder, the action applies to the item behind it. Done and Tomorrow use the same code as the push Done (`app/reminders/actions.py`). Snooze makes a snooze row keyed to the log id, so it snoozes once. The buttons are removed after a tap.
+- **Backup:** each 5-minute cron run checks, per linked user, whether Sunday 9 pm (their time) falls in the window. If so it sends `export_data` as `dinacharya-YYYY-MM-DD.json` with `sendDocument`, logged in `notification_log` so it goes out once. Files over 45 MB get a message instead (the bot limit is 50 MB). A `backup` switch was added to What to send (JSON field, no migration).
+- **Live only once the bot exists:** without `TELEGRAM_BOT_TOKEN` the client is disabled and both are no-ops.
+
 ## 2026-12-28: Year in review
 - **What:** `GET /api/review/year?year=` builds one year's numbers from existing tables (no migration, nothing stored), and `/review` shows them. A `year` reminder source sends "Your 2026 in Dinacharya" at 8:30 pm on 31 December, only when there's something to say.
 - **8:30, not 8 pm:** 31 December is also a month end, so the month in money already goes out at 8. The push falls under the morning-brief switch ("brief"), because both are summaries, and it follows quiet hours like other summaries.
