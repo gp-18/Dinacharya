@@ -14,7 +14,7 @@ import { toast } from "@/components/ui/toast";
 import type { Goal, GoalCreate } from "@/lib/api";
 import { useAddStep, useDeleteGoal, useDeleteStep, useGoals, useLogProgress, useSaveGoal, useUpdateStep } from "@/lib/api/goals";
 import { formatAmount, formatDay, type IsoDate, monthStart, type Period, periodEnd, periodLabel, weekStart } from "@/lib/format";
-import { parentOptions, progressText } from "@/lib/goals";
+import { feedHint, parentOptions, progressText, weeksText } from "@/lib/goals";
 
 import { LEVEL_STYLE } from "./level";
 
@@ -83,7 +83,8 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
   const end = periodEnd(period, start);
   const { data: around } = useGoals(start, end);
   const parents = parentOptions(around ?? [], period, start, end, goal?.id);
-  const parentValue = parents.some((p) => p.id === parentId) ? parentId : "";
+  const parent = parents.find((p) => p.id === parentId);
+  const parentValue = parent?.id ?? "";
 
   const changePeriod = (next: Period) => {
     setPeriod(next);
@@ -160,6 +161,9 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
                 </option>
               ))}
             </Select>
+            {period === "week" && parent && (
+              <span className="text-xs text-muted">{feedHint(parent, mode, unit)}</span>
+            )}
           </Field>
         )}
       </div>
@@ -226,6 +230,7 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
 
 /** Steps, progress logging and delete: only for a goal that exists. */
 function GoalExtras({ goal, onDeleted }: { goal: Goal; onDeleted: () => void }) {
+  const weeks = weeksText(goal);
   return (
     <div className="flex flex-col gap-5 border-t border-border pt-4">
       <div>
@@ -236,6 +241,7 @@ function GoalExtras({ goal, onDeleted }: { goal: Goal; onDeleted: () => void }) 
         <div className="mt-2">
           <ProgressBar percent={goal.progress.percent} fill={LEVEL_STYLE[goal.period].fill} label={`${goal.title} progress`} />
         </div>
+        {weeks && <p className="mt-1.5 text-xs text-muted">{weeks}</p>}
         {goal.progress_mode === "target" && <LogForm goal={goal} />}
       </div>
       <Steps goal={goal} />

@@ -18,6 +18,7 @@ from app.core.errors import invalid
 from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
 from app.goals.periods import month_weeks, period_end
 from app.goals.plan import PlanService
+from app.goals.rollup import weekly_feeds
 from app.goals.schemas import TargetEdit
 from app.habits.service import HabitService, rule_of_view
 from app.habits.stats import planned_between
@@ -661,6 +662,7 @@ class PlanningService:
                 .order_by(GoalRow.period_start, GoalRow.created_at)
             )
         ).all()
+        feeds = await weekly_feeds(self.session, self.user_id, goals)
         out: list[WeekTarget] = []
         for g in goals:
             if period_end("month", g.period_start) < start:
@@ -674,7 +676,9 @@ class PlanningService:
                     GoalLogRow.goal_id == g.id, GoalLogRow.date < week[0]
                 )
             )
-            remaining = max(Decimal(0), (g.target_value or Decimal(0)) - Decimal(done or 0))
+            added = feeds[g.id].amounts if g.id in feeds else {}
+            done = Decimal(done or 0) + sum(v for d, v in added.items() if d < week[0])
+            remaining = max(Decimal(0), (g.target_value or Decimal(0)) - done)
             weeks_left = sum(1 for w in weeks if w[0] >= week[0])
             current = await self.session.scalar(
                 select(GoalTargetRow.target_value).where(

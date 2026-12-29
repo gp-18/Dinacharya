@@ -1,6 +1,6 @@
 """Goals: CRUD, steps, logs and progress for one user."""
 
-from collections import defaultdict
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -17,7 +17,8 @@ from app.core.errors import invalid, not_found
 from app.goals.breakdown import breakdown
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.goals.periods import PARENT_PERIOD, Period, overlaps, period_end, period_start
-from app.goals.progress import Counts, compute_progress
+from app.goals.progress import compute_progress
+from app.goals.rollup import load_work, weekly_feeds
 from app.goals.schemas import (
     Goal,
     GoalCreate,
@@ -248,41 +249,22 @@ class GoalService:
         if not rows:
             return []
         ids = [r.id for r in rows]
-        logged: dict[UUID, Decimal] = {
-            goal_id: total
-            for goal_id, total in await self.session.execute(
-                select(GoalLogRow.goal_id, func.sum(GoalLogRow.value))
-                .where(GoalLogRow.goal_id.in_(ids))
-                .group_by(GoalLogRow.goal_id)
+        counts, steps = await load_work(self.session, ids)
+        for month_id, feed in (await weekly_feeds(self.session, self.user_id, rows)).items():
+            own = counts[month_id]
+            # Steps already lay out the month, so weeks without a goal add nothing to it.
+            empty = 0 if own.steps_total else feed.empty
+            counts[month_id] = replace(
+                own,
+                weeks_done=feed.done,
+                weeks_total=feed.linked + empty,
+                weeks_empty=empty,
+                from_weeks=sum(feed.amounts.values(), Decimal(0)),
             )
-        }
-        todo_counts = {
-            goal_id: (total, done)
-            for goal_id, total, done in await self.session.execute(
-                select(TodoRow.goal_id, func.count(), func.count(TodoRow.done_at))
-                .where(TodoRow.goal_id.in_(ids), TodoRow.dismissed_at.is_(None))
-                .group_by(TodoRow.goal_id)
-            )
-        }
-        steps: dict[UUID, list[GoalStepRow]] = defaultdict(list)
-        for step in await self.session.scalars(
-            select(GoalStepRow)
-            .where(GoalStepRow.goal_id.in_(ids))
-            .order_by(GoalStepRow.sort_order, GoalStepRow.created_at)
-        ):
-            steps[step.goal_id].append(step)
 
         goals = []
         for r in rows:
             goal_steps = steps[r.id]
-            todos_total, todos_done = todo_counts.get(r.id, (0, 0))
-            counts = Counts(
-                logged=logged.get(r.id) or Decimal(0),
-                steps_done=sum(1 for s in goal_steps if s.done_at),
-                steps_total=len(goal_steps),
-                todos_done=todos_done,
-                todos_total=todos_total,
-            )
             goals.append(
                 Goal(
                     id=r.id,
@@ -303,7 +285,7 @@ class GoalService:
                         status=r.status,
                         manual_progress=r.manual_progress,
                         target_value=r.target_value,
-                        counts=counts,
+                        counts=counts[r.id],
                     ),
                     steps=[
                         Step(

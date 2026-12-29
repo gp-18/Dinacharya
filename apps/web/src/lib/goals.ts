@@ -54,3 +54,33 @@ export function parentOptions(goals: readonly Goal[], period: Period, start: Iso
   if (!parentPeriod) return [];
   return goals.filter((g) => g.period === parentPeriod && g.id !== selfId && g.period_start <= end && start <= g.period_end);
 }
+
+const HOURS = ["h", "hr", "hrs", "hour", "hours"];
+const MINUTES = ["m", "min", "mins", "minute", "minutes"];
+
+/** The API's rule (`app/goals/units.py`): "h" and "Hours" match, hours and minutes don't. */
+function sameUnit(a: string | null, b: string | null): boolean {
+  const [x, y] = [a, b].map((unit) => (unit ?? "").trim().toLowerCase());
+  return x === y || (isRupees(x) && isRupees(y)) || [HOURS, MINUTES].some((names) => names.includes(x) && names.includes(y));
+}
+
+/** What a weekly goal will do to the monthly goal it feeds, for the line under "Feeds". */
+export function feedHint(parent: Goal, mode: Goal["progress_mode"], unit: string | null): string {
+  if (parent.progress_mode === "manual") return "You set that goal’s progress yourself, so this won’t move it.";
+  if (parent.progress_mode === "tasks") return "Finishing this week moves that goal forward.";
+  const counts = parent.unit?.trim();
+  if (mode === "target" && sameUnit(unit, parent.unit)) return "When this week is finished, what you logged here is added to that goal.";
+  return counts
+    ? `That goal counts ${counts}. To move it, give this one a number in ${counts} too.`
+    : "That goal counts a number. To move it, give this one a number with no unit too.";
+}
+
+/** The part of a monthly goal's progress that its weekly goals brought, or null. */
+export function weeksText(goal: Goal): string | null {
+  const { weeks_done, weeks_total, weeks_empty, from_weeks } = goal.progress;
+  if (weeks_total) {
+    const text = `${weeks_done} of ${weeks_total} weekly ${weeks_total === 1 ? "goal" : "goals"} finished`;
+    return weeks_empty ? `${text}, counting ${weeks_empty} ${weeks_empty === 1 ? "week" : "weeks"} without one` : text;
+  }
+  return from_weeks ? `Includes ${formatAmount(from_weeks, goal.unit)} from finished weekly goals` : null;
+}

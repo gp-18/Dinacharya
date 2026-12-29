@@ -55,6 +55,11 @@ class Progress(Schema):
     done: Amount = Field(description="Logged amount, finished steps or finished to-dos")
     total: Amount | None = Field(description="Target, step count or to-do count; null if manual")
     percent: int = Field(ge=0, le=100)
+    # Only on a monthly goal; already part of done and total.
+    weeks_done: int = Field(description="Finished weekly goals that feed this goal")
+    weeks_total: int = Field(description="Weekly goals that feed it, plus weeks_empty")
+    weeks_empty: int = Field(description="Weeks after the first of them that have no goal")
+    from_weeks: Amount = Field(description="Amount added by finished weekly goals")
 
 
 class Step(Schema):

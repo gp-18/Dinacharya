@@ -70,6 +70,7 @@ See 3.14.
 ### 3.4 Plans and goals
 - Goal levels: month, week (ISO week), day. A weekly goal can have a monthly parent and a daily goal a weekly parent; to-dos, habits and logs can feed a goal.
 - Progress modes: manual, from linked to-dos, or a numeric target (40 hours, 60 problems, 10,000 rupees) fed by logs.
+- Finished weekly goals move the monthly goal they feed: as one more part of a goal made of steps, or by the amount logged when both count the same unit. A goal set by hand stays by hand. Daily goals only link to their week.
 - Goal breakdown (main feature): a monthly target splits into 4 weeks (week 1 = days 1-7, week 2 = 8-14, week 3 = 15-21, week 4 = 22 to month end), and each week splits into daily targets on the days I choose (default every day). Every week and day target is editable. Show the month bar with a marker for where the plan says I should be today, four week cards with target, done and status (hit, missed, in progress, coming up), a grid of day cells coloured hit / partly / missed / coming up with "done / planned", and a cumulative planned-vs-actual line chart. A "Re-plan" button spreads any shortfall over the remaining days.
 - "The climb": monthly goals as flags up a paper mountain, placed by progress.
 - Month -> week -> today tree; carry unfinished goals to the next period.
@@ -189,7 +190,7 @@ See 3.14.
 
 ## 4. How pages connect
 - Logging reading pages ticks the Read habit; marking the shloka read ticks its habit; a workout ticks Gym; writing the journal ticks Journal.
-- Goal logs (hours, problems, savings) fill the goal breakdown and Progress.
+- Goal logs (hours, problems, savings) fill the goal breakdown and Progress; a finished weekly goal's count towards its monthly goal too.
 - The meal plan fills the groceries list; paying a bill creates a transaction; jars feed saving goals.
 - Pomodoro sessions add to the to-do, its goal and focus time.
 - Birthdays, anniversaries, bills, trips, plants, people, revisions and reviews feed Needs attention and the calendar.

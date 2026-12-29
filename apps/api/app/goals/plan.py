@@ -16,6 +16,7 @@ from app.core.errors import invalid
 from app.goals.breakdown import TargetRow, day_status, spread, week_status, working
 from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
 from app.goals.periods import days, month_weeks, period_end, period_start
+from app.goals.rollup import weekly_feeds
 from app.goals.schemas import (
     Breakdown,
     CarryRequest,
@@ -37,7 +38,7 @@ class PlanService(GoalService):
         row = await self._target_goal(goal_id)
         start, end = row.period_start, period_end(row.period, row.period_start)  # type: ignore[arg-type]
         week_targets, day_targets = await self._targets(row.id)
-        done_by_day = await self._done_by_day(row.id)
+        done_by_day = await self._done_by_day(row)
 
         weeks: list[WeekCard] = []
         for week_start, week_end in self._weeks(row):
@@ -134,7 +135,7 @@ class PlanService(GoalService):
         if not open_days:
             raise invalid("There are no working days left in this goal's period")
         done_before = sum(
-            (v for d, v in (await self._done_by_day(row.id)).items() if d < open_days[0]), ZERO
+            (v for d, v in (await self._done_by_day(row)).items() if d < open_days[0]), ZERO
         )
         await self._replace_days(row.id, open_days[0], end)
         await self._put(spread((row.target_value or ZERO) - done_before, open_days), row.id)
@@ -212,14 +213,18 @@ class PlanService(GoalService):
             (weeks if level == "week" else day_map)[day] = value
         return weeks, day_map
 
-    async def _done_by_day(self, goal_id: UUID) -> dict[date, Decimal]:
+    async def _done_by_day(self, row: GoalRow) -> dict[date, Decimal]:
+        """What was logged each day, with what finished weekly goals add to a month."""
         done: dict[date, Decimal] = defaultdict(lambda: ZERO)
         for day, total in await self.session.execute(
             select(GoalLogRow.date, func.sum(GoalLogRow.value))
-            .where(GoalLogRow.goal_id == goal_id, GoalLogRow.user_id == self.user_id)
+            .where(GoalLogRow.goal_id == row.id, GoalLogRow.user_id == self.user_id)
             .group_by(GoalLogRow.date)
         ):
             done[day] = total
+        for feed in (await weekly_feeds(self.session, self.user_id, [row])).values():
+            for day, amount in feed.amounts.items():
+                done[day] += amount
         return dict(done)
 
     async def _replace_days(self, goal_id: UUID, start: date, end: date) -> None:

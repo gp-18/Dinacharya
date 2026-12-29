@@ -16,6 +16,7 @@ from app.core.db import get_session
 from app.core.errors import invalid, not_found
 from app.core.rate_limit import WRITE, limit_writes
 from app.goals.models import GoalLogRow, GoalRow
+from app.goals.units import HOURS, MINUTES, clean
 from app.pomodoro.models import FocusAlarmRow, PomodoroSessionRow
 from app.pomodoro.schemas import AlarmSet, Session, SessionCreate
 from app.profiles.deps import get_profile, get_today
@@ -24,16 +25,13 @@ from app.todos.models import TodoRow
 
 router = APIRouter(prefix="/api/pomodoro", tags=["pomodoro"])
 
-HOUR_UNITS = {"h", "hr", "hrs", "hour", "hours"}
-MINUTE_UNITS = {"m", "min", "mins", "minute", "minutes"}
-
 
 def goal_amount(unit: str | None, minutes: int) -> Decimal | None:
     """What a focus session adds to a goal: hours or minutes, else nothing."""
-    u = (unit or "").strip().lower()
-    if u in HOUR_UNITS:
+    u = clean(unit)
+    if u in HOURS:
         return (Decimal(minutes) / 60).quantize(Decimal("0.01"))
-    if u in MINUTE_UNITS:
+    if u in MINUTES:
         return Decimal(minutes)
     return None
 

@@ -20387,13 +20387,37 @@
             "maximum": 100.0,
             "minimum": 0.0,
             "title": "Percent"
+          },
+          "weeks_done": {
+            "type": "integer",
+            "title": "Weeks Done",
+            "description": "Finished weekly goals that feed this goal"
+          },
+          "weeks_total": {
+            "type": "integer",
+            "title": "Weeks Total",
+            "description": "Weekly goals that feed it, plus weeks_empty"
+          },
+          "weeks_empty": {
+            "type": "integer",
+            "title": "Weeks Empty",
+            "description": "Weeks after the first of them that have no goal"
+          },
+          "from_weeks": {
+            "type": "number",
+            "title": "From Weeks",
+            "description": "Amount added by finished weekly goals"
           }
         },
         "type": "object",
         "required": [
           "done",
           "total",
-          "percent"
+          "percent",
+          "weeks_done",
+          "weeks_total",
+          "weeks_empty",
+          "from_weeks"
         ],
         "title": "Progress"
       },

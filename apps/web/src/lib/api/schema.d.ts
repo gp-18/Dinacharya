@@ -6959,6 +6959,26 @@ export interface components {
             total: number | null;
             /** Percent */
             percent: number;
+            /**
+             * Weeks Done
+             * @description Finished weekly goals that feed this goal
+             */
+            weeks_done: number;
+            /**
+             * Weeks Total
+             * @description Weekly goals that feed it, plus weeks_empty
+             */
+            weeks_total: number;
+            /**
+             * Weeks Empty
+             * @description Weeks after the first of them that have no goal
+             */
+            weeks_empty: number;
+            /**
+             * From Weeks
+             * @description Amount added by finished weekly goals
+             */
+            from_weeks: number;
         };
         /** ProgressReport */
         ProgressReport: {

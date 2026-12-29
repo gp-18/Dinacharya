@@ -7,6 +7,8 @@ from sqlalchemy import func, select
 
 from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
 from app.goals.periods import period_end
+from app.goals.rollup import weekly_feeds
+from app.goals.schemas import Goal
 from app.goals.service import GoalService
 from app.progress.maths import commitment_status, percent
 from app.progress.registry import Window, area_source, commitment_source
@@ -68,11 +70,16 @@ async def number_goals(w: Window) -> list[AreaRow]:
     ids = set(planned) | set(done)
     if not ids:
         return []
-    goals = await w.session.scalars(
-        select(GoalRow)
-        .where(GoalRow.id.in_(ids), GoalRow.progress_mode == "target")
-        .order_by(GoalRow.period_start, GoalRow.created_at)
-    )
+    goals = (
+        await w.session.scalars(
+            select(GoalRow)
+            .where(GoalRow.id.in_(ids), GoalRow.progress_mode == "target")
+            .order_by(GoalRow.period_start, GoalRow.created_at)
+        )
+    ).all()
+    for goal_id, feed in (await weekly_feeds(w.session, w.user_id, goals)).items():
+        added = sum((v for d, v in feed.amounts.items() if w.start <= d <= w.end), Decimal(0))
+        done[goal_id] = done.get(goal_id, Decimal(0)) + added
     rows = []
     for g in goals:
         p, d = planned.get(g.id, Decimal(0)), done.get(g.id, Decimal(0))
@@ -89,6 +96,13 @@ async def number_goals(w: Window) -> list[AreaRow]:
     return rows
 
 
+def _parts(g: Goal) -> str:
+    """What a goal without a number counts: "steps", "to-dos", "steps and weekly goals"."""
+    weeks = g.progress.weeks_total
+    own = "steps" if g.steps else "to-dos" if not weeks or g.progress.total != weeks else ""
+    return " and ".join(filter(None, [own, "weekly goals" if weeks else ""]))
+
+
 @commitment_source
 async def period_goals(w: Window) -> list[Commitment]:
     """The goals set for exactly this day, week or month."""
@@ -102,7 +116,7 @@ async def period_goals(w: Window) -> list[Commitment]:
     for g in goals:
         p = g.progress
         if p.total is not None:
-            unit = g.unit if g.progress_mode == "target" else "steps" if g.steps else "to-dos"
+            unit = g.unit if g.progress_mode == "target" else _parts(g)
             meta = f"{p.done:g} of {p.total:g} {unit or ''}".strip()
         else:
             meta = f"{p.percent}%"

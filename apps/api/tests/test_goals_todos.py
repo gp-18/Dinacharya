@@ -53,7 +53,8 @@ async def test_goal_is_stored_by_period_start(client: AsyncClient, me: Headers) 
     goal = await create_goal(client, me, **DSA)
     assert goal["period_start"] == "2026-12-01"
     assert goal["period_end"] == "2026-12-31"
-    assert goal["progress"] == {"done": 0, "total": 60, "percent": 0}
+    progress = goal["progress"]
+    assert (progress["done"], progress["total"], progress["percent"]) == (0, 60, 0)
 
     listed = (await client.get("/api/goals", headers=me)).json()
     assert [g["id"] for g in listed] == [goal["id"]]
