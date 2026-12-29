@@ -13,7 +13,7 @@ import {
 import { createSnapModifier, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { CalendarDays, Plus, Square, SquareCheck } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { TodoDialog } from "@/components/todos/todo-dialog";
 import { toast } from "@/components/ui/toast";
@@ -25,6 +25,7 @@ import { KINDS } from "@/lib/calendar";
 import { type DayEntry, type Lane, lanes, MIN_DRAWN } from "@/lib/day";
 import { formatMinutes, formatTime, type IsoDate } from "@/lib/format";
 import { busyByHour, freeGaps, moveSpan, resizeSpan, SNAP, toTime, visibleHours } from "@/lib/timeline";
+import { useToday } from "@/lib/use-today";
 
 import { BlockDialog, KIND_LABEL, KIND_STYLE } from "./block-dialog";
 
@@ -45,15 +46,15 @@ const keyboardSteps: KeyboardCoordinateGetter = (event, { currentCoordinates }) 
 type Editing = { block: TimeBlock | null } | null;
 type Props = {
   date: IsoDate | null;
-  title?: string;
-  /** Off where the day's agenda already lists what lasts all day. */
-  showAllDay?: boolean;
+  /** More buttons beside Add block. */
+  actions?: ReactNode;
 };
 
 /** "Your day" (SPEC 3.1): blocks, to-dos with a time and calendar items around the free gaps.
  *  Blocks and to-dos drag to move or resize; calendar items open the calendar. */
-export function Timeline({ date, title = "Your day", showAllDay = true }: Props) {
+export function Timeline({ date, actions }: Props) {
   const { entries, allDay, isPending, isError } = useDay(date);
+  const today = useToday();
   const move = useMoveBlock();
   const update = useUpdateTodo();
   const [editing, setEditing] = useState<Editing>(null);
@@ -99,19 +100,22 @@ export function Timeline({ date, title = "Your day", showAllDay = true }: Props)
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="day-heading" className="heading text-[25px]">
-            {title}
+            Your day
           </h2>
           <p className="text-[12.5px] text-muted">
             Drag a block or to-do to move it, or its bottom edge to resize · {formatMinutes(busy.reduce((sum, m) => sum + m, 0))} planned
           </p>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={() => setEditing({ block: null })} disabled={!date}>
-          <Plus size={16} aria-hidden />
-          Add block
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {actions}
+          <button type="button" className="btn btn-ghost" onClick={() => setEditing({ block: null })} disabled={!date}>
+            <Plus size={16} aria-hidden />
+            Add block
+          </button>
+        </div>
       </div>
 
-      {showAllDay && allDay.length > 0 && <AllDay items={allDay} />}
+      {allDay.length > 0 && <AllDay items={allDay} />}
 
       <div aria-label={`Busy hours, ${from}:00 to ${to}:00`} role="img" className="mt-3.5 mb-1 flex h-[46px] items-end gap-1">
         {busy.map((minutes, i) => (
@@ -167,7 +171,7 @@ export function Timeline({ date, title = "Your day", showAllDay = true }: Props)
       )}
 
       {date && <BlockDialog editing={editing} date={date} onClose={() => setEditing(null)} />}
-      {date && <TodoDialog todo={todo} today={date} onClose={() => setTodo(null)} />}
+      {today && <TodoDialog todo={todo} today={today} onClose={() => setTodo(null)} />}
     </section>
   );
 }
@@ -232,12 +236,12 @@ function EntryText({ entry, narrow }: { entry: DayEntry; narrow: boolean }) {
           <span className={`truncate ${done ? "line-through" : ""}`}>{entry.title}</span>
         </span>
         {!isShort(entry) && (
-          <span className="block truncate text-[11.5px] opacity-80">
+          <span className="block truncate text-[11.5px]">
             {look(entry).label} · {range(entry)}
           </span>
         )}
       </span>
-      <span className={`text-[11.5px] whitespace-nowrap opacity-80 ${narrow ? "hidden md:inline" : ""}`}>{formatMinutes(entry.end - entry.start)}</span>
+      <span className={`text-[11.5px] whitespace-nowrap ${narrow ? "hidden md:inline" : ""}`}>{formatMinutes(entry.end - entry.start)}</span>
       {isShort(entry) && <span className="sr-only">, {range(entry)}</span>}
     </>
   );

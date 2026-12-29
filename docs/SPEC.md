@@ -62,10 +62,11 @@ See 3.14.
 
 ### 3.3 Calendar
 - Month, week and day views. Goals, dated to-dos, events, birthdays, anniversaries, bills, trips, reviews, habits and prep blocks, each in its own colour with filter chips.
-- Drag and drop to another day (desktop), tap a day for its agenda (phone), click an empty slot to create.
+- Drag and drop to another day (desktop). Clicking or tapping a day opens it, past or future: its Your day, with Add to-do, Add event and Add block, beside its to-dos. Back returns to the month or week.
+- Goal work shows on the days ahead too: the day's share of each number target and the steps planned for it, as one chip in the month ("3 from your goals", or its name when there's one) and in that day's to-dos, where each can be given a time.
 - Events have an optional end time and last day (overnight and several-day events), and can be kept in another time zone (a weekly call set in New York time).
 - Two-way sync with the main Google calendar (Settings → Google Calendar): events, birthdays, anniversaries and reminders. A change here goes over at once, a change there arrives with the 5-minute job, and the latest change wins. To-dos, goals, habits and time blocks stay here. An event with a time that comes from Google also gets a reminder here, 30 minutes before.
-- Side panel: this month's, this week's and today's goals.
+- Side panel (month and week): this month's, this week's and today's goals.
 
 ### 3.4 Plans and goals
 - Goal levels: month, week (ISO week), day. A weekly goal can have a monthly parent and a daily goal a weekly parent; to-dos, habits and logs can feed a goal.
@@ -90,7 +91,7 @@ See 3.14.
 
 ### 3.6 To-dos (from goals, plus my own)
 - Fields: title, notes, date, optional time, estimate, priority, goal, tags, pinned to top three, pomodoros planned.
-- Goal-derived to-dos: on the first open of the day (or the first cron run after midnight) create today's to-dos from goal day targets and goal steps. Changing a goal's targets updates future days only. Ticking a goal to-do writes a goal_logs row.
+- Goal-derived to-dos: on the first open of the day (or the first cron run after midnight) create today's to-dos from goal day targets and goal steps. A later day lists what the goals will ask for without saving it; giving one a time, or opening it, makes that to-do early. Changing a goal's targets updates future days only. Ticking a goal to-do writes a goal_logs row.
 - Recurrence engine (RFC 5545 RRULE, expanded with dateutil in my timezone): daily, weekdays, chosen weekdays, every N days, monthly on day N or "last Friday", yearly; ends never, on a date or after N times. Used by habits, bills, events, reminders and chores, not by to-dos.
 - Quick add (press N anywhere, and from Telegram) parses plain sentences and previews before saving: "Call Rahul 7pm", "Gym every Mon Wed Fri 7am" (habit), "Pay internet on 5th every month 999 #bills" (bill), "Mom's birthday 22 Dec" (event), "Spent 340 on lunch upi" (expense), "Note: rate limiter ideas" (note). Anything without a date goes to the Inbox.
 - Ctrl/Cmd+K: jump to any page, search everything (to-dos, notes, transactions, people), run actions.

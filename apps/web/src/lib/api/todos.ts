@@ -2,10 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, type Todo, type TodoCreate, type TodoUpdate } from ".";
+import { api, type PlannedTodo, type Todo, type TodoCreate, type TodoDay, type TodoUpdate } from ".";
 import { refreshPlans } from "./goals";
-
-type TodoDay = { date: string; items: Todo[] };
 
 const todosKey = (date: string) => ["todos", date] as const;
 
@@ -22,6 +20,16 @@ export function useCreateTodo() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: TodoCreate) => api.request("post", "/api/todos", { body }),
+    onSuccess: () => refreshPlans(queryClient),
+  });
+}
+
+/** Makes a later day's goal to-do now, to give it a time or edit it. */
+export function useMakePlanned() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ work, time }: { work: PlannedTodo; time?: string }) =>
+      api.request("post", "/api/todos/planned", { body: { kind: work.kind, id: work.id, time: time ?? null } }),
     onSuccess: () => refreshPlans(queryClient),
   });
 }

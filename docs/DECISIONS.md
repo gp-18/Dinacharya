@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-29: A calendar day opens as Your day, with its goal work
+- **Problem:** clicking a date opened a "new to-do" box (laptop) or a short agenda (phone), and goal work for later days (2 problems daily, HLD and LLD steps) wasn't on the calendar at all: its to-dos are only made that morning.
+- **Now:** a click anywhere on a date opens its Your day with add buttons and its to-dos. It's a new browser history entry, so Back returns to the month. Chips keep their own click, and the date button is the keyboard's way in.
+- **Goal work ahead is worked out when read** (`TodoDay.planned`), not saved. Rejected: making every to-do of the month up front, which would need cleaning up on each re-plan. A to-do is made early only when it gets a time or is opened (`POST /api/todos/planned`, safe to repeat); it then follows its goal: a renamed goal, a moved step or a paused goal changes it too. Ticking it early logs on today.
+- **One chip per day** for the untimed goal work, so a month with several goals stays readable. This replaces "Goal-made to-dos are left off the calendar" (Phase 4).
+- **Fixed:** Re-plan replaced the daily targets with new ones, so today's to-do lost its goal and a second copy appeared. Targets now keep their ids.
+- **The climb:** labels near the foot stack upwards on the right, so several goals at 0% no longer overlap or run off the picture.
+- No migration.
+
 ## 2026-12-29: To-dos and the calendar in Your day
 - **Problem:** Your day only drew time blocks, so a to-do at 3 pm or a meeting left that hour looking free.
 - **Now:** the timeline merges blocks, to-dos with a time and calendar items (`lib/day.ts`), from the lists the page already loads plus one calendar call. The Now card reads the same list. Nothing is copied into `time_blocks`, so there's nothing to keep in step. No migration.

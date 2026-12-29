@@ -17,8 +17,6 @@ type GridProps = {
   layout: "month" | "week";
   onMove: (item: CalendarItem, date: IsoDate) => void;
   onPickDay: (date: IsoDate) => void;
-  onCreate: (date: IsoDate) => void;
-  selected: IsoDate | null;
 };
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -26,9 +24,9 @@ const MONTH_LIMIT = 4;
 
 /**
  * Month or week grid. Movable items (own to-dos, time blocks) drag to another
- * day with a mouse; a click on a day's empty space starts a new item there.
+ * day with a mouse; a click anywhere else on a day opens it.
  */
-export function CalendarGrid({ days, items, today, month, layout, onMove, onPickDay, onCreate, selected }: GridProps) {
+export function CalendarGrid({ days, items, today, month, layout, onMove, onPickDay }: GridProps) {
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }));
   const justDragged = useRef(false);
 
@@ -59,9 +57,7 @@ export function CalendarGrid({ days, items, today, month, layout, onMove, onPick
               today={today}
               dim={month !== undefined && day.slice(0, 7) !== month.slice(0, 7)}
               layout={layout}
-              selected={selected === day}
-              onPickDay={onPickDay}
-              onCreate={(d) => !justDragged.current && onCreate(d)}
+              onPickDay={(d) => !justDragged.current && onPickDay(d)}
             />
           ))}
         </div>
@@ -76,18 +72,14 @@ function DayCell({
   today,
   dim,
   layout,
-  selected,
   onPickDay,
-  onCreate,
 }: {
   day: IsoDate;
   items: CalendarItem[];
   today: IsoDate;
   dim: boolean;
   layout: "month" | "week";
-  selected: boolean;
   onPickDay: (date: IsoDate) => void;
-  onCreate: (date: IsoDate) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: day });
   const isToday = day === today;
@@ -98,12 +90,13 @@ function DayCell({
   return (
     <div
       ref={setNodeRef}
-      onClick={(e) => e.target === e.currentTarget && onCreate(day)}
-      className={`group relative flex flex-col gap-1 border-r border-b border-border p-1 last:border-r-0 nth-[7n]:border-r-0 md:p-1.5 ${
+      // Chips and buttons handle their own clicks; the date button is the keyboard's way in.
+      onClick={(e) => !(e.target as HTMLElement).closest("a, button, [role=button]") && onPickDay(day)}
+      className={`group relative flex cursor-pointer flex-col gap-1 border-r border-b border-border p-1 last:border-r-0 nth-[7n]:border-r-0 md:p-1.5 ${
         layout === "month" ? "min-h-[64px] md:min-h-[104px]" : "min-h-[180px] md:min-h-[420px]"
-      } ${isOver ? "bg-tint-sky" : isToday ? "bg-tint-sky/40" : dim ? "bg-surface-2/50" : ""} ${selected ? "ring-2 ring-primary ring-inset" : ""}`}
+      } ${isOver ? "bg-tint-sky" : isToday ? "bg-tint-sky/40" : dim ? "bg-surface-2/50 hover:bg-surface-2" : "hover:bg-surface-2/60"}`}
     >
-      <div className="flex items-center justify-between" onClick={(e) => e.target === e.currentTarget && onCreate(day)}>
+      <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={() => onPickDay(day)}
@@ -116,7 +109,7 @@ function DayCell({
         </button>
         {isToday && <span className="hidden text-[10.5px] text-muted md:inline">Today</span>}
       </div>
-      {/* Phone: dots only; tap the day for its agenda. */}
+      {/* Phone: dots only; tap the day to open it. */}
       {items.length > 0 && (
         <div className="flex flex-wrap gap-0.5 px-1 md:hidden" aria-hidden>
           {items.slice(0, 4).map((item) => (

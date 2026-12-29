@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.rate_limit import WRITE
-from app.todos.schemas import Todo, TodoCreate, TodoDay, TodoUpdate
+from app.todos.schemas import PlannedCreate, Todo, TodoCreate, TodoDay, TodoUpdate
 from app.todos.service import TodoService, get_todo_service
 
 router = APIRouter(prefix="/api/todos", tags=["todos"])
@@ -28,6 +28,12 @@ async def list_todos(
 )
 async def create_todo(body: TodoCreate, todos: TodoService = Depends(get_todo_service)) -> Todo:
     return await todos.create(body)
+
+
+@router.post("/planned", response_model=Todo, operation_id="makePlannedTodo", dependencies=WRITE)
+async def make_planned(body: PlannedCreate, todos: TodoService = Depends(get_todo_service)) -> Todo:
+    """Make a later day's goal to-do now, optionally at a time."""
+    return await todos.make_planned(body)
 
 
 @router.patch("/{todo_id}", response_model=Todo, operation_id="updateTodo", dependencies=WRITE)

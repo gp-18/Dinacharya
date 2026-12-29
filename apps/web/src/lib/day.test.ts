@@ -46,7 +46,7 @@ it("takes a to-do's length from its estimate, then a share in hours or minutes",
 });
 
 it("keeps all-day things apart, without the to-dos", () => {
-  const items = [item("birthday", "Asha"), item("bill", "Rent"), item("todo", "Tidy"), item("event", "Call", { time: "10:00:00" })];
+  const items = [item("birthday", "Asha"), item("bill", "Rent"), item("todo", "Tidy"), item("goal", "3 from your goals"), item("event", "Call", { time: "10:00:00" })];
   expect(allDayItems(items).map((i) => i.title)).toEqual(["Asha", "Rent"]);
 });
 
@@ -74,6 +74,7 @@ describe("nextFree", () => {
     expect(nextFree([], 540, 30, wake, bed)).toBe(555);
     expect(nextFree([], 548, 30, wake, bed)).toBe(570);
     expect(nextFree([], 100, 30, wake, bed)).toBe(wake);
+    expect(nextFree([], -Infinity, 30, wake, bed)).toBe(wake); // a later day
   });
   it("goes around what's already there", () => {
     expect(nextFree(busy, 580, 30, wake, bed)).toBe(660);

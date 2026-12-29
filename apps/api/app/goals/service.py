@@ -7,14 +7,14 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import Depends
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import ColumnElement, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import invalid, not_found
-from app.goals.breakdown import breakdown
+from app.goals.breakdown import TargetRow, breakdown
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.goals.periods import PARENT_PERIOD, Period, overlaps, period_end, period_start
 from app.goals.progress import compute_progress
@@ -103,13 +103,35 @@ class GoalService:
             await self._check_parent(period, start, parent_id, goal_id=row.id)
 
         retarget = bool(changes.keys() & TARGET_FIELDS)
+        if "title" in changes:
+            await self._rename_ahead(
+                (TodoRow.goal_id == row.id) & TodoRow.goal_step_id.is_(None),
+                row.title,
+                changes["title"],
+            )
         changes["period_start"] = start
         for key, value in changes.items():
             setattr(row, key, value)
         await self.session.flush()
         if retarget:
             await self._sync_targets(row)
+        if row.status != "active":
+            await self._drop_ahead(TodoRow.goal_id == row.id)
         return await self.get(row.id)
+
+    async def _rename_ahead(self, which: ColumnElement[bool], old: str, new: str) -> None:
+        """Goal to-dos made ahead follow a new title, unless they were renamed."""
+        await self.session.execute(
+            update(TodoRow)
+            .where(
+                TodoRow.user_id == self.user_id,
+                TodoRow.source == "goal",
+                TodoRow.date > self.today,
+                TodoRow.title == old,
+                which,
+            )
+            .values(title=new)
+        )
 
     async def delete(self, goal_id: UUID) -> None:
         row = await self._goal(goal_id)
@@ -162,16 +184,26 @@ class GoalService:
         if "title" in changes and changes["title"] is None:
             raise invalid("A step needs a title")
         if "title" in changes:
+            await self._rename_ahead(TodoRow.goal_step_id == step.id, step.title, changes["title"])
             step.title = changes["title"]
-        if "planned_date" in changes:
+        if "planned_date" in changes and changes["planned_date"] != step.planned_date:
             step.planned_date = changes["planned_date"]
+            # Its open to-do goes along; without a day a step has none.
+            todo = (TodoRow.goal_step_id == step.id) & TodoRow.done_at.is_(None)
+            await self.session.execute(
+                update(TodoRow).where(todo).values(date=step.planned_date)
+                if step.planned_date
+                else delete(TodoRow).where(todo)
+            )
         if changes.get("done") is not None:
             await set_step_done(self.session, step.id, done=changes["done"])
         await self.session.flush()
         return await self.get(goal_id)
 
     async def delete_step(self, goal_id: UUID, step_id: UUID) -> Goal:
-        await self.session.delete(await self._step(goal_id, step_id))
+        step = await self._step(goal_id, step_id)
+        await self._drop_ahead(TodoRow.goal_step_id == step.id)
+        await self.session.delete(step)
         await self.session.flush()
         return await self.get(goal_id)
 
@@ -222,28 +254,80 @@ class GoalService:
         targets their to-dos were made from. Days outside the period are dropped.
         """
         start, end = row.period_start, _end(row)
+        rows: list[TargetRow] = []
+        if row.progress_mode == "target" and row.target_value:
+            rows = breakdown(row.period, start, row.target_value, row.work_days)  # type: ignore[arg-type]
+        await self._replace_targets(
+            row.id,
+            (GoalTargetRow.level == "week")
+            | (GoalTargetRow.date > self.today)
+            | (GoalTargetRow.date < start)
+            | (GoalTargetRow.date > end),
+            [r for r in rows if r.level == "week" or r.date > self.today],
+        )
+        kept = [r for r in rows if r.level == "day" and r.date <= self.today]
+        if kept:
+            await self.session.execute(
+                insert(GoalTargetRow)
+                .values(self._target_values(row.id, kept))
+                .on_conflict_do_nothing()
+            )
+
+    async def _replace_targets(
+        self, goal_id: UUID, old: ColumnElement[bool], rows: list[TargetRow]
+    ) -> None:
+        """Swap the targets matching `old` for `rows`. One whose day stays keeps its id, so
+        the to-do made from it still belongs to it; one that goes takes the to-dos made
+        ahead for it along."""
+        wanted = {(r.level, r.date) for r in rows}
+        gone = [
+            target_id
+            for target_id, level, day in await self.session.execute(
+                select(GoalTargetRow.id, GoalTargetRow.level, GoalTargetRow.date).where(
+                    GoalTargetRow.goal_id == goal_id, old
+                )
+            )
+            if (level, day) not in wanted
+        ]
+        if gone:
+            await self._drop_ahead(TodoRow.goal_target_id.in_(gone))
+            await self.session.execute(delete(GoalTargetRow).where(GoalTargetRow.id.in_(gone)))
+        await self._put(rows, goal_id)
+
+    async def _drop_ahead(self, which: ColumnElement[bool]) -> None:
+        """Remove open goal to-dos on later days (made ahead by giving them a time)."""
         await self.session.execute(
-            delete(GoalTargetRow).where(
-                GoalTargetRow.goal_id == row.id,
-                (GoalTargetRow.level == "week")
-                | (GoalTargetRow.date > self.today)
-                | (GoalTargetRow.date < start)
-                | (GoalTargetRow.date > end),
+            delete(TodoRow).where(
+                TodoRow.user_id == self.user_id,
+                TodoRow.source == "goal",
+                TodoRow.date > self.today,
+                TodoRow.done_at.is_(None),
+                which,
             )
         )
-        if row.progress_mode != "target" or not row.target_value:
-            return
-        values = [
+
+    def _target_values(self, goal_id: UUID, rows: list[TargetRow]) -> list[dict[str, Any]]:
+        return [
             {
                 "user_id": self.user_id,
-                "goal_id": row.id,
-                "level": t.level,
-                "date": t.date,
-                "target_value": t.value,
+                "goal_id": goal_id,
+                "level": r.level,
+                "date": r.date,
+                "target_value": r.value,
             }
-            for t in breakdown(row.period, start, row.target_value, row.work_days)  # type: ignore[arg-type]
+            for r in rows
         ]
-        await self.session.execute(insert(GoalTargetRow).values(values).on_conflict_do_nothing())
+
+    async def _put(self, rows: list[TargetRow], goal_id: UUID) -> None:
+        if not rows:
+            return
+        stmt = insert(GoalTargetRow).values(self._target_values(goal_id, rows))
+        await self.session.execute(
+            stmt.on_conflict_do_update(
+                constraint="goal_targets_unique",
+                set_={"target_value": stmt.excluded.target_value},
+            )
+        )
 
     async def _to_goals(self, rows: list[GoalRow]) -> list[Goal]:
         if not rows:

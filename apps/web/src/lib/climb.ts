@@ -31,22 +31,22 @@ export function trailPoint(percent: number): Point {
 
 export type Flag = { id: string; label: string; at: Point; labelAt: Point; side: "left" | "right" };
 
-const LABEL_W = 170;
+const LABEL_W = 192; // the longest label
 const LABEL_GAP = 28;
 
 /**
- * Flags up the trail, labels alternating sides. A label that would sit on top
- * of the previous one on its side moves down until it is clear.
+ * Flags up the trail, labels alternating sides (all on the right near the foot,
+ * where the left has no room). A label that would sit on the one below it on its
+ * side moves up until it is clear, so it never leaves the picture.
  */
 export function placeFlags(goals: { id: string; label: string; percent: number }[]): Flag[] {
-  const lastY = { left: -Infinity, right: -Infinity };
+  const lastY = { left: Infinity, right: Infinity };
   return [...goals]
     .sort((a, b) => a.percent - b.percent)
     .map((g, i) => {
       const at = trailPoint(g.percent);
-      const side = i % 2 === 0 ? "left" : "right";
-      let y = at.y - 28;
-      if (y - lastY[side] < LABEL_GAP && lastY[side] - y < LABEL_GAP) y = lastY[side] + LABEL_GAP;
+      const side = i % 2 === 0 && at.x >= LABEL_W + 14 ? "left" : "right";
+      const y = Math.max(4, Math.min(at.y - 28, lastY[side] - LABEL_GAP));
       lastY[side] = y;
       const x = side === "left" ? Math.max(4, at.x - LABEL_W - 14) : Math.min(760 - LABEL_W - 4, at.x + 26);
       return { id: g.id, label: g.label, at, labelAt: { x, y }, side };

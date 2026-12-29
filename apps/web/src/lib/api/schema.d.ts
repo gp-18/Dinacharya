@@ -300,6 +300,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/todos/planned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Planned
+         * @description Make a later day's goal to-do now, optionally at a time.
+         */
+        post: operations["makePlannedTodo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/todos/{todo_id}": {
         parameters: {
             query?: never;
@@ -6585,6 +6605,44 @@ export interface components {
             /** Hard */
             hard: boolean;
         };
+        /** PlannedCreate */
+        PlannedCreate: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "target" | "step" | "goal";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Time */
+            time?: string | null;
+        };
+        /**
+         * PlannedTodo
+         * @description Goal work on a later day. It becomes a to-do that morning, or sooner with
+         *     POST /api/todos/planned.
+         */
+        PlannedTodo: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "target" | "step" | "goal";
+            /**
+             * Id
+             * Format: uuid
+             * @description The day target's, the step's or the day goal's id
+             */
+            id: string;
+            /** Title */
+            title: string;
+            share: components["schemas"]["app__todos__schemas__Share"] | null;
+            /** Chain */
+            chain: components["schemas"]["GoalRef"][];
+        };
         /** Plant */
         Plant: {
             /**
@@ -8095,6 +8153,11 @@ export interface components {
             date: string;
             /** Items */
             items: components["schemas"]["Todo"][];
+            /**
+             * Planned
+             * @description Only on later days: what goals will add
+             */
+            planned: components["schemas"]["PlannedTodo"][];
         };
         /**
          * TodoUpdate
@@ -9324,6 +9387,39 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Todo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    makePlannedTodo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlannedCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

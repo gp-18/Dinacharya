@@ -59,9 +59,9 @@ export function dayEntries(blocks: readonly TimeBlock[], todos: readonly Todo[],
   return entries.sort((a, b) => a.start - b.start || b.end - a.end || a.key.localeCompare(b.key));
 }
 
-/** Birthdays, bills, trips and other things with no time. To-dos without one stay in the to-do list. */
+/** Birthdays, bills, trips and other things with no time. To-dos and goals have their own cards. */
 export function allDayItems(items: readonly CalendarItem[]): CalendarItem[] {
-  return items.filter((i) => !i.time && i.kind !== "todo" && i.kind !== "block");
+  return items.filter((i) => !i.time && !["todo", "block", "goal"].includes(i.kind));
 }
 
 export type Lane = { lane: number; lanes: number };

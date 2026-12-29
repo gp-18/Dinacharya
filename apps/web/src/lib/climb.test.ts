@@ -21,4 +21,15 @@ describe("climb", () => {
     expect(left).toHaveLength(2);
     expect(Math.abs(left[0].labelAt.y - left[1].labelAt.y)).toBeGreaterThanOrEqual(28);
   });
+
+  it("keeps labels at the foot in the picture, stacked upwards", () => {
+    const flags = placeFlags(["a", "b", "c", "d"].map((id) => ({ id, label: id, percent: 0 })));
+    const ys = flags.map((f) => f.labelAt.y);
+    for (const f of flags) expect(f.labelAt.y).toBeLessThanOrEqual(TRAIL[0].y);
+    for (const side of ["left", "right"]) {
+      const same = flags.filter((f) => f.side === side).map((f) => f.labelAt.y);
+      for (let i = 1; i < same.length; i++) expect(same[i - 1] - same[i]).toBeGreaterThanOrEqual(28);
+    }
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+  });
 });

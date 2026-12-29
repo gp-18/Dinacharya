@@ -5,52 +5,54 @@ import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
 import { CheckButton } from "@/components/ui/check-button";
-import { Select } from "@/components/ui/select";
 import { SwipeRow } from "@/components/ui/swipe-row";
-import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
-import type { Todo } from "@/lib/api";
+import type { PlannedTodo, Todo } from "@/lib/api";
 import { useNextFree } from "@/lib/api/day";
 import { useTimeBlocks } from "@/lib/api/today";
-import { useCreateTodo, useDeleteTodo, useTodos, useUpdateTodo } from "@/lib/api/todos";
-import { DEFAULT_LENGTH, todoLength } from "@/lib/day";
-import { addDays, formatAmount, formatDay, formatMinutes, formatTime, type IsoDate, minutesBefore } from "@/lib/format";
+import { useCreateTodo, useDeleteTodo, useMakePlanned, useTodos, useUpdateTodo } from "@/lib/api/todos";
+import { todoLength } from "@/lib/day";
+import { addDays, formatAmount, formatDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
 import { firstStepNote, isPutOff } from "@/lib/put-off";
 import { toTime } from "@/lib/timeline";
 import { useToday } from "@/lib/use-today";
 
+import { addedAt, SlotFields, useSlot } from "./slot-fields";
 import { TodoDialog } from "./todo-dialog";
 
-/** Today's to-dos (SPEC 3.1): from your goals, then your own, with an add input. */
-export function TodosCard() {
+/** A day's to-dos (SPEC 3.1), today's by default: from your goals, then your own, with an add input. */
+export function TodosCard({ date }: { date?: IsoDate }) {
   const today = useToday();
-  const { data, isPending, isError } = useTodos(today);
+  const day = date ?? today;
+  const { data, isPending, isError } = useTodos(day);
   const [editing, setEditing] = useState<Todo | null>(null);
   const items = data?.items ?? [];
   const fromGoals = items.filter((t) => t.source === "goal");
   const own = items.filter((t) => t.source === "own");
+  const planned = data?.planned ?? [];
   const done = items.filter((t) => t.done).length;
+  const when = !today || !day || day === today ? "today" : day < today ? "past" : "ahead";
   // Plan my day puts to-dos on the timeline as blocks; the list shows the same time.
-  const { data: blocks } = useTimeBlocks(today);
+  const { data: blocks } = useTimeBlocks(day);
   const slots: Slots = new Map((blocks ?? []).flatMap((b) => (b.todo_id ? [[b.todo_id, b.start_time.slice(0, 5)]] : [])));
 
   return (
     <section className="card card-lift" aria-labelledby="todos-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="todos-heading" className="heading text-[25px]">
-          Today’s to-dos
+          {when === "today" ? "Today’s to-dos" : "To-dos"}
         </h2>
-        {data && (
+        {data && items.length + planned.length > 0 && (
           <span className="text-[12.5px] text-muted">
-            {done} of {items.length} done
+            {when === "ahead" ? `${items.length + planned.length} planned` : `${done} of ${items.length} done`}
           </span>
         )}
       </div>
 
       {isError ? (
-        <p className="mt-3 text-sm text-danger">Couldn’t load today’s to-dos. Try reloading.</p>
-      ) : isPending || !today ? (
+        <p className="mt-3 text-sm text-danger">Couldn’t load the to-dos. Try reloading.</p>
+      ) : isPending || !today || !day ? (
         <div className="mt-4 flex flex-col gap-2" aria-hidden>
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="h-11 animate-pulse rounded-[12px] bg-surface-2" />
@@ -58,21 +60,24 @@ export function TodosCard() {
         </div>
       ) : (
         <>
-          <GroupHeading tone="text-violet-ink" title="From your goals" note="Made each morning from today’s share of your goals" />
-          {fromGoals.length ? (
-            <TodoList todos={fromGoals} today={today} slots={slots} onEdit={setEditing} />
-          ) : (
+          <GroupHeading tone="text-violet-ink" title="From your goals" note={when === "today" ? "Made each morning from today’s share of your goals" : "The day’s share of your goals"} />
+          {fromGoals.length > 0 && <TodoList todos={fromGoals} day={day} today={today} slots={slots} onEdit={setEditing} />}
+          {planned.length > 0 && <PlannedList planned={planned} day={day} today={today} onEdit={setEditing} />}
+          {fromGoals.length + planned.length === 0 && (
             <p className="border-t border-border py-3 text-sm text-ink-2">
-              Nothing from your goals today.{" "}
-              <Link href="/plans" className="font-medium text-primary hover:text-primary-hover">
-                Add a target or a step
-              </Link>
+              Nothing from your goals {when === "today" ? "today" : "that day"}.{" "}
+              {when !== "past" && (
+                <Link href="/plans" className="font-medium text-primary hover:text-primary-hover">
+                  Add a target or a step
+                </Link>
+              )}
             </p>
           )}
 
-          <GroupHeading tone="text-blue-ink" title="Your own" note="Anything else for today" />
-          <TodoList todos={own} today={today} slots={slots} onEdit={setEditing} />
-          <AddTodo today={today} />
+          <GroupHeading tone="text-blue-ink" title="Your own" note={when === "today" ? "Anything else for today" : "Anything else for the day"} />
+          {when === "past" && own.length === 0 && <p className="border-t border-border py-3 text-sm text-ink-2">Nothing of your own that day.</p>}
+          <TodoList todos={own} day={day} today={today} slots={slots} onEdit={setEditing} />
+          {when !== "past" && <AddTodo date={day} today={today} />}
         </>
       )}
       {today && <TodoDialog todo={editing} today={today} slot={editing ? slots.get(editing.id) : undefined} onClose={() => setEditing(null)} />}
@@ -94,9 +99,55 @@ type Slots = Map<string, string>;
 
 const CHEERS = ["Nice!", "Done!"];
 
-function TodoList({ todos, today, slots, onEdit }: { todos: Todo[]; today: IsoDate; slots: Slots; onEdit: (todo: Todo) => void }) {
+/** Goal work on a later day. It becomes a to-do that morning, or as soon as it gets a time or is opened. */
+function PlannedList({ planned, day, today, onEdit }: { planned: PlannedTodo[]; day: IsoDate; today: IsoDate; onEdit: (todo: Todo) => void }) {
+  const make = useMakePlanned();
+  const nextFree = useNextFree(day);
+  const onError = (error: Error) => toast(error.message, "error");
+  const open = (work: PlannedTodo) => make.mutate({ work }, { onSuccess: onEdit, onError });
+  const giveTime = (work: PlannedTodo) => {
+    const start = nextFree(todoLength({ est_minutes: null, share: work.share }));
+    if (start === null) return open(work);
+    make.mutate({ work, time: toTime(start) }, { onSuccess: () => toast(addedAt(toTime(start))), onError });
+  };
+  return (
+    <ul>
+      {planned.map((work) => (
+        <li key={`${work.kind}:${work.id}`} className="flex items-center gap-x-2 border-t border-border py-0.5">
+          <span className="grid size-11 shrink-0 place-items-center" aria-hidden>
+            <span className="size-[22px] rounded-[7px] border border-dashed border-border-strong" />
+          </span>
+          <button type="button" onClick={() => open(work)} disabled={make.isPending} className="min-h-11 min-w-0 flex-1 py-1 text-left">
+            <span className="block text-[14.5px] font-medium">{work.title}</span>
+            <TodoMeta todo={work} day={day} today={today} />
+          </button>
+          <SetTime title={work.title} onClick={() => giveTime(work)} disabled={make.isPending} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SetTime({ title, onClick, disabled }: { title: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={`Set time: put ${title} in the next free time`}
+      className="flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap text-primary hover:text-primary-hover"
+    >
+      <Clock3 size={13} aria-hidden />
+      Set time
+    </button>
+  );
+}
+
+type ListProps = { todos: Todo[]; day: IsoDate; today: IsoDate; slots: Slots; onEdit: (todo: Todo) => void };
+
+function TodoList({ todos, day, today, slots, onEdit }: ListProps) {
   const update = useUpdateTodo();
-  const nextFree = useNextFree(today);
+  const nextFree = useNextFree(day);
   const timeOf = (todo: Todo) => todo.time ?? slots.get(todo.id);
   const toggle = (todo: Todo) =>
     update.mutate({ todo, body: { done: !todo.done } }, { onError: (error) => toast(error.message, "error") });
@@ -112,7 +163,7 @@ function TodoList({ todos, today, slots, onEdit }: { todos: Todo[]; today: IsoDa
     if (start === null) return onEdit(todo);
     update.mutate(
       { todo, body: { time: toTime(start) } },
-      { onSuccess: () => toast(added(toTime(start))), onError: (error) => toast(error.message, "error") },
+      { onSuccess: () => toast(addedAt(toTime(start))), onError: (error) => toast(error.message, "error") },
     );
   };
 
@@ -123,7 +174,7 @@ function TodoList({ todos, today, slots, onEdit }: { todos: Todo[]; today: IsoDa
           key={todo.id}
           className="flex flex-wrap items-center gap-x-2 border-t border-border py-0.5"
           right={todo.done ? undefined : { label: "✓ Done", tone: "bg-tint-sage text-green-ink", run: () => toggle(todo) }}
-          left={todo.source === "own" && !todo.done ? { label: "Tomorrow →", tone: "bg-tint-sky text-blue-ink", run: () => tomorrow(todo) } : undefined}
+          left={todo.source === "own" && !todo.done && day === today ? { label: "Tomorrow →", tone: "bg-tint-sky text-blue-ink", run: () => tomorrow(todo) } : undefined}
         >
           <CheckButton
             checked={todo.done}
@@ -136,22 +187,12 @@ function TodoList({ todos, today, slots, onEdit }: { todos: Todo[]; today: IsoDa
               {todo.pinned && <Pin size={13} className="mr-1 inline -translate-y-px text-amber" aria-label="Pinned" />}
               {todo.title}
             </span>
-            <TodoMeta todo={todo} today={today} />
+            <TodoMeta todo={todo} day={day} today={today} />
           </button>
           {timeOf(todo) ? (
             <span className="text-xs whitespace-nowrap text-muted">{formatTime(timeOf(todo)!)}</span>
           ) : (
-            !todo.done && (
-              <button
-                type="button"
-                onClick={() => giveTime(todo)}
-                aria-label={`Set time: put ${todo.title} in your next free time`}
-                className="flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap text-primary hover:text-primary-hover"
-              >
-                <Clock3 size={13} aria-hidden />
-                Set time
-              </button>
-            )
+            !todo.done && day >= today && <SetTime title={todo.title} onClick={() => giveTime(todo)} />
           )}
           {isPutOff(todo) && <PutOff todo={todo} today={today} onSchedule={() => onEdit(todo)} />}
         </SwipeRow>
@@ -160,10 +201,12 @@ function TodoList({ todos, today, slots, onEdit }: { todos: Todo[]; today: IsoDa
   );
 }
 
-function TodoMeta({ todo, today }: { todo: Todo; today: IsoDate }) {
+type MetaOf = Pick<Todo, "chain" | "share"> & Partial<Pick<Todo, "est_minutes" | "moved_from_date" | "dont_miss_twice" | "done">>;
+
+function TodoMeta({ todo, day, today }: { todo: MetaOf; day: IsoDate; today: IsoDate }) {
   const chain = chainLabel(todo.chain, today);
   const parts = [
-    todo.share && `today’s share: ${formatAmount(todo.share.value, todo.share.unit)}`,
+    todo.share && `${day === today ? "today’s" : "the day’s"} share: ${formatAmount(todo.share.value, todo.share.unit)}`,
     todo.est_minutes && `est ${formatMinutes(todo.est_minutes)}`,
     todo.moved_from_date && `moved from ${formatDay(todo.moved_from_date)}`,
   ].filter(Boolean);
@@ -247,31 +290,23 @@ function PutOff({ todo, today, onSchedule }: { todo: Todo; today: IsoDate; onSch
   );
 }
 
-/** "In Your day at 3:30 pm · reminder at 3:20 pm" */
-const added = (time: string) => `In Your day at ${formatTime(time)} · reminder at ${formatTime(minutesBefore(time))}`;
-
-const LENGTHS = [15, 30, 45, 60, 90, 120, 180];
-
 /** A new to-do goes into the next free time unless another time, or none, is picked. */
-function AddTodo({ today }: { today: IsoDate }) {
+function AddTodo({ date, today }: { date: IsoDate; today: IsoDate }) {
   const [title, setTitle] = useState("");
-  const [length, setLength] = useState(DEFAULT_LENGTH);
-  /** The time someone picked ("" = any time); null while it follows the next free one. */
-  const [picked, setPicked] = useState<string | null>(null);
+  const slot = useSlot(date);
   const create = useCreateTodo();
-  const free = useNextFree(today)(length);
-  const time = picked ?? (free === null ? "" : toTime(free));
+  const label = `Add a to-do for ${date === today ? "today" : formatDay(date)}`;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
     create.mutate(
-      { title: title.trim(), date: today, time: time || null, est_minutes: time ? length : null },
+      { title: title.trim(), date, ...slot.body },
       {
         onSuccess: () => {
           setTitle("");
-          setPicked(null);
-          if (time) toast(added(time));
+          slot.setPicked(null);
+          if (slot.time) toast(addedAt(slot.time));
         },
         onError: (error) => toast(error.message, "error"),
       },
@@ -281,40 +316,14 @@ function AddTodo({ today }: { today: IsoDate }) {
     <form onSubmit={submit} className="mt-2.5 flex flex-col gap-2">
       <div className="flex gap-2">
         <label className="min-w-0 flex-1">
-          <span className="sr-only">Add a to-do for today</span>
-          <input
-            className="field rounded-full px-4"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Add a to-do for today"
-            maxLength={300}
-          />
+          <span className="sr-only">{label}</span>
+          <input className="field rounded-full px-4" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={label} maxLength={300} />
         </label>
         <button type="submit" className="btn btn-primary" disabled={!title.trim() || create.isPending}>
           Add
         </button>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="w-[136px]">
-          <TimeField value={time} onChange={setPicked} step={5} placeholder="Any time" aria-label="Start time" />
-        </div>
-        {time && (
-          <div className="w-[116px]">
-            <Select value={length} onChange={(v) => setLength(Number(v))} aria-label="How long">
-              {LENGTHS.map((m) => (
-                <option key={m} value={m}>
-                  {formatMinutes(m)}
-                </option>
-              ))}
-            </Select>
-          </div>
-        )}
-        <p className="min-w-0 flex-1 basis-44 text-xs text-muted">
-          {!time
-            ? "No time: it stays in this list, with no reminder."
-            : `${picked === null ? "Your next free time. " : ""}Reminder at ${formatTime(minutesBefore(time))}.`}
-        </p>
-      </div>
+      <SlotFields slot={slot} />
     </form>
   );
 }

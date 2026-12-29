@@ -1155,6 +1155,53 @@
         }
       }
     },
+    "/api/todos/planned": {
+      "post": {
+        "tags": [
+          "todos"
+        ],
+        "summary": "Make Planned",
+        "description": "Make a later day's goal to-do now, optionally at a time.",
+        "operationId": "makePlannedTodo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannedCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/todos/{todo_id}": {
       "patch": {
         "tags": [
@@ -19546,6 +19593,92 @@
         ],
         "title": "PlacedBlock"
       },
+      "PlannedCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "target",
+              "step",
+              "goal"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "PlannedCreate"
+      },
+      "PlannedTodo": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "target",
+              "step",
+              "goal"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id",
+            "description": "The day target's, the step's or the day goal's id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__todos__schemas__Share"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chain": {
+            "items": {
+              "$ref": "#/components/schemas/GoalRef"
+            },
+            "type": "array",
+            "title": "Chain"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "share",
+          "chain"
+        ],
+        "title": "PlannedTodo",
+        "description": "Goal work on a later day. It becomes a to-do that morning, or sooner with\nPOST /api/todos/planned."
+      },
       "Plant": {
         "properties": {
           "id": {
@@ -23156,12 +23289,21 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "planned": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedTodo"
+            },
+            "type": "array",
+            "title": "Planned",
+            "description": "Only on later days: what goals will add"
           }
         },
         "type": "object",
         "required": [
           "date",
-          "items"
+          "items",
+          "planned"
         ],
         "title": "TodoDay"
       },

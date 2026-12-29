@@ -6,8 +6,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from fastapi import Depends
-from sqlalchemy import delete, func, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import CurrentUser, get_current_user
@@ -120,9 +119,11 @@ class PlanService(GoalService):
             if open_days:
                 # From the first open day on (or today, so a day switched off loses its share).
                 await self._replace_days(
-                    row.id, min(open_days[0], max(data.date, self.today)), week_end
+                    row.id,
+                    min(open_days[0], max(data.date, self.today)),
+                    week_end,
+                    spread(data.value - fixed, open_days),
                 )
-                await self._put(spread(data.value - fixed, open_days), row.id)
             await self._put([TargetRow("week", data.date, data.value)], row.id)
         await self.session.flush()
         return await self.breakdown(goal_id)
@@ -137,8 +138,8 @@ class PlanService(GoalService):
         done_before = sum(
             (v for d, v in (await self._done_by_day(row)).items() if d < open_days[0]), ZERO
         )
-        await self._replace_days(row.id, open_days[0], end)
-        await self._put(spread((row.target_value or ZERO) - done_before, open_days), row.id)
+        shares = spread((row.target_value or ZERO) - done_before, open_days)
+        await self._replace_days(row.id, open_days[0], end, shares)
         for week_start, week_end in self._weeks(row):
             if row.period == "month" and week_end >= open_days[0]:
                 await self._sum_week(row.id, week_start, week_end)
@@ -227,35 +228,13 @@ class PlanService(GoalService):
                 done[day] += amount
         return dict(done)
 
-    async def _replace_days(self, goal_id: UUID, start: date, end: date) -> None:
-        await self.session.execute(
-            delete(GoalTargetRow).where(
-                GoalTargetRow.goal_id == goal_id,
-                GoalTargetRow.level == "day",
-                GoalTargetRow.date.between(start, end),
-            )
-        )
-
-    async def _put(self, rows: list[TargetRow], goal_id: UUID) -> None:
-        if not rows:
-            return
-        stmt = insert(GoalTargetRow).values(
-            [
-                {
-                    "user_id": self.user_id,
-                    "goal_id": goal_id,
-                    "level": r.level,
-                    "date": r.date,
-                    "target_value": r.value,
-                }
-                for r in rows
-            ]
-        )
-        await self.session.execute(
-            stmt.on_conflict_do_update(
-                constraint="goal_targets_unique",
-                set_={"target_value": stmt.excluded.target_value},
-            )
+    async def _replace_days(
+        self, goal_id: UUID, start: date, end: date, rows: list[TargetRow]
+    ) -> None:
+        await self._replace_targets(
+            goal_id,
+            (GoalTargetRow.level == "day") & GoalTargetRow.date.between(start, end),
+            rows,
         )
 
     async def _sum_week(self, goal_id: UUID, start: date, end: date) -> None:

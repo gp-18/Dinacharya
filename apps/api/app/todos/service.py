@@ -1,12 +1,23 @@
 """To-dos: today's goal-derived to-dos plus the user's own (SPEC 3.1, 3.6)."""
 
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
 from fastapi import Depends
-from sqlalchemy import delete, func, literal, nulls_last, select
+from sqlalchemy import (
+    ColumnElement,
+    Select,
+    delete,
+    exists,
+    func,
+    literal,
+    nulls_last,
+    select,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,11 +30,123 @@ from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.goals.service import set_step_done
 from app.profiles.deps import get_today
 from app.todos.models import TodoRow
-from app.todos.schemas import GoalRef, Share, Todo, TodoCreate, TodoDay, TodoUpdate
+from app.todos.schemas import (
+    GoalRef,
+    PlannedCreate,
+    PlannedKind,
+    PlannedTodo,
+    Share,
+    Todo,
+    TodoCreate,
+    TodoDay,
+    TodoUpdate,
+)
 
 GOAL_COLUMNS = ["user_id", "title", "date", "source", "goal_id"]
+COLUMNS: dict[str, list[str]] = {
+    "target": [*GOAL_COLUMNS, "goal_target_id"],
+    "step": [*GOAL_COLUMNS, "goal_step_id"],
+    "goal": GOAL_COLUMNS,
+}
 NOT_NULL = {"title", "date", "notes", "priority", "tags", "pinned", "pomodoros_planned", "done"}
 MAX_CHAIN = 3  # day -> week -> month
+
+
+def goal_work(user_id: UUID, start: date, end: date) -> dict[str, Select[*tuple[Any, ...]]]:
+    """What the active goals ask for between two days: number goals' day targets, steps with
+    a day, and day goals. Each query selects its `COLUMNS`."""
+    active = (GoalRow.user_id == user_id) & (GoalRow.status == "active")
+    return {
+        "target": select(
+            GoalTargetRow.user_id,
+            GoalRow.title,
+            GoalTargetRow.date,
+            literal("goal"),
+            GoalRow.id,
+            GoalTargetRow.id,
+        )
+        .join(GoalRow, GoalRow.id == GoalTargetRow.goal_id)
+        .where(
+            active,
+            GoalRow.progress_mode == "target",
+            GoalTargetRow.level == "day",
+            GoalTargetRow.date.between(start, end),
+            GoalTargetRow.target_value > 0,
+        ),
+        "step": select(
+            GoalStepRow.user_id,
+            GoalStepRow.title,
+            GoalStepRow.planned_date,
+            literal("goal"),
+            GoalRow.id,
+            GoalStepRow.id,
+        )
+        .join(GoalRow, GoalRow.id == GoalStepRow.goal_id)
+        .where(active, GoalStepRow.planned_date.between(start, end), GoalStepRow.done_at.is_(None)),
+        # A day goal that isn't target-based is itself that day's to-do.
+        "goal": select(
+            GoalRow.user_id, GoalRow.title, GoalRow.period_start, literal("goal"), GoalRow.id
+        ).where(
+            active,
+            GoalRow.period == "day",
+            GoalRow.period_start.between(start, end),
+            GoalRow.progress_mode != "target",
+        ),
+    }
+
+
+@dataclass(frozen=True, slots=True)
+class Work:
+    """Goal work that has no to-do yet. `id` is the target's, the step's or the day goal's."""
+
+    kind: PlannedKind
+    id: UUID
+    title: str
+    date: date
+    goal_id: UUID
+    value: Decimal | None  # a number goal's share
+
+
+async def planned_work(session: AsyncSession, user_id: UUID, start: date, end: date) -> list[Work]:
+    """What goals will ask for between two days, without the to-dos already made (or removed)."""
+    made = {
+        "target": GoalTargetRow.id.not_in(
+            select(TodoRow.goal_target_id).where(
+                TodoRow.user_id == user_id, TodoRow.goal_target_id.is_not(None)
+            )
+        ),
+        "step": GoalStepRow.id.not_in(
+            select(TodoRow.goal_step_id).where(
+                TodoRow.user_id == user_id, TodoRow.goal_step_id.is_not(None)
+            )
+        ),
+        "goal": ~exists().where(
+            TodoRow.goal_id == GoalRow.id, TodoRow.source == "goal", _day_goal_todo()
+        ),
+    }
+    out: list[Work] = []
+    for kind, query in goal_work(user_id, start, end).items():
+        query = query.where(made[kind])
+        if kind == "target":
+            query = query.add_columns(GoalTargetRow.target_value)
+        rows: Sequence[Any] = (await session.execute(query.order_by(GoalRow.created_at))).all()
+        for r in rows:
+            out.append(
+                Work(
+                    kind=kind,  # type: ignore[arg-type]
+                    id=r[4] if kind == "goal" else r[5],
+                    title=r[1],
+                    date=r[2],
+                    goal_id=r[4],
+                    value=r[6] if kind == "target" else None,
+                )
+            )
+    return out
+
+
+def _day_goal_todo() -> ColumnElement[bool]:
+    """A to-do made from a day goal itself, not from a target or a step."""
+    return TodoRow.goal_target_id.is_(None) & TodoRow.goal_step_id.is_(None)
 
 
 class TodoService:
@@ -52,7 +175,48 @@ class TodoService:
                 )
             )
         )
-        return TodoDay(date=day, items=await self._to_todos(rows))
+        ahead = await planned_work(self.session, self.user_id, day, day) if day > self.today else []
+        goals = await self._goals_with_parents({w.goal_id for w in ahead})
+        return TodoDay(
+            date=day,
+            items=await self._to_todos(rows),
+            planned=[
+                PlannedTodo(
+                    kind=w.kind,
+                    id=w.id,
+                    title=w.title,
+                    share=Share(value=w.value, unit=goals[w.goal_id].unit) if w.value else None,
+                    chain=_refs(_chain(w.goal_id, goals)),
+                )
+                for w in ahead
+            ],
+        )
+
+    async def make_planned(self, data: PlannedCreate) -> Todo:
+        """Make a later day's goal to-do now, to give it a time or edit it. Asking twice is
+        safe, and the day itself won't make it again."""
+        source_id = {"target": GoalTargetRow.id, "step": GoalStepRow.id, "goal": GoalRow.id}
+        query = goal_work(self.user_id, self.today, date.max)[data.kind].where(
+            source_id[data.kind] == data.id
+        )
+        await self.session.execute(
+            insert(TodoRow)
+            .from_select(COLUMNS[data.kind], query, include_defaults=False)
+            .on_conflict_do_nothing()
+        )
+        mine = {
+            "target": TodoRow.goal_target_id == data.id,
+            "step": TodoRow.goal_step_id == data.id,
+            "goal": (TodoRow.goal_id == data.id) & _day_goal_todo(),
+        }[data.kind]
+        todo_id = await self.session.scalar(
+            select(TodoRow.id).where(
+                TodoRow.user_id == self.user_id, TodoRow.source == "goal", mine
+            )
+        )
+        if todo_id is None:
+            raise not_found("Goal work")
+        return await self.update(todo_id, TodoUpdate(time=data.time) if data.time else TodoUpdate())
 
     async def generate_goal_todos(self, day: date) -> None:
         """Create the day's to-dos from goal day targets, goal steps and day goals.
@@ -61,46 +225,7 @@ class TodoService:
         day goal, so running this on every open of the day is safe, and a
         dismissed to-do is never made again.
         """
-        active = (GoalRow.user_id == self.user_id) & (GoalRow.status == "active")
-        from_targets = (
-            select(
-                GoalTargetRow.user_id,
-                GoalRow.title,
-                GoalTargetRow.date,
-                literal("goal"),
-                GoalRow.id,
-                GoalTargetRow.id,
-            )
-            .join(GoalRow, GoalRow.id == GoalTargetRow.goal_id)
-            .where(
-                active,
-                GoalRow.progress_mode == "target",
-                GoalTargetRow.level == "day",
-                GoalTargetRow.date == day,
-                GoalTargetRow.target_value > 0,
-            )
-        )
-        from_steps = (
-            select(
-                GoalStepRow.user_id,
-                GoalStepRow.title,
-                GoalStepRow.planned_date,
-                literal("goal"),
-                GoalRow.id,
-                GoalStepRow.id,
-            )
-            .join(GoalRow, GoalRow.id == GoalStepRow.goal_id)
-            .where(active, GoalStepRow.planned_date == day, GoalStepRow.done_at.is_(None))
-        )
-        # A day goal that isn't target-based is itself today's to-do.
-        from_day_goals = select(
-            GoalRow.user_id, GoalRow.title, GoalRow.period_start, literal("goal"), GoalRow.id
-        ).where(
-            active,
-            GoalRow.period == "day",
-            GoalRow.period_start == day,
-            GoalRow.progress_mode != "target",
-        )
+        work = goal_work(self.user_id, day, day)
         # Don't miss twice (SPEC 3.14): yesterday's missed goal to-do comes back first,
         # as a smaller version (half the share and half the estimate).
         missed = TodoRow.__table__.alias("missed")
@@ -123,9 +248,7 @@ class TodoService:
         )
         for columns, query in (
             ([*GOAL_COLUMNS, "smaller_version_of", "est_minutes"], from_missed),
-            ([*GOAL_COLUMNS, "goal_target_id"], from_targets),
-            ([*GOAL_COLUMNS, "goal_step_id"], from_steps),
-            (GOAL_COLUMNS, from_day_goals),
+            *((COLUMNS[kind], query) for kind, query in work.items()),
         ):
             # include_defaults=False: a Python default (the uuid4 id) would be evaluated
             # once and shared by every selected row; let Postgres make each id.
@@ -219,7 +342,7 @@ class TodoService:
                         .values(
                             user_id=self.user_id,
                             goal_id=row.goal_id,
-                            date=row.date,
+                            date=min(row.date, self.today),  # done today, even if ahead
                             value=share,
                             source="task",
                             todo_id=row.id,
@@ -237,7 +360,7 @@ class TodoService:
                         .values(
                             user_id=self.user_id,
                             goal_id=row.goal_id,
-                            date=row.date,
+                            date=min(row.date, self.today),  # done today, even if ahead
                             value=share,
                             source="task",
                             todo_id=row.id,
@@ -333,15 +456,7 @@ class TodoService:
                         if share_value is not None and r.goal_id in goals
                         else None
                     ),
-                    chain=[
-                        GoalRef(
-                            id=g.id,
-                            title=g.title,
-                            period=g.period,
-                            period_start=g.period_start,
-                        )
-                        for g in chain
-                    ],
+                    chain=_refs(chain),
                 )
             )
         return todos
@@ -369,6 +484,12 @@ def smaller(share: Decimal) -> Decimal:
         if share == share.to_integral_value()
         else half
     )
+
+
+def _refs(chain: list[GoalRow]) -> list[GoalRef]:
+    return [
+        GoalRef(id=g.id, title=g.title, period=g.period, period_start=g.period_start) for g in chain
+    ]
 
 
 def _chain(goal_id: UUID | None, goals: dict[UUID, GoalRow]) -> list[GoalRow]:

@@ -50,9 +50,30 @@ class Todo(Schema):
     chain: list[GoalRef] = Field(description="The goal it comes from, then its parents")
 
 
+PlannedKind = Literal["target", "step", "goal"]
+
+
+class PlannedTodo(Schema):
+    """Goal work on a later day. It becomes a to-do that morning, or sooner with
+    POST /api/todos/planned."""
+
+    kind: PlannedKind
+    id: UUID = Field(description="The day target's, the step's or the day goal's id")
+    title: str
+    share: Share | None
+    chain: list[GoalRef]
+
+
+class PlannedCreate(Schema):
+    kind: PlannedKind
+    id: UUID
+    time: dt.time | None = None
+
+
 class TodoDay(Schema):
     date: dt.date
     items: list[Todo]
+    planned: list[PlannedTodo] = Field(description="Only on later days: what goals will add")
 
 
 class TodoCreate(Schema):

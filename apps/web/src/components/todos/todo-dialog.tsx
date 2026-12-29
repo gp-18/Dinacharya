@@ -9,7 +9,7 @@ import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Todo } from "@/lib/api";
 import { useDeleteTodo, useUpdateTodo } from "@/lib/api/todos";
-import { addDays, formatTime, type IsoDate, minutesBefore } from "@/lib/format";
+import { addDays, formatDay, formatTime, type IsoDate, minutesBefore } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
 
 type Props = {
@@ -36,12 +36,12 @@ export function TodoDialog({ todo, today, slot, onClose }: Props) {
         )
       }
     >
-      {todo && <TodoForm key={todo.id} todo={todo} slot={slot} onDone={onClose} />}
+      {todo && <TodoForm key={todo.id} todo={todo} today={today} slot={slot} onDone={onClose} />}
     </Dialog>
   );
 }
 
-function TodoForm({ todo, slot, onDone }: { todo: Todo; slot?: string; onDone: () => void }) {
+function TodoForm({ todo, today, slot, onDone }: { todo: Todo; today: IsoDate; slot?: string; onDone: () => void }) {
   const startsAt = todo.time?.slice(0, 5) ?? slot ?? "";
   const [title, setTitle] = useState(todo.title);
   const [time, setTime] = useState(startsAt);
@@ -64,12 +64,15 @@ function TodoForm({ todo, slot, onDone }: { todo: Todo; slot?: string; onDone: (
     );
   };
 
-  const moveToTomorrow = () =>
+  // From a day gone by it comes back to today; otherwise it goes one day on.
+  const target = todo.date < today ? today : addDays(todo.date, 1);
+  const targetName = target === today ? "today" : target === addDays(today, 1) ? "tomorrow" : formatDay(target);
+  const move = () =>
     update.mutate(
-      { todo, body: { date: addDays(todo.date, 1) } },
+      { todo, body: { date: target } },
       {
         onSuccess: () => {
-          toast("Moved to tomorrow");
+          toast(`Moved to ${targetName}`);
           onDone();
         },
         onError,
@@ -79,7 +82,7 @@ function TodoForm({ todo, slot, onDone }: { todo: Todo; slot?: string; onDone: (
   const removeTodo = () =>
     remove.mutate(todo, {
       onSuccess: () => {
-        toast(todo.source === "goal" ? "Removed from today" : "To-do deleted");
+        toast(todo.source === "goal" ? "Removed from the day" : "To-do deleted");
         onDone();
       },
       onError,
@@ -129,14 +132,14 @@ function TodoForm({ todo, slot, onDone }: { todo: Todo; slot?: string; onDone: (
 
       <div className="flex flex-wrap items-center gap-2">
         {!todo.done && (
-          <button type="button" className="btn btn-ghost px-3" onClick={moveToTomorrow} disabled={busy}>
+          <button type="button" className="btn btn-ghost px-3" onClick={move} disabled={busy}>
             <CalendarArrowUp size={16} aria-hidden />
-            Move to tomorrow
+            Move to {targetName}
           </button>
         )}
         <button type="button" className="btn px-3 text-danger hover:bg-tint-peach" onClick={removeTodo} disabled={busy}>
           <Trash2 size={16} aria-hidden />
-          {todo.source === "goal" ? "Remove from today" : "Delete"}
+          {todo.source === "goal" ? (todo.date === today ? "Remove from today" : "Remove from this day") : "Delete"}
         </button>
         <button type="submit" className="btn btn-primary ml-auto" disabled={busy || !title.trim()}>
           Save
