@@ -190,6 +190,7 @@ function Palette({ onClose, onQuickAdd }: Omit<Props, "open">) {
         }}
         onKeyDown={onKeyDown}
         autoFocus
+        data-autofocus
         autoComplete="off"
       />
       <ul

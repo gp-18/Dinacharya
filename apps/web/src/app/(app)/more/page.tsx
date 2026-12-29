@@ -1,9 +1,10 @@
-import { ChevronRight, Settings, UserRound } from "lucide-react";
+import { ChevronRight, Moon, Settings, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/page-header";
+import { SearchButton } from "@/components/shell/search-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import { groupedSections, hrefFor } from "@/lib/nav";
 
@@ -25,11 +26,20 @@ const groups: { title: string; rows: Row[] }[] = [
   },
 ];
 
-/** Phone menu behind the "More" tab: every page, grouped as in the side menu, plus settings. */
+/** Phone menu behind the "More" tab: search, Close the day, every page grouped as in the side menu, then settings. */
 export default function MorePage() {
   return (
     <>
       <PageHeader title="More" />
+      <SearchButton />
+      <Link href="/close-day" className="card flex min-h-14 items-center gap-3 px-5 py-3">
+        <Moon size={20} strokeWidth={1.8} className="text-primary" aria-hidden />
+        <span className="flex-1">
+          <span className="block text-[15px] font-medium text-ink">Close the day</span>
+          <span className="block text-[12.5px] text-muted">Review it, log your mood</span>
+        </span>
+        <ChevronRight size={16} className="text-muted" aria-hidden />
+      </Link>
       <nav aria-label="All pages" className="flex flex-col gap-4">
         {groups.map(({ title, rows }) => (
           <section key={title} aria-labelledby={`more-${title}`}>
