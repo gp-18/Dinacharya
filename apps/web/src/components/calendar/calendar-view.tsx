@@ -151,7 +151,7 @@ export function CalendarView() {
             <div className="card h-[520px] animate-pulse" aria-hidden />
           ) : view === "day" ? (
             <>
-              <Timeline date={anchor} title={anchor === today ? "Your day" : formatDay(anchor)} />
+              <Timeline date={anchor} title={anchor === today ? "Your day" : formatDay(anchor)} showAllDay={false} />
               <Agenda date={anchor} items={(grouped.get(anchor) ?? []).filter((i) => i.kind !== "block")} />
             </>
           ) : (

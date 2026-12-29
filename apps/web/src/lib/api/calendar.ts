@@ -42,7 +42,7 @@ export function useMoveItem(start: string, end: string) {
     onSettled: () =>
       Promise.all([
         refreshPlans(queryClient),
-        ...["time-blocks", "events", "today"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })),
+        ...["events", "today"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })),
       ]),
   });
 }

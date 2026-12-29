@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_sessionmaker
 from app.events.models import EventRow
+from app.events.service import default_offsets
 from app.google import mapping
 from app.google.client import GoogleApi, GoogleError, Item, SignedOutError
 from app.google.models import GoogleEventRow, GoogleLinkRow
@@ -405,9 +406,10 @@ class _Pull:
         if twin is None and self.first:  # typed into both before they were connected
             twin = next((r for r in self.loose.values() if _alike(r, f, self.run.zone)), None)
         if twin is None:
-            # No reminders: Google sends its own for what's made there.
-            row = EventRow(id=uuid4(), user_id=self.run.user_id, remind_offsets=[])
+            row = EventRow(id=uuid4(), user_id=self.run.user_id)
             mapping.apply(row, f)
+            # Timed events ring like the ones made here; all-day ones (holidays) stay quiet.
+            row.remind_offsets = default_offsets(timed=True) if row.time else []
             self.s.add(row)
         else:
             row = self.loose.pop(twin.id)

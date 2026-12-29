@@ -7,13 +7,13 @@ from sqlalchemy import select
 
 import app.progress.sources  # noqa: F401  (registers the built-in sources)
 from app.blocks.models import TimeBlockRow
+from app.core.times import minutes_of
 from app.pomodoro.models import PomodoroSessionRow
 from app.pomodoro.router import day_bounds
 from app.progress.maths import (
     achievement,
     day_hours,
     hour_label,
-    minutes_of,
     month_buckets,
     overlap_minutes,
     percent,

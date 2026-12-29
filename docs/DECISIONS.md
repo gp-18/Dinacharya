@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-29: To-dos and the calendar in Your day
+- **Problem:** Your day only drew time blocks, so a to-do at 3 pm or a meeting left that hour looking free.
+- **Now:** the timeline merges blocks, to-dos with a time and calendar items (`lib/day.ts`), from the lists the page already loads plus one calendar call. The Now card reads the same list. Nothing is copied into `time_blocks`, so there's nothing to keep in step. No migration.
+- **Length:** a to-do is drawn as long as its estimate, else today's share when that's in hours or minutes, else 30 minutes. Dragging it changes its time, dragging the bottom edge its estimate. Calendar items only link to the calendar: moving a repeating or shared event needs the full editor.
+- **Adding a to-do** suggests the next free time between wake-up and bedtime, at least 15 minutes away so the 10-minute reminder still comes. Another time, a length or "any time" can be picked. Quick add, Telegram and the Inbox don't suggest one: a time typed there is used, otherwise there is none. This morning's goal to-dos also start without one ("Set time", or Plan my day).
+- **Plan my day still makes blocks** for to-dos. Such a to-do shows once, as its block, and the two times follow each other: a new time or estimate moves the block, moving the block moves the to-do's time, clearing the time removes the block.
+- **Reminders:** every time block now rings (focus at its start, others 10 minutes before), also in quiet hours, since the time was chosen. A block whose to-do has a time stays silent: the to-do rings.
+- **Events from Google** with a time now get our usual 30-minute reminder. This reverses "nothing rings twice" (28 December): everything on the calendar should remind here. All-day ones stay quiet, so public holidays don't ring.
+- **Side effect:** the "Moved 3 times" chip is only for to-dos with no time, so to-dos that got a slot when added won't show it.
+
 ## 2026-12-29: Finished weekly goals move the monthly goal
 - **What:** a weekly goal that "feeds" a monthly one now moves it once it's finished (100%, or marked Done). This replaces "no roll-up" from Phase 2 for week to month only; daily goals still just link to their week.
 - **Steps goal:** each weekly goal is one more part beside the month's own steps (2 steps + 1 week = 3 parts). A dropped week isn't counted.
@@ -18,7 +28,7 @@ Newest first. One entry per decision: what, why, and what was rejected.
 - **Only changed fields are sent,** compared with `base`, so guests, places, video links and descriptions over 1,000 characters survive an edit here. Guests are never emailed (`sendUpdates=none`; Google's default would).
 - **Conflicts:** changed on both sides → the later change wins for the whole event. Deleting wins over editing. A change Google refuses (an event someone else runs) goes back to Google's version, with a note in Settings.
 - **No doubles:** events made here use their own id in Google, so a retry can't add a second one. On the first sync, events with the same title, day and time on both sides are joined. It looks back 90 days (repeating events always count).
-- **Reminders aren't synced:** each side reminds about what was made on it, so nothing rings twice. An event from Google arrives with no reminders; they can be added here.
+- **Reminders aren't synced** (changed on 2026-12-29: timed events from Google now ring here too): each side reminds about what was made on it, so nothing rings twice. An event from Google arrives with no reminders; they can be added here.
 - **Repeats:** a series keeps its own time zone, so a New York meeting moves with its daylight saving. An occurrence moved or cancelled in Google becomes a `skip_dates` entry on the series, plus an event of its own if it moved. Rules the dialog can't show (Mon, Wed, Fri) are kept unless the repeat is changed. Series Google allows and we can't show (hourly, extra `RDATE` days) are left out, as are declined invitations, working-location markers and birthdays copied from Contacts.
 - **Ends:** `end_time` and `end_date` are new and optional. Google needs an end, so an event without one is 30 minutes there and stays open-ended here.
 - **Sign-in:** Google returns to `/settings/google` in the web app, which posts the code with the user's own token; `state` is signed and tied to the user. The refresh token is encrypted with a key made from the client secret. Neither table is in the backup file. If Google signs the app out, syncing stops, and Settings and Today say so.

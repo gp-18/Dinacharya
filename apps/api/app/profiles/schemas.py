@@ -53,8 +53,8 @@ class NotifySettings(Schema):
     )
     quiet_hours: bool = Field(
         default=True,
-        description="From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO "
-        "dates until the morning",
+        description="From bedtime to wake-up, hold all but timed to-dos, events, time blocks, "
+        "bills and IPO dates until the morning",
     )
     hold_in_focus: bool = Field(
         default=True, description="While a focus session runs, hold reminders until it ends"

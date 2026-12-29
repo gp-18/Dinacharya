@@ -1,7 +1,7 @@
 """Pure planned-vs-achieved maths (SPEC 3.5, 7): buckets, minute overlaps, statuses."""
 
 import calendar
-from datetime import date, time, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 
 from app.goals.periods import month_weeks, period_end, period_start
@@ -31,10 +31,6 @@ def achievement(pairs: list[tuple[Decimal, Decimal]]) -> int | None:
 
 def overlap_minutes(a_start: int, a_end: int, b_start: int, b_end: int) -> int:
     return max(0, min(a_end, b_end) - max(a_start, b_start))
-
-
-def minutes_of(t: time) -> int:
-    return t.hour * 60 + t.minute
 
 
 def day_hours(busy_minutes: list[int]) -> range:

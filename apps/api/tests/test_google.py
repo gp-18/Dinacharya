@@ -385,7 +385,8 @@ async def test_changes_in_google_arrive(
     got = await everything(client, me)
     assert set(got) == {"Stand-up", "Goa"}
     assert got["Stand-up"]["note"] == "Bring notes" and got["Stand-up"]["end_time"] == "09:45:00"
-    assert got["Stand-up"]["remind_offsets"] == [], "Google reminds about its own"
+    assert got["Stand-up"]["remind_offsets"] == [30], "timed events ring here too"
+    assert got["Goa"]["remind_offsets"] == []
     assert got["Goa"]["end_date"] == str(soon(7))
     assert await shown(client, me, soon(6), soon(9)) == [
         ("Goa", str(soon(6)), None),

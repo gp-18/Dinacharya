@@ -10,9 +10,11 @@ from sqlalchemy import delete, func, literal, nulls_last, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.blocks.models import TimeBlockRow
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import invalid, not_found
+from app.core.times import LAST_MINUTE, minutes_of, time_of
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
 from app.goals.service import set_step_done
 from app.profiles.deps import get_today
@@ -163,6 +165,8 @@ class TodoService:
                 changes["times_moved"] = row.times_moved + 1
         for key, value in changes.items():
             setattr(row, key, value)
+        if changes.keys() & {"time", "est_minutes"}:
+            await self._move_blocks(row, cleared="time" in changes and row.time is None)
         if done is not None and done != bool(row.done_at):
             await self._set_done(row, done)
         await self.session.flush()
@@ -177,6 +181,27 @@ class TodoService:
             await self.session.delete(row)
 
     # ---------- internals ----------
+
+    async def _move_blocks(self, row: TodoRow, *, cleared: bool) -> None:
+        """Plan my day gives a to-do a time block; a new time or estimate moves that block,
+        so the timeline shows the to-do once."""
+        blocks = await self.session.scalars(
+            select(TimeBlockRow).where(
+                TimeBlockRow.user_id == self.user_id,
+                TimeBlockRow.todo_id == row.id,
+                TimeBlockRow.date == row.date,
+            )
+        )
+        for block in blocks:
+            if cleared:
+                await self.session.delete(block)
+                continue
+            start = minutes_of(row.time or block.start_time)
+            length = row.est_minutes or minutes_of(block.end_time) - minutes_of(block.start_time)
+            # Keep it inside the day and at least a minute long.
+            start = min(start, LAST_MINUTE - 1)
+            block.start_time = time_of(start)
+            block.end_time = time_of(min(start + length, LAST_MINUTE))
 
     async def _set_done(self, row: TodoRow, done: bool) -> None:
         """Ticking a goal to-do logs progress to its goal (SPEC 3.6); unticking undoes it."""

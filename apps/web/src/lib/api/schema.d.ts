@@ -6206,7 +6206,7 @@ export interface components {
             backup?: boolean;
             /**
              * Quiet Hours
-             * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning
+             * @description From bedtime to wake-up, hold all but timed to-dos, events, time blocks, bills and IPO dates until the morning
              * @default true
              */
             quiet_hours?: boolean;
@@ -6284,7 +6284,7 @@ export interface components {
             backup: boolean;
             /**
              * Quiet Hours
-             * @description From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning
+             * @description From bedtime to wake-up, hold all but timed to-dos, events, time blocks, bills and IPO dates until the morning
              * @default true
              */
             quiet_hours: boolean;

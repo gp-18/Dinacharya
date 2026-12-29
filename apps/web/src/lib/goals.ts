@@ -58,6 +58,13 @@ export function parentOptions(goals: readonly Goal[], period: Period, start: Iso
 const HOURS = ["h", "hr", "hrs", "hour", "hours"];
 const MINUTES = ["m", "min", "mins", "minute", "minutes"];
 
+/** "1.5 h" is 90; null for units that aren't time. */
+export function unitMinutes(value: number, unit: string | null): number | null {
+  const u = (unit ?? "").trim().toLowerCase();
+  if (HOURS.includes(u)) return Math.round(value * 60);
+  return MINUTES.includes(u) ? Math.round(value) : null;
+}
+
 /** The API's rule (`app/goals/units.py`): "h" and "Hours" match, hours and minutes don't. */
 function sameUnit(a: string | null, b: string | null): boolean {
   const [x, y] = [a, b].map((unit) => (unit ?? "").trim().toLowerCase());

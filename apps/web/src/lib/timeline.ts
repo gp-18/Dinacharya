@@ -11,7 +11,8 @@ export function toMinutes(time: string): number {
 }
 
 export function toTime(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  const m = Math.min(1439, minutes); // the API has no 24:00
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
 /** The hours to draw: 7 am to 10 pm, widened to fit every block. */
@@ -58,8 +59,4 @@ export function freeGaps(spans: Span[], from: number, to: number, min = 60): Spa
   }
   if (to * 60 - cursor >= min) gaps.push({ start: cursor, end: to * 60 });
   return gaps;
-}
-
-export function plannedMinutes(spans: Span[]): number {
-  return spans.reduce((sum, s) => sum + (s.end - s.start), 0);
 }

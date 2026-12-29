@@ -39,7 +39,7 @@ type Notify = ProfileSettings["notify"];
 const NOTIFY_KINDS: { key: keyof Notify; label: string; hint: string }[] = [
   { key: "todos", label: "Timed to-dos", hint: "10 minutes before" },
   { key: "habits", label: "Habits", hint: "10 minutes before, and a streak of 7+ days at risk at 8 pm" },
-  { key: "planning", label: "Planning", hint: "Plan my day, focus blocks, the 1 pm top-three check, Sunday 6 pm planning" },
+  { key: "planning", label: "Planning", hint: "Plan my day, time blocks, the 1 pm top-three check, Sunday 6 pm planning" },
   { key: "brief", label: "Morning brief", hint: "At wake-up" },
   { key: "manifest", label: "3-6-9", hint: "30 minutes after wake-up, 2 pm and 7 pm, while that session isn’t written" },
   { key: "backup", label: "Weekly backup", hint: "Sundays at 9 pm, all your data as a file on Telegram" },
@@ -49,7 +49,7 @@ const NOTIFY_KINDS: { key: keyof Notify; label: string; hint: string }[] = [
   { key: "events", label: "Birthdays and events", hint: "At each event’s reminder time" },
 ];
 const NOTIFY_RULES: { key: keyof Notify; label: string; hint: string }[] = [
-  { key: "quiet_hours", label: "Quiet hours", hint: "Bedtime to wake-up: only timed to-dos, events, bills and IPO dates; the rest waits for the morning" },
+  { key: "quiet_hours", label: "Quiet hours", hint: "Bedtime to wake-up: only timed to-dos, events, time blocks, bills and IPO dates; the rest waits for the morning" },
   { key: "hold_in_focus", label: "Hold during focus", hint: "Reminders that come due during a focus session arrive when it ends" },
 ];
 

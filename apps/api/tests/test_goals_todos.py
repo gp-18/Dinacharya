@@ -357,3 +357,45 @@ async def test_first_open_makes_every_goal_todo(client: AsyncClient, me: Headers
     first = sorted(t["title"] for t in await todos(client, me))
     assert first == ["60 DSA problems", "Save", "Step one", "Step two"]
     assert sorted(t["title"] for t in await todos(client, me)) == first
+
+
+async def test_a_todos_time_and_its_block_stay_the_same(client: AsyncClient, me: Headers) -> None:
+    """Plan my day gives a to-do a block; the timeline must never show it at two times."""
+
+    async def send(method: str, url: str, **body: Any) -> Any:
+        response = await client.request(method, url, headers=me, json=body or None)
+        assert response.status_code < 300, response.text
+        return response.json() if response.content else None
+
+    async def block() -> Any:
+        found = await send("GET", f"/api/time-blocks?date={TODAY}")
+        return (found[0]["start_time"], found[0]["end_time"]) if found else None
+
+    todo = await send("POST", "/api/todos", title="Graphs", est_minutes=30)
+    url = f"/api/todos/{todo['id']}"
+    slot = {"title": "Graphs", "start_time": "10:00", "end_time": "11:30", "todo_id": todo["id"]}
+    planned = await send("POST", "/api/time-blocks", **slot)
+
+    await send("PATCH", url, notes="Trees first")
+    assert await block() == ("10:00:00", "11:30:00")
+    await send("PATCH", url, time="15:00", est_minutes=45)
+    assert await block() == ("15:00:00", "15:45:00")
+    await send("PATCH", url, est_minutes=60)
+    assert await block() == ("15:00:00", "16:00:00")
+    await send("PATCH", url, time="23:59")
+    assert await block() == ("23:58:00", "23:59:00")
+
+    # Dragging the block moves the to-do's time, and so its reminder.
+    moved = {"start_time": "17:00", "end_time": "18:00"}
+    await send("PATCH", f"/api/time-blocks/{planned['id']}", **moved)
+    [now] = await todos(client, me)
+    assert now["time"] == "17:00:00"
+
+    await send("PATCH", url, time=None, title="Graphs")
+    assert await block() is None
+    # Deleting a block takes the time with it.
+    await send("PATCH", url, time="09:00")
+    other = await send("POST", "/api/time-blocks", **slot)
+    await send("DELETE", f"/api/time-blocks/{other['id']}")
+    [now] = await todos(client, me)
+    assert now["time"] is None

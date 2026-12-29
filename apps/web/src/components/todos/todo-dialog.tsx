@@ -9,11 +9,19 @@ import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Todo } from "@/lib/api";
 import { useDeleteTodo, useUpdateTodo } from "@/lib/api/todos";
-import { addDays, minutesBefore, type IsoDate } from "@/lib/format";
+import { addDays, formatTime, type IsoDate, minutesBefore } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
 
+type Props = {
+  todo: Todo | null;
+  today: IsoDate;
+  /** When its block on the timeline starts ("HH:MM"), if Plan my day gave it one. */
+  slot?: string;
+  onClose: () => void;
+};
+
 /** Edit a to-do: title, time, estimate, notes, pin; move it to tomorrow or remove it. */
-export function TodoDialog({ todo, today, onClose }: { todo: Todo | null; today: IsoDate; onClose: () => void }) {
+export function TodoDialog({ todo, today, slot, onClose }: Props) {
   const chain = todo && chainLabel(todo.chain, today);
   return (
     <Dialog
@@ -28,14 +36,15 @@ export function TodoDialog({ todo, today, onClose }: { todo: Todo | null; today:
         )
       }
     >
-      {todo && <TodoForm key={todo.id} todo={todo} onDone={onClose} />}
+      {todo && <TodoForm key={todo.id} todo={todo} slot={slot} onDone={onClose} />}
     </Dialog>
   );
 }
 
-function TodoForm({ todo, onDone }: { todo: Todo; onDone: () => void }) {
+function TodoForm({ todo, slot, onDone }: { todo: Todo; slot?: string; onDone: () => void }) {
+  const startsAt = todo.time?.slice(0, 5) ?? slot ?? "";
   const [title, setTitle] = useState(todo.title);
-  const [time, setTime] = useState(todo.time?.slice(0, 5) ?? "");
+  const [time, setTime] = useState(startsAt);
   const [est, setEst] = useState(todo.est_minutes?.toString() ?? "");
   const [notes, setNotes] = useState(todo.notes);
   const [pinned, setPinned] = useState(todo.pinned);
@@ -48,7 +57,8 @@ function TodoForm({ todo, onDone }: { todo: Todo; onDone: () => void }) {
     update.mutate(
       {
         todo,
-        body: { title: title.trim(), time: time || null, est_minutes: est ? Number(est) : null, notes, pinned },
+        // An untouched time isn't sent: the block it may come from stays as it is.
+        body: { title: title.trim(), ...(time !== startsAt && { time: time || null }), est_minutes: est ? Number(est) : null, notes, pinned },
       },
       { onSuccess: onDone, onError },
     );
@@ -84,7 +94,7 @@ function TodoForm({ todo, onDone }: { todo: Todo; onDone: () => void }) {
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Time (optional)">
-          <TimeField value={time} onChange={setTime} />
+          <TimeField value={time} onChange={setTime} placeholder="Any time" />
         </Field>
         <Field label="Estimate (minutes)">
           <input
@@ -99,7 +109,11 @@ function TodoForm({ todo, onDone }: { todo: Todo; onDone: () => void }) {
           />
         </Field>
       </div>
-      {time && <p className="-mt-2 text-[12px] text-muted">You’ll get a ping 10 minutes before, at {minutesBefore(time)}.</p>}
+      {time && (
+        <p className="-mt-2 text-[12px] text-muted">
+          It shows in Your day{(todo.time || time !== startsAt) && `, and you’ll get a reminder at ${formatTime(minutesBefore(time))}`}.
+        </p>
+      )}
       <Field label="Notes">
         <textarea
           className="field min-h-20 py-2.5"

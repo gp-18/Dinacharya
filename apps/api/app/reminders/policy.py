@@ -1,7 +1,8 @@
 """Which reminders go out, and when (Settings → What to send).
 
 - Each source belongs to a kind the user can switch off.
-- Quiet hours (bedtime to wake-up): only timed to-dos, events, bills and IPO dates go out;
+- Quiet hours (bedtime to wake-up): only timed to-dos, events, time blocks, bills and IPO
+  dates go out;
   the rest wait until wake-up.
 - While a focus session runs, every reminder waits until it ends (a break doesn't hold).
 Held reminders are parked as snoozes, so they keep their Done and Snooze buttons.
@@ -37,7 +38,7 @@ KIND = {
     "manifest": "manifest",
 }
 # Things with a time the user chose, or money deadlines: these come even in quiet hours.
-EXACT = frozenset({"todo", "event", "bill", "ipo"})
+EXACT = frozenset({"todo", "event", "block", "bill", "ipo"})
 
 
 def notify_of(profile: ProfileRow) -> NotifySettings:

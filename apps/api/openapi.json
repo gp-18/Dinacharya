@@ -18664,7 +18664,7 @@
           "quiet_hours": {
             "type": "boolean",
             "title": "Quiet Hours",
-            "description": "From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning",
+            "description": "From bedtime to wake-up, hold all but timed to-dos, events, time blocks, bills and IPO dates until the morning",
             "default": true
           },
           "hold_in_focus": {
@@ -18743,7 +18743,7 @@
           "quiet_hours": {
             "type": "boolean",
             "title": "Quiet Hours",
-            "description": "From bedtime to wake-up, hold all but timed to-dos, events, bills and IPO dates until the morning",
+            "description": "From bedtime to wake-up, hold all but timed to-dos, events, time blocks, bills and IPO dates until the morning",
             "default": true
           },
           "hold_in_focus": {

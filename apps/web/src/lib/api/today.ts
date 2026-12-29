@@ -49,11 +49,12 @@ export function useMarkShloka() {
 
 const blocksKey = (date: string) => ["time-blocks", date] as const;
 
-/** Blocks show on the timeline and the calendar. */
+/** Blocks show on the timeline and the calendar, and a to-do's time follows its block. */
 function refreshBlocks(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: ["time-blocks"] }),
     queryClient.invalidateQueries({ queryKey: ["calendar"] }),
+    queryClient.invalidateQueries({ queryKey: ["todos"] }),
   ]);
 }
 

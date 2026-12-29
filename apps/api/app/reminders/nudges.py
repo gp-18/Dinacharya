@@ -1,6 +1,6 @@
 """Planning nudges (SPEC 9): each goes out only when there's something to act on.
 
-- Focus block: when a focus block on today's timeline starts (tap opens focus on its task).
+- Time blocks: when a focus block starts (tap opens focus on its task), 10 minutes before others.
 - Plan my day: an hour after wake-up, if today isn't planned yet.
 - Midday: at 1 pm, if today's top three aren't all done ("1 of 3 done · next: ...").
 - Streak at risk: at 8 pm, for streaks of 7+ days still open today.
@@ -9,7 +9,7 @@
 
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.blocks.models import TimeBlockRow
 from app.habits.service import HabitService, rule_of_view
@@ -20,6 +20,7 @@ from app.reminders.policy import clock
 from app.reminders.registry import Due, Tick, reminder_source
 from app.todos.models import TodoRow
 
+BLOCK_LEAD_MIN = 10
 PLAN_AFTER_WAKE = timedelta(hours=1)
 MIDDAY = time(13, 0)
 STREAK_CHECK = time(20, 0)
@@ -36,30 +37,39 @@ def _at(tick: Tick, day: date, at: time) -> datetime:
 
 
 @reminder_source
-async def focus_blocks(tick: Tick) -> list[Due]:
-    rows = (
-        await tick.session.execute(
-            select(TimeBlockRow, TodoRow.done_at)
-            .outerjoin(TodoRow, TodoRow.id == TimeBlockRow.todo_id)
-            .where(
-                TimeBlockRow.user_id == tick.user_id,
-                TimeBlockRow.kind == "focus",
-                TimeBlockRow.date.in_(_days(tick)),
-            )
+async def block_starts(tick: Tick) -> list[Due]:
+    """Focus blocks ring when they start (tap to focus), the others 10 minutes before."""
+    days = {*_days(tick), (tick.hi + timedelta(minutes=BLOCK_LEAD_MIN)).astimezone(tick.tz).date()}
+    rows = await tick.session.scalars(
+        select(TimeBlockRow)
+        .outerjoin(TodoRow, TodoRow.id == TimeBlockRow.todo_id)
+        .where(
+            TimeBlockRow.user_id == tick.user_id,
+            TimeBlockRow.date.in_(days),
+            TodoRow.done_at.is_(None),
+            TodoRow.dismissed_at.is_(None),
+            # Not for a to-do that has moved to another day since.
+            or_(TodoRow.id.is_(None), TodoRow.date == TimeBlockRow.date),
+            # A to-do with a time sends its own reminder.
+            TodoRow.time.is_(None),
         )
-    ).all()
+    )
     out = []
-    for block, done_at in rows:
-        if done_at is not None:
-            continue
+    for block in rows:
+        focus = block.kind == "focus"
         due = Due(
             source="block",
             source_id=block.id,
             occurrence=_at(tick, block.date, block.start_time),
-            offset=0,
-            title=f"Focus block: {block.title}",
-            body=f"{clock(block.start_time)} to {clock(block.end_time)}. Tap to start the timer.",
-            url=f"/focus?todo={block.todo_id}" if block.todo_id else "/focus",
+            offset=0 if focus else BLOCK_LEAD_MIN,
+            title=f"Focus block: {block.title}" if focus else block.title,
+            body=f"{clock(block.start_time)} to {clock(block.end_time)}."
+            + (" Tap to start the timer." if focus else ""),
+            url="/today"
+            if not focus
+            else f"/focus?todo={block.todo_id}"
+            if block.todo_id
+            else "/focus",
         )
         if tick.fires(due):
             out.append(due)

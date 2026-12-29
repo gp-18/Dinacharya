@@ -19,12 +19,14 @@ type Props = {
   step?: number;
   /** A required time has no Clear button. */
   required?: boolean;
+  /** Shown while no time is set. */
+  placeholder?: string;
   className?: string;
   "aria-label"?: string;
 };
 
 /** A time of day, picked from hour, minute and am/pm columns. */
-export function TimeField({ value, onChange, step = 1, required, className = "field", "aria-label": ariaLabel }: Props) {
+export function TimeField({ value, onChange, step = 1, required, placeholder = "Pick a time", className = "field", "aria-label": ariaLabel }: Props) {
   const pop = usePopover();
   const text = timeLabel(value);
   const clock = parseClock(value);
@@ -36,11 +38,11 @@ export function TimeField({ value, onChange, step = 1, required, className = "fi
         type="button"
         aria-haspopup="dialog"
         aria-expanded={pop.anchor !== null}
-        aria-label={ariaLabel && `${ariaLabel}: ${text || "not set"}`}
+        aria-label={ariaLabel && `${ariaLabel}: ${text || placeholder}`}
         className={`picker ${className}`}
         {...pop.trigger}
       >
-        <span className={`min-w-0 flex-1 truncate ${text ? "" : "text-muted"}`}>{text || "Pick a time"}</span>
+        <span className={`min-w-0 flex-1 truncate ${text ? "" : "text-muted"}`}>{text || placeholder}</span>
         <Clock3 size={16} aria-hidden className="picker-icon" />
       </button>
       {pop.anchor && (

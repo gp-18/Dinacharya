@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.blocks.models import TimeBlockRow
 from app.calendar.sources import collect as calendar_items
 from app.core.errors import invalid
+from app.core.times import minutes_of, time_of
 from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
 from app.goals.periods import month_weeks, period_end
 from app.goals.plan import PlanService
@@ -70,15 +71,6 @@ SOURCE_LABEL = {
     "telegram": "Telegram",
     "focus_note": "focus notes",
 }
-
-
-def minutes_of(t: time) -> int:
-    return t.hour * 60 + t.minute
-
-
-def time_of(minutes: int) -> time:
-    minutes = min(minutes, 24 * 60 - 1)
-    return time(minutes // 60, minutes % 60)
 
 
 def _chain_meta(todo: Todo) -> str:

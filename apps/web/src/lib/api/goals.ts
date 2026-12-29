@@ -6,12 +6,13 @@ import { api, type Goal, type GoalCreate, type GoalUpdate } from ".";
 
 export const goalsKey = ["goals"] as const;
 
-/** Goals change what today's goal to-dos look like, and the reverse. */
+/** Goals change what today's goal to-dos look like, and the reverse; a to-do's time moves its block. */
 export function refreshPlans(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: goalsKey }),
     queryClient.invalidateQueries({ queryKey: ["todos"] }),
     queryClient.invalidateQueries({ queryKey: ["calendar"] }),
+    queryClient.invalidateQueries({ queryKey: ["time-blocks"] }),
   ]);
 }
 

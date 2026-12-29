@@ -1,8 +1,8 @@
-from datetime import date
+from datetime import date, time
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.blocks.models import TimeBlockRow
@@ -68,11 +68,28 @@ class BlockService:
             setattr(row, key, value)
         if row.end_time <= row.start_time:
             raise invalid("A block must end after it starts")
+        if changes.keys() & {"start_time", "todo_id"}:
+            await self._retime_todo(row, row.start_time)
         await self.session.flush()
         return TimeBlock.model_validate(row)
 
     async def delete(self, block_id: UUID) -> None:
-        await self.session.delete(await self._block(block_id))
+        row = await self._block(block_id)
+        await self._retime_todo(row, None)
+        await self.session.delete(row)
+
+    async def _retime_todo(self, block: TimeBlockRow, at: time | None) -> None:
+        """A to-do that has a time keeps it the same as its block (see TodoService)."""
+        if block.todo_id:
+            await self.session.execute(
+                update(TodoRow)
+                .where(
+                    TodoRow.id == block.todo_id,
+                    TodoRow.date == block.date,
+                    TodoRow.time.is_not(None),
+                )
+                .values(time=at)
+            )
 
 
 def get_block_service(

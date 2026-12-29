@@ -5,8 +5,8 @@ import Link from "next/link";
 
 import { CheckButton } from "@/components/ui/check-button";
 import { toast } from "@/components/ui/toast";
+import { useDay } from "@/lib/api/day";
 import { useProfile } from "@/lib/api/profile";
-import { useTimeBlocks } from "@/lib/api/today";
 import { useTodos, useUpdateTodo } from "@/lib/api/todos";
 import { formatTime, type IsoDate } from "@/lib/format";
 import { inMinutes, nowState } from "@/lib/now";
@@ -25,12 +25,12 @@ export function NowCard({ today }: { today: IsoDate }) {
   const now = useNow();
   const { data: profile } = useProfile();
   const todos = useTodos(today);
-  const blocks = useTimeBlocks(today);
+  const day = useDay(today);
   const update = useUpdateTodo();
   if (!now || !todos.data) return <NowSkeleton />;
 
   const minute = nowMinutes(profile?.timezone, now);
-  const s = nowState(todos.data.items, blocks.data ?? [], minute);
+  const s = nowState(todos.data.items, day.entries, minute);
   const items = todos.data.items;
   const focusHref = s.focusTodo ? `/focus?todo=${s.focusTodo}` : "/focus";
   const toggle = (id: string) => {

@@ -1,17 +1,23 @@
 "use client";
 
-import { Pin } from "lucide-react";
+import { Clock3, Pin } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 
 import { CheckButton } from "@/components/ui/check-button";
+import { Select } from "@/components/ui/select";
 import { SwipeRow } from "@/components/ui/swipe-row";
+import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Todo } from "@/lib/api";
+import { useNextFree } from "@/lib/api/day";
+import { useTimeBlocks } from "@/lib/api/today";
 import { useCreateTodo, useDeleteTodo, useTodos, useUpdateTodo } from "@/lib/api/todos";
-import { addDays, formatAmount, formatDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
+import { DEFAULT_LENGTH, todoLength } from "@/lib/day";
+import { addDays, formatAmount, formatDay, formatMinutes, formatTime, type IsoDate, minutesBefore } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
 import { firstStepNote, isPutOff } from "@/lib/put-off";
+import { toTime } from "@/lib/timeline";
 import { useToday } from "@/lib/use-today";
 
 import { TodoDialog } from "./todo-dialog";
@@ -25,6 +31,9 @@ export function TodosCard() {
   const fromGoals = items.filter((t) => t.source === "goal");
   const own = items.filter((t) => t.source === "own");
   const done = items.filter((t) => t.done).length;
+  // Plan my day puts to-dos on the timeline as blocks; the list shows the same time.
+  const { data: blocks } = useTimeBlocks(today);
+  const slots: Slots = new Map((blocks ?? []).flatMap((b) => (b.todo_id ? [[b.todo_id, b.start_time.slice(0, 5)]] : [])));
 
   return (
     <section className="card card-lift" aria-labelledby="todos-heading">
@@ -51,7 +60,7 @@ export function TodosCard() {
         <>
           <GroupHeading tone="text-violet-ink" title="From your goals" note="Made each morning from today’s share of your goals" />
           {fromGoals.length ? (
-            <TodoList todos={fromGoals} today={today} onEdit={setEditing} />
+            <TodoList todos={fromGoals} today={today} slots={slots} onEdit={setEditing} />
           ) : (
             <p className="border-t border-border py-3 text-sm text-ink-2">
               Nothing from your goals today.{" "}
@@ -62,11 +71,11 @@ export function TodosCard() {
           )}
 
           <GroupHeading tone="text-blue-ink" title="Your own" note="Anything else for today" />
-          <TodoList todos={own} today={today} onEdit={setEditing} />
+          <TodoList todos={own} today={today} slots={slots} onEdit={setEditing} />
           <AddTodo today={today} />
         </>
       )}
-      {today && <TodoDialog todo={editing} today={today} onClose={() => setEditing(null)} />}
+      {today && <TodoDialog todo={editing} today={today} slot={editing ? slots.get(editing.id) : undefined} onClose={() => setEditing(null)} />}
     </section>
   );
 }
@@ -80,10 +89,15 @@ function GroupHeading({ tone, title, note }: { tone: string; title: string; note
   );
 }
 
+/** When each to-do's block starts, by to-do id. */
+type Slots = Map<string, string>;
+
 const CHEERS = ["Nice!", "Done!"];
 
-function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onEdit: (todo: Todo) => void }) {
+function TodoList({ todos, today, slots, onEdit }: { todos: Todo[]; today: IsoDate; slots: Slots; onEdit: (todo: Todo) => void }) {
   const update = useUpdateTodo();
+  const nextFree = useNextFree(today);
+  const timeOf = (todo: Todo) => todo.time ?? slots.get(todo.id);
   const toggle = (todo: Todo) =>
     update.mutate({ todo, body: { done: !todo.done } }, { onError: (error) => toast(error.message, "error") });
   const tomorrow = (todo: Todo) =>
@@ -91,6 +105,16 @@ function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onE
       { todo, body: { date: addDays(today, 1) } },
       { onSuccess: () => toast(`Moved “${todo.title}” to tomorrow`), onError: (error) => toast(error.message, "error") },
     );
+
+  /** One tap: into the next free time, to be dragged elsewhere if that doesn't suit. A full day opens the editor. */
+  const giveTime = (todo: Todo) => {
+    const start = nextFree(todoLength(todo));
+    if (start === null) return onEdit(todo);
+    update.mutate(
+      { todo, body: { time: toTime(start) } },
+      { onSuccess: () => toast(added(toTime(start))), onError: (error) => toast(error.message, "error") },
+    );
+  };
 
   return (
     <ul>
@@ -114,7 +138,21 @@ function TodoList({ todos, today, onEdit }: { todos: Todo[]; today: IsoDate; onE
             </span>
             <TodoMeta todo={todo} today={today} />
           </button>
-          <span className="text-xs whitespace-nowrap text-muted">{todo.time ? formatTime(todo.time) : todo.source === "goal" ? "any time" : ""}</span>
+          {timeOf(todo) ? (
+            <span className="text-xs whitespace-nowrap text-muted">{formatTime(timeOf(todo)!)}</span>
+          ) : (
+            !todo.done && (
+              <button
+                type="button"
+                onClick={() => giveTime(todo)}
+                aria-label={`Set time: put ${todo.title} in your next free time`}
+                className="flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap text-primary hover:text-primary-hover"
+              >
+                <Clock3 size={13} aria-hidden />
+                Set time
+              </button>
+            )
+          )}
           {isPutOff(todo) && <PutOff todo={todo} today={today} onSchedule={() => onEdit(todo)} />}
         </SwipeRow>
       ))}
@@ -209,32 +247,74 @@ function PutOff({ todo, today, onSchedule }: { todo: Todo; today: IsoDate; onSch
   );
 }
 
+/** "In Your day at 3:30 pm · reminder at 3:20 pm" */
+const added = (time: string) => `In Your day at ${formatTime(time)} · reminder at ${formatTime(minutesBefore(time))}`;
+
+const LENGTHS = [15, 30, 45, 60, 90, 120, 180];
+
+/** A new to-do goes into the next free time unless another time, or none, is picked. */
 function AddTodo({ today }: { today: IsoDate }) {
   const [title, setTitle] = useState("");
+  const [length, setLength] = useState(DEFAULT_LENGTH);
+  /** The time someone picked ("" = any time); null while it follows the next free one. */
+  const [picked, setPicked] = useState<string | null>(null);
   const create = useCreateTodo();
+  const free = useNextFree(today)(length);
+  const time = picked ?? (free === null ? "" : toTime(free));
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
     create.mutate(
-      { title: title.trim(), date: today },
-      { onSuccess: () => setTitle(""), onError: (error) => toast(error.message, "error") },
+      { title: title.trim(), date: today, time: time || null, est_minutes: time ? length : null },
+      {
+        onSuccess: () => {
+          setTitle("");
+          setPicked(null);
+          if (time) toast(added(time));
+        },
+        onError: (error) => toast(error.message, "error"),
+      },
     );
   };
   return (
-    <form onSubmit={submit} className="mt-2.5 flex gap-2">
-      <label className="min-w-0 flex-1">
-        <span className="sr-only">Add a to-do for today</span>
-        <input
-          className="field rounded-full px-4"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Add a to-do for today"
-          maxLength={300}
-        />
-      </label>
-      <button type="submit" className="btn btn-primary" disabled={!title.trim() || create.isPending}>
-        Add
-      </button>
+    <form onSubmit={submit} className="mt-2.5 flex flex-col gap-2">
+      <div className="flex gap-2">
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">Add a to-do for today</span>
+          <input
+            className="field rounded-full px-4"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Add a to-do for today"
+            maxLength={300}
+          />
+        </label>
+        <button type="submit" className="btn btn-primary" disabled={!title.trim() || create.isPending}>
+          Add
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-[136px]">
+          <TimeField value={time} onChange={setPicked} step={5} placeholder="Any time" aria-label="Start time" />
+        </div>
+        {time && (
+          <div className="w-[116px]">
+            <Select value={length} onChange={(v) => setLength(Number(v))} aria-label="How long">
+              {LENGTHS.map((m) => (
+                <option key={m} value={m}>
+                  {formatMinutes(m)}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
+        <p className="min-w-0 flex-1 basis-44 text-xs text-muted">
+          {!time
+            ? "No time: it stays in this list, with no reminder."
+            : `${picked === null ? "Your next free time. " : ""}Reminder at ${formatTime(minutesBefore(time))}.`}
+        </p>
+      </div>
     </form>
   );
 }

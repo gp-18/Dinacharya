@@ -69,7 +69,7 @@ export function GoogleCard() {
           )}
           {status.notice && <p className="text-sm text-ink-2">{status.notice}</p>}
           <p className="text-[13px] text-muted">
-            Dinacharya reminds you about events made here, Google about events made there, so nothing rings twice.
+            Events with a time from Google also get a reminder here, 30 minutes before. If your phone then rings twice, turn off notifications in the Google Calendar app.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {status.signed_out ? (

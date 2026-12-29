@@ -102,11 +102,38 @@ async def test_focus_block_opens_focus_on_its_task(client: AsyncClient, new_user
         ),
     )
     [due] = await run(
-        me, client, nudges.focus_blocks, dt.datetime.combine(SUNDAY, dt.time(9, 2), IST)
+        me, client, nudges.block_starts, dt.datetime.combine(SUNDAY, dt.time(9, 2), IST)
     )
     assert due.title == "Focus block: Graphs"
     assert due.body == "9:00 am to 10:30 am. Tap to start the timer."
     assert due.url == f"/focus?todo={todo.id}"
+    # Any other block rings 10 minutes before.
+    [early] = await run(
+        me, client, nudges.block_starts, dt.datetime.combine(SUNDAY, dt.time(8, 52), IST)
+    )
+    assert (early.title, early.body, early.url) == (
+        "Groceries",
+        "9:00 am to 10:00 am.",
+        "/today",
+    )
+
+
+@pytest.mark.anyio
+async def test_a_block_doesnt_ring_twice_or_for_a_moved_todo(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    me = await new_user()
+    uid = user_id(me)
+    timed = TodoRow(user_id=uid, title="A", date=SUNDAY, source="own", time=dt.time(9))
+    moved = TodoRow(user_id=uid, title="B", date=SUNDAY + dt.timedelta(days=1), source="own")
+    await _add(timed, moved)
+    at = {"start_time": dt.time(9), "end_time": dt.time(10), "kind": "focus"}
+    await _add(
+        TimeBlockRow(user_id=uid, date=SUNDAY, title="A", todo_id=timed.id, **at),
+        TimeBlockRow(user_id=uid, date=SUNDAY, title="B", todo_id=moved.id, **at),
+    )
+    nine = dt.datetime.combine(SUNDAY, dt.time(9, 2), IST)
+    assert await run(me, client, nudges.block_starts, nine) == []
 
 
 @pytest.mark.anyio

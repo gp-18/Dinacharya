@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { busyByHour, freeGaps, moveSpan, plannedMinutes, resizeSpan, toMinutes, toTime, visibleHours } from "./timeline";
+import { busyByHour, freeGaps, moveSpan, resizeSpan, toMinutes, toTime, visibleHours } from "./timeline";
 
 const nine = { start: toMinutes("09:00"), end: toMinutes("10:30") };
 
@@ -8,6 +8,7 @@ describe("timeline", () => {
   it("converts times", () => {
     expect(toMinutes("19:30:00")).toBe(1170);
     expect(toTime(545)).toBe("09:05");
+    expect(toTime(1440)).toBe("23:59");
   });
 
   it("moves and resizes on a 15-minute grid inside the day", () => {
@@ -23,7 +24,7 @@ describe("timeline", () => {
     expect(visibleHours([{ start: 330, end: 360 }, { start: 1380, end: 1440 }])).toEqual([5, 24]);
   });
 
-  it("finds busy minutes, free gaps and the planned total", () => {
+  it("finds busy minutes and free gaps", () => {
     const lunch = { start: toMinutes("13:00"), end: toMinutes("14:00") };
     expect(busyByHour([nine, lunch], 9, 14)).toEqual([60, 30, 0, 0, 60]);
     expect(freeGaps([nine, lunch], 7, 22)).toEqual([
@@ -31,6 +32,5 @@ describe("timeline", () => {
       { start: 630, end: 780 },
       { start: 840, end: 1320 },
     ]);
-    expect(plannedMinutes([nine, lunch])).toBe(150);
   });
 });
