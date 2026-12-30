@@ -64,7 +64,7 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
         type="button"
         onClick={commands.openQuickAdd}
         aria-label="Quick add"
-        className="fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-float transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 md:hidden"
+        className="phone-bar fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-primary text-on-primary shadow-float transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 md:hidden"
       >
         <Plus size={26} aria-hidden />
       </button>

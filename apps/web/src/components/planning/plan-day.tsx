@@ -85,7 +85,7 @@ function Planner({ draft, day }: { draft: DayPlanDraft; day: IsoDate }) {
               aria-current={step === i ? "step" : undefined}
               className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium ${step === i ? "bg-inverse text-on-inverse" : "bg-surface text-ink-2 border border-border"}`}
             >
-              <span className={`grid size-4.5 place-items-center rounded-full text-[10px] ${step === i ? "bg-amber text-ink" : "bg-surface-2"}`}>{i + 1}</span>
+              <span className={`grid size-4.5 place-items-center rounded-full text-[11px] ${step === i ? "bg-amber text-ink" : "bg-surface-2"}`}>{i + 1}</span>
               <span className={step === i ? "" : "max-sm:sr-only"}>{label}</span>
             </li>
           ))}
@@ -164,8 +164,8 @@ function Item({ c }: { c: Candidate }) {
           {c.fixed_time ? `${formatTime(c.fixed_time)} · ` : ""}
           {c.meta}
         </span>
+        {c.dont_miss_twice && <span className="chip mt-1 bg-tint-peach text-danger">Don’t miss twice</span>}
       </span>
-      {c.dont_miss_twice && <span className="chip bg-tint-peach text-danger">Don’t miss twice</span>}
       <span className={`chip max-sm:hidden ${KIND[c.kind].tone}`}>{KIND[c.kind].label}</span>
       <span className="w-14 shrink-0 pr-2 text-right text-[12.5px] text-muted tabular-nums">{formatMinutes(c.minutes)}</span>
     </>

@@ -38,13 +38,13 @@ export function ProfileView() {
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="heading text-4xl leading-tight">{profile.display_name || "Your profile"}</h1>
-          <p className="truncate text-sm text-ink-2">
+          <p className="text-sm break-words text-ink-2">
             {email}
             {email && " · "}
             Using Dinacharya since {since}
           </p>
         </div>
-        <Link href="/settings" className="btn btn-ghost">
+        <Link href="/settings" className="btn btn-ghost max-sm:w-full">
           <Settings size={16} aria-hidden /> Settings
         </Link>
       </header>

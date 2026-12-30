@@ -31,7 +31,7 @@ export function SubscriptionTips() {
             </p>
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost max-sm:order-2"
               disabled={save.isPending}
               onClick={() =>
                 save.mutate(

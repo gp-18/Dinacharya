@@ -18,14 +18,14 @@ import { isQueued } from "@/lib/outbox";
 type Kind = Entry["kind"];
 
 const KINDS: { kind: Kind; label: string; on: string }[] = [
-  { kind: "expense", label: "Expense", on: "bg-coral text-on-primary" },
-  { kind: "income", label: "Income", on: "bg-green text-on-primary" },
+  { kind: "expense", label: "Expense", on: "bg-danger text-on-primary" },
+  { kind: "income", label: "Income", on: "bg-cell-hit text-cell-on-hit" },
   { kind: "transfer", label: "Transfer", on: "bg-primary text-on-primary" },
 ];
 
 const SAVE_STYLE: Record<Kind, string> = {
-  expense: "bg-coral text-on-primary hover:brightness-95",
-  income: "bg-green text-on-primary hover:brightness-95",
+  expense: "bg-danger text-on-primary hover:brightness-95",
+  income: "bg-cell-hit text-cell-on-hit hover:brightness-95",
   transfer: "btn-primary",
 };
 
@@ -179,7 +179,7 @@ export function EntryForm({ accounts, categories, today, entry = null, initial, 
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), createCategory())}
-              placeholder={`New ${kind} category, e.g. ${kind === "income" ? "Bonus" : "Pets"}`}
+              placeholder={kind === "income" ? "e.g. Bonus" : "e.g. Pets"}
               maxLength={40}
               aria-label={`New ${kind} category`}
             />

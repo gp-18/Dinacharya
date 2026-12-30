@@ -250,11 +250,11 @@ function Bars({ report }: { report: Report }) {
               <span className="grow-y w-full max-w-7 rounded-t-[6px] bg-primary" style={{ height: `${(b.achieved_minutes / max) * 100}%` }} />
             )}
           </div>
-          <span className={`mt-1.5 truncate text-[11.5px] font-medium ${dense ? "max-md:text-[10px]" : ""} ${dense && i % 2 ? "max-md:invisible" : ""}`}>
+          <span className={`mt-1.5 truncate text-[11.5px] font-medium ${dense ? "max-md:text-[11px]" : ""} ${dense && i % 2 ? "max-md:invisible" : ""}`}>
             {dense ? b.label.replace(" ", "") : b.label}
           </span>
           {!dense && (
-            <span className="hidden text-[10.5px] text-muted tabular-nums md:block">
+            <span className="hidden text-[11px] text-muted tabular-nums md:block">
               {hours(b.achieved_minutes)} / {hours(b.planned_minutes)}
             </span>
           )}

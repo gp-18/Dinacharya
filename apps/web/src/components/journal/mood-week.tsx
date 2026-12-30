@@ -17,14 +17,14 @@ export function MoodWeek({ days, today, compact = false }: { days: Day[]; today?
       {days.map((d) => (
         <li key={d.date} className="flex flex-col items-center gap-1">
           <span
-            className={`flex w-full items-center justify-center rounded-md text-[10.5px] font-semibold text-ink ${compact ? "h-6" : "h-7"} ${moodBg(d.mood)} ${
+            className={`flex w-full items-center justify-center rounded-md text-[11px] font-semibold text-cell-on-mark ${compact ? "h-6" : "h-7"} ${moodBg(d.mood)} ${
               d.date === today ? "ring-2 ring-ink/30" : ""
             }`}
             title={moodLabel(d.mood) ?? "No mood"}
           >
             {compact ? "" : (moodLabel(d.mood) ?? "")}
           </span>
-          <span className="text-[10.5px] text-muted">{weekday(d.date, compact ? "narrow" : "short")}</span>
+          <span className="text-[11px] text-muted">{weekday(d.date, compact ? "narrow" : "short")}</span>
         </li>
       ))}
     </ol>

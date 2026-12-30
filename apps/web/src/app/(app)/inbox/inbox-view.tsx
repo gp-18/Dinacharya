@@ -160,7 +160,7 @@ function CaptureForm() {
           className="field rounded-full border-0 px-4"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Anything on your mind… it lands here"
+          placeholder="What’s on your mind?"
           maxLength={1000}
         />
       </label>

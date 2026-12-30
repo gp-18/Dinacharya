@@ -110,7 +110,7 @@ function BestHoursCard({ insights }: { insights: Insights }) {
               className={`grow-y w-full rounded-t-[5px] ${inBest(b.hour) ? "bg-primary" : "bg-tint-lavender"}`}
               style={{ height: `${Math.max(4, (b.minutes / max) * 100)}%` }}
             />
-            <span aria-hidden className={`mt-1 h-3 text-[10px] text-muted ${b.hour % 3 ? "invisible" : ""}`}>
+            <span aria-hidden className={`mt-1 h-3 text-[11px] text-muted ${b.hour % 3 ? "invisible" : ""}`}>
               {hourLabel(b.hour)}
             </span>
           </li>

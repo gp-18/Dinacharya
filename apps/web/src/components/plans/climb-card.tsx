@@ -61,14 +61,28 @@ export function ClimbCard({ goals, month }: { goals: Goal[]; month: IsoDate }) {
             <g key={f.id} className="text-[12px] font-medium">
               <line x1={f.at.x} y1={f.at.y} x2={f.at.x} y2={top} stroke="var(--climb-pole)" strokeWidth="2" />
               <path d={`M${f.at.x} ${top} l18 6 l-18 6z`} fill={fill.get(f.id)} />
+              {/* On a phone the drawing is half size, so the names go in the list below instead. */}
+              <g className="max-md:hidden">
               <rect x={labelX} y={f.labelAt.y} width={labelW} height="24" rx="12" fill="var(--climb-label)" />
               <text x={labelX + labelW / 2} y={f.labelAt.y + 16} textAnchor="middle" fill="var(--climb-ink)">
                 {text}
               </text>
+              </g>
             </g>
           );
         })}
       </svg>
+      {monthly.length > 0 && (
+        <ul className="flex flex-col gap-1.5 px-5 py-4 text-[13px] text-ink md:hidden" aria-hidden>
+          {monthly.map((g) => (
+            <li key={g.id} className="flex items-center gap-2">
+              <span className="size-2.5 shrink-0 rounded-full" style={{ background: fill.get(g.id) }} />
+              <span className="min-w-0 flex-1 break-words">{g.title}</span>
+              <span className="text-muted tabular-nums">{g.progress.percent}%</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

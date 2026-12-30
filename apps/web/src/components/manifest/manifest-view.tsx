@@ -297,13 +297,13 @@ function RecentDots({ recent, today, todayWritten }: { recent: { date: string; w
   return (
     <div>
       <p className="mb-1.5 text-[12.5px] text-ink-2">Last 14 days</p>
-      <ol className="flex flex-wrap gap-1.5">
+      <ol className="grid max-w-[360px] grid-cols-14 gap-1 sm:gap-1.5">
         {recent.map((d) => {
           const written = d.date === today ? todayWritten : d.written;
           const tone = written >= TOTAL ? "bg-primary" : written > 0 ? "bg-tint-sky ring-1 ring-primary" : "bg-border";
           const label = `${formatDay(d.date)}: ${written >= TOTAL ? "all 18 lines" : `${written} of 18 lines`}`;
           return (
-            <li key={d.date} title={label} className={`size-5 rounded-[6px] ${tone}`}>
+            <li key={d.date} title={label} className={`aspect-square rounded-[6px] ${tone}`}>
               <span className="sr-only">{label}</span>
             </li>
           );
@@ -416,7 +416,7 @@ function EntryCard({ entry }: { entry: Manifestation }) {
         <>
           <p className="text-[15px] break-words whitespace-pre-wrap text-ink">{entry.body}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="mr-auto text-[12px] text-muted">
+            <span className="mr-auto text-[12px] text-muted max-sm:basis-full">
               {came && entry.manifested_at ? `Came true ${formatDay(localDay(entry.manifested_at))}` : `Written ${formatDay(localDay(entry.created_at))}`}
             </span>
             <button

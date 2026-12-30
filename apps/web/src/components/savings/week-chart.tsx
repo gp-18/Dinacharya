@@ -64,9 +64,9 @@ export function WeekChart({ challenge: c, today }: { challenge: SavingsChallenge
                 onClick={() => toggle(w.week, !saved)}
                 className={`relative flex min-h-[68px] w-full flex-col items-center justify-center gap-0.5 rounded-[12px] border px-1 transition-[transform,background-color,border-color,color] duration-200 hover:-translate-y-0.5 active:scale-95 ${CELL[state]}`}
               >
-                <span className="text-[10.5px] font-semibold tracking-wide opacity-75">W{w.week}</span>
+                <span className="text-[11px] font-semibold tracking-wide opacity-75">W{w.week}</span>
                 <span className="font-mono text-[12.5px] font-semibold tabular-nums">{rupees(w.amount)}</span>
-                <span className="text-[10.5px] opacity-75">{dueShort(w)}</span>
+                <span className="text-[11px] opacity-75">{dueShort(w)}</span>
                 {saved && <Check size={12} strokeWidth={3} aria-hidden className="pop absolute top-1 right-1" />}
               </button>
             </li>

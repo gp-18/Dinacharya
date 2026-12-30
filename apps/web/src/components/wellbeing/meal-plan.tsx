@@ -32,24 +32,24 @@ export function MealPlan({ today }: { today: IsoDate }) {
     <section className="card" aria-labelledby="meals-h">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
-          <h2 id="meals-h" className="heading mr-2 text-[25px]">
+          <h2 id="meals-h" className="heading mr-2 text-[25px] whitespace-nowrap">
             Meal plan
           </h2>
           <button type="button" aria-label="Previous week" onClick={() => setWeek(addDays(week, -7))} className="grid size-10 place-items-center rounded-full hover:bg-surface-2">
             <ChevronLeft size={16} aria-hidden />
           </button>
-          <span className="text-[13px] text-ink-2">Week of {formatDay(week)}</span>
+          <span className="text-[13px] whitespace-nowrap text-ink-2">Week of {formatDay(week)}</span>
           <button type="button" aria-label="Next week" onClick={() => setWeek(addDays(week, 7))} className="grid size-10 place-items-center rounded-full hover:bg-surface-2">
             <ChevronRight size={16} aria-hidden />
           </button>
         </div>
-        <span className="text-[12px] text-muted">Click a slot · write “Dish: ingredient, ingredient”</span>
+        <span className="text-[12px] text-muted">Tap a slot · write “Dish: ingredient, ingredient”</span>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-separate border-spacing-1 text-[12.5px]">
+        <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-1 text-[12.5px]">
           <thead>
             <tr>
-              <td />
+              <td className="w-20" />
               {WEEKDAYS.map((d, i) => (
                 <th
                   key={d.iso}
@@ -64,7 +64,7 @@ export function MealPlan({ today }: { today: IsoDate }) {
           <tbody>
             {MEALS.map(([key, label]) => (
               <tr key={key}>
-                <th scope="row" className="pr-2 text-left font-normal text-muted">
+                <th scope="row" className="sticky left-0 z-10 bg-surface pr-2 text-left font-normal text-muted">
                   {label}
                 </th>
                 {WEEKDAYS.map(({ iso }) => (

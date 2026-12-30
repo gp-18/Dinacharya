@@ -43,7 +43,7 @@ export function ShlokaCard({ today }: { today: IsoDate | null }) {
                 onClick={() => setLang(code)}
                 className="min-h-9 rounded-full px-3 text-[12.5px] font-medium text-paper-muted aria-pressed:bg-surface aria-pressed:text-ink"
               >
-                {code === "en" ? "English" : "हिंदी"}
+                {code === "en" ? "English" : <span lang="hi" className="font-deva">हिंदी</span>}
               </button>
             ))}
           </div>
@@ -72,7 +72,7 @@ export function ShlokaCard({ today }: { today: IsoDate | null }) {
           <p lang="sa" className="mt-4 mb-1.5 font-deva text-[19px] leading-[1.7] whitespace-pre-line md:text-[21px]">
             {shloka.sanskrit}
           </p>
-          <p className="mb-3.5 text-[13px] whitespace-pre-line text-paper-muted italic">{shloka.transliteration}</p>
+          <p lang="sa-Latn" className="mb-3.5 font-iast text-[13.5px] whitespace-pre-line text-paper-muted italic">{shloka.transliteration}</p>
           <div className="rounded-[16px] bg-surface px-4 py-3.5 text-ink">
             <p className="mb-1 text-xs font-semibold text-paper-accent">
               {hindi ? "सरल अर्थ" : "Meaning in plain English"}

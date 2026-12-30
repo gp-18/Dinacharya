@@ -261,7 +261,7 @@ function DaylightCard({ now, sunrise, sunset }: { now: number; sunrise: number |
               style={{ left: `${progress * 100}%`, borderColor: "var(--scene-dial)" }}
             />
           </div>
-          <p className="mt-1 flex justify-between gap-3 text-[10.5px] text-ink-2">
+          <p className="mt-1 flex justify-between gap-3 text-[11px] text-ink-2">
             <span className="flex items-center gap-1">
               <Sunrise size={12} aria-hidden /> {sunrise !== null ? clock(sunrise) : "—"}
             </span>

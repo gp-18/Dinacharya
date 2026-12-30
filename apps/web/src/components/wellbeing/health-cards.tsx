@@ -104,12 +104,12 @@ export function SleepCard({ day }: { day: HealthDay }) {
       <ol className="mt-3 flex h-32 items-end gap-2" aria-label="Sleep for the last 7 nights">
         {day.sleep_week.map((n) => (
           <li key={n.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-[10.5px] text-muted">{n.hours === null ? "" : `${n.hours}h`}</span>
+            <span className="text-[11px] text-muted">{n.hours === null ? "" : `${n.hours}h`}</span>
             <span
               className={`grow-y w-full max-w-8 rounded-md ${n.hours === null ? "bg-surface-2" : (n.hours ?? 0) >= day.targets.sleep_hours ? "bg-violet" : "bg-tint-lavender"}`}
               style={{ height: `${n.hours === null ? 4 : (n.hours / max) * 100}%` }}
             />
-            <span className="text-[10.5px] text-muted">
+            <span className="text-[11px] text-muted">
               {new Date(`${n.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}
             </span>
           </li>

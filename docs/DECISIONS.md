@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-30: Phone pass at 412 and 360 px (OnePlus Nord CE 2 Lite)
+- **What was checked:** every page at 412 and 360 px wide, light and dark, plus landscape and a short screen (keyboard open): sideways scroll, squeezed or cut text, touch size, text size, contrast, and which font draws each letter.
+- **Touch size:** chips and small icon buttons keep their look, and on a touch screen an invisible `::after` makes them answer to 44px (one rule in `globals.css`). *Rejected:* making every chip 44px tall.
+- **Keyboard:** `interactiveWidget: "resizes-content"`, so a dialog fits above the keyboard. The tab bar and the round + (`.phone-bar`) hide while typing on a short screen.
+- **Smallest text is 11px** (was 9 to 10.5 in places); only the drawn book covers go lower. The climb's flag names move to a list under the picture on a phone.
+- **Fonts:** Instrument Serif has no ₹, so Geist draws it on every device. Our web fonts also lack ṣ, ṇ and ḥ, so the shloka's transliteration uses one system serif for the whole line (`--font-iast`: Noto Serif on Android). No font was added.
+
 ## 2026-12-30: A habit shows only on its own days, from its start day
 - **What:** the New habit dialog has "Starts on" (`start_date` on create and update; the column was already there) and says in words when the habit will show ("Shows only on Saturdays, first on Sat 2 Jan"). On the Habits page, Today lists only the habits scheduled today; the others are under "Other days" with their next date and no check-in circle.
 - **Why:** the page listed every habit every day, so a Saturday trim looked due all week. The API, routines and reminders already followed the days.

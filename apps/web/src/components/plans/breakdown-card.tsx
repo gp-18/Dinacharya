@@ -104,7 +104,7 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
           </p>
           <p className="mt-1 text-[16px] font-semibold">{data.title}</p>
         </div>
-        <dl className="flex gap-4 text-right md:gap-6">
+        <dl className="flex gap-4 sm:text-right md:gap-6">
           <Stat label={`${goal.period === "week" ? "week" : "month"} target`} value={amount(data.target)} />
           <Stat label="done so far" value={amount(data.done)} />
           <Stat
@@ -134,9 +134,9 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 max-md:w-full">
           <span className="text-[12.5px] text-ink-2">Working days</span>
-          <div className="flex flex-wrap gap-0.5 md:gap-1" role="group" aria-label="Working days">
+          <div className="grid w-full max-w-[320px] grid-cols-7 gap-0.5 md:flex md:w-auto md:gap-1" role="group" aria-label="Working days">
             {WEEKDAYS.map(({ iso, name }) => (
               // Work days count from 0 = Monday.
               <button
@@ -146,7 +146,7 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
                 aria-label={name}
                 disabled={saveGoal.isPending}
                 onClick={() => toggleDay(iso - 1)}
-                className={`grid size-11 place-items-center rounded-full text-[12.5px] font-semibold md:size-9 ${
+                className={`grid h-11 place-items-center rounded-full text-[12.5px] font-semibold md:size-9 ${
                   data.work_days.includes(iso - 1) ? "bg-primary text-on-primary" : "bg-surface-2 text-muted hover:text-ink"
                 }`}
               >
@@ -197,22 +197,18 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
                   {week.status !== "coming" && ` · ${formatNumber(week.done)}`}
                 </span>
               </div>
-              <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(46px,1fr))] gap-1">
+              <ul className={`mt-2 grid gap-1 ${week.days.some((c) => cellText(c).length > 5) ? "" : "max-md:grid-cols-7"} grid-cols-[repeat(auto-fill,minmax(46px,1fr))]`}>
                 {week.days.map((cell) => (
                   <li key={cell.date}>
                     <button
                       type="button"
                       onClick={() => setEditing({ level: "day", date: cell.date, value: cell.target ?? 0, label: formatDay(cell.date) })}
-                      className={`flex min-h-11 w-full flex-col items-center justify-center rounded-[8px] px-0.5 py-1 text-[10.5px] leading-tight ${CELL[cell.status]}`}
+                      className={`flex min-h-11 w-full flex-col items-center justify-center rounded-[8px] px-0.5 py-1 text-[11px] leading-tight ${CELL[cell.status]}`}
                     >
-                      <span className="font-medium whitespace-nowrap">{formatDay(cell.date).split(" ").slice(0, 2).join(" ")}</span>
-                      <span className="tabular-nums">
-                        {cell.status === "coming" || cell.status === "off"
-                          ? cell.target === null
-                            ? "off"
-                            : formatNumber(cell.target)
-                          : `${formatNumber(cell.done)}/${formatNumber(cell.target ?? 0)}`}
+                      <span className="text-center font-medium md:whitespace-nowrap">
+                        {formatDay(cell.date).split(" ")[0]} <span className="max-md:block">{formatDay(cell.date).split(" ")[1]}</span>
                       </span>
+                      <span className="tabular-nums">{cellText(cell)}</span>
                       <span className="sr-only">{cell.status === "coming" || cell.status === "off" ? "planned" : "done of planned"}. Edit target</span>
                     </button>
                   </li>
@@ -235,6 +231,12 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
       <TargetDialog goalId={goal.id} unit={data.unit} editing={editing} onClose={() => setEditing(null)} />
     </>
   );
+}
+
+/** A day's numbers: "0/2" done of planned, or what's planned when it's still ahead. */
+function cellText(cell: { status: string; done: number; target: number | null }): string {
+  if (cell.status !== "coming" && cell.status !== "off") return `${formatNumber(cell.done)}/${formatNumber(cell.target ?? 0)}`;
+  return cell.target === null ? "off" : formatNumber(cell.target);
 }
 
 function Stat({ label, value, tone = "" }: { label: string; value: string; tone?: string }) {

@@ -156,7 +156,7 @@ function PastEntries({
                 Show older
               </button>
             )}
-            <label className="flex items-center gap-2 text-[12px] text-muted">
+            <label className="flex items-center gap-2 text-[12px] whitespace-nowrap text-muted">
               Jump to
               <DateField max={today} value={current} onChange={(v) => v && onRead(v)} className="field h-9 text-[12px]" />
             </label>
@@ -175,7 +175,7 @@ function Reader({ date, today, onRead, onEdit }: { date: IsoDate; today: IsoDate
     <article className="rounded-tile border border-paper-border bg-paper p-4 text-paper-ink" aria-live="polite">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="heading text-[22px]">{date === addDays(today, -1) ? `Yesterday · ${formatDay(date)}` : formatLongDay(date)}</h3>
-        {e?.mood && <span className={`chip ${moodBg(e.mood)} text-ink`}>Mood: {moodLabel(e.mood)}</span>}
+        {e?.mood && <span className={`chip ${moodBg(e.mood)} text-cell-on-mark`}>Mood: {moodLabel(e.mood)}</span>}
       </div>
       {!e?.exists ? (
         <p className="mt-3 text-[13px] text-paper-muted">Nothing written that day.</p>
@@ -222,7 +222,7 @@ function PeriodLine({ period, label }: { period: MoodPeriod; label: string }) {
 function WeekLabel({ start, current }: { start: string; current: boolean }) {
   const date = parseDate(start);
   return (
-    <span className="flex flex-col items-center text-[10.5px] leading-tight text-muted">
+    <span className="flex flex-col items-center text-[11px] leading-tight text-muted">
       <span>{current ? "This" : date.getUTCDate()}</span>
       <span>{current ? "wk" : date.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}</span>
     </span>
@@ -260,7 +260,7 @@ function WeeklyMood({ data }: { data: MoodOverview }) {
           <ol className="flex h-44 items-end gap-1.5 sm:gap-2" aria-label="Average mood for each of the last 8 weeks">
             {data.weeks.map((w, i) => (
               <li key={w.start} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                <span className="text-[10.5px] text-muted">{w.average ?? ""}</span>
+                <span className="text-[11px] text-muted">{w.average ?? ""}</span>
                 <span
                   className={`grow-y w-full max-w-9 rounded-t-md ${w.average === null ? "bg-surface-2" : moodBg(Math.round(w.average))}`}
                   style={{ height: `${w.average === null ? 4 : (w.average / max) * 100}%` }}

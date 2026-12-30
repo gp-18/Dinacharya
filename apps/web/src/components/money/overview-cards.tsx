@@ -72,9 +72,9 @@ function AddAccount() {
     <form onSubmit={submit} className="card flex flex-col gap-2 p-4">
       <span className="text-[13px] font-semibold">Add an account</span>
       <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, e.g. HDFC" maxLength={60} aria-label="Account name" />
-      <div className="flex gap-2">
-        <input className="field min-w-0 flex-1" inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value)} placeholder="₹ opening" aria-label="Opening amount" />
-        <button type="submit" className="btn bg-inverse px-4 text-on-inverse" disabled={!name.trim() || save.isPending}>
+      <div className="flex flex-wrap gap-2">
+        <input className="field min-w-[104px] flex-1" inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value)} placeholder="₹ opening" aria-label="Opening amount" />
+        <button type="submit" className="btn flex-1 bg-inverse px-4 text-on-inverse" disabled={!name.trim() || save.isPending}>
           Add
         </button>
       </div>

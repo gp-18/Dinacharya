@@ -106,7 +106,7 @@ function DayCell({
         >
           {Number(day.slice(8))}
         </button>
-        {isToday && <span className="hidden text-[10.5px] text-muted md:inline">Today</span>}
+        {isToday && <span className="hidden text-[11px] text-muted md:inline">Today</span>}
       </div>
       {/* Phone: dots only; tap the day to open it. */}
       {items.length > 0 && (

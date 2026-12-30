@@ -255,13 +255,21 @@
   --shadow-float: var(--shadow-float);
 
   --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
+  /* Instrument Serif has no ₹: Geist draws it, the same on every phone and laptop. */
+  --font-serif: var(--font-instrument), var(--font-geist), Georgia, serif;
   --font-deva: var(--font-devanagari), serif;
+  /* Transliteration (ṣ, ṇ, ḥ): our web fonts lack these letters, so one system serif draws the whole line. */
+  --font-iast: "Noto Serif", "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 /* ---------- Base ---------- */
 @layer base {
+  /* Icons keep their size beside long text. */
+  .lucide {
+    flex-shrink: 0;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     scrollbar-color: var(--border-strong) transparent;
@@ -472,6 +480,24 @@
     letter-spacing: -0.01em;
   }
 
+  /* A small button keeps its look but answers to a 44px touch (SPEC 5: 44px targets). */
+  @media (pointer: coarse) {
+    :is(button, a):is(.chip, .min-h-8, .min-h-9, .min-h-10, .size-7, .size-8, .size-9, .size-10, .text-primary, .underline, [class*="md:size-"], [class*="md:min-h-"]) {
+      position: relative;
+    }
+    :is(button, a):is(.chip, .min-h-8, .min-h-9, .min-h-10, .size-7, .size-8, .size-9, .size-10, .text-primary, .underline, [class*="md:size-"], [class*="md:min-h-"])::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+  /* Typing on a phone: the keyboard takes half the screen, so the bars make room. */
+  @media (max-width: 767px) and (max-height: 620px) and (pointer: coarse) {
+    body:has(:is(textarea, [contenteditable="true"], input:not([type="checkbox"], [type="radio"], [type="range"])):focus) .phone-bar {
+      display: none !important; /* over the bars' own display utilities */
+    }
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -547,6 +573,11 @@
   }
   .field:focus-visible {
     outline-offset: 0;
+  }
+  @media (max-width: 380px) {
+    .field {
+      padding-inline: 10px;
+    }
   }
 
   .btn-danger {

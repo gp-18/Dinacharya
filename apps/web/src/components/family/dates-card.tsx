@@ -34,7 +34,7 @@ export function DatesCard({ today }: { today: IsoDate }) {
               <li key={`${r.id}-${r.date}`} className="flex items-center gap-3 border-t border-border py-2 first:border-t-0">
                 <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-tint-peach text-danger">
                   <span className="text-center leading-none">
-                    <span className="block text-[9px] font-semibold tracking-wide">{MONTH(r.date)}</span>
+                    <span className="block text-[11px] leading-tight font-semibold">{MONTH(r.date)}</span>
                     <span className="heading block text-[18px]">{DAY(r.date)}</span>
                   </span>
                 </span>

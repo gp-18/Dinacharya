@@ -51,9 +51,12 @@ export function RoutineView() {
       ) : loading ? (
         <div className="card h-80 animate-pulse" aria-busy />
       ) : !routine ? (
+        <>
+        <h1 className="sr-only">Routine</h1>
         <EmptyState icon={ListChecks} title="That routine is gone" action={<Link href="/habits" className="btn btn-primary">See your habits</Link>}>
           It may have been removed. Its habits are still there.
         </EmptyState>
+        </>
       ) : (
         <section className="card relative overflow-hidden" aria-labelledby="routine-h">
           <Confetti burst={complete && seenOpen ? 1 : 0} />
