@@ -15762,6 +15762,19 @@
             "title": "Source",
             "description": "Auto-habits tick themselves from that area",
             "default": "manual"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date",
+            "description": "The first day it is asked for; today when left out"
           }
         },
         "type": "object",
@@ -15979,6 +15992,18 @@
               }
             ],
             "title": "Source"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
           },
           "archived": {
             "anyOf": [

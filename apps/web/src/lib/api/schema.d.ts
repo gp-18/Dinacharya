@@ -5101,6 +5101,11 @@ export interface components {
              * @enum {string}
              */
             source?: "manual" | "reading" | "shloka" | "workout" | "journal" | "manifest";
+            /**
+             * Start Date
+             * @description The first day it is asked for; today when left out
+             */
+            start_date?: string | null;
         };
         /** HabitHistory */
         HabitHistory: {
@@ -5148,6 +5153,8 @@ export interface components {
             remind_at?: string | null;
             /** Source */
             source?: ("manual" | "reading" | "shloka" | "workout" | "journal" | "manifest") | null;
+            /** Start Date */
+            start_date?: string | null;
             /** Archived */
             archived?: boolean | null;
         };

@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-30: A habit shows only on its own days, from its start day
+- **What:** the New habit dialog has "Starts on" (`start_date` on create and update; the column was already there) and says in words when the habit will show ("Shows only on Saturdays, first on Sat 2 Jan"). On the Habits page, Today lists only the habits scheduled today; the others are under "Other days" with their next date and no check-in circle.
+- **Why:** the page listed every habit every day, so a Saturday trim looked due all week. The API, routines and reminders already followed the days.
+- **"X times a week" stays on Today every day** from its start day, since any day can count. Before its start day it is no longer counted as due.
+- **A miss yesterday on a chosen day** shows as "Missed yesterday" with "Use a freeze" under Other days, because it can't be made up today.
+- **"Chosen days" starts with no day picked** (it was Mon, Wed, Fri), so one tap gives a Saturday habit.
+- **Moving the start day later** leaves earlier check-ins in the history but out of the streak.
+- *Rejected:* hiding the other habits completely (no way to edit them until their day).
+
 ## 2026-12-30: One week everywhere, Sunday to Saturday
 - **What:** the calendar, date pickers, habits, meal plan, mood, interview prep, chores, learning heatmap, reports and the savings challenge now use the same week as the goals. Asked for by Parth, so everything lines up.
 - **One rule in one place:** `app/core/weeks.py` in the API, `weekStart` and `WEEKDAYS` in the web app's `lib/format.ts`.

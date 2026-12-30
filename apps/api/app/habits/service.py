@@ -150,12 +150,7 @@ class HabitService:
         skipped = await self._skipped(ids, since)
         habits = [self._view(r, logs[r.id], frozen[r.id], skipped[r.id]) for r in rows]
         live = [h for h in habits if not h.archived]
-        due = [
-            h
-            for h in live
-            if (rule_of_view(h).scheduled(self.today) or h.frequency == "weekly_count")
-            and not h.skipped_today
-        ]
+        due = [h for h in live if rule_of_view(h).scheduled(self.today) and not h.skipped_today]
         return HabitBoard(
             habits=habits,
             done_today=sum(1 for h in due if h.done_today),
@@ -221,7 +216,8 @@ class HabitService:
         )
         if (count or 0) >= MAX_HABITS:
             raise invalid(f"You can keep up to {MAX_HABITS} habits; archive or delete some first")
-        row = await self.rows.add(**data.model_dump(), start_date=self.today, sort_order=count or 0)
+        fields = data.model_dump() | {"start_date": data.start_date or self.today}
+        row = await self.rows.add(**fields, sort_order=count or 0)
         return await self.one(row.id)
 
     async def update(self, habit_id: UUID, data: HabitUpdate) -> Habit:
@@ -244,6 +240,7 @@ class HabitService:
                 "weekdays",
                 "target_count",
                 "source",
+                "start_date",
                 "archived",
             },
             check,

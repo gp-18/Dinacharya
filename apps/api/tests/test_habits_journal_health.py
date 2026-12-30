@@ -143,6 +143,40 @@ async def test_habits_api(client: AsyncClient, new_user: NewUser) -> None:
 
 
 @pytest.mark.anyio
+async def test_start_day_and_days_of_the_week(client: AsyncClient, new_user: NewUser) -> None:
+    h = await new_user()
+
+    async def add(**body: Any) -> dict[str, Any]:
+        r = await client.post("/api/habits", json=body, headers=h)
+        assert r.status_code == 201, r.text
+        found: dict[str, Any] = r.json()
+        return found
+
+    async def due() -> int:
+        n: int = (await client.get("/api/habits", headers=h)).json()["due_today"]
+        return n
+
+    # TODAY is a Saturday: a Saturday habit is due, a Sunday one isn't.
+    trim = await add(name="Trim", frequency="weekdays", weekdays=[6])
+    assert trim["start_date"] == TODAY.isoformat()
+    await add(name="Plants", frequency="weekdays", weekdays=[7])
+    assert await due() == 1
+
+    # Before its start day nothing is due, whatever the frequency.
+    later = (TODAY + D(days=3)).isoformat()
+    walk = await add(name="Walk", start_date=later)
+    await add(name="Run", frequency="weekly_count", times_per_week=1, start_date=later)
+    assert (walk["start_date"], walk["percent"], walk["missed_yesterday"]) == (later, None, False)
+    assert await due() == 1
+
+    url = f"/api/habits/{walk['id']}"
+    r = await client.patch(url, json={"start_date": TODAY.isoformat()}, headers=h)
+    assert r.json()["start_date"] == TODAY.isoformat()
+    assert await due() == 2
+    assert (await client.patch(url, json={"start_date": None}, headers=h)).status_code == 422
+
+
+@pytest.mark.anyio
 async def test_freezes_and_auto_habits(client: AsyncClient, new_user: NewUser) -> None:
     me = await new_user()
     habit = (

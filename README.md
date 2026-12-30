@@ -144,6 +144,7 @@ Everything else works without these; each channel switches on when its keys are 
 - **Is the cron alive?** Settings → Notifications shows when reminders last ran, and a banner appears when they stop. Vercel also calls `/api/cron/watch` once a day (`apps/api/vercel.json`) and sends you a push if the 5-minute job died.
 - **The 5-minute cron:** set `CRON_SECRET`, then run `supabase/cron.sql` in the Supabase SQL editor (fill in the API URL and the same secret). Locally, trigger a run by hand:
   `curl -X POST -H "Authorization: Bearer <CRON_SECRET>" http://localhost:8000/api/cron/reminders`
+- **Habits on certain days:** Habits → New habit → Chosen days, tap the days (Sa for Saturday) and pick the start day. It is listed under Today, and reminds you, only on those days; the rest of the week it waits under Other days.
 - **Routines:** Habits → New routine: pick the habits, their order and one reminder time. The reminder opens the checklist (`/routine`), and the habits inside stop reminding one by one.
 - **Voice quick add:** press N (or +), tap the mic and speak ("Call Rahul at 7 pm"). It needs the microphone permission and internet. Chrome sends the audio to Google's speech service and Safari to Apple's; Dinacharya only gets the text.
 - **Money alerts:** give a category a monthly limit (Money → Categories) and you get a message at 80% and at 100%. Money → Bills also points out payments that look like subscriptions, with **Add as bill**.

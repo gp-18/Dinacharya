@@ -18,7 +18,7 @@ export function HabitsCard({ today }: { today: IsoDate }) {
   const board = useHabitBoard();
   const routines = (useRoutines().data ?? []).filter((r) => stepsToday(r, board.data?.habits ?? [], today).length > 0);
   const habits = (board.data?.habits ?? [])
-    .filter((h) => !h.archived && (scheduledOn(h, today) || h.frequency === "weekly_count"))
+    .filter((h) => !h.archived && scheduledOn(h, today))
     // Routine habits are ticked in their routine; one missed yesterday still shows here.
     .filter((h) => !routines.some((r) => r.id === h.routine_id) || (h.missed_yesterday && !h.done_today))
     .sort((a, b) => Number(b.missed_yesterday && !b.done_today) - Number(a.missed_yesterday && !a.done_today));
@@ -28,7 +28,7 @@ export function HabitsCard({ today }: { today: IsoDate }) {
         <h2 id="today-habits-h" className="heading text-[25px]">
           Habits
         </h2>
-        {board.data && (
+        {board.data && board.data.due_today > 0 && (
           <span className="text-xs text-muted">
             {board.data.done_today} of {board.data.due_today} done
           </span>

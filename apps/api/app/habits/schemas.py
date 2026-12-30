@@ -36,7 +36,9 @@ class HabitFields(Schema):
 
 
 class HabitCreate(HabitFields):
-    pass
+    start_date: dt.date | None = Field(
+        default=None, description="The first day it is asked for; today when left out"
+    )
 
 
 class HabitUpdate(Schema):
@@ -49,6 +51,7 @@ class HabitUpdate(Schema):
     unit: str | None = Field(default=None, max_length=20)
     remind_at: dt.time | None = None
     source: Source | None = None
+    start_date: dt.date | None = None
     archived: bool | None = None
 
 

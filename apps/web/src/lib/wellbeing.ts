@@ -29,9 +29,13 @@ export function frequencyText(h: Pick<Habit, "frequency" | "weekdays" | "times_p
     h.frequency === "weekdays"
       ? h.weekdays.length === 5 && !h.weekdays.includes(6) && !h.weekdays.includes(7)
         ? "Weekdays"
-        : weekdayList(h.weekdays)
+        : h.weekdays.length === 7
+          ? "Every day"
+          : h.weekdays.length === 1
+            ? `Every ${WEEKDAYS.find((d) => d.iso === h.weekdays[0])!.name}`
+            : weekdayList(h.weekdays)
       : h.frequency === "weekly_count"
-        ? `${h.times_per_week} times a week`
+        ? `${h.times_per_week} ${h.times_per_week === 1 ? "time" : "times"} a week`
         : "Every day";
   return h.target_count > 1 ? `${base} · ${h.target_count}${h.unit ? ` ${h.unit}` : ""}` : base;
 }
@@ -41,6 +45,20 @@ export function scheduledOn(h: Pick<Habit, "frequency" | "weekdays" | "start_dat
   if (iso < h.start_date) return false;
   if (h.frequency !== "weekdays") return true;
   return h.weekdays.includes(WEEKDAYS[parseDate(iso).getUTCDay()].iso);
+}
+
+/** The first day on or after `from` that asks for this habit, planned days off left out. */
+export function nextDay(
+  h: Pick<Habit, "frequency" | "weekdays" | "start_date"> & { skips?: readonly IsoDate[] },
+  from: IsoDate,
+): IsoDate | null {
+  const first = from < h.start_date ? h.start_date : from;
+  // Days off are planned at most a week ahead, so a chosen day always turns up within three weeks.
+  for (let i = 0; i < 21; i++) {
+    const day = addDays(first, i);
+    if (scheduledOn(h, day) && !h.skips?.includes(day)) return day;
+  }
+  return null;
 }
 
 export type HeatCell = { date: IsoDate; level: 0 | 1 | 2 | 3; future: boolean; frozen: boolean; skipped: boolean };

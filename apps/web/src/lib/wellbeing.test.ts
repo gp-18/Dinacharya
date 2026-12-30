@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cups, frequencyText, heatmap, hoursText, moodLabel, scheduledOn, yearInPixels } from "./wellbeing";
+import { cups, frequencyText, heatmap, hoursText, moodLabel, nextDay, scheduledOn, yearInPixels } from "./wellbeing";
 
 describe("habits", () => {
   it("describes frequencies", () => {
@@ -9,6 +9,9 @@ describe("habits", () => {
     expect(frequencyText({ ...base, frequency: "weekdays", weekdays: [1, 3, 5] })).toBe("Mon, Wed, Fri");
     expect(frequencyText({ ...base, frequency: "weekdays", weekdays: [6, 7] })).toBe("Sun, Sat");
     expect(frequencyText({ ...base, frequency: "weekdays", weekdays: [1, 2, 3, 4, 5] })).toBe("Weekdays");
+    expect(frequencyText({ ...base, frequency: "weekdays", weekdays: [6] })).toBe("Every Saturday");
+    expect(frequencyText({ ...base, frequency: "weekdays", weekdays: [1, 2, 3, 4, 5, 6, 7] })).toBe("Every day");
+    expect(frequencyText({ ...base, frequency: "weekly_count", times_per_week: 1 })).toBe("1 time a week");
     expect(frequencyText({ ...base, frequency: "weekly_count", target_count: 8, unit: "glasses" })).toBe("3 times a week · 8 glasses");
   });
 
@@ -17,6 +20,16 @@ describe("habits", () => {
     expect(scheduledOn(h, "2026-12-18")).toBe(true); // Friday
     expect(scheduledOn(h, "2026-12-19")).toBe(false); // Saturday
     expect(scheduledOn(h, "2026-11-30")).toBe(false); // before it started
+  });
+
+  it("finds the next day a habit comes up", () => {
+    const trim = { frequency: "weekdays" as const, weekdays: [6], start_date: "2026-12-01" };
+    expect(nextDay(trim, "2026-12-19")).toBe("2026-12-19"); // a Saturday
+    expect(nextDay(trim, "2026-12-20")).toBe("2026-12-26");
+    expect(nextDay({ ...trim, skips: ["2026-12-26"] }, "2026-12-20")).toBe("2027-01-02"); // a planned day off
+    expect(nextDay({ ...trim, start_date: "2027-01-03" }, "2026-12-20")).toBe("2027-01-09"); // not before it starts
+    expect(nextDay({ ...trim, weekdays: [] }, "2026-12-20")).toBeNull();
+    expect(nextDay({ frequency: "weekly_count", weekdays: [], start_date: "2027-01-05" }, "2026-12-20")).toBe("2027-01-05");
   });
 
   it("builds a 12-week heatmap ending this week", () => {

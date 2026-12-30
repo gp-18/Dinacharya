@@ -49,6 +49,7 @@ export function HabitRow({
   onSelect,
   onFreeze,
   freezesLeft,
+  next,
 }: {
   habit: Habit;
   today: IsoDate;
@@ -56,34 +57,47 @@ export function HabitRow({
   onSelect: () => void;
   onFreeze: () => void;
   freezesLeft: number;
+  /** Not one of its days: when it's next asked for ("tomorrow"). No check-in then. */
+  next?: string;
 }) {
   const check = useCheckIn();
   const color = HABIT_COLORS[habit.color];
   return (
-    <li className={`flex items-center gap-3 rounded-tile px-2 py-2 ${selected ? "bg-surface-2" : ""}`}>
-      <CheckCircle habit={habit} today={today} />
-      <button type="button" onClick={onSelect} className="min-w-0 flex-1 text-left" aria-current={selected || undefined}>
-        <span className="block truncate text-[14px] font-medium text-ink">{habit.name}</span>
-        <span className="block truncate text-[12px] text-muted">{frequencyText(habit)}</span>
+    <li className={`flex items-center gap-2 rounded-tile px-2 py-2 sm:gap-3 ${selected ? "bg-surface-2" : ""}`}>
+      {next === undefined ? (
+        <CheckCircle habit={habit} today={today} />
+      ) : (
+        <span className="grid size-11 shrink-0 place-items-center" aria-hidden>
+          <span className={`size-3 rounded-full ${color.bg}`} />
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <button type="button" onClick={onSelect} className="block min-h-11 w-full text-left" aria-current={selected || undefined}>
+          <span className="block truncate text-[14px] font-medium text-ink">{habit.name}</span>
+          <span className="block truncate text-[12px] text-muted">{next ? `${frequencyText(habit)} · ${next}` : frequencyText(habit)}</span>
+        </button>
         {habit.skipped_today ? (
-          <span className="mt-1 inline-flex items-center gap-1.5">
-            <span className="chip bg-surface-2 text-ink-2">Day off · streak paused</span>
-          </span>
+          <span className="chip bg-surface-2 text-ink-2">Day off · streak paused</span>
         ) : (
           habit.missed_yesterday &&
           !habit.done_today && (
-            <span className="mt-1 inline-flex items-center gap-1.5">
-              <span className="chip bg-tint-peach text-danger">Don’t miss twice</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-x-1">
+              <span className="chip bg-tint-peach text-danger">{next === undefined ? "Don’t miss twice" : "Missed yesterday"}</span>
+              {freezesLeft > 0 && (
+                <button
+                  type="button"
+                  onClick={onFreeze}
+                  className="-my-1.5 min-h-11 px-1.5 text-[12px] font-medium text-primary hover:text-primary-hover"
+                  title="Keep the streak with a freeze"
+                >
+                  Use a freeze
+                </button>
+              )}
+            </div>
           )
         )}
-      </button>
-      {habit.missed_yesterday && !habit.done_today && !habit.skipped_today && freezesLeft > 0 && (
-        <button type="button" onClick={onFreeze} className="chip min-h-8 bg-tint-sky text-blue-ink" title="Keep the streak with a freeze">
-          Use a freeze
-        </button>
-      )}
-      {habit.target_count > 1 && habit.today_count > 0 && (
+      </div>
+      {next === undefined && habit.target_count > 1 && habit.today_count > 0 && (
         <span className="hidden items-center gap-0.5 sm:flex">
           <button
             type="button"
@@ -115,12 +129,12 @@ export function HabitRow({
                 done ? color.bg : d.date > today || !scheduled ? "bg-transparent outline-1 -outline-offset-1 outline-border outline-dashed" : d.count > 0 ? color.soft : "bg-surface-2"
               }`}
             >
-              <span className="sr-only">{`${WEEKDAYS[i].short}: ${done ? "done" : d.date > today ? "coming" : "not done"}`}</span>
+              <span className="sr-only">{`${WEEKDAYS[i].short}: ${done ? "done" : !scheduled ? "not one of its days" : d.date > today ? "coming" : "not done"}`}</span>
             </li>
           );
         })}
       </ol>
-      <span className="w-12 shrink-0 text-right font-mono text-[13px] text-ink" title="Current streak">
+      <span className="w-10 shrink-0 text-right sm:w-12 font-mono text-[13px] text-ink" title="Current streak">
         {habit.streak} {habit.streak_unit}
       </span>
     </li>

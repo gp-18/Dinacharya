@@ -109,7 +109,7 @@ See 3.14.
 - Mock interview log with score and notes.
 
 ### 3.8 Habits (replaces my habit app)
-- Frequency: every day, X times a week, or chosen weekdays. Check-in with one tap, undo, optional count (e.g. 8 glasses).
+- Frequency: every day, X times a week, or chosen weekdays, from a start day I pick (today unless I change it; it can be ahead). A habit is asked for only on its own days from its start day on: the Today list, the counts, routines and reminders leave it out on every other day. The Habits page keeps those under "Other days" with the next date, to open and edit, with no check-in. Check-in with one tap, undo, optional count (e.g. 8 glasses).
 - Streaks, best streak, completion % for 12 weeks, a 12-week heatmap per habit, two streak freezes a month.
 - Reminders per habit, 10 minutes before its time (like timed to-dos), only while it's still open; a planned day off (today or up to a week ahead, daily and weekday habits) pauses the streak instead of breaking it, isn't counted against completion or Progress, silences that day's reminder and costs no freeze; auto-habits that tick themselves (reading pages, shloka read, gym from workouts, journal written, 3-6-9 complete).
 - Better reminder times: when a habit has 5+ same-day check-ins in the last 4 weeks and its usual time (the median, to 5 minutes) is 30+ minutes from its reminder, or it has no reminder, the Habits page suggests "Remind at 7:35 am" (one tap) or can be dismissed on that device.

@@ -10,7 +10,7 @@ import { importHabits, useFreezeHabit, useHabitBoard, useHabitHistory, useHabitS
 import { useRoutines } from "@/lib/api/routines";
 import { addDays, formatDay, formatTime, type IsoDate } from "@/lib/format";
 import { useToday } from "@/lib/use-today";
-import { frequencyText, HABIT_COLORS, heatmap, scheduledOn } from "@/lib/wellbeing";
+import { frequencyText, HABIT_COLORS, heatmap, nextDay, scheduledOn } from "@/lib/wellbeing";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { HabitForm } from "./habit-form";
@@ -33,7 +33,28 @@ export function HabitsView() {
   const habits = board.data?.habits ?? [];
   const live = habits.filter((h) => !h.archived);
   const archived = habits.filter((h) => h.archived);
-  const selected = habits.find((h) => h.id === selectedId) ?? live[0] ?? null;
+  // A habit is listed under Today only on its own days, from its start day on.
+  const dueToday = live.filter((h) => today && scheduledOn(h, today));
+  const otherDays = live.filter((h) => !dueToday.includes(h));
+  const selected = habits.find((h) => h.id === selectedId) ?? dueToday[0] ?? otherDays[0] ?? null;
+
+  const row = (h: Habit, next?: string) => (
+    <HabitRow
+      key={h.id}
+      habit={h}
+      today={today!}
+      next={next}
+      selected={selected?.id === h.id}
+      onSelect={() => setSelectedId(h.id)}
+      freezesLeft={board.data?.freezes_left ?? 0}
+      onFreeze={() =>
+        freeze.mutate(
+          { id: h.id, date: addDays(today!, -1) },
+          { onSuccess: () => toast("Streak kept with a freeze"), onError: (e) => toast(e.message, "error") },
+        )
+      }
+    />
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -41,7 +62,7 @@ export function HabitsView() {
         <div>
           <p className="eyebrow min-h-4">
             {board.data &&
-              `${board.data.done_today} of ${board.data.due_today} done today · ${board.data.freezes_left} streak ${
+              `${board.data.due_today ? `${board.data.done_today} of ${board.data.due_today} done today` : "Nothing due today"} · ${board.data.freezes_left} streak ${
                 board.data.freezes_left === 1 ? "freeze" : "freezes"
               } left this month`}
           </p>
@@ -83,23 +104,18 @@ export function HabitsView() {
               <span className="text-xs text-muted">Tap the circle to check in · pick a row to see its history</span>
             </div>
             <ul className="flex flex-col gap-0.5">
-              {live.map((h) => (
-                <HabitRow
-                  key={h.id}
-                  habit={h}
-                  today={today}
-                  selected={selected?.id === h.id}
-                  onSelect={() => setSelectedId(h.id)}
-                  freezesLeft={board.data?.freezes_left ?? 0}
-                  onFreeze={() =>
-                    freeze.mutate(
-                      { id: h.id, date: addDays(today, -1) },
-                      { onSuccess: () => toast("Streak kept with a freeze"), onError: (e) => toast(e.message, "error") },
-                    )
-                  }
-                />
-              ))}
+              {dueToday.map((h) => row(h))}
             </ul>
+            {dueToday.length === 0 && <p className="py-2 text-sm text-ink-2">No habits today.</p>}
+            {otherDays.length > 0 && (
+              <section className="mt-4 border-t border-border pt-4" aria-labelledby="habits-other">
+                <h3 id="habits-other" className="text-[13px] font-semibold text-ink">
+                  Other days
+                </h3>
+                <p className="mb-1 text-[12px] text-muted">Each one moves up to Today on its own days.</p>
+                <ul className="flex flex-col gap-0.5">{otherDays.map((h) => row(h, nextText(h, today)))}</ul>
+              </section>
+            )}
             <button
               type="button"
               onClick={() => setShowArchived((v) => !v)}
@@ -117,7 +133,7 @@ export function HabitsView() {
               </ul>
             )}
           </section>
-          {selected && <HabitDetail habit={selected} today={today} habits={live} onEdit={() => setForm({ habit: selected })} />}
+          {selected && <HabitDetail habit={selected} today={today} habits={live} group={dueToday.includes(selected) ? dueToday : otherDays} onEdit={() => setForm({ habit: selected })} />}
         </div>
         </>
       )}
@@ -126,18 +142,35 @@ export function HabitsView() {
   );
 }
 
-function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: IsoDate; habits: Habit[]; onEdit: () => void }) {
+/** When a habit that isn't on today comes up: "starts 5 Jan", "next tomorrow", "next Sat 2 Jan". */
+function nextText(habit: Habit, today: IsoDate): string {
+  const day = nextDay(habit, today);
+  if (!day) return "";
+  return `${habit.start_date > today ? "starts" : "next"} ${day === addDays(today, 1) ? "tomorrow" : formatDay(day)}`;
+}
+
+type DetailProps = {
+  habit: Habit;
+  today: IsoDate;
+  habits: Habit[];
+  /** The list it's shown in (Today or Other days): Move up and down go past its neighbours there. */
+  group: Habit[];
+  onEdit: () => void;
+};
+
+function HabitDetail({ habit, today, habits, group, onEdit }: DetailProps) {
   const history = useHabitHistory(habit.id);
   const order = useOrderHabits();
   const save = useSaveHabit();
   const routine = useRoutines().data?.find((r) => r.id === habit.routine_id);
   const color = HABIT_COLORS[habit.color];
   const grid = heatmap(history.data?.days ?? [], history.data?.frozen ?? [], habit.target_count, today, history.data?.skipped ?? []);
-  const index = habits.findIndex((h) => h.id === habit.id);
+  const index = group.findIndex((h) => h.id === habit.id);
   const move = (by: number) => {
     const ids = habits.map((h) => h.id);
-    const [id] = ids.splice(index, 1);
-    ids.splice(index + by, 0, id);
+    const from = ids.indexOf(habit.id);
+    const to = ids.indexOf(group[index + by].id);
+    [ids[from], ids[to]] = [ids[to], ids[from]];
     order.mutate(ids);
   };
 
@@ -150,6 +183,7 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
           </h2>
           <p className="text-[12px] text-muted">
             {frequencyText(habit)}
+            {habit.start_date > today && ` · starts ${formatDay(habit.start_date)}`}
             {habit.source !== "manual" && " · ticks itself"}
           </p>
         </div>
@@ -157,7 +191,7 @@ function HabitDetail({ habit, today, habits, onEdit }: { habit: Habit; today: Is
           <IconBtn label="Move up" disabled={index <= 0} onClick={() => move(-1)}>
             <ArrowUp size={15} aria-hidden />
           </IconBtn>
-          <IconBtn label="Move down" disabled={index < 0 || index >= habits.length - 1} onClick={() => move(1)}>
+          <IconBtn label="Move down" disabled={index < 0 || index >= group.length - 1} onClick={() => move(1)}>
             <ArrowDown size={15} aria-hidden />
           </IconBtn>
           <IconBtn label="Edit habit" onClick={onEdit}>

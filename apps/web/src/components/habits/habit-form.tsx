@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { confirm } from "@/components/ui/confirm";
+import { DateField } from "@/components/ui/date-field";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
@@ -10,8 +11,9 @@ import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Habit, HabitCreate } from "@/lib/api";
 import { useDeleteHabit, useSaveHabit } from "@/lib/api/habits";
-import { minutesBefore, WEEKDAYS } from "@/lib/format";
-import { HABIT_COLORS } from "@/lib/wellbeing";
+import { formatDay, minutesBefore, weekdayList, WEEKDAYS } from "@/lib/format";
+import { useToday } from "@/lib/use-today";
+import { HABIT_COLORS, nextDay } from "@/lib/wellbeing";
 
 type Color = keyof typeof HABIT_COLORS;
 
@@ -41,12 +43,20 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
   const [name, setName] = useState(habit?.name ?? "");
   const [color, setColor] = useState<Color>(habit?.color ?? "violet");
   const [frequency, setFrequency] = useState<NonNullable<HabitCreate["frequency"]>>(habit?.frequency ?? "daily");
-  const [weekdays, setWeekdays] = useState<number[]>(habit?.weekdays ?? [1, 3, 5]);
+  const [weekdays, setWeekdays] = useState<number[]>(habit?.weekdays ?? []);
+  const [startDate, setStartDate] = useState(habit?.start_date ?? "");
   const [times, setTimes] = useState(habit?.times_per_week ?? 3);
   const [target, setTarget] = useState(habit?.target_count ?? 1);
   const [unit, setUnit] = useState(habit?.unit ?? "");
   const [remind, setRemind] = useState(habit?.remind_at?.slice(0, 5) ?? "");
   const [source, setSource] = useState<NonNullable<HabitCreate["source"]>>(habit?.source ?? "manual");
+
+  const today = useToday();
+  const start = startDate || today || "";
+  const noDays = frequency === "weekdays" && weekdays.length === 0;
+  const first = start && today && !noDays ? nextDay({ frequency, weekdays, start_date: start }, today) : null;
+  const from = first && (first === today ? "from today" : `first on ${formatDay(first)}`);
+  const only = weekdays.length === 1 ? `${WEEKDAYS.find((d) => d.iso === weekdays[0])!.name}s` : weekdayList(weekdays);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -60,6 +70,7 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
       unit: unit.trim() || null,
       remind_at: remind || null,
       source,
+      start_date: start || undefined,
     };
     save.mutate(
       { id: habit?.id ?? null, body },
@@ -119,16 +130,17 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
           ))}
         </div>
         {frequency === "weekdays" && (
-          <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Days">
+          <div className="mt-2 grid grid-cols-7 gap-0.5 sm:flex sm:gap-1.5" role="group" aria-label="Days">
             {WEEKDAYS.map((d) => {
               const on = weekdays.includes(d.iso);
               return (
                 <button
                   key={d.iso}
                   type="button"
+                  title={d.name}
                   aria-pressed={on}
                   onClick={() => setWeekdays(on ? weekdays.filter((x) => x !== d.iso) : [...weekdays, d.iso].sort())}
-                  className={`grid size-11 place-items-center rounded-full text-[13px] font-medium ${on ? "bg-primary text-on-primary" : "bg-surface-2 text-ink-2"}`}
+                  className={`grid h-11 place-items-center rounded-full text-[13px] sm:w-11 font-medium ${on ? "bg-primary text-on-primary" : "bg-surface-2 text-ink-2"}`}
                 >
                   {d.short.slice(0, 2)}
                 </button>
@@ -143,6 +155,17 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
           </label>
         )}
       </fieldset>
+
+      <div>
+        <Field label="Starts on">
+          <DateField value={start} onChange={setStartDate} required />
+        </Field>
+        <p className="mt-1.5 text-[12.5px] text-muted" aria-live="polite">
+          {noDays
+            ? "Pick at least one day above."
+            : first && `Shows ${frequency === "weekdays" && weekdays.length < 7 ? `only on ${only}` : "every day"}, ${from}.`}
+        </p>
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Each day, at least">
@@ -184,7 +207,7 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
         ) : (
           <span />
         )}
-        <button type="submit" className="btn btn-primary" disabled={save.isPending || !name.trim()}>
+        <button type="submit" className="btn btn-primary" disabled={save.isPending || !name.trim() || noDays}>
           {habit ? "Save" : "Add habit"}
         </button>
       </div>
