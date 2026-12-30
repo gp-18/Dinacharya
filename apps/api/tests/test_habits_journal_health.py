@@ -70,8 +70,6 @@ def test_mood_maths() -> None:
     assert mood.word(2.4) == "Meh"
     assert mood.word(None) is None
     assert mood.best_and_worst(week, day(6), TODAY) == (day(2), day(6))
-    assert mood.week_start(TODAY, 1) == date(2026, 12, 14)
-    assert mood.week_start(TODAY, 7) == date(2026, 12, 13)
     assert mood.streak({TODAY, day(1), day(2), day(4)}, TODAY) == 3
     assert mood.streak({day(1), day(2)}, TODAY) == 2
 
@@ -321,7 +319,7 @@ async def test_health_api(client: AsyncClient, new_user: NewUser) -> None:
             "ingredients": ["Rice", "Moong dal"],
         },
     )
-    assert week["week_start"] == "2026-12-14"
+    assert week["week_start"] == "2026-12-13"
     assert week["groceries"][0] == {"name": "Rice", "meals": 2}
     week = await put(
         client,

@@ -20,7 +20,7 @@ NIGHTLY = time(21, 30)
 
 @attention_source
 async def note_from_past(session: AsyncSession, user_id: UUID, today: date) -> list[AttentionItem]:
-    row = await JournalService(session, user_id, today, 1).note_from_past()
+    row = await JournalService(session, user_id, today).note_from_past()
     if row is None:
         return []
     return [

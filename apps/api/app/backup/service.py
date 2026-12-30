@@ -4,7 +4,8 @@ Export: every user-owned table, the user's rows only, in foreign-key order.
 Import: a merge into the signed-in account. Rows that already exist are skipped,
 nothing is deleted, and `user_id` is always the importer's. An id that belongs to
 another user (say, a backup restored into a second account on the same database)
-gets a fresh id, and every reference to it in the file follows.
+gets a fresh id, and every reference to it in the file follows. A file from when weeks
+started on Monday is moved to Sunday weeks, as migrations 0024 and 0025 did.
 """
 
 import datetime as dt
@@ -23,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import app.models  # noqa: F401  (registers every table)
 from app.core.errors import invalid
 from app.core.models import Base
+from app.core.weeks import week_start
 from app.profiles.models import ProfileRow
 from app.profiles.schemas import ProfileSettings
 
@@ -117,6 +119,42 @@ def _is_uuid(column: Column[Any]) -> bool:
     return _python_type(kind) is UUID
 
 
+# Where a week's first day is stored.
+WEEK_COLUMNS = {
+    "goals": "period_start",
+    "goal_targets": "date",
+    "weekly_plans": "week_start",
+    "meal_plans": "week_start",
+    "savings_challenges": "start_date",
+}
+
+
+def to_sunday_weeks(
+    name: str, rows: list[dict[str, Any]], weekly_goals: set[UUID]
+) -> list[dict[str, Any]]:
+    """Rows from a backup made when weeks started on Monday, on today's Sunday weeks."""
+    column = WEEK_COLUMNS.get(name)
+    if column is None:
+        return rows
+    out = []
+    for row in rows:
+        day = row.get(column)
+        if name == "goals" and row.get("period") != "week":
+            day = None
+        if name == "goal_targets":
+            if row.get("level") != "week":
+                day = None
+            elif row.get("goal_id") not in weekly_goals:
+                if day is not None and day != week_start(day):
+                    continue  # a month's old week total: it's added up from the days instead
+                day = None
+        if day is not None and day.isoweekday() == 1:
+            ahead = 6 if name == "meal_plans" and row.get("day") == 7 else -1
+            row = {**row, column: day + dt.timedelta(days=ahead)}
+        out.append(row)
+    return out
+
+
 def _chunks(items: list[Any], size: int = CHUNK) -> Iterator[list[Any]]:
     for i in range(0, len(items), size):
         yield items[i : i + size]
@@ -184,11 +222,15 @@ class Importer:
     async def run(self, tables: dict[str, list[dict[str, Any]]]) -> None:
         plan = [(t, tables[t.name]) for t in user_tables() if tables.get(t.name)]
         prepared: list[tuple[Table, list[dict[str, Any]]]] = []
+        weekly_goals: set[UUID] = set()
         for table, raw in plan:
             if table.name == PROFILE:
                 await self._profile(raw[0])
                 continue
             rows = self._convert(table, raw)
+            if table.name == "goals":
+                weekly_goals = {r["id"] for r in rows if r.get("period") == "week"}
+            rows = to_sunday_weeks(table.name, rows, weekly_goals)
             await self._claim_ids(table, rows)
             prepared.append((table, rows))
         # References are rewritten only once every remapped id is known.

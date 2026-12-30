@@ -70,7 +70,6 @@ class ProfileSettings(Schema):
     lng: float = Field(default=72.5714, ge=-180, le=180)
     timezone: str = "Asia/Kolkata"
     currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
-    week_start: Literal[1, 7] = Field(default=1, description="ISO weekday: 1 = Monday, 7 = Sunday")
     targets: Targets = Field(default_factory=Targets)
     pomodoro: PomodoroSettings = Field(default_factory=PomodoroSettings)
     notify: NotifySettings = Field(default_factory=NotifySettings)

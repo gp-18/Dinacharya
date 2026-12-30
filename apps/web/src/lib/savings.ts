@@ -30,7 +30,7 @@ export function cellState(week: SavingsWeek, currentWeek: number | null): CellSt
   return week.week === currentWeek ? "now" : "open";
 }
 
-/** "27 Dec": the Sunday a week's money is due by. */
+/** "27 Dec": the Saturday a week's money is due by. */
 export function dueShort(week: SavingsWeek): string {
   return formatDay(week.due_on).slice(4);
 }

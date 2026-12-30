@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/toast";
 import type { Breakdown, DayCell, Goal, WeekCard } from "@/lib/api";
 import { useSaveGoal } from "@/lib/api/goals";
 import { useBreakdown, useReplan, useSetTarget } from "@/lib/api/plans";
-import { formatAmount, formatDay, formatMonth, formatNumber, formatRange, type IsoDate } from "@/lib/format";
+import { formatAmount, formatDay, formatMonth, formatNumber, formatRange, type IsoDate, WEEKDAYS } from "@/lib/format";
 
 import { BreakdownChart } from "./breakdown-chart";
 
@@ -28,17 +28,6 @@ const WEEK_STATUS: Record<WeekCard["status"], { text: string; tone: string }> = 
   in_progress: { text: "In progress", tone: "text-blue-ink" },
   coming: { text: "Coming up", tone: "text-muted" },
 };
-
-/** Sunday first, as the weeks run; the API counts from 0 = Monday. */
-const WEEKDAYS = [
-  { day: 6, name: "Sunday" },
-  { day: 0, name: "Monday" },
-  { day: 1, name: "Tuesday" },
-  { day: 2, name: "Wednesday" },
-  { day: 3, name: "Thursday" },
-  { day: 4, name: "Friday" },
-  { day: 5, name: "Saturday" },
-];
 
 type Editing = { level: "week" | "day"; date: IsoDate; value: number; label: string } | null;
 
@@ -148,16 +137,17 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-[12.5px] text-ink-2">Working days</span>
           <div className="flex flex-wrap gap-0.5 md:gap-1" role="group" aria-label="Working days">
-            {WEEKDAYS.map(({ day, name }) => (
+            {WEEKDAYS.map(({ iso, name }) => (
+              // Work days count from 0 = Monday.
               <button
-                key={day}
+                key={iso}
                 type="button"
-                aria-pressed={data.work_days.includes(day)}
+                aria-pressed={data.work_days.includes(iso - 1)}
                 aria-label={name}
                 disabled={saveGoal.isPending}
-                onClick={() => toggleDay(day)}
+                onClick={() => toggleDay(iso - 1)}
                 className={`grid size-11 place-items-center rounded-full text-[12.5px] font-semibold md:size-9 ${
-                  data.work_days.includes(day) ? "bg-primary text-on-primary" : "bg-surface-2 text-muted hover:text-ink"
+                  data.work_days.includes(iso - 1) ? "bg-primary text-on-primary" : "bg-surface-2 text-muted hover:text-ink"
                 }`}
               >
                 {name[0]}

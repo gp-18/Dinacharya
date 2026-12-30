@@ -11,15 +11,15 @@ WeekNo = Annotated[int, Field(ge=1, le=WEEKS)]
 
 class SavingsStart(Schema):
     start_date: dt.date | None = Field(
-        default=None, description="Week 1 starts on the Monday on or before this. Default: today"
+        default=None, description="Week 1 starts on the Sunday on or before this. Default: today"
     )
 
 
 class SavingsWeek(Schema):
     week: int
     amount: int
-    starts_on: dt.date = Field(description="Monday")
-    due_on: dt.date = Field(description="Sunday: the reminder goes at 8 pm if it's still open")
+    starts_on: dt.date = Field(description="Sunday")
+    due_on: dt.date = Field(description="Saturday: the reminder goes at 8 pm if it's still open")
     saved_on: dt.date | None
 
 

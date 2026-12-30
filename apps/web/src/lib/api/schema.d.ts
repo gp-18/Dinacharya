@@ -3468,7 +3468,7 @@ export interface components {
         Bar: {
             /**
              * Label
-             * @description "Mon", "9 am" or "Week 2"
+             * @description "Mon", "9 am" or "6-12" (the days of a week in the month)
              */
             label: string;
             /**
@@ -5040,7 +5040,7 @@ export interface components {
             skips: string[];
             /**
              * Week
-             * @description This week's counts, Monday first
+             * @description This week's counts, Sunday first
              */
             week: components["schemas"]["DayCount"][];
         };
@@ -7022,13 +7022,6 @@ export interface components {
              * @default INR
              */
             currency: string;
-            /**
-             * Week Start
-             * @description ISO weekday: 1 = Monday, 7 = Sunday
-             * @default 1
-             * @enum {integer}
-             */
-            week_start: 1 | 7;
             targets: components["schemas"]["Targets-Output"];
             pomodoro: components["schemas"]["PomodoroSettings-Output"];
             notify: components["schemas"]["NotifySettings-Output"];
@@ -7112,13 +7105,6 @@ export interface components {
              * @default INR
              */
             currency?: string;
-            /**
-             * Week Start
-             * @description ISO weekday: 1 = Monday, 7 = Sunday
-             * @default 1
-             * @enum {integer}
-             */
-            week_start?: 1 | 7;
             targets?: components["schemas"]["Targets-Input"];
             pomodoro?: components["schemas"]["PomodoroSettings-Input"];
             notify?: components["schemas"]["NotifySettings-Input"];
@@ -7496,7 +7482,7 @@ export interface components {
         SavingsStart: {
             /**
              * Start Date
-             * @description Week 1 starts on the Monday on or before this. Default: today
+             * @description Week 1 starts on the Sunday on or before this. Default: today
              */
             start_date?: string | null;
         };
@@ -7509,13 +7495,13 @@ export interface components {
             /**
              * Starts On
              * Format: date
-             * @description Monday
+             * @description Sunday
              */
             starts_on: string;
             /**
              * Due On
              * Format: date
-             * @description Sunday: the reminder goes at 8 pm if it's still open
+             * @description Saturday: the reminder goes at 8 pm if it's still open
              */
             due_on: string;
             /** Saved On */

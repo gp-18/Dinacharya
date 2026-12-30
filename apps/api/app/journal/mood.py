@@ -1,7 +1,7 @@
 """Mood maths (SPEC 3.12). Pure."""
 
 from collections.abc import Mapping
-from datetime import date, timedelta
+from datetime import date
 
 from app.core import streaks
 
@@ -30,11 +30,6 @@ def best_and_worst(
     best = max(reversed(days), key=lambda d: moods[d])
     worst = min(reversed(days), key=lambda d: moods[d])
     return best, worst
-
-
-def week_start(day: date, first_weekday: int) -> date:
-    """first_weekday is ISO: 1 = Monday, 7 = Sunday."""
-    return day - timedelta(days=(day.isoweekday() - first_weekday) % 7)
 
 
 def streak(days: set[date], today: date) -> int:

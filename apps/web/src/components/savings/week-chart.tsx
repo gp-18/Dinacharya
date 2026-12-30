@@ -21,7 +21,7 @@ const LEGEND: { state: CellState; label: string }[] = [
   { state: "open", label: "Open" },
 ];
 
-/** The 52 boxes, like the paper chart, each with the Sunday it's due. Tap to tick or untick, in any order. */
+/** The 52 boxes, like the paper chart, each with the Saturday it's due. Tap to tick or untick, in any order. */
 export function WeekChart({ challenge: c, today }: { challenge: SavingsChallenge; today: IsoDate }) {
   const tick = useTickWeek();
   const reset = useResetChallenge();
@@ -39,7 +39,7 @@ export function WeekChart({ challenge: c, today }: { challenge: SavingsChallenge
           <h2 id="chart-heading" className="heading text-[25px]">
             The chart
           </h2>
-          <p className="text-xs text-muted">Each box shows the Sunday to add it by. Tap it when the money is put away; any order counts.</p>
+          <p className="text-xs text-muted">Each box shows the Saturday to add it by. Tap it when the money is put away; any order counts.</p>
         </div>
         <ul className="flex flex-wrap gap-3 text-xs text-ink-2">
           {LEGEND.map(({ state, label }) => (

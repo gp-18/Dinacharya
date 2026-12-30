@@ -16,14 +16,14 @@ import { ChallengeHero } from "./challenge-hero";
 import { LadderBars } from "./ladder-bars";
 import { WeekChart } from "./week-chart";
 
-/** Savings (SPEC 3.16): ₹75 in week 1 rising to ₹1,00,000 after 52 weeks, with a Sunday-night nudge. */
+/** Savings (SPEC 3.16): ₹75 in week 1 rising to ₹1,00,000 after 52 weeks, with a Saturday-night nudge. */
 export function SavingsView() {
   const today = useToday();
   const savings = useSavings();
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Savings" subtitle="A lakh in a year, one week at a time. If the week’s box is still open on Sunday, you get a nudge at 8 pm." />
+      <PageHeader title="Savings" subtitle="A lakh in a year, one week at a time. If the week’s box is still open on Saturday, you get a nudge at 8 pm." />
 
       {savings.isError ? (
         <div className="card flex flex-wrap items-center justify-between gap-3" role="alert">
@@ -53,12 +53,12 @@ export function SavingsView() {
 function StartCard({ today }: { today: IsoDate }) {
   const start = useStartChallenge();
   const [from, setFrom] = useState(today);
-  const monday = weekStart(from || today);
+  const sunday = weekStart(from || today);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     start.mutate(from || today, {
-      onSuccess: () => toast(`Started · put ${rupees(PLAN.start)} aside by Sunday`),
+      onSuccess: () => toast(`Started · put ${rupees(PLAN.start)} aside by Saturday`),
       onError: (error) => toast(error.message, "error"),
     });
   };
@@ -80,10 +80,10 @@ function StartCard({ today }: { today: IsoDate }) {
         </div>
         <ul className="flex flex-col gap-1.5 text-[13px] text-paper-muted">
           <li className="flex items-center gap-2">
-            <CalendarDays size={15} aria-hidden /> Weeks run Monday to Sunday; each box shows the Sunday it’s due
+            <CalendarDays size={15} aria-hidden /> Weeks run Sunday to Saturday; each box shows the Saturday it’s due
           </li>
           <li className="flex items-center gap-2">
-            <Bell size={15} aria-hidden /> Sunday 8 pm reminder by push and Telegram if the week is still open
+            <Bell size={15} aria-hidden /> Saturday 8 pm reminder by push and Telegram if the week is still open
           </li>
         </ul>
       </div>
@@ -100,7 +100,7 @@ function StartCard({ today }: { today: IsoDate }) {
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-ink-2">Start in the week of</span>
           <DateField value={from} onChange={setFrom} required />
-          <span className="text-xs text-muted">Week 1 runs {formatDay(monday)} to Sunday</span>
+          <span className="text-xs text-muted">Week 1 runs {formatDay(sunday)} to Saturday</span>
         </label>
         <button type="submit" className="btn btn-primary" disabled={start.isPending}>
           {start.isPending ? "Starting…" : "Start the challenge"}

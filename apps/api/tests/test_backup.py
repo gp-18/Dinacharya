@@ -1,5 +1,6 @@
 import json
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
@@ -156,3 +157,57 @@ async def test_import_refuses_other_files(client: AsyncClient, new_user: NewUser
     result = await upload(client, me, json.dumps(odd).encode())
     assert result == {"added": {"inbox_items": 1}, "skipped": 1}
     assert [i["text"] for i in await call(client, me, "GET", "/api/inbox")] == ["From a backup"]
+
+
+@pytest.mark.anyio
+async def test_a_backup_with_monday_weeks_moves_to_sunday(
+    client: AsyncClient, new_user: NewUser
+) -> None:
+    me = await new_user()
+    week, month = str(uuid4()), str(uuid4())
+    goal = {"title": "G", "progress_mode": "target", "target_value": "7", "status": "active"}
+    target = {"goal_id": week, "target_value": "7"}
+    old = {
+        "app": "dinacharya",
+        "version": 1,
+        "tables": {
+            "goals": [
+                {**goal, "id": month, "period": "month", "period_start": "2027-02-01"},
+                {**goal, "id": week, "period": "week", "period_start": "2026-12-14"},
+            ],
+            "goal_targets": [
+                {**target, "id": str(uuid4()), "level": "week", "date": "2026-12-14"},
+                {**target, "id": str(uuid4()), "level": "day", "date": "2026-12-14"},
+                {
+                    **target,
+                    "id": str(uuid4()),
+                    "goal_id": month,
+                    "level": "week",
+                    "date": "2027-02-01",
+                },
+            ],
+            "meal_plans": [
+                {
+                    "id": str(uuid4()),
+                    "week_start": "2026-12-14",
+                    "day": day,
+                    "meal": "lunch",
+                    "dish": dish,
+                    "ingredients": [],
+                }
+                for day, dish in ((1, "Monday's"), (7, "Sunday's"))
+            ],
+            "savings_challenges": [{"id": str(uuid4()), "start_date": "2026-12-14"}],
+        },
+    }
+    result = await upload(client, me, json.dumps(old).encode())
+    assert result["skipped"] == 0
+    tables = (await call(client, me, "GET", "/api/backup/export"))["tables"]
+    starts = {g["id"]: g["period_start"] for g in tables["goals"]}
+    assert starts == {month: "2027-02-01", week: "2026-12-13"}
+    targets = {(t["level"], t["date"]) for t in tables["goal_targets"]}
+    assert targets == {("week", "2026-12-13"), ("day", "2026-12-14")}
+    # Each meal keeps its date: Monday the 14th and Sunday the 20th.
+    meals = {m["dish"]: m["week_start"] for m in tables["meal_plans"]}
+    assert meals == {"Monday's": "2026-12-13", "Sunday's": "2026-12-20"}
+    assert tables["savings_challenges"][0]["start_date"] == "2026-12-13"

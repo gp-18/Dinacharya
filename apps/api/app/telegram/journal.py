@@ -46,7 +46,7 @@ async def write_journal(session: AsyncSession, profile: ProfileRow, day: date, t
     """Add the text to the day's "what went well"; never replaces what's there."""
     line, mood = split_mood(text)
     tz = ZoneInfo(profile.timezone)
-    service = JournalService(session, profile.user_id, datetime.now(tz).date(), 1)
+    service = JournalService(session, profile.user_id, datetime.now(tz).date())
     changes: dict[str, Any] = {}
     if line:
         before = (await service.get(day)).good

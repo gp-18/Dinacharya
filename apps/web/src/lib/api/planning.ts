@@ -40,7 +40,7 @@ export const useCloseDay = (day: string | null) =>
 export const useSaveCloseDay = (day: string) =>
   usePlanMutation((move: string[]) => api.request("post", "/api/plan/close/{day}", { params: { day }, body: { move } }));
 
-/** Sunday planning for the week holding `start` (the next week when null). */
+/** Weekly planning for the week holding `start` (the next week when null). */
 export const useWeekPlan = (start: string | null) =>
   useQuery({
     queryKey: ["plan", "week", start],

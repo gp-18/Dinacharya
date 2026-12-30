@@ -24,7 +24,7 @@ export function days(start: IsoDate, count: number): IsoDate[] {
   return Array.from({ length: count }, (_, i) => addDays(start, i));
 }
 
-/** Monday-first weeks covering the whole month (5 or 6 rows of 7). */
+/** Sunday-first weeks covering the whole month (5 or 6 rows of 7). */
 export function monthGrid(month: IsoDate): IsoDate[] {
   const first = weekStart(monthStart(month));
   const last = addDays(weekStart(monthEnd(month)), 6);

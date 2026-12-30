@@ -10,12 +10,11 @@ import { TimeField } from "@/components/ui/time-field";
 import { toast } from "@/components/ui/toast";
 import type { Habit, HabitCreate } from "@/lib/api";
 import { useDeleteHabit, useSaveHabit } from "@/lib/api/habits";
-import { minutesBefore } from "@/lib/format";
+import { minutesBefore, WEEKDAYS } from "@/lib/format";
 import { HABIT_COLORS } from "@/lib/wellbeing";
 
 type Color = keyof typeof HABIT_COLORS;
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const SOURCES: { value: NonNullable<HabitCreate["source"]>; label: string }[] = [
   { value: "manual", label: "I tick it myself" },
   { value: "shloka", label: "When today's shloka is marked read" },
@@ -121,17 +120,17 @@ function Form({ habit, onClose }: { habit: Habit | null; onClose: () => void }) 
         </div>
         {frequency === "weekdays" && (
           <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Days">
-            {DAYS.map((d, i) => {
-              const on = weekdays.includes(i + 1);
+            {WEEKDAYS.map((d) => {
+              const on = weekdays.includes(d.iso);
               return (
                 <button
-                  key={d}
+                  key={d.iso}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setWeekdays(on ? weekdays.filter((x) => x !== i + 1) : [...weekdays, i + 1].sort())}
+                  onClick={() => setWeekdays(on ? weekdays.filter((x) => x !== d.iso) : [...weekdays, d.iso].sort())}
                   className={`grid size-11 place-items-center rounded-full text-[13px] font-medium ${on ? "bg-primary text-on-primary" : "bg-surface-2 text-ink-2"}`}
                 >
-                  {d.slice(0, 2)}
+                  {d.short.slice(0, 2)}
                 </button>
               );
             })}

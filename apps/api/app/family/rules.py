@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from uuid import UUID
 
+from app.core.weeks import week_start
+
 
 @dataclass(frozen=True, slots=True)
 class Turn:
@@ -15,9 +17,9 @@ class Turn:
 
 
 def turn(members: Sequence[UUID], every: str, start: date, today: date) -> Turn:
-    """Members take turns from `start`; weekly turns change on Mondays."""
+    """Members take turns from `start`; weekly turns change on Sundays."""
     length = 7 if every == "week" else 1
-    anchor = start - timedelta(days=start.weekday()) if length == 7 else start
+    anchor = week_start(start) if length == 7 else start
     periods = max(0, (today - anchor).days // length)
     starts = anchor + timedelta(days=periods * length)
     if not members:

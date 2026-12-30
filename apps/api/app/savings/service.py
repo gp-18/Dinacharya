@@ -8,8 +8,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import invalid, not_found
+from app.core.weeks import week_start
 from app.savings.models import SavingsChallengeRow, SavingsDepositRow
-from app.savings.plan import GOAL, START, TITLE, WEEKS, monday_of, week_number, weekly_amounts
+from app.savings.plan import GOAL, START, TITLE, WEEKS, week_number, weekly_amounts
 from app.savings.schemas import SavingsChallenge, SavingsStart, SavingsWeek
 
 AMOUNTS = weekly_amounts(START, GOAL)
@@ -29,7 +30,7 @@ class SavingsService:
         if await self._row() is not None:
             raise invalid("The challenge has already started")
         row = SavingsChallengeRow(
-            user_id=self.user_id, start_date=monday_of(data.start_date or self.today)
+            user_id=self.user_id, start_date=week_start(data.start_date or self.today)
         )
         self.session.add(row)
         await self.session.flush()
@@ -94,13 +95,13 @@ def challenge_view(
     owed = min(max(begun - len(saved), 0), len(open_weeks))
     weeks = []
     for n in range(1, WEEKS + 1):
-        monday = row.start_date + timedelta(weeks=n - 1)
+        sunday = row.start_date + timedelta(weeks=n - 1)
         weeks.append(
             SavingsWeek(
                 week=n,
                 amount=AMOUNTS[n - 1],
-                starts_on=monday,
-                due_on=monday + timedelta(days=6),
+                starts_on=sunday,
+                due_on=sunday + timedelta(days=6),
                 saved_on=saved.get(n),
             )
         )

@@ -45,16 +45,27 @@ export function addMonths(iso: IsoDate, months: number): IsoDate {
   return toIsoDate(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1)));
 }
 
-/** Monday of the ISO week containing `iso`. */
+/** The Sunday on or before `iso`: weeks run Sunday to Saturday everywhere (the API's rule too). */
 export function weekStart(iso: IsoDate): IsoDate {
-  return addDays(iso, -((parseDate(iso).getUTCDay() + 6) % 7));
+  return addDays(iso, -parseDate(iso).getUTCDay());
 }
 
-export function isoWeek(iso: IsoDate): number {
-  // The ISO week belongs to the year of its Thursday.
-  const thursday = parseDate(addDays(weekStart(iso), 3));
-  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1);
-  return Math.floor((thursday.getTime() - yearStart) / DAY_MS / 7) + 1;
+/** The days of a week in order. The API numbers them ISO style, 1 = Monday to 7 = Sunday. */
+export const WEEKDAYS = [
+  { iso: 7, name: "Sunday", short: "Sun" },
+  { iso: 1, name: "Monday", short: "Mon" },
+  { iso: 2, name: "Tuesday", short: "Tue" },
+  { iso: 3, name: "Wednesday", short: "Wed" },
+  { iso: 4, name: "Thursday", short: "Thu" },
+  { iso: 5, name: "Friday", short: "Fri" },
+  { iso: 6, name: "Saturday", short: "Sat" },
+] as const;
+
+/** "Sun, Mon, Wed" for ISO weekday numbers in any order. */
+export function weekdayList(days: readonly number[]): string {
+  return WEEKDAYS.filter((d) => days.includes(d.iso))
+    .map((d) => d.short)
+    .join(", ");
 }
 
 export function daysBetween(from: IsoDate, to: IsoDate): number {

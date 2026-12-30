@@ -5,10 +5,8 @@ import { Check, Minus, Plus } from "lucide-react";
 import type { Habit } from "@/lib/api";
 import { useCheckIn } from "@/lib/api/habits";
 import { buzz } from "@/lib/haptics";
-import type { IsoDate } from "@/lib/format";
+import { type IsoDate, WEEKDAYS } from "@/lib/format";
 import { frequencyText, HABIT_COLORS, scheduledOn } from "@/lib/wellbeing";
-
-const DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 /** The round check-in button: one tap ticks (or adds one for count habits); tap again to undo. */
 export function CheckCircle({ habit, today, size = "md" }: { habit: Habit; today: IsoDate; size?: "md" | "sm" }) {
@@ -112,12 +110,12 @@ export function HabitRow({
           return (
             <li
               key={d.date}
-              title={`${DAY_LETTERS[i]} ${d.date}${done ? ": done" : ""}`}
+              title={`${WEEKDAYS[i].short} ${d.date}${done ? ": done" : ""}`}
               className={`size-[22px] rounded-md ${
                 done ? color.bg : d.date > today || !scheduled ? "bg-transparent outline-1 -outline-offset-1 outline-border outline-dashed" : d.count > 0 ? color.soft : "bg-surface-2"
               }`}
             >
-              <span className="sr-only">{`${DAY_LETTERS[i]}: ${done ? "done" : d.date > today ? "coming" : "not done"}`}</span>
+              <span className="sr-only">{`${WEEKDAYS[i].short}: ${done ? "done" : d.date > today ? "coming" : "not done"}`}</span>
             </li>
           );
         })}

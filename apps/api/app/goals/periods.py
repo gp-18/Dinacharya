@@ -9,15 +9,12 @@ from collections.abc import Sequence
 from datetime import date, timedelta
 from typing import Literal
 
+from app.core.weeks import week_start
+
 Period = Literal["month", "week", "day"]
 
 # The level directly above each period (a weekly goal's parent is monthly).
 PARENT_PERIOD: dict[Period, Period | None] = {"month": None, "week": "month", "day": "week"}
-
-
-def week_start(day: date) -> date:
-    """The Sunday on or before `day`."""
-    return day - timedelta(days=day.isoweekday() % 7)
 
 
 def plan_month(day: date) -> date:

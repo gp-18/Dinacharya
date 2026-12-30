@@ -11,7 +11,7 @@ export function learnLevel(minutes: number): 0 | 1 | 2 | 3 | 4 {
   return 4;
 }
 
-/** The 84-day heatmap as Monday-first week columns; days outside the range are null. */
+/** The 84-day heatmap as Sunday-first week columns; days outside the range are null. */
 export function learnColumns(days: { date: IsoDate; minutes: number }[]): LearnCell[][] {
   if (days.length === 0) return [];
   const byDate = new Map(days.map((d) => [d.date, d.minutes]));

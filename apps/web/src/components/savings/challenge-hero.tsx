@@ -104,7 +104,7 @@ export function ChallengeHero({ challenge: c, today }: { challenge: SavingsChall
         )}
         {c.current_week !== null && (
           <p className="flex items-center gap-1.5 text-xs text-nav-muted">
-            <Bell size={13} aria-hidden /> Sunday 8 pm reminder if the week’s box is still open
+            <Bell size={13} aria-hidden /> Saturday 8 pm reminder if the week’s box is still open
           </p>
         )}
       </div>

@@ -1,7 +1,7 @@
 from datetime import date, time
 from typing import Any
 
-from sqlalchemy import BigInteger, SmallInteger, String
+from sqlalchemy import BigInteger, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,7 +17,6 @@ class ProfileRow(UserOwned, Base):
     lng: Mapped[float]
     timezone: Mapped[str] = mapped_column(String(64))
     currency: Mapped[str] = mapped_column(String(3))
-    week_start: Mapped[int] = mapped_column(SmallInteger)
     targets: Mapped[dict[str, Any]] = mapped_column(JSONB)
     pomodoro: Mapped[dict[str, Any]] = mapped_column(JSONB)
     notify: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)

@@ -73,7 +73,7 @@ class Habit(HabitFields):
     frozen_yesterday: bool
     skipped_today: bool = Field(description="Planned off today: not due, streak paused")
     skips: list[dt.date] = Field(description="Planned days off from today on")
-    week: list[DayCount] = Field(description="This week's counts, Monday first")
+    week: list[DayCount] = Field(description="This week's counts, Sunday first")
 
 
 class HabitHistory(Schema):

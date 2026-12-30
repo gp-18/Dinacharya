@@ -4,14 +4,13 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { monthGrid } from "@/lib/calendar";
-import { addMonths, formatLongDay, formatMonth, type IsoDate, parseDate } from "@/lib/format";
+import { addMonths, formatLongDay, formatMonth, type IsoDate, parseDate, WEEKDAYS } from "@/lib/format";
 import { clampDate, moveDay } from "@/lib/picker";
 import { useToday } from "@/lib/use-today";
 
 import { Popover } from "./popover";
 import { usePopover } from "./use-popover";
 
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const YEARS = 12;
 
@@ -133,8 +132,8 @@ function Calendar({ label, value, by, min, max, required, onPick }: CalendarProp
         {view === "days" && (
           <div className="grid grid-cols-7 justify-items-center">
             {WEEKDAYS.map((d) => (
-              <span key={d} aria-hidden className="grid h-8 place-items-center text-[11.5px] font-semibold text-muted">
-                {d}
+              <span key={d.iso} aria-hidden className="grid h-8 place-items-center text-[11.5px] font-semibold text-muted">
+                {d.short.slice(0, 2)}
               </span>
             ))}
             {monthGrid(day).map((iso) => (

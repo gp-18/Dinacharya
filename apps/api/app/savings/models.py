@@ -15,7 +15,7 @@ class SavingsChallengeRow(UserOwned, Base):
     __tablename__ = "savings_challenges"
     __table_args__ = (UniqueConstraint("user_id", name="savings_one_challenge"),)
 
-    start_date: Mapped[dt.date]  # a Monday
+    start_date: Mapped[dt.date]  # a Sunday
 
 
 class SavingsDepositRow(UserOwned, Base):

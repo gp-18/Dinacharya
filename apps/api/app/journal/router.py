@@ -10,8 +10,7 @@ from app.core.db import get_session
 from app.core.rate_limit import WRITE
 from app.journal.schemas import EntryPage, JournalEntry, JournalWrite, MoodOverview
 from app.journal.service import JournalService
-from app.profiles.deps import get_profile, get_today
-from app.profiles.schemas import Profile
+from app.profiles.deps import get_today
 
 router = APIRouter(prefix="/api/journal", tags=["journal"])
 
@@ -20,9 +19,8 @@ def get_journal(
     user: CurrentUser = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
     today: date = Depends(get_today),
-    profile: Profile = Depends(get_profile),
 ) -> JournalService:
-    return JournalService(session, user.id, today, profile.week_start)
+    return JournalService(session, user.id, today)
 
 
 Journal = Annotated[JournalService, Depends(get_journal)]

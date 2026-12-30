@@ -4,6 +4,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from app.core.weeks import week_start
+
 HEATMAP_DAYS = 84  # 12 weeks
 LOOKBACK = 800
 
@@ -25,10 +27,6 @@ class Rule:
         return True
 
 
-def week_start(day: date) -> date:
-    return day - timedelta(days=day.weekday())
-
-
 @dataclass(frozen=True)
 class Stats:
     streak: int
@@ -43,8 +41,8 @@ def _done(counts: dict[date, int], rule: Rule, day: date) -> bool:
     return counts.get(day, 0) >= rule.target_count
 
 
-def _week_met(counts: dict[date, int], rule: Rule, monday: date) -> bool:
-    days = sum(1 for i in range(7) if _done(counts, rule, monday + timedelta(days=i)))
+def _week_met(counts: dict[date, int], rule: Rule, sunday: date) -> bool:
+    days = sum(1 for i in range(7) if _done(counts, rule, sunday + timedelta(days=i)))
     return days >= rule.times_per_week
 
 
@@ -73,16 +71,16 @@ def _daily_runs(
 
 def _weekly_runs(counts: dict[date, int], rule: Rule, today: date) -> tuple[int, int]:
     """(current, best) in weeks; this week counts once it's met."""
-    monday = week_start(max(rule.start, today - timedelta(days=LOOKBACK)))
+    sunday = week_start(max(rule.start, today - timedelta(days=LOOKBACK)))
     this = week_start(today)
     best = run = 0
-    while monday <= this:
-        if _week_met(counts, rule, monday):
+    while sunday <= this:
+        if _week_met(counts, rule, sunday):
             run += 1
             best = max(best, run)
-        elif monday != this:
+        elif sunday != this:
             run = 0
-        monday += timedelta(days=7)
+        sunday += timedelta(days=7)
     return run, best
 
 
@@ -100,18 +98,18 @@ def completion(
         return None
     if rule.frequency == "weekly_count":
         weeks = done = 0
-        monday = week_start(first)
-        while monday <= today:
-            last = min(monday + timedelta(days=6), today)
+        sunday = week_start(first)
+        while sunday <= today:
+            last = min(sunday + timedelta(days=6), today)
             if last >= first:
                 weeks += 1
                 days = sum(
                     1
-                    for i in range((last - monday).days + 1)
-                    if _done(counts, rule, monday + timedelta(days=i))
+                    for i in range((last - sunday).days + 1)
+                    if _done(counts, rule, sunday + timedelta(days=i))
                 )
                 done += min(days, rule.times_per_week)
-            monday += timedelta(days=7)
+            sunday += timedelta(days=7)
         planned = weeks * rule.times_per_week
         return round(done * 100 / planned) if planned else None
     planned = kept = 0

@@ -1,6 +1,6 @@
 import type { QuickAddPreview } from "@/lib/api";
 
-import { formatDay, formatNumber, formatTime, type IsoDate } from "./format";
+import { formatDay, formatNumber, formatTime, type IsoDate, weekdayList } from "./format";
 
 const KIND_LABEL: Record<QuickAddPreview["kind"], string> = {
   todo: "To-do",
@@ -21,8 +21,6 @@ const ARRIVES_IN: Partial<Record<QuickAddPreview["kind"], string>> = {
   note: "Notes arrive in phase 8",
 };
 
-const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 function ordinal(n: number): string {
   const suffix = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
   return `${n}${suffix}`;
@@ -38,7 +36,7 @@ export function repeatText(preview: Pick<QuickAddPreview, "rrule" | "weekdays" |
       const days = preview.weekdays;
       if (days.join() === "1,2,3,4,5") return "Every weekday";
       if (days.join() === "6,7") return "Every weekend";
-      return `Every ${days.map((d) => DAY_NAMES[d - 1]).join(", ")}`;
+      return `Every ${weekdayList(days)}`;
     }
     case "MONTHLY":
       return preview.day_of_month ? `Every month on the ${ordinal(preview.day_of_month)}` : "Every month";

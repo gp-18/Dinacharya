@@ -6,7 +6,7 @@ import { useRef } from "react";
 
 import type { CalendarItem } from "@/lib/api";
 import { itemKey, KINDS } from "@/lib/calendar";
-import { formatDay, formatTime, type IsoDate } from "@/lib/format";
+import { formatDay, formatTime, type IsoDate, WEEKDAYS } from "@/lib/format";
 
 type GridProps = {
   days: IsoDate[];
@@ -19,7 +19,6 @@ type GridProps = {
   onPickDay: (date: IsoDate) => void;
 };
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTH_LIMIT = 4;
 
 /**
@@ -43,8 +42,8 @@ export function CalendarGrid({ days, items, today, month, layout, onMove, onPick
       <div className="card overflow-hidden p-0">
         <div className="grid grid-cols-7 border-b border-border bg-surface-2/60" aria-hidden>
           {WEEKDAYS.map((d, i) => (
-            <div key={d} className="px-2 py-2 text-[11px] font-semibold tracking-wider text-muted uppercase md:px-3">
-              {layout === "week" ? formatDay(days[i]).replace(/^\w+ /, `${d} `) : d}
+            <div key={d.iso} className="px-2 py-2 text-[11px] font-semibold tracking-wider text-muted uppercase md:px-3">
+              {layout === "week" ? formatDay(days[i]) : d.short}
             </div>
           ))}
         </div>
@@ -147,7 +146,7 @@ function Chip({ item, wrap }: { item: CalendarItem; wrap: boolean }) {
   });
   const style = transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined;
   const className = `block w-full ${wrap ? "break-words" : "truncate"} rounded-[6px] px-1.5 py-[3px] text-left text-[11px] font-medium ${KINDS[item.kind].chip} ${
-    item.done ? "line-through opacity-70" : ""
+    item.done ? "line-through" : ""
   } ${item.movable ? "cursor-grab active:cursor-grabbing" : ""} ${isDragging ? "relative z-10 shadow-float" : ""}`;
   const title = `${KINDS[item.kind].label}: ${chipText(item)}${item.movable ? " · drag to move" : ""}`;
 

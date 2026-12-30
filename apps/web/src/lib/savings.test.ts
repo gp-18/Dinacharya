@@ -8,16 +8,16 @@ function challenge(overrides: Partial<SavingsChallenge> = {}): SavingsChallenge 
   const weeks = Array.from({ length: 52 }, (_, i) => ({
     week: i + 1,
     amount: (i + 1) * 100,
-    starts_on: "2026-12-14",
-    due_on: "2026-12-20",
+    starts_on: "2026-12-13",
+    due_on: "2026-12-19",
     saved_on: null as string | null,
   }));
   return {
     title: "A lakh in a year",
     start_amount: 75,
     goal_amount: 100_000,
-    start_date: "2026-12-14",
-    end_date: "2027-12-12",
+    start_date: "2026-12-13",
+    end_date: "2027-12-11",
     current_week: 1,
     saved: 0,
     weeks_saved: 0,
@@ -30,8 +30,8 @@ function challenge(overrides: Partial<SavingsChallenge> = {}): SavingsChallenge 
 }
 
 describe("due dates", () => {
-  it("shows the Sunday a week is due", () => {
-    expect(dueShort(challenge().weeks[0])).toBe("20 Dec");
+  it("shows the Saturday a week is due", () => {
+    expect(dueShort(challenge().weeks[0])).toBe("19 Dec");
   });
 });
 
@@ -40,7 +40,7 @@ describe("challenge standing", () => {
     expect(standing(challenge({ weeks_owed: 0 }), "2026-12-19")).toEqual({ tone: "green", label: "On track" });
     expect(standing(challenge(), "2026-12-19").tone).toBe("amber");
     expect(standing(challenge({ weeks_owed: 3 }), "2026-12-19")).toEqual({ tone: "coral", label: "3 weeks to catch up" });
-    expect(standing(challenge({ current_week: null }), "2026-12-01").label).toBe("Starts Mon 14 Dec");
+    expect(standing(challenge({ current_week: null }), "2026-12-01").label).toBe("Starts Sun 13 Dec");
     expect(standing(challenge({ current_week: null, weeks_saved: 40 }), "2028-01-01").label).toBe("Ended · 40 of 52 saved");
     expect(standing(challenge({ current_week: null, weeks_saved: 52 }), "2028-01-01").label).toBe("Completed");
   });

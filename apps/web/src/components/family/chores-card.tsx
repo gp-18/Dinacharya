@@ -27,7 +27,7 @@ export function ChoresCard({ chores, people }: { chores: Chore[]; people: Person
         <h2 id="chores-h" className="heading text-[25px]">
           Whose turn
         </h2>
-        <span className="text-[12px] text-muted">Weekly turns change on Monday</span>
+        <span className="text-[12px] text-muted">Weekly turns change on Sunday</span>
       </div>
       {chores.length === 0 && !adding && (
         <p className="mt-2 text-sm text-ink-2">

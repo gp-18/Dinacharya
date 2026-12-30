@@ -62,7 +62,7 @@ class MealRow(UserOwned, Base):
     __tablename__ = "meal_plans"
     __table_args__ = (UniqueConstraint("user_id", "week_start", "day", "meal", name="meal_slot"),)
 
-    week_start: Mapped[dt.date]
+    week_start: Mapped[dt.date]  # a Sunday
     day: Mapped[int] = mapped_column(SmallInteger)  # ISO 1..7
     meal: Mapped[str] = mapped_column(String(9))
     dish: Mapped[str] = mapped_column(String(120))

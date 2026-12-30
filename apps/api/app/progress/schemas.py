@@ -10,7 +10,7 @@ CommitmentStatus = Literal["done", "on_track", "behind", "not_yet"]
 
 
 class Bar(Schema):
-    label: str = Field(description='"Mon", "9 am" or "Week 2"')
+    label: str = Field(description='"Mon", "9 am" or "6-12" (the days of a week in the month)')
     start: dt.date
     planned_minutes: int
     achieved_minutes: int

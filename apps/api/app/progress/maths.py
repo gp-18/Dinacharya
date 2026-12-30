@@ -4,6 +4,7 @@ import calendar
 from datetime import date, timedelta
 from decimal import Decimal
 
+from app.core.weeks import week_start
 from app.goals.periods import period_start, span
 from app.progress.schemas import CommitmentStatus, Period
 
@@ -54,11 +55,16 @@ def week_buckets(start: date) -> list[tuple[str, date, date]]:
 
 
 def month_buckets(start: date) -> list[tuple[str, date, date]]:
-    """Week 1 = days 1-7, week 2 = 8-14, week 3 = 15-21, week 4 = 22 to month end."""
+    """The month's weeks, cut to its own days: 1 to 2, 3 to 9, and so on for January 2027."""
     end = window("month", start)[1]
-    starts = [start.replace(day=d) for d in (1, 8, 15, 22)]
-    ends = [s + timedelta(days=6) for s in starts[:3]] + [end]
-    return [(f"Week {i + 1}", s, e) for i, (s, e) in enumerate(zip(starts, ends, strict=True))]
+    buckets = []
+    first = start
+    while first <= end:
+        last = min(week_start(first) + timedelta(days=6), end)
+        label = str(first.day) if first == last else f"{first.day}\N{EN DASH}{last.day}"
+        buckets.append((label, first, last))
+        first = last + timedelta(days=1)
+    return buckets
 
 
 def hour_label(hour: int) -> str:

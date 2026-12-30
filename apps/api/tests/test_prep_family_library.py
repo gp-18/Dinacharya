@@ -55,10 +55,10 @@ def test_streaks() -> None:
 
 def test_chore_turns_and_due_days() -> None:
     a, b, c = uuid4(), uuid4(), uuid4()
-    # TODAY is a Saturday; weekly turns change on Mondays.
-    t = rules.turn([a, b, c], "week", day(5), TODAY)  # started this Monday
-    assert (t.person, t.next, t.starts) == (a, b, day(5))
-    t = rules.turn([a, b, c], "week", day(12), TODAY)  # last Monday
+    # TODAY is a Saturday; weekly turns change on Sundays.
+    t = rules.turn([a, b, c], "week", day(5), TODAY)  # started this week
+    assert (t.person, t.next, t.starts) == (a, b, day(6))
+    t = rules.turn([a, b, c], "week", day(7), TODAY)  # last Saturday
     assert (t.person, t.next) == (b, c)
     assert rules.turn([a, b], "day", day(3), TODAY).person == b
     assert rules.turn([], "week", TODAY, TODAY).person is None
@@ -217,14 +217,14 @@ async def test_family(client: AsyncClient, new_user: NewUser) -> None:
     )
 
     # Lists, with groceries from the meal plan.
-    monday = TODAY - D(days=TODAY.weekday())
+    sunday = day(6)
     await call(
         client,
         me,
         "PUT",
         "/api/health/meals",
         {
-            "week_start": monday.isoformat(),
+            "week_start": sunday.isoformat(),
             "day": 1,
             "meal": "lunch",
             "dish": "Dal rice",
@@ -240,7 +240,7 @@ async def test_family(client: AsyncClient, new_user: NewUser) -> None:
         me,
         "POST",
         f"/api/family/lists/{groceries['id']}/from-meals",
-        {"week_start": monday.isoformat()},
+        {"week_start": sunday.isoformat()},
     )
     assert sorted(i["text"] for i in lst["items"]) == ["Dal", "rice"]
     rice = next(i for i in lst["items"] if i["text"] == "rice")

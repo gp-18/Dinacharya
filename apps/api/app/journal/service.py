@@ -7,6 +7,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import invalid
+from app.core.weeks import week_start
 from app.habits.service import auto_tick
 from app.journal import mood as m
 from app.journal.models import JournalEntryRow
@@ -37,11 +38,10 @@ def written(row: JournalEntryRow) -> bool:
 
 
 class JournalService:
-    def __init__(self, session: AsyncSession, user_id: UUID, today: date, week_start: int) -> None:
+    def __init__(self, session: AsyncSession, user_id: UUID, today: date) -> None:
         self.session = session
         self.user_id = user_id
         self.today = today
-        self.week_start = week_start
 
     async def _row(self, day: date) -> JournalEntryRow | None:
         row: JournalEntryRow | None = await self.session.scalar(
@@ -149,7 +149,7 @@ class JournalService:
 
     async def overview(self, year: int | None = None) -> MoodOverview:
         year = year or self.today.year
-        week = m.week_start(self.today, self.week_start)
+        week = week_start(self.today)
         weeks_from = week - timedelta(weeks=7)
         month = self.today.replace(day=1)
         start = min(weeks_from, month, self.today - timedelta(days=29), date(year, 1, 1))

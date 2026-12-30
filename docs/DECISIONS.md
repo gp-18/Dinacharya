@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-30: One week everywhere, Sunday to Saturday
+- **What:** the calendar, date pickers, habits, meal plan, mood, interview prep, chores, learning heatmap, reports and the savings challenge now use the same week as the goals. Asked for by Parth, so everything lines up.
+- **One rule in one place:** `app/core/weeks.py` in the API, `weekStart` and `WEEKDAYS` in the web app's `lib/format.ts`.
+- **The "Week starts on" setting is gone.** It only ever moved the journal's week, and a choice would undo the point. The `profiles.week_start` column stays unused, with a default, so the API that runs while a deploy finishes keeps working; it can be dropped later.
+- **Savings:** a week is due on Saturday, so its reminder is Saturday 8 pm. The weekly backup stays on Sunday at 9 pm: it's a time, not a week.
+- **Monthly report:** its bars are the month's real weeks, cut to the month (1–2, 3–9, … 31 for January 2027), instead of days 1–7, 8–14, 15–21 and the rest.
+- **Weekday numbers are unchanged** (ISO, 1 = Monday), only their order on screen. So habits, days off and repeating events keep their days.
+- **Migration 0025:** planned meals keep their date (a Sunday's meal opens the next week); a running savings challenge starts a day earlier, ticks unchanged. Streaks of "3 times a week" habits are recounted on the new weeks, so one may change.
+- **Old backups:** importing one from before this moves its Monday weeks to Sunday.
+
 ## 2026-12-30: Goals as a tree: month, weeks, days
 - **Problem:** monthly, weekly and daily goals were three lists with "feeds" links between them, and their to-dos appeared by themselves. It wasn't clear what to write where.
 - **Now:** Plans is a tree. The month is the top box, its weeks are below it, the open week's days below that. Each box asks one question, and the goal above it is named next to the answer. It replaces the old goal lists and the period and parent pickers. Approved by Parth from a clickable preview.
@@ -10,7 +20,7 @@ Newest first. One entry per decision: what, why, and what was rejected.
 - **Still stored under the 1st** of the month (`period_start`); `goals/periods.py` works out the span. `GET /api/goals/month` returns the whole tree in one call.
 - **Finished by ticking:** a weekly goal made in the tree is done when it's ticked, not when its tasks are, since tasks are added as the week goes.
 - **A number goal added mid-month** is shared over the days left. Changing one week leaves the others alone; Re-plan spreads what's left.
-- **Follows the change:** weekly planning, its reminder (now Saturday 6 pm, the evening before the new week) and weekly reports use the same weeks. Monthly reports stay on the calendar month. Habits, meals, interview prep, family lists, the calendar grid and the savings challenge keep Monday weeks: they don't share numbers with goals.
+- **Follows the change:** weekly planning, its reminder (now Saturday 6 pm, the evening before the new week) and weekly reports use the same weeks. Monthly reports stay on the calendar month.
 - **Migration 0024 (data only):** weekly goals and weekly plans move from their Monday to the Sunday before. Monthly number goals get new week totals and drop the days outside their plan: an even daily amount lowers the total, an uneven one keeps its total over the days left.
 
 ## 2026-12-29: A calendar day opens as Your day, with its goal work

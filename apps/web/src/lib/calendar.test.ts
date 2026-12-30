@@ -17,17 +17,17 @@ const item = (date: string, title: string): CalendarItem => ({
 });
 
 describe("calendar", () => {
-  it("lays a month out in Monday-first weeks", () => {
+  it("lays a month out in Sunday-first weeks", () => {
     const grid = monthGrid("2026-12-19");
-    expect(grid[0]).toBe("2026-11-30");
-    expect(grid.at(-1)).toBe("2027-01-03");
+    expect(grid[0]).toBe("2026-11-29");
+    expect(grid.at(-1)).toBe("2027-01-02");
     expect(grid).toHaveLength(35);
-    expect(monthGrid("2027-02-01")).toHaveLength(28); // Feb 2027 starts on a Monday
+    expect(monthGrid("2026-02-01")).toHaveLength(28); // Feb 2026 starts on a Sunday
     expect(monthGrid("2026-08-01")).toHaveLength(42); // starts Saturday, ends Monday
   });
 
   it("gives each view its range and steps", () => {
-    expect(viewRange("week", "2026-12-19")).toEqual({ start: "2026-12-14", end: "2026-12-20" });
+    expect(viewRange("week", "2026-12-19")).toEqual({ start: "2026-12-13", end: "2026-12-19" });
     expect(viewRange("day", "2026-12-19")).toEqual({ start: "2026-12-19", end: "2026-12-19" });
     expect(step("month", "2026-12-19", 1)).toBe("2027-01-01");
     expect(step("week", "2026-12-19", -1)).toBe("2026-12-12");

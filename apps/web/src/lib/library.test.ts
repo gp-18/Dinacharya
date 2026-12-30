@@ -10,16 +10,15 @@ describe("library helpers", () => {
     expect([0, 10, 30, 90, 150].map(learnLevel)).toEqual([0, 1, 2, 3, 4]);
   });
 
-  it("lays 84 days out as Monday-first weeks", () => {
+  it("lays 84 days out as Sunday-first weeks", () => {
     const days = Array.from({ length: 84 }, (_, i) => ({ date: addDays(TODAY, i - 83), minutes: i === 83 ? 45 : 0 }));
     const cols = learnColumns(days);
     expect(cols.every((c) => c.length === 7)).toBe(true);
-    // 84 days ending on a Saturday start on a Sunday: one extra column at the front.
-    expect(cols).toHaveLength(13);
-    expect(cols[0].slice(0, 6).every((c) => c === null)).toBe(true);
-    const last = cols[cols.length - 1];
-    expect(last[5]).toEqual({ date: TODAY, minutes: 45, level: 2 });
-    expect(last[6]).toBeNull();
+    // 84 days ending on a Saturday start on a Sunday: twelve full weeks.
+    expect(cols).toHaveLength(12);
+    expect(cols[11][6]).toEqual({ date: TODAY, minutes: 45, level: 2 });
+    // A day less at the end leaves the last cell empty.
+    expect(learnColumns(days.slice(0, -1))[11][6]).toBeNull();
     expect(learnColumns([])).toEqual([]);
   });
 

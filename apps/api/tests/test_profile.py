@@ -17,7 +17,6 @@ async def test_first_read_creates_profile_with_defaults(
     body = response.json()
     assert body["timezone"] == "Asia/Kolkata"
     assert body["currency"] == "INR"
-    assert body["week_start"] == 1
     assert body["focus_capacity_ratio"] == 0.7
     assert body["apply_target_date"] == "2027-03-01"
     assert body["pomodoro"]["focus_minutes"] == 25
@@ -52,7 +51,6 @@ async def test_profiles_are_scoped_per_user(client: AsyncClient, new_user: NewUs
     [
         {"timezone": "Mars/Olympus"},
         {"currency": "rupees"},
-        {"week_start": 3},
         {"focus_capacity_ratio": 2},
         {"theme": "neon"},
         {"targets": {"water": -1}},

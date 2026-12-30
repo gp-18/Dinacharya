@@ -6,9 +6,8 @@ import { useState } from "react";
 import { toast } from "@/components/ui/toast";
 import type { MealWeek } from "@/lib/api";
 import { useMealWeek, useWriteMeal } from "@/lib/api/health";
-import { addDays, formatDay, type IsoDate, weekStart } from "@/lib/format";
+import { addDays, formatDay, type IsoDate, parseDate, WEEKDAYS, weekStart } from "@/lib/format";
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MEALS = [
   ["breakfast", "Breakfast"],
   ["lunch", "Lunch"],
@@ -27,7 +26,7 @@ export function MealPlan({ today }: { today: IsoDate }) {
   const [week, setWeek] = useState(weekStart(today));
   const plan = useMealWeek(week);
   const [editing, setEditing] = useState<{ day: number; meal: MealKey } | null>(null);
-  const todayIndex = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const todayIndex = parseDate(today).getUTCDay();
 
   return (
     <section className="card" aria-labelledby="meals-h">
@@ -50,14 +49,14 @@ export function MealPlan({ today }: { today: IsoDate }) {
         <table className="w-full min-w-[720px] border-separate border-spacing-1 text-[12.5px]">
           <thead>
             <tr>
-              <th />
-              {DAYS.map((d, i) => (
+              <td />
+              {WEEKDAYS.map((d, i) => (
                 <th
-                  key={d}
+                  key={d.iso}
                   scope="col"
                   className={`rounded-md px-2 py-1.5 text-left font-semibold ${week === weekStart(today) && i === todayIndex ? "bg-inverse text-on-inverse" : "bg-surface-2 text-ink"}`}
                 >
-                  {d}
+                  {d.short}
                 </th>
               ))}
             </tr>
@@ -68,9 +67,9 @@ export function MealPlan({ today }: { today: IsoDate }) {
                 <th scope="row" className="pr-2 text-left font-normal text-muted">
                   {label}
                 </th>
-                {DAYS.map((_, i) => (
-                  <td key={i} className="p-0 align-top">
-                    <Slot week={week} plan={plan.data} day={i + 1} meal={key} editing={editing?.day === i + 1 && editing.meal === key} onEdit={(on) => setEditing(on ? { day: i + 1, meal: key } : null)} />
+                {WEEKDAYS.map(({ iso }) => (
+                  <td key={iso} className="p-0 align-top">
+                    <Slot week={week} plan={plan.data} day={iso} meal={key} editing={editing?.day === iso && editing.meal === key} onEdit={(on) => setEditing(on ? { day: iso, meal: key } : null)} />
                   </td>
                 ))}
               </tr>
@@ -88,7 +87,7 @@ function Slot({ week, plan, day, meal, editing, onEdit }: { week: IsoDate; plan:
   const slot = plan?.meals.find((m) => m.day === day && m.meal === meal);
   const text = slot ? (slot.ingredients.length ? `${slot.dish}: ${slot.ingredients.join(", ")}` : slot.dish) : "";
   const [value, setValue] = useState(text);
-  const label = `${DAYS[day - 1]} ${meal}`;
+  const label = `${WEEKDAYS[day % 7].name} ${meal}`;
 
   if (editing)
     return (

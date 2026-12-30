@@ -122,3 +122,42 @@ def test_goals_move_to_sunday_weeks(database: str) -> None:
     sunday = monday - timedelta(days=1)
     assert got[5][0]["period_start"] == sunday == got[7][0]["week_start"]
     assert [r["date"] for r in got[6]] == days(sunday, sunday + timedelta(days=6))
+
+
+def test_meals_and_savings_move_to_sunday_weeks(database: str) -> None:
+    """0025: a meal keeps its date; savings weeks start a day earlier."""
+    config = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    monday, user = date(2026, 12, 14), uuid4()
+    meal = (
+        "insert into meal_plans (user_id, week_start, day, meal, dish, ingredients)"
+        " values ($1, $2, $3, 'lunch', 'Dal', '{}')"
+    )
+    where = (
+        "select week_start, day from meal_plans where user_id = $1 order by week_start, day",
+        [user],
+    )
+    before = [(monday, 1), (monday, 7), (monday + timedelta(days=7), 1)]
+    command.downgrade(config, "0024")
+    try:
+        _run(
+            database,
+            ("insert into auth.users (id) values ($1)", [user]),
+            *((meal, [user, *slot]) for slot in before),
+            (
+                "insert into savings_challenges (user_id, start_date) values ($1, $2)",
+                [user, monday],
+            ),
+        )
+    finally:
+        command.upgrade(config, "head")
+    sunday = monday - timedelta(days=1)
+    start = ("select start_date from savings_challenges where user_id = $1", [user])
+    meals, savings = _run(database, where, start)
+    next_sunday = sunday + timedelta(days=7)
+    assert [tuple(m) for m in meals] == [(sunday, 1), (next_sunday, 1), (next_sunday, 7)]
+    assert savings[0]["start_date"] == sunday
+    try:
+        command.downgrade(config, "0024")
+        assert [tuple(m) for m in _run(database, where)[0]] == before
+    finally:
+        command.upgrade(config, "head")

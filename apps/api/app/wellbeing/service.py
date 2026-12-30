@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crud import Owned
 from app.core.errors import invalid
+from app.core.weeks import week_start
 from app.habits.service import auto_tick
 from app.profiles.schemas import Targets
 from app.wellbeing.models import DailyLogRow, MealRow, SelfCareItemRow, SelfCareLogRow, WorkoutRow
@@ -35,10 +36,6 @@ DEFAULT_SELF_CARE = ["Skincare", "Stretch 5 min", "10 min outside", "No screens 
 
 def _hours(value: object) -> float | None:
     return float(value) if value is not None else None  # type: ignore[arg-type]
-
-
-def monday_of(day: date) -> date:
-    return day - timedelta(days=day.weekday())
 
 
 class HealthService:
@@ -219,11 +216,11 @@ class HealthService:
     # ---------- meals ----------
 
     async def meals(self, week: date) -> MealWeek:
-        monday = monday_of(week)
+        sunday = week_start(week)
         rows = (
             await self.session.scalars(
                 select(MealRow)
-                .where(MealRow.user_id == self.user_id, MealRow.week_start == monday)
+                .where(MealRow.user_id == self.user_id, MealRow.week_start == sunday)
                 .order_by(MealRow.day, MealRow.meal)
             )
         ).all()
@@ -238,7 +235,7 @@ class HealthService:
                     need[key] += 1
                     names.setdefault(key, raw.strip())
         return MealWeek(
-            week_start=monday,
+            week_start=sunday,
             meals=[
                 MealSlot(day=r.day, meal=r.meal, dish=r.dish, ingredients=r.ingredients)
                 for r in rows
@@ -250,20 +247,20 @@ class HealthService:
         )
 
     async def write_meal(self, data: MealWrite) -> MealWeek:
-        monday = monday_of(data.week_start)
+        sunday = week_start(data.week_start)
         where = (
             MealRow.user_id == self.user_id,
-            MealRow.week_start == monday,
+            MealRow.week_start == sunday,
             MealRow.day == data.day,
             MealRow.meal == data.meal,
         )
         if not data.dish.strip():
             await self.session.execute(delete(MealRow).where(*where))
-            return await self.meals(monday)
+            return await self.meals(sunday)
         ingredients = [i.strip()[:60] for i in data.ingredients if i.strip()]
         stmt = insert(MealRow).values(
             user_id=self.user_id,
-            week_start=monday,
+            week_start=sunday,
             day=data.day,
             meal=data.meal,
             dish=data.dish.strip(),
@@ -279,4 +276,4 @@ class HealthService:
                 },
             )
         )
-        return await self.meals(monday)
+        return await self.meals(sunday)

@@ -1,7 +1,7 @@
 /** Pure helpers for Habits, Journal and Health. */
 
 import type { Habit } from "@/lib/api";
-import { addDays, type IsoDate, parseDate, weekStart } from "@/lib/format";
+import { addDays, type IsoDate, parseDate, weekdayList, WEEKDAYS, weekStart } from "@/lib/format";
 
 export const MOODS = [
   { value: 1, label: "Low", bg: "bg-mood-1" },
@@ -23,15 +23,13 @@ export const HABIT_COLORS = {
   blue: { bg: "bg-primary", soft: "bg-tint-sky", text: "text-primary" },
 } as const;
 
-const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 /** "Every day", "Mon, Wed, Fri", "3 times a week", plus a count target. */
 export function frequencyText(h: Pick<Habit, "frequency" | "weekdays" | "times_per_week" | "target_count" | "unit">): string {
   const base =
     h.frequency === "weekdays"
       ? h.weekdays.length === 5 && !h.weekdays.includes(6) && !h.weekdays.includes(7)
         ? "Weekdays"
-        : h.weekdays.map((d) => DAY_NAMES[d - 1]).join(", ")
+        : weekdayList(h.weekdays)
       : h.frequency === "weekly_count"
         ? `${h.times_per_week} times a week`
         : "Every day";
@@ -42,13 +40,12 @@ export function frequencyText(h: Pick<Habit, "frequency" | "weekdays" | "times_p
 export function scheduledOn(h: Pick<Habit, "frequency" | "weekdays" | "start_date">, iso: IsoDate): boolean {
   if (iso < h.start_date) return false;
   if (h.frequency !== "weekdays") return true;
-  const iso1to7 = ((parseDate(iso).getUTCDay() + 6) % 7) + 1;
-  return h.weekdays.includes(iso1to7);
+  return h.weekdays.includes(WEEKDAYS[parseDate(iso).getUTCDay()].iso);
 }
 
 export type HeatCell = { date: IsoDate; level: 0 | 1 | 2 | 3; future: boolean; frozen: boolean; skipped: boolean };
 
-/** 12 week columns (Monday first) ending this week; level 3 = target met. */
+/** 12 week columns (Sunday first) ending this week; level 3 = target met. */
 export function heatmap(
   days: { date: IsoDate; count: number }[],
   frozen: IsoDate[],

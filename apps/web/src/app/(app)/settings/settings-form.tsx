@@ -125,12 +125,6 @@ function Form({ initial }: { initial: ProfileSettings }) {
             onChange={(e) => set("currency", e.target.value.toUpperCase())}
           />
         </Field>
-        <Field label="Week starts on">
-          <Select value={draft.week_start} onChange={(v) => set("week_start", Number(v) as 1 | 7)}>
-            <option value={1}>Monday</option>
-            <option value={7}>Sunday</option>
-          </Select>
-        </Field>
       </Section>
 
       <Section title="Daily targets">

@@ -1,20 +1,15 @@
 import type { Goal, MonthDay, MonthPlan, MonthWeek, PlannedTodo, Todo, TodoDay } from "@/lib/api";
 
-import { addDays, formatAmount, formatNumber, formatRange, type IsoDate, isRupees, monthStart, parseDate } from "./format";
-
-/** The Sunday a goal week starts on (the API's rule, `app/goals/periods.py`). */
-export function goalWeekStart(iso: IsoDate): IsoDate {
-  return addDays(iso, -parseDate(iso).getUTCDay());
-}
+import { addDays, formatAmount, formatNumber, formatRange, type IsoDate, isRupees, monthStart, weekStart } from "./format";
 
 /** The 1st of the month whose plan holds `iso`: the month with most of its week's days. */
 export function planMonth(iso: IsoDate): IsoDate {
-  return monthStart(addDays(goalWeekStart(iso), 3));
+  return monthStart(addDays(weekStart(iso), 3));
 }
 
 /** The first day a month's plan holds: its first week's Sunday. */
 export function planStart(month: IsoDate): IsoDate {
-  const sunday = goalWeekStart(month);
+  const sunday = weekStart(month);
   return planMonth(sunday) === month ? sunday : addDays(sunday, 7);
 }
 
@@ -94,7 +89,7 @@ export function dayLine(day: MonthDay, today: IsoDate): { text: string; done: bo
 
 /** "this week", "next week", "last week" or "3–9 Jan". */
 export function weekName(start: IsoDate, today: IsoDate): string {
-  const now = goalWeekStart(today);
+  const now = weekStart(today);
   if (start === now) return "this week";
   if (start === addDays(now, 7)) return "next week";
   if (start === addDays(now, -7)) return "last week";

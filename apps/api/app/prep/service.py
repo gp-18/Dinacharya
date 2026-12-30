@@ -3,7 +3,7 @@
 import csv
 import io
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
 from uuid import UUID
 
 from sqlalchemy import delete, func, select
@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import streaks
 from app.core.crud import Owned
 from app.core.errors import invalid
+from app.core.weeks import week_start
 from app.notes.models import PageRow
 from app.notes.schemas import PageCreate
 from app.notes.service import NoteService
@@ -154,7 +155,7 @@ class PrepService:
         active = {r.solved_on for r in rows if r.solved_on}
         active |= {rv.done_on for rv in reviews if rv.done_on}
         active |= {m.date for m in mocks}
-        week_start = self.today - timedelta(days=self.today.weekday())
+        week = week_start(self.today)
         return PrepBoard(
             tracks=tracks,
             groups=[
@@ -162,8 +163,7 @@ class PrepService:
                 for (t, n), (d, total) in groups.items()
             ],
             dsa_this_week=sum(
-                r.track == "dsa" and r.solved_on is not None and r.solved_on >= week_start
-                for r in rows
+                r.track == "dsa" and r.solved_on is not None and r.solved_on >= week for r in rows
             ),
             streak=streaks.current(active, self.today),
             best_streak=streaks.best(active),

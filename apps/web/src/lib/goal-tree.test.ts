@@ -6,7 +6,6 @@ import { addDays } from "./format";
 import {
   dayLine,
   defaultSelection,
-  goalWeekStart,
   looseWeekGoals,
   monthProgress,
   openWeek,
@@ -56,8 +55,6 @@ const plan = (over: Partial<MonthPlan> = {}): MonthPlan => ({
 
 describe("weeks", () => {
   it("start on Sunday and belong to the month with most of their days", () => {
-    expect(goalWeekStart("2027-01-09")).toBe("2027-01-03");
-    expect(goalWeekStart("2027-01-10")).toBe("2027-01-10");
     expect(planMonth("2027-01-02")).toBe("2026-12-01");
     expect(planMonth("2027-01-03")).toBe("2027-01-01");
     expect(planMonth("2027-01-31")).toBe("2027-02-01");

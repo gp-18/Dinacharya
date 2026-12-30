@@ -1,6 +1,6 @@
 """The 52-week savings ladder (SPEC 3.16) as plain maths: no database, no clock."""
 
-from datetime import date, timedelta
+from datetime import date
 from fractions import Fraction
 
 WEEKS = 52
@@ -21,11 +21,6 @@ def weekly_amounts(start: int, goal: int) -> list[int]:
         return UNIT * round(exact / UNIT)
 
     return [running_total(n) - running_total(n - 1) for n in range(1, WEEKS + 1)]
-
-
-def monday_of(day: date) -> date:
-    """Challenge weeks run Monday to Sunday, so Sunday night is the week's last chance."""
-    return day - timedelta(days=day.weekday())
 
 
 def week_number(start: date, day: date) -> int:

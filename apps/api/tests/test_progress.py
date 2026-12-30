@@ -6,7 +6,14 @@ import pytest
 from httpx import AsyncClient
 
 from app.pomodoro.router import goal_amount
-from app.progress.maths import achievement, commitment_status, day_hours, percent, window
+from app.progress.maths import (
+    achievement,
+    commitment_status,
+    day_hours,
+    month_buckets,
+    percent,
+    window,
+)
 from tests.conftest import Headers, NewUser
 
 D = Decimal
@@ -17,6 +24,14 @@ def test_windows() -> None:
     assert window("week", TODAY) == (date(2026, 12, 13), date(2026, 12, 19))
     assert window("month", TODAY) == (date(2026, 12, 1), date(2026, 12, 31))
     assert window("day", TODAY) == (TODAY, TODAY)
+
+
+def test_a_month_is_cut_into_sunday_weeks() -> None:
+    january = month_buckets(date(2027, 1, 1))
+    labels = [label.replace("\N{EN DASH}", "-") for label, _, _ in january]
+    assert labels == ["1-2", "3-9", "10-16", "17-23", "24-30", "31"]
+    assert january[1][1:] == (date(2027, 1, 3), date(2027, 1, 9))
+    assert len(month_buckets(date(2026, 2, 1))) == 4  # February 2026 starts on a Sunday
 
 
 def test_achievement_caps_each_area() -> None:

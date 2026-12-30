@@ -1,4 +1,4 @@
-"""Savings: the 52-week challenge, its maths, the API and the Sunday-night reminder."""
+"""Savings: the 52-week challenge, its maths, the API and the Saturday-night reminder."""
 
 import datetime as dt
 from typing import Any
@@ -9,14 +9,15 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from app.core import db
+from app.core.weeks import week_start
 from app.profiles.models import ProfileRow
 from app.reminders.registry import Tick
-from app.savings.hooks import savings_sunday
-from app.savings.plan import monday_of, week_number, weekly_amounts
+from app.savings.hooks import savings_saturday
+from app.savings.plan import week_number, weekly_amounts
 from tests.conftest import TODAY, Headers, NewUser
 from tests.test_reminders import user_id
 
-MONDAY = dt.date(2026, 12, 14)  # the week of TODAY (Saturday 19 Dec)
+SUNDAY = dt.date(2026, 12, 13)  # the week of TODAY (Saturday 19 Dec)
 
 
 # ---------- maths ----------
@@ -39,11 +40,11 @@ def test_lakh_in_a_year_matches_the_chart() -> None:
     assert amounts[:3] == [75, 145, 220] and abs(amounts[-1] - 3_770) <= 5
 
 
-def test_weeks_run_monday_to_sunday() -> None:
-    assert monday_of(TODAY) == MONDAY and monday_of(MONDAY) == MONDAY
-    assert week_number(MONDAY, MONDAY + dt.timedelta(days=6)) == 1
-    assert week_number(MONDAY, MONDAY + dt.timedelta(days=7)) == 2
-    assert week_number(MONDAY, MONDAY - dt.timedelta(days=1)) == 0
+def test_weeks_run_sunday_to_saturday() -> None:
+    assert week_start(TODAY) == SUNDAY and week_start(SUNDAY) == SUNDAY
+    assert week_number(SUNDAY, SUNDAY + dt.timedelta(days=6)) == 1
+    assert week_number(SUNDAY, SUNDAY + dt.timedelta(days=7)) == 2
+    assert week_number(SUNDAY, SUNDAY - dt.timedelta(days=1)) == 0
 
 
 # ---------- API ----------
@@ -69,13 +70,13 @@ async def test_start_tick_untick_and_reset(client: AsyncClient, me: Headers) -> 
     assert await call(client, me, "GET", "/api/savings") is None
     c = await call(client, me, "POST", "/api/savings", {}, 201)
     assert (c["title"], c["start_amount"], c["goal_amount"]) == ("A lakh in a year", 75, 100_000)
-    assert (c["start_date"], c["end_date"]) == ("2026-12-14", "2027-12-12")
+    assert (c["start_date"], c["end_date"]) == ("2026-12-13", "2027-12-11")
     assert (c["current_week"], c["weeks_owed"], c["owed_amount"], c["next_week"]) == (1, 1, 75, 1)
     week2 = c["weeks"][1]
     assert (week2["amount"], week2["starts_on"], week2["due_on"]) == (
         145,
-        "2026-12-21",
-        "2026-12-27",
+        "2026-12-20",
+        "2026-12-26",
     )
     assert sum(w["amount"] for w in c["weeks"]) == 100_000
 
@@ -101,7 +102,7 @@ async def test_start_tick_untick_and_reset(client: AsyncClient, me: Headers) -> 
 @pytestmark_api
 async def test_behind_counts_the_smallest_open_weeks(client: AsyncClient, me: Headers) -> None:
     c = await call(client, me, "POST", "/api/savings", {"start_date": "2026-11-25"}, 201)
-    assert (c["start_date"], c["current_week"]) == ("2026-11-23", 4)
+    assert (c["start_date"], c["current_week"]) == ("2026-11-22", 4)
     w = weekly_amounts(75, 100_000)
     assert (c["weeks_owed"], c["owed_amount"]) == (4, w[0] + w[1] + w[2] + w[3])
     c = await call(client, me, "PUT", "/api/savings/weeks/2")
@@ -127,7 +128,7 @@ async def test_challenges_are_private(client: AsyncClient, me: Headers, new_user
     await call(client, me, "PUT", "/api/savings/weeks/0", code=422)
 
 
-# ---------- the Sunday-night reminder ----------
+# ---------- the Saturday-night reminder ----------
 
 
 async def due_at(me: Headers, local: dt.datetime) -> list[Any]:
@@ -136,30 +137,30 @@ async def due_at(me: Headers, local: dt.datetime) -> list[Any]:
         assert profile is not None
         at = local.replace(tzinfo=ZoneInfo(profile.timezone))
         tick = Tick(session, profile, at - dt.timedelta(minutes=5), at + dt.timedelta(minutes=1))
-        return await savings_sunday(tick)
+        return await savings_saturday(tick)
 
 
 @pytestmark_api
-async def test_sunday_8pm_reminder_only_when_the_week_is_open(
+async def test_saturday_8pm_reminder_only_when_the_week_is_open(
     client: AsyncClient, me: Headers
 ) -> None:
     await call(client, me, "GET", "/api/me")  # creates the profile
     await call(client, me, "POST", "/api/savings", {}, 201)
-    sunday_8pm = dt.datetime(2026, 12, 20, 20, 0)
+    saturday_8pm = dt.datetime(2026, 12, 19, 20, 0)
 
-    [due] = await due_at(me, sunday_8pm)
+    [due] = await due_at(me, saturday_8pm)
     assert (due.source, due.source_id, due.url) == ("savings", user_id(me), "/savings")
     assert due.title == "Savings · week 1"
     assert due.body == "Put ₹75 aside tonight and tick week 1."
 
-    assert await due_at(me, sunday_8pm - dt.timedelta(hours=1)) == []  # not 8 pm yet
-    assert await due_at(me, dt.datetime(2026, 12, 19, 20, 0)) == []  # a Saturday
+    assert await due_at(me, saturday_8pm - dt.timedelta(hours=1)) == []  # not 8 pm yet
+    assert await due_at(me, dt.datetime(2026, 12, 20, 20, 0)) == []  # a Sunday
 
     await call(client, me, "PUT", "/api/savings/weeks/1")
-    assert await due_at(me, sunday_8pm) == []  # ticked: nothing to say
+    assert await due_at(me, saturday_8pm) == []  # ticked: nothing to say
 
     # Two weeks later with weeks 2 and 3 open.
-    [due] = await due_at(me, dt.datetime(2027, 1, 3, 20, 0))
+    [due] = await due_at(me, dt.datetime(2027, 1, 2, 20, 0))
     assert due.title == "Savings · week 3"
     assert due.body == "2 weeks to catch up: ₹365 in all."
 
@@ -167,4 +168,4 @@ async def test_sunday_8pm_reminder_only_when_the_week_is_open(
 @pytestmark_api
 async def test_no_challenge_no_reminder(client: AsyncClient, me: Headers) -> None:
     await call(client, me, "GET", "/api/me")  # creates the profile
-    assert await due_at(me, dt.datetime(2026, 12, 20, 20, 0)) == []
+    assert await due_at(me, dt.datetime(2026, 12, 19, 20, 0)) == []

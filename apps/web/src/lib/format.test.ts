@@ -12,7 +12,6 @@ import {
   formatSlash,
   formatTime,
   formatWeekday,
-  isoWeek,
   minutesBefore,
   levelLabel,
   monthEnd,
@@ -33,14 +32,11 @@ describe("calendar days", () => {
     expect(daysBetween(TODAY, "2026-12-31")).toBe(12);
   });
 
-  it("finds month ends, ISO weeks and their Mondays", () => {
+  it("finds month ends, and the Sunday a week starts on", () => {
     expect(monthEnd("2026-02-10")).toBe("2026-02-28");
     expect(monthEnd("2028-02-10")).toBe("2028-02-29");
-    expect(weekStart(TODAY)).toBe("2026-12-14");
-    expect(weekStart("2026-12-14")).toBe("2026-12-14");
-    expect(isoWeek(TODAY)).toBe(51);
-    expect(isoWeek("2027-01-01")).toBe(53); // belongs to 2026's last week
-    expect(isoWeek("2025-12-29")).toBe(1); // belongs to 2026's first week
+    expect(weekStart(TODAY)).toBe("2026-12-13");
+    expect(weekStart("2026-12-13")).toBe("2026-12-13");
   });
 
   it("reads today in a timezone, not the browser's", () => {

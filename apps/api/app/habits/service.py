@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crud import Owned
 from app.core.errors import invalid
+from app.core.weeks import week_start
 from app.habits import stats, timing
 from app.habits.models import HabitFreezeRow, HabitLogRow, HabitRow, HabitSkipRow
 from app.habits.schemas import (
@@ -106,7 +107,7 @@ class HabitService:
     ) -> Habit:
         s = stats.stats(logs, rule_of(row), frozen, self.today, frozenset(skipped))
         counts = dict(logs)
-        monday = stats.week_start(self.today)
+        sunday = week_start(self.today)
         return Habit(
             id=row.id,
             name=row.name,
@@ -134,7 +135,7 @@ class HabitService:
             skips=sorted(d for d in skipped if d >= self.today),
             week=[
                 DayCount(
-                    date=monday + timedelta(days=i), count=counts.get(monday + timedelta(days=i), 0)
+                    date=sunday + timedelta(days=i), count=counts.get(sunday + timedelta(days=i), 0)
                 )
                 for i in range(7)
             ],
