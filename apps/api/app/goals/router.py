@@ -13,11 +13,14 @@ from app.goals.schemas import (
     GoalCreate,
     GoalUpdate,
     LogCreate,
+    MonthPlan,
     StepCreate,
     StepUpdate,
     TargetEdit,
+    WeekAmount,
 )
 from app.goals.service import GoalService, get_goal_service
+from app.goals.tree import month_plan
 
 router = APIRouter(prefix="/api/goals", tags=["goals"])
 
@@ -47,6 +50,17 @@ async def list_goals(
 )
 async def create_goal(body: GoalCreate, goals: GoalService = Depends(get_goal_service)) -> Goal:
     return await goals.create(body)
+
+
+@router.get("/month", response_model=MonthPlan, operation_id="getGoalMonth")
+async def get_month(
+    month: date | None = Query(
+        default=None, description="Any day in the month. Default: the month whose plan has today"
+    ),
+    goals: GoalService = Depends(get_goal_service),
+) -> MonthPlan:
+    """A month's goals with its weeks and days: the tree on Plans."""
+    return await month_plan(goals, month)
 
 
 @router.get("/{goal_id}", response_model=Goal, operation_id="getGoal")
@@ -145,6 +159,16 @@ async def set_target(
     goal_id: UUID, body: TargetEdit, plans: PlanService = Depends(get_plan_service)
 ) -> Breakdown:
     return await plans.edit_target(goal_id, body)
+
+
+@router.put(
+    "/{goal_id}/week", response_model=Breakdown, operation_id="setGoalWeek", dependencies=WRITE
+)
+async def set_week(
+    goal_id: UUID, body: WeekAmount, plans: PlanService = Depends(get_plan_service)
+) -> Breakdown:
+    """How much of a number goal to do in a week."""
+    return await plans.set_week(goal_id, body.date, body.value)
 
 
 @router.post(

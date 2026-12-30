@@ -7,7 +7,7 @@ import { refreshPlans } from "./goals";
 
 const todosKey = (date: string) => ["todos", date] as const;
 
-/** A day's to-dos. Asking for today also creates today's goal to-dos (once). */
+/** A day's to-dos, and the goal work it could have (`planned`). */
 export function useTodos(date: string | null) {
   return useQuery({
     queryKey: ["todos", date],
@@ -24,12 +24,12 @@ export function useCreateTodo() {
   });
 }
 
-/** Makes a later day's goal to-do now, to give it a time or edit it. */
+/** Picks goal work: it becomes a to-do that day. A step can be done on another `date`. */
 export function useMakePlanned() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ work, time }: { work: PlannedTodo; time?: string }) =>
-      api.request("post", "/api/todos/planned", { body: { kind: work.kind, id: work.id, time: time ?? null } }),
+    mutationFn: ({ work, time, date }: { work: Pick<PlannedTodo, "kind" | "id">; time?: string; date?: string }) =>
+      api.request("post", "/api/todos/planned", { body: { kind: work.kind, id: work.id, time: time ?? null, date: date ?? null } }),
     onSuccess: () => refreshPlans(queryClient),
   });
 }
@@ -61,7 +61,7 @@ export function useUpdateTodo() {
   });
 }
 
-/** Deletes an own to-do; a goal to-do is dismissed for that day instead. */
+/** Deletes a to-do. An open one from a goal is offered again; a finished one keeps its progress. */
 export function useDeleteTodo() {
   const queryClient = useQueryClient();
   return useMutation({

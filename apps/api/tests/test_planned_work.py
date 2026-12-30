@@ -6,11 +6,11 @@ from typing import Any
 import pytest
 from httpx import AsyncClient
 
-from tests.conftest import TODAY, Headers, NewUser
+from tests.conftest import TODAY, Headers, NewUser, pick_all
 
 pytestmark = pytest.mark.anyio
 
-NUMBER = {"title": "2 problems daily", "progress_mode": "target", "target_value": 62}
+NUMBER = {"title": "2 problems daily", "progress_mode": "target", "target_value": 70}  # 35 days
 DEC = {"period": "month", "period_start": "2026-12-01"}  # today is Saturday 19 December
 DAY = "2026-12-24"
 
@@ -28,7 +28,7 @@ async def call(client: AsyncClient, me: Headers, method: str, url: str, **body: 
 
 async def test_replan_keeps_todays_todo(client: AsyncClient, me: Headers) -> None:
     goal = await call(client, me, "POST", "/api/goals", **NUMBER, **DEC)
-    [before] = (await call(client, me, "GET", "/api/todos"))["items"]
+    [before] = await pick_all(client, me)
     for _ in range(2):
         await call(client, me, "POST", f"/api/goals/{goal['id']}/replan")
         [todo] = (await call(client, me, "GET", "/api/todos"))["items"]
@@ -70,10 +70,57 @@ async def test_a_later_day_shows_what_goals_will_ask_for(client: AsyncClient, me
     items, planned = await day(client, me)
     assert len(items) == 3 and planned == []
 
-    # Removing one takes it off that day for good.
+    # Removing one offers it again.
     await call(client, me, "DELETE", f"/api/todos/{items[0]['id']}")
     items, planned = await day(client, me)
-    assert len(items) == 2 and planned == []
+    assert len(items) == 2 and len(planned) == 1
+
+
+async def week_total(client: AsyncClient, me: Headers, goal: Any, start: str, end: str) -> float:
+    plan = await call(client, me, "GET", f"/api/goals/{goal['id']}/breakdown")
+    days = [c for w in plan["weeks"] for c in w["days"] if start <= c["date"] <= end]
+    return sum(c["target"] or 0 for c in days)
+
+
+async def test_a_weeks_amount(client: AsyncClient, me: Headers) -> None:
+    goal = await call(client, me, "POST", "/api/goals", **NUMBER, **DEC)
+    url = f"/api/goals/{goal['id']}/week"
+    # Next week, asked for by any of its days: only that week changes.
+    plan = await call(client, me, "PUT", url, date="2026-12-23", value=20)
+    assert await week_total(client, me, goal, "2026-12-20", "2026-12-26") == 20
+    assert await week_total(client, me, goal, "2026-12-27", "2027-01-02") == 14
+    assert await week_total(client, me, goal, "2026-11-29", "2026-12-19") == 42
+    cards = {
+        w["start"]: (w["target"], sum(c["target"] or 0 for c in w["days"])) for w in plan["weeks"]
+    }
+    assert all(target == total for target, total in cards.values())
+
+    # This week: Sunday to Friday keep their 12, today takes the rest.
+    await call(client, me, "PUT", url, date=str(TODAY), value=16)
+    assert await week_total(client, me, goal, "2026-12-13", "2026-12-18") == 12
+    assert (await day(client, me, str(TODAY)))[1][0]["share"]["value"] == 4
+
+    # December's last week runs into January.
+    await call(client, me, "PUT", url, date="2027-01-01", value=7)
+    assert await week_total(client, me, goal, "2026-12-27", "2027-01-02") == 7
+
+
+async def test_a_weeks_amount_is_checked(
+    client: AsyncClient, me: Headers, new_user: NewUser
+) -> None:
+    goal = await call(client, me, "POST", "/api/goals", **NUMBER, **DEC)
+    words = await call(client, me, "POST", "/api/goals", title="HLD", progress_mode="tasks", **DEC)
+
+    async def status(who: Headers, target: Any, when: str, value: float = 5) -> int:
+        body = {"date": when, "value": value}
+        url = f"/api/goals/{target['id']}/week"
+        return (await client.put(url, headers=who, json=body)).status_code
+
+    assert await status(me, goal, "2026-12-08") == 422  # over
+    assert await status(me, goal, "2027-01-06") == 422  # not in December
+    assert await status(me, words, "2026-12-23") == 422  # no number
+    assert await status(me, goal, "2026-12-23", -1) == 422
+    assert await status(await new_user(), goal, "2026-12-23") == 404
 
 
 async def test_planned_work_is_private_and_real(
@@ -93,7 +140,7 @@ async def test_todos_made_ahead_follow_their_goal(client: AsyncClient, me: Heade
     url = f"/api/goals/{goal['id']}"
     made = await make(client, me, (await day(client, me))[1][0], "09:00")
 
-    await call(client, me, "PATCH", url, target_value=93, title="3 problems daily")
+    await call(client, me, "PATCH", url, target_value=105, title="3 problems daily")
     [todo], planned = await day(client, me)
     assert todo["id"] == made["id"] and planned == []
     assert (todo["title"], todo["share"]["value"], todo["time"]) == (

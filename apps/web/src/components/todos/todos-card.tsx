@@ -10,7 +10,7 @@ import { toast } from "@/components/ui/toast";
 import type { PlannedTodo, Todo } from "@/lib/api";
 import { useNextFree } from "@/lib/api/day";
 import { useTimeBlocks } from "@/lib/api/today";
-import { useCreateTodo, useDeleteTodo, useMakePlanned, useTodos, useUpdateTodo } from "@/lib/api/todos";
+import { useCreateTodo, useDeleteTodo, useTodos, useUpdateTodo } from "@/lib/api/todos";
 import { todoLength } from "@/lib/day";
 import { addDays, formatAmount, formatDay, formatMinutes, formatTime, type IsoDate } from "@/lib/format";
 import { chainLabel } from "@/lib/goals";
@@ -20,6 +20,7 @@ import { useToday } from "@/lib/use-today";
 
 import { addedAt, SlotFields, useSlot } from "./slot-fields";
 import { TodoDialog } from "./todo-dialog";
+import { PickButton, usePick } from "./use-pick";
 
 /** A day's to-dos (SPEC 3.1), today's by default: from your goals, then your own, with an add input. */
 export function TodosCard({ date }: { date?: IsoDate }) {
@@ -43,10 +44,8 @@ export function TodosCard({ date }: { date?: IsoDate }) {
         <h2 id="todos-heading" className="heading text-[25px]">
           {when === "today" ? "Today’s to-dos" : "To-dos"}
         </h2>
-        {data && items.length + planned.length > 0 && (
-          <span className="text-[12.5px] text-muted">
-            {when === "ahead" ? `${items.length + planned.length} planned` : `${done} of ${items.length} done`}
-          </span>
+        {data && items.length > 0 && (
+          <span className="text-[12.5px] text-muted">{when === "ahead" ? `${items.length} planned` : `${done} of ${items.length} done`}</span>
         )}
       </div>
 
@@ -60,15 +59,15 @@ export function TodosCard({ date }: { date?: IsoDate }) {
         </div>
       ) : (
         <>
-          <GroupHeading tone="text-violet-ink" title="From your goals" note={when === "today" ? "Made each morning from today’s share of your goals" : "The day’s share of your goals"} />
+          <GroupHeading tone="text-violet-ink" title="From your goals" note={when === "past" ? "What you picked that day" : `Pick what you’ll do ${when === "today" ? "today" : "that day"}`} />
           {fromGoals.length > 0 && <TodoList todos={fromGoals} day={day} today={today} slots={slots} onEdit={setEditing} />}
-          {planned.length > 0 && <PlannedList planned={planned} day={day} today={today} onEdit={setEditing} />}
+          {planned.length > 0 && <PlannedList planned={planned} day={day} today={today} />}
           {fromGoals.length + planned.length === 0 && (
             <p className="border-t border-border py-3 text-sm text-ink-2">
               Nothing from your goals {when === "today" ? "today" : "that day"}.{" "}
               {when !== "past" && (
                 <Link href="/plans" className="font-medium text-primary hover:text-primary-hover">
-                  Add a target or a step
+                  Plan it on Plans
                 </Link>
               )}
             </p>
@@ -99,41 +98,29 @@ type Slots = Map<string, string>;
 
 const CHEERS = ["Nice!", "Done!"];
 
-/** Goal work on a later day. It becomes a to-do that morning, or as soon as it gets a time or is opened. */
-function PlannedList({ planned, day, today, onEdit }: { planned: PlannedTodo[]; day: IsoDate; today: IsoDate; onEdit: (todo: Todo) => void }) {
-  const make = useMakePlanned();
-  const nextFree = useNextFree(day);
-  const onError = (error: Error) => toast(error.message, "error");
-  const open = (work: PlannedTodo) => make.mutate({ work }, { onSuccess: onEdit, onError });
-  const giveTime = (work: PlannedTodo) => {
-    const start = nextFree(todoLength({ est_minutes: null, share: work.share }));
-    if (start === null) return open(work);
-    make.mutate({ work, time: toTime(start) }, { onSuccess: () => toast(addedAt(toTime(start))), onError });
-  };
+/** What your goals offer that day. Picking one puts it in the to-dos, in the next free time. */
+function PlannedList({ planned, day, today }: { planned: PlannedTodo[]; day: IsoDate; today: IsoDate }) {
+  const pick = usePick(day);
   return (
     <ul>
       {planned.map((work) => (
-        <li key={`${work.kind}:${work.id}`} className="flex items-center gap-x-2 border-t border-border py-0.5">
-          <span className="grid size-11 shrink-0 place-items-center" aria-hidden>
-            <span className="size-[22px] rounded-[7px] border border-dashed border-border-strong" />
-          </span>
-          <button type="button" onClick={() => open(work)} disabled={make.isPending} className="min-h-11 min-w-0 flex-1 py-1 text-left">
-            <span className="block text-[14.5px] font-medium">{work.title}</span>
+        <li key={`${work.kind}:${work.id}`} className="flex items-center gap-x-3 border-t border-dashed border-border py-1.5">
+          <span className="min-w-0 flex-1 py-1 pl-3">
+            <span className="block text-[14.5px] font-medium text-ink-2">{work.title}</span>
             <TodoMeta todo={work} day={day} today={today} />
-          </button>
-          <SetTime title={work.title} onClick={() => giveTime(work)} disabled={make.isPending} />
+          </span>
+          <PickButton title={work.title} state="out" busy={pick.busy} onClick={() => pick.add(work)} />
         </li>
       ))}
     </ul>
   );
 }
 
-function SetTime({ title, onClick, disabled }: { title: string; onClick: () => void; disabled?: boolean }) {
+function SetTime({ title, onClick }: { title: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
       aria-label={`Set time: put ${title} in the next free time`}
       className="flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap text-primary hover:text-primary-hover"
     >

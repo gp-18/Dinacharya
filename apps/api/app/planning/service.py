@@ -17,10 +17,9 @@ from app.calendar.sources import collect as calendar_items
 from app.core.errors import invalid
 from app.core.times import minutes_of, time_of
 from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
-from app.goals.periods import month_weeks, period_end
+from app.goals.periods import overlaps, span, weekday_dates
 from app.goals.plan import PlanService
 from app.goals.rollup import weekly_feeds
-from app.goals.schemas import TargetEdit
 from app.habits.service import HabitService, rule_of_view
 from app.habits.stats import planned_between
 from app.inbox.models import InboxItemRow
@@ -56,7 +55,7 @@ from app.profiles.schemas import Profile
 from app.progress.registry import Window
 from app.progress.service import build_report, report_window
 from app.todos.models import TodoRow
-from app.todos.schemas import Todo, TodoCreate
+from app.todos.schemas import PlannedCreate, PlannedTodo, Todo, TodoCreate
 from app.todos.service import TodoService
 
 OWN_AREA = "Your own"
@@ -73,12 +72,13 @@ SOURCE_LABEL = {
 }
 
 
-def _chain_meta(todo: Todo) -> str:
+def _chain_meta(todo: Todo | PlannedTodo) -> str:
     """The goal chain under a to-do (up to two levels), without repeating its own title."""
     chain = [g.title for g in todo.chain if g.title != todo.title][:2]
     if chain:
         return " → ".join(reversed(chain))
-    return "From your goals" if todo.source == "goal" else "Your own"
+    own = isinstance(todo, Todo) and todo.source == "own"
+    return "Your own" if own else "From your goals"
 
 
 class PlanningService:
@@ -199,7 +199,8 @@ class PlanningService:
     async def day_draft(self, day: date) -> DayPlanDraft:
         if day < self.today:
             raise invalid("Plan today or a day ahead")
-        todos = [t for t in (await self.todos.day(day)).items if not t.done]
+        listed = await self.todos.day(day)
+        todos = [t for t in listed.items if not t.done]
         inbox = await InboxService(self.session, self.user_id).unsorted()
         plan = await self._day_plan(day)
         starred = (
@@ -213,8 +214,9 @@ class PlanningService:
             )
         }
 
-        def area_of(t: Todo) -> str:
-            return roots.get(t.goal_id, OWN_AREA) if t.goal_id else OWN_AREA
+        def area_of(t: Todo | PlannedTodo) -> str:
+            goal_id = t.goal_id if isinstance(t, Todo) else t.chain[0].id if t.chain else None
+            return roots.get(goal_id, OWN_AREA) if goal_id else OWN_AREA
 
         def todo_minutes(t: Todo) -> int:
             return maths.round_up(
@@ -224,6 +226,7 @@ class PlanningService:
         candidates = [
             Candidate(
                 key=f"todo:{t.id}",
+                picked=True,
                 kind=t.source,
                 title=t.title,
                 meta=_chain_meta(t),
@@ -236,9 +239,28 @@ class PlanningService:
                 fixed_time=t.time,
             )
             for t in todos
-        ] + [
+        ]
+        candidates += [
+            Candidate(
+                key=f"planned:{w.kind}:{w.id}",
+                picked=False,
+                kind="goal",
+                title=w.title,
+                meta=_chain_meta(w),
+                minutes=maths.round_up(DEFAULT_TODO_MINUTES * scales.get(area_of(w), 1.0)),
+                area=area_of(w),
+                scale=scales.get(area_of(w), 1.0),
+                hard=True,
+                dont_miss_twice=w.dont_miss_twice,
+                starred=False,
+                fixed_time=None,
+            )
+            for w in listed.planned
+        ]
+        candidates += [
             Candidate(
                 key=f"inbox:{i.id}",
+                picked=False,
                 kind="inbox",
                 title=i.text[:300],
                 meta=f"Inbox · from {SOURCE_LABEL.get(i.source, i.source)}",
@@ -281,7 +303,7 @@ class PlanningService:
             raise invalid("Some items are no longer on today's list; reload and try again")
         keep = list(dict.fromkeys([*data.top_three, *data.keep]))
 
-        # Starred or kept inbox items become today's to-dos.
+        # Starred or kept goal work and inbox items become the day's to-dos.
         todo_ids: dict[str, UUID] = {}
         inbox = InboxService(self.session, self.user_id)
         for key in keep:
@@ -292,13 +314,19 @@ class PlanningService:
                 )
                 await inbox.mark_sorted(UUID(key.split(":", 1)[1]), "today")
                 todo_ids[key] = todo.id
+            elif not c.picked:
+                _, kind, work_id = key.split(":", 2)
+                todo = await self.todos.make_planned(
+                    PlannedCreate.model_validate({"kind": kind, "id": work_id})
+                )
+                todo_ids[key] = todo.id
             else:
                 todo_ids[key] = UUID(key.split(":", 1)[1])
 
         # Unkept to-dos move to tomorrow.
         moved = 0
         for c in draft.candidates:
-            if c.kind != "inbox" and c.key not in keep:
+            if c.picked and c.key not in keep:
                 await self._move(UUID(c.key.split(":", 1)[1]), day + timedelta(days=1))
                 moved += 1
 
@@ -464,9 +492,9 @@ class PlanningService:
     # ---------- weekly planning ----------
 
     def default_week(self) -> date:
-        """The week to plan: this week, or next week from Saturday (the Sunday ritual)."""
+        """The week to plan: this week, or next week from Saturday, its last day."""
         start = report_window("week", self.today)[0]
-        return start + timedelta(days=7) if self.today.isoweekday() >= 6 else start
+        return start + timedelta(days=7) if self.today.isoweekday() == 6 else start
 
     async def week_draft(self, week_start: date) -> WeekPlanDraft:
         start, end = report_window("week", week_start)
@@ -649,7 +677,7 @@ class PlanningService:
                     GoalRow.period == "month",
                     GoalRow.progress_mode == "target",
                     GoalRow.target_value > 0,
-                    GoalRow.period_start <= end,
+                    GoalRow.period_start <= end + timedelta(days=3),
                 )
                 .order_by(GoalRow.period_start, GoalRow.created_at)
             )
@@ -657,36 +685,33 @@ class PlanningService:
         feeds = await weekly_feeds(self.session, self.user_id, goals)
         out: list[WeekTarget] = []
         for g in goals:
-            if period_end("month", g.period_start) < start:
-                continue
-            weeks = month_weeks(g.period_start)
-            week = max(weeks, key=lambda w: (min(w[1], end) - max(w[0], start)).days)
-            if (min(week[1], end) - max(week[0], start)).days < 0:
+            month = span("month", g.period_start)
+            if not overlaps(month, (start, end)):
                 continue
             done = await self.session.scalar(
                 select(func.coalesce(func.sum(GoalLogRow.value), 0)).where(
-                    GoalLogRow.goal_id == g.id, GoalLogRow.date < week[0]
+                    GoalLogRow.goal_id == g.id, GoalLogRow.date < start
                 )
             )
             added = feeds[g.id].amounts if g.id in feeds else {}
-            done = Decimal(done or 0) + sum(v for d, v in added.items() if d < week[0])
+            done = Decimal(done or 0) + sum(v for d, v in added.items() if d < start)
             remaining = max(Decimal(0), (g.target_value or Decimal(0)) - done)
-            weeks_left = sum(1 for w in weeks if w[0] >= week[0])
+            weeks_left = (month[1] - start).days // 7 + 1
             current = await self.session.scalar(
-                select(GoalTargetRow.target_value).where(
+                select(func.sum(GoalTargetRow.target_value)).where(
                     GoalTargetRow.goal_id == g.id,
-                    GoalTargetRow.level == "week",
-                    GoalTargetRow.date == week[0],
+                    GoalTargetRow.level == "day",
+                    GoalTargetRow.date.between(start, end),
                 )
             )
-            suggested = (remaining / weeks_left) if weeks_left else remaining
+            suggested = remaining / weeks_left
             out.append(
                 WeekTarget(
                     goal_id=g.id,
                     title=g.title,
                     unit=g.unit,
-                    goal_week_start=week[0],
-                    goal_week_end=week[1],
+                    goal_week_start=start,
+                    goal_week_end=end,
                     remaining=remaining,
                     weeks_left=weeks_left,
                     suggested=suggested.quantize(Decimal(1), rounding=ROUND_CEILING),
@@ -701,16 +726,14 @@ class PlanningService:
         if len(days_off) == 7:
             raise invalid("Leave at least one day on")
         by_goal = {t.goal_id: t for t in draft.targets}
-        off_dates = {draft.week_start + timedelta(days=d - 1) for d in days_off}
+        off_dates = weekday_dates(draft.week_start, days_off)
         plans = PlanService(self.session, self.user_id, self.today)
         for target in data.targets:
             t = by_goal.get(target.goal_id)
             if t is None:
                 raise invalid("That goal isn't part of this week's plan")
-            await plans.edit_target(
-                t.goal_id,
-                TargetEdit(level="week", date=t.goal_week_start, value=target.value),
-                skip=frozenset(off_dates),
+            await plans.set_week(
+                t.goal_id, t.goal_week_start, target.value, skip=frozenset(off_dates)
             )
         values = {
             "lesson": data.lesson.strip(),

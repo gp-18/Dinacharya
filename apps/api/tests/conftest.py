@@ -163,3 +163,14 @@ def new_user() -> NewUser:
         return {"Authorization": f"Bearer {make_token(str(user_id))}"}
 
     return _new_user
+
+
+async def pick_all(client: AsyncClient, headers: Headers, day: date = TODAY) -> list[Any]:
+    """Pick everything the goals offer on a day, and give back its to-dos."""
+    url = f"/api/todos?date={day}"
+    for work in (await client.get(url, headers=headers)).json()["planned"]:
+        body = {"kind": work["kind"], "id": work["id"]}
+        made = await client.post("/api/todos/planned", headers=headers, json=body)
+        assert made.status_code < 300, made.text
+    items: list[Any] = (await client.get(url, headers=headers)).json()["items"]
+    return items

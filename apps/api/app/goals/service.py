@@ -14,9 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import CurrentUser, get_current_user
 from app.core.db import get_session
 from app.core.errors import invalid, not_found
-from app.goals.breakdown import TargetRow, breakdown
+from app.goals.breakdown import TargetRow, breakdown, only_from
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow, GoalTargetRow
-from app.goals.periods import PARENT_PERIOD, Period, overlaps, period_end, period_start
+from app.goals.periods import PARENT_PERIOD, Period, overlaps, period_start, span
 from app.goals.progress import compute_progress
 from app.goals.rollup import load_work, weekly_feeds
 from app.goals.schemas import (
@@ -57,11 +57,12 @@ class GoalService:
         rows = await self.session.scalars(
             select(GoalRow).where(
                 GoalRow.user_id == self.user_id,
-                GoalRow.period_start <= end,
-                GoalRow.period_start >= start - timedelta(days=31),
+                # A month is stored under its 1st, a few days into (or before) its first week.
+                GoalRow.period_start <= end + timedelta(days=3),
+                GoalRow.period_start >= start - timedelta(days=38),
             )
         )
-        matching = [r for r in rows if overlaps(r.period_start, _end(r), start, end)]
+        matching = [r for r in rows if overlaps(_span(r), (start, end))]
         matching.sort(key=lambda r: (PERIOD_ORDER[r.period], r.period_start, r.created_at))
         return await self._to_goals(matching)
 
@@ -73,7 +74,7 @@ class GoalService:
         await self._check_parent(data.period, start, data.parent_id, goal_id=None)
         row = GoalRow(
             user_id=self.user_id,
-            **data.model_dump(exclude={"period_start", "work_days"}),
+            **data.model_dump(exclude={"period_start", "work_days", "from_today"}),
             period_start=start,
             work_days=sorted(set(data.work_days)),
             manual_progress=0,
@@ -81,7 +82,7 @@ class GoalService:
         )
         self.session.add(row)
         await self.session.flush()
-        await self._sync_targets(row)
+        await self._sync_targets(row, from_today=data.from_today)
         return await self.get(row.id)
 
     async def update(self, goal_id: UUID, data: GoalUpdate) -> Goal:
@@ -244,19 +245,21 @@ class GoalService:
             raise invalid("Parent goal not found")
         if parent.period != expected:
             raise invalid(f"A {period} goal's parent must be a {expected} goal")
-        if not overlaps(start, period_end(period, start), parent.period_start, _end(parent)):
+        if not overlaps(span(period, start), _span(parent)):
             raise invalid("The parent goal's period must overlap this goal's period")
 
-    async def _sync_targets(self, row: GoalRow) -> None:
+    async def _sync_targets(self, row: GoalRow, *, from_today: bool = False) -> None:
         """Keep the default breakdown in step with the goal (SPEC 3.4, 3.6).
 
         Changing a target only rewrites future days; today and past days keep the
         targets their to-dos were made from. Days outside the period are dropped.
         """
-        start, end = row.period_start, _end(row)
+        start, end = _span(row)
         rows: list[TargetRow] = []
         if row.progress_mode == "target" and row.target_value:
-            rows = breakdown(row.period, start, row.target_value, row.work_days)  # type: ignore[arg-type]
+            rows = breakdown(row.period, row.period_start, row.target_value, row.work_days)  # type: ignore[arg-type]
+            if from_today and start < self.today <= end:
+                rows = only_from(rows, self.today)
         await self._replace_targets(
             row.id,
             (GoalTargetRow.level == "week")
@@ -355,7 +358,7 @@ class GoalService:
                     title=r.title,
                     period=r.period,
                     period_start=r.period_start,
-                    period_end=_end(r),
+                    period_end=_span(r)[1],
                     parent_id=r.parent_id,
                     progress_mode=r.progress_mode,
                     target_value=r.target_value,
@@ -385,8 +388,8 @@ class GoalService:
         return goals
 
 
-def _end(row: GoalRow) -> date:
-    return period_end(row.period, row.period_start)  # type: ignore[arg-type]
+def _span(row: GoalRow) -> tuple[date, date]:
+    return span(row.period, row.period_start)  # type: ignore[arg-type]
 
 
 async def set_step_done(session: AsyncSession, step_id: UUID, *, done: bool) -> None:

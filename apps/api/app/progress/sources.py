@@ -6,7 +6,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 
 from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
-from app.goals.periods import period_end
+from app.goals.periods import span
 from app.goals.rollup import weekly_feeds
 from app.goals.schemas import Goal
 from app.goals.service import GoalService
@@ -127,8 +127,8 @@ async def period_goals(w: Window) -> list[Commitment]:
                 status=commitment_status(
                     finished=g.status == "done",
                     pct=p.percent,
-                    start=g.period_start,
-                    end=period_end(g.period, g.period_start),
+                    start=span(g.period, g.period_start)[0],
+                    end=g.period_end,
                     today=w.today,
                 ),
                 meta=meta,

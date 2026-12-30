@@ -14,11 +14,11 @@ describe("week plan", () => {
     expect(toggleDay([3, 6], 3)).toEqual([6]);
   });
 
-  it("lists Monday to Sunday with ISO weekday numbers", () => {
-    const days = weekDays("2026-12-21");
-    expect(days.map((d) => d.weekday)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(days[0]).toMatchObject({ iso: "2026-12-21", label: "Mon", day: 21 });
-    expect(days[6].iso).toBe("2026-12-27");
+  it("lists Sunday to Saturday with ISO weekday numbers", () => {
+    const days = weekDays("2026-12-20");
+    expect(days.map((d) => d.weekday)).toEqual([7, 1, 2, 3, 4, 5, 6]);
+    expect(days[0]).toMatchObject({ iso: "2026-12-20", label: "Sun", day: 20 });
+    expect(days[6].iso).toBe("2026-12-26");
   });
 
   it("describes focus time against the plan", () => {

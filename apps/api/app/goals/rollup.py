@@ -7,7 +7,7 @@ unlinking it takes its part back out, and there is nothing to keep in step.
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.goals.models import GoalLogRow, GoalRow, GoalStepRow
-from app.goals.periods import period_end
+from app.goals.periods import month_weeks
 from app.goals.progress import Counts, compute_progress
 from app.goals.units import same_unit
 from app.todos.models import TodoRow
@@ -122,15 +122,9 @@ def empty_weeks(month_start: date, *, first: date, taken: set[date]) -> int:
     """The month's weeks after `first` with no goal of their own.
 
     They count as still to do, so finishing the first of four weeks reads 1 / 4
-    and not 100%. A week belongs to the month its Thursday is in (the ISO rule).
+    and not 100%.
     """
-    end = period_end("month", month_start)
-    count = 0
-    week = first + timedelta(days=7)
-    while week + timedelta(days=3) <= end:
-        count += week not in taken
-        week += timedelta(days=7)
-    return count
+    return sum(1 for week, _ in month_weeks(month_start) if week > first and week not in taken)
 
 
 def extra_amount(from_weeks: Decimal, own_shares: Decimal) -> Decimal:

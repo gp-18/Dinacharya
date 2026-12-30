@@ -1,11 +1,24 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, type Breakdown, type TripCreate, type TripUpdate } from ".";
 import { refreshPlans } from "./goals";
 
 const breakdownKey = (id: string) => ["goals", "breakdown", id] as const;
+
+/**
+ * A month's goals with its weeks and days: the tree on Plans. Without a `month`
+ * it's the one whose plan holds `today`, so it moves on by itself.
+ */
+export function useMonthPlan(today: string | null, month: string | null = null) {
+  return useQuery({
+    queryKey: ["goals", "month", month ?? "now", today],
+    queryFn: () => api.request("get", "/api/goals/month", { query: { month } }),
+    enabled: today !== null,
+    placeholderData: keepPreviousData,
+  });
+}
 
 /** A target goal's weeks, days and chart. Under ["goals"], so goal saves refresh it. */
 export function useBreakdown(goalId: string | null) {
@@ -31,6 +44,13 @@ export function useSetTarget() {
   return useBreakdownMutation(
     ({ goalId, level, date, value }: { goalId: string; level: "week" | "day"; date: string; value: number }) =>
       api.request("put", "/api/goals/{goal_id}/targets", { params: { goal_id: goalId }, body: { level, date, value } }),
+  );
+}
+
+/** How much of a number goal to do in the week `date` is in. */
+export function useSetWeek() {
+  return useBreakdownMutation(({ goalId, date, value }: { goalId: string; date: string; value: number }) =>
+    api.request("put", "/api/goals/{goal_id}/week", { params: { goal_id: goalId }, body: { date, value } }),
   );
 }
 

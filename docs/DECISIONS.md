@@ -2,6 +2,17 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-30: Goals as a tree: month, weeks, days
+- **Problem:** monthly, weekly and daily goals were three lists with "feeds" links between them, and their to-dos appeared by themselves. It wasn't clear what to write where.
+- **Now:** Plans is a tree. The month is the top box, its weeks are below it, the open week's days below that. Each box asks one question, and the goal above it is named next to the answer. It replaces the old goal lists and the period and parent pickers. Approved by Parth from a clickable preview.
+- **Picked, not made:** goal work is offered each day, and "+ To-dos" makes the to-do (`POST /api/todos/planned`). Taking an open one out deletes it and it's offered again; a ticked one keeps its progress. This replaces creating them every morning.
+- **Weeks are Sunday to Saturday, and belong to the month with most of their days** (the Wednesday). Every day is in exactly one month's plan, and a plan is 4 or 5 whole weeks. So 1 and 2 January 2027 are in December's plan, and a daily goal of 2 for January is 56, not 62. *Rejected:* weeks cut at the month's ends (a first "week" of 2 days), and days 1-7, 8-14 and so on (weeks starting on a different weekday each month).
+- **Still stored under the 1st** of the month (`period_start`); `goals/periods.py` works out the span. `GET /api/goals/month` returns the whole tree in one call.
+- **Finished by ticking:** a weekly goal made in the tree is done when it's ticked, not when its tasks are, since tasks are added as the week goes.
+- **A number goal added mid-month** is shared over the days left. Changing one week leaves the others alone; Re-plan spreads what's left.
+- **Follows the change:** weekly planning, its reminder (now Saturday 6 pm, the evening before the new week) and weekly reports use the same weeks. Monthly reports stay on the calendar month. Habits, meals, interview prep, family lists, the calendar grid and the savings challenge keep Monday weeks: they don't share numbers with goals.
+- **Migration 0024 (data only):** weekly goals and weekly plans move from their Monday to the Sunday before. Monthly number goals get new week totals and drop the days outside their plan: an even daily amount lowers the total, an uneven one keeps its total over the days left.
+
 ## 2026-12-29: A calendar day opens as Your day, with its goal work
 - **Problem:** clicking a date opened a "new to-do" box (laptop) or a short agenda (phone), and goal work for later days (2 problems daily, HLD and LLD steps) wasn't on the calendar at all: its to-dos are only made that morning.
 - **Now:** a click anywhere on a date opens its Your day with add buttons and its to-dos. It's a new browser history entry, so Back returns to the month. Chips keep their own click, and the date button is the keyboard's way in.

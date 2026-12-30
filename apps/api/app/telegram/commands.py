@@ -11,7 +11,7 @@ from app.profiles.models import ProfileRow
 from app.quick_add.savers import SaveContext
 from app.quick_add.service import save
 from app.telegram.journal import journal_day, write_journal
-from app.todos.schemas import TodoUpdate
+from app.todos.schemas import TodoDay, TodoUpdate
 from app.todos.service import TodoService
 
 
@@ -51,28 +51,37 @@ async def handle_text(ctx: BotContext, text: str) -> str:
     return f"Added {result.saved_as}: {p.title}{when}{at}"
 
 
-async def _today_list(ctx: BotContext):  # type: ignore[no-untyped-def]
-    day = await TodoService(ctx.session, ctx.profile.user_id, ctx.today).day(ctx.today)
-    return day.items
+async def _today_list(ctx: BotContext) -> TodoDay:
+    return await TodoService(ctx.session, ctx.profile.user_id, ctx.today).day(ctx.today)
 
 
 @command("today", "today's plan, numbered")
 async def today(ctx: BotContext, args: str) -> str:
-    items = await _today_list(ctx)
+    day = await _today_list(ctx)
+    items = day.items
+    n = len(day.planned)
+    offered = f"{n} more from your goals to choose from: open the app to pick." if n else ""
     if not items:
-        return "Nothing planned for today. Send me something to add."
+        return offered.replace("more ", "", 1) or (
+            "Nothing planned for today. Send me something to add."
+        )
     lines = [
         f"{i}. {'✓ ' if t.done else ''}{t.title}{f' · {t.time:%H:%M}' if t.time else ''}"
         for i, t in enumerate(items, 1)
     ]
-    return "Today:\n" + "\n".join(lines) + "\n\nSend /done 2 to tick item 2."
+    return (
+        "Today:\n"
+        + "\n".join(lines)
+        + (f"\n\n{offered}" if offered else "")
+        + "\n\nSend /done 2 to tick item 2."
+    )
 
 
 @command("done", "/done 2 ticks item 2 from /today")
 async def done(ctx: BotContext, args: str) -> str:
     if not args.isdigit():
         return "Send /done with the item number from /today, e.g. /done 2"
-    items = await _today_list(ctx)
+    items = (await _today_list(ctx)).items
     n = int(args)
     if not 1 <= n <= len(items):
         return f"There's no item {n}. Send /today to see the list."

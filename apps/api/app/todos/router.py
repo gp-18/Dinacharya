@@ -15,7 +15,7 @@ async def list_todos(
     day: date | None = Query(default=None, alias="date", description="Defaults to today"),
     todos: TodoService = Depends(get_todo_service),
 ) -> TodoDay:
-    """A day's to-dos. Reading today makes today's to-dos from your goals first."""
+    """A day's to-dos, and what your goals offer that day."""
     return await todos.day(day or todos.today)
 
 
@@ -32,7 +32,7 @@ async def create_todo(body: TodoCreate, todos: TodoService = Depends(get_todo_se
 
 @router.post("/planned", response_model=Todo, operation_id="makePlannedTodo", dependencies=WRITE)
 async def make_planned(body: PlannedCreate, todos: TodoService = Depends(get_todo_service)) -> Todo:
-    """Make a later day's goal to-do now, optionally at a time."""
+    """Pick goal work: put it in its day's to-dos, optionally at a time."""
     return await todos.make_planned(body)
 
 

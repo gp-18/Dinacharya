@@ -438,6 +438,34 @@
     box-shadow: var(--shadow-card-hover);
   }
 
+  /* The goals tree (SPEC 3.4): boxes on a faint dotted ground. */
+  .tree-canvas {
+    background-image: radial-gradient(var(--border) 1.1px, transparent 1.1px);
+    background-size: 18px 18px;
+    background-position: 9px 9px;
+  }
+  .tree-box {
+    border: 2px solid transparent;
+    box-shadow: var(--shadow-card);
+    scroll-margin: 16px;
+    transition:
+      transform 0.25s var(--ease-spring),
+      box-shadow 0.25s,
+      border-color 0.2s;
+  }
+  @media (hover: hover) {
+    .tree-box:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+    }
+  }
+  .tree-box.on-path {
+    border-color: var(--primary);
+  }
+  .tree-box.is-selected {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+
   .heading {
     font-family: var(--font-serif);
     font-weight: 400;

@@ -10,7 +10,7 @@ from datetime import date
 from decimal import ROUND_FLOOR, Decimal
 from typing import Literal
 
-from app.goals.periods import Period, days, month_weeks, period_end
+from app.goals.periods import Period, days, month_weeks, span
 
 CENT = Decimal("0.01")
 ONE = Decimal(1)
@@ -60,7 +60,7 @@ def breakdown(
         return [TargetRow("day", start, total)]
     active = set(work_days) or set(EVERY_DAY)
     if period == "week":
-        return spread(total, working(days(start, period_end("week", start)), active))
+        return spread(total, working(days(*span("week", start)), active))
 
     weeks = [(s, working(days(s, e), active)) for s, e in month_weeks(start)]
     if not any(week_days for _, week_days in weeks):
@@ -84,6 +84,27 @@ def spread(total: Decimal, day_list: list[date]) -> list[TargetRow]:
         return []
     shares = allocate(max(total, Decimal(0)), [1] * len(day_list))
     return [TargetRow("day", d, v) for d, v in zip(day_list, shares, strict=True)]
+
+
+def only_from(rows: list[TargetRow], first: date) -> list[TargetRow]:
+    """The same total over the days from `first` on; the days before it get nothing.
+
+    Unchanged when no working day is left.
+    """
+    left = [r.date for r in rows if r.level == "day" and r.date >= first]
+    if not left:
+        return rows
+    shares = spread(sum((r.value for r in rows if r.level == "day"), Decimal(0)), left)
+    weeks = [
+        TargetRow(
+            "week",
+            r.date,
+            sum((s.value for s in shares if 0 <= (s.date - r.date).days < 7), Decimal(0)),
+        )
+        for r in rows
+        if r.level == "week"
+    ]
+    return [*weeks, *shares]
 
 
 def day_status(day: date, today: date, target: Decimal | None, done: Decimal) -> DayStatus:

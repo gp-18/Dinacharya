@@ -12,7 +12,7 @@ CandidateKind = Literal["goal", "own", "inbox"]
 
 
 class Candidate(Schema):
-    key: str = Field(description='"todo:<id>" or "inbox:<id>"')
+    key: str = Field(description='"todo:<id>", "inbox:<id>" or "planned:<kind>:<id>"')
     kind: CandidateKind
     title: str
     meta: str
@@ -28,6 +28,7 @@ class Candidate(Schema):
     hard: bool = Field(description="Goal work: placed in your best focus hours when that's on")
     dont_miss_twice: bool
     starred: bool
+    picked: bool = Field(description="Already in the day's to-dos")
     fixed_time: dt.time | None = Field(description="Already has a time, so it isn't moved")
 
 

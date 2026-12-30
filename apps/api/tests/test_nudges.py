@@ -200,23 +200,19 @@ async def test_streak_at_risk_after_seven_days(client: AsyncClient, new_user: Ne
 
 
 @pytest.mark.anyio
-async def test_sunday_planning_until_next_week_is_locked(
+async def test_week_planning_until_next_week_is_locked(
     client: AsyncClient, new_user: NewUser
 ) -> None:
     me = await new_user()
-    at = dt.datetime.combine(SUNDAY, dt.time(18, 1), IST)
-    [due] = await run(me, client, nudges.sunday_planning, at)
+    saturday = SUNDAY - dt.timedelta(days=1)
+    at = dt.datetime.combine(saturday, dt.time(18, 1), IST)
+    [due] = await run(me, client, nudges.week_planning, at)
     assert due.url == "/week-plan"
-    assert (
-        await run(me, client, nudges.sunday_planning, at - dt.timedelta(days=1)) == []
-    )  # Saturday
-    next_monday = SUNDAY + dt.timedelta(days=1)
+    assert await run(me, client, nudges.week_planning, at + dt.timedelta(days=1)) == []
     await _add(
-        WeeklyPlanRow(
-            user_id=user_id(me), week_start=next_monday, locked_at=dt.datetime.now(dt.UTC)
-        )
+        WeeklyPlanRow(user_id=user_id(me), week_start=SUNDAY, locked_at=dt.datetime.now(dt.UTC))
     )
-    assert await run(me, client, nudges.sunday_planning, at) == []
+    assert await run(me, client, nudges.week_planning, at) == []
 
 
 # ---------- held and switched-off reminders, through the cron ----------

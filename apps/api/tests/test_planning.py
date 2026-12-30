@@ -10,7 +10,7 @@ from httpx import AsyncClient
 from app.planning import maths
 from app.prep.service import readiness_of
 from app.todos.service import smaller
-from tests.conftest import TODAY, Headers, NewUser
+from tests.conftest import TODAY, Headers, NewUser, pick_all
 from tests.test_goals_todos import DSA, create_goal, share_on, todos
 
 D = timedelta
@@ -112,14 +112,16 @@ async def test_sorting_the_inbox(client: AsyncClient, new_user: NewUser) -> None
 async def test_dont_miss_twice(client: AsyncClient, new_user: NewUser, today: list[date]) -> None:
     me = await new_user()
     goal = await create_goal(client, me, **DSA)
-    [missed] = await todos(client, me)  # today's share, left undone
+    [missed] = await pick_all(client, me)  # today's share, picked and left undone
     today[0] = TOMORROW
-    items = await todos(client, me)
-    first = items[0]
+    work = (await call(client, me, "GET", "/api/todos"))["planned"]
+    assert [w["kind"] for w in work] == ["missed", "target"]
+    assert work[0]["dont_miss_twice"]
+    first = (await pick_all(client, me, TOMORROW))[0]
     assert first["dont_miss_twice"] and first["title"] == f"{missed['title']} (smaller version)"
     expected = smaller(Decimal(str(share_on(60, TODAY))))
     assert Decimal(str(first["share"]["value"])) == expected
-    assert len(await todos(client, me)) == len(items)  # made once
+    assert (await call(client, me, "GET", "/api/todos"))["planned"] == []  # offered once
 
     await call(client, me, "PATCH", f"/api/todos/{first['id']}", {"done": True})
     g = await call(client, me, "GET", f"/api/goals/{goal['id']}")
@@ -198,6 +200,28 @@ async def test_plan_my_day(client: AsyncClient, new_user: NewUser) -> None:
     await call(client, me, "GET", f"/api/plan/day/{(TODAY - D(days=1)).isoformat()}", code=422)
 
 
+@pytest.mark.anyio
+async def test_plan_my_day_picks_goal_work(client: AsyncClient, new_user: NewUser) -> None:
+    me = await new_user()
+    day = TOMORROW.isoformat()
+    await create_goal(client, me, **DSA)
+    await create_goal(client, me, **{**DSA, "title": "Sums"})
+    draft = await call(client, me, "GET", f"/api/plan/day/{day}")
+    work = {c["title"]: c for c in draft["candidates"]}
+    assert {(c["kind"], c["picked"]) for c in work.values()} == {("goal", False)}
+    keep = {"keep": [work["Sums"]["key"]]}
+    result = await call(client, me, "PUT", f"/api/plan/day/{day}", keep)
+    assert ([p["title"] for p in result["placed"]], result["moved"]) == (["Sums"], 0)
+    # What wasn't picked is still only offered, that day and not the next one.
+    assert [t["title"] for t in await todos(client, me, TOMORROW)] == ["Sums"]
+    again = await call(client, me, "GET", f"/api/plan/day/{day}")
+    assert {c["title"]: c["picked"] for c in again["candidates"]} == {
+        "Sums": True,
+        DSA["title"]: False,
+    }
+    assert await todos(client, me, TOMORROW + D(days=1)) == []
+
+
 # ---------- close the day, insights ----------
 
 
@@ -274,17 +298,17 @@ async def test_weekly_planning(client: AsyncClient, new_user: NewUser) -> None:
     )
 
     draft = await call(client, me, "GET", "/api/plan/week")
-    assert (draft["week_start"], draft["week_end"]) == ("2026-12-21", "2026-12-27")
-    assert draft["review"]["start"] == "2026-12-14"
+    assert (draft["week_start"], draft["week_end"]) == ("2026-12-20", "2026-12-26")
+    assert draft["review"]["start"] == "2026-12-13"
     assert draft["review"]["wins"] == ["Shipped the calendar"]
     assert draft["review"]["mood_word"] == "Good"
     [t] = draft["targets"]
-    # The goal's week 22-31 Dec covers most of the plan week; 30 left over 1 week.
+    # 30 left over the two weeks from Sunday 20 December.
     assert (t["goal_week_start"], t["remaining"], t["weeks_left"], t["suggested"]) == (
-        "2026-12-22",
+        "2026-12-20",
         30,
-        1,
-        30,
+        2,
+        15,
     )
 
     saved = await call(
@@ -302,10 +326,10 @@ async def test_weekly_planning(client: AsyncClient, new_user: NewUser) -> None:
     assert saved["targets"][0]["current"] == 24
     plan = await call(client, me, "GET", f"/api/goals/{goal['id']}/breakdown")
     cells = {c["date"]: c["target"] for w in plan["weeks"] for c in w["days"]}
-    assert not cells.get("2026-12-26") and not cells.get("2026-12-27")  # days off
-    assert sum(v or 0 for d, v in cells.items() if "2026-12-22" <= d <= "2026-12-31") == 24
+    assert not cells.get("2026-12-20") and not cells.get("2026-12-26")  # days off
+    assert sum(v or 0 for d, v in cells.items() if "2026-12-20" <= d <= "2026-12-26") == 24
     await call(client, me, "PUT", "/api/plan/week", {"days_off": [1, 2, 3, 4, 5, 6, 7]}, 422)
-    nxt = await call(client, me, "GET", "/api/plan/week?start=2026-12-28")
+    nxt = await call(client, me, "GET", "/api/plan/week?start=2026-12-27")
     assert nxt["review"]["last_lesson"] == "DSA before the phone"
 
 
@@ -351,9 +375,9 @@ async def test_the_week_in_review_and_carrying_it_over(
     assert theirs["moved"] == 0
     r = await call(client, me, "POST", "/api/plan/week/carry", {"ids": ids, "days_off": [3]})
     assert r == {"moved": 2, "days": 2}
-    # Monday has one already, Wednesday is off.
-    assert [t["title"] for t in await todos(client, me, date(2026, 12, 22))] == ["Call the bank"]
-    assert [t["title"] for t in await todos(client, me, date(2026, 12, 24))] == ["Fix the tap"]
+    # Monday has one already, Wednesday is off: Sunday and Tuesday are free.
+    assert [t["title"] for t in await todos(client, me, date(2026, 12, 20))] == ["Call the bank"]
+    assert [t["title"] for t in await todos(client, me, date(2026, 12, 22))] == ["Fix the tap"]
     assert (await call(client, me, "GET", "/api/plan/week"))["review"]["open_todos"] == []
     every_day = {"ids": ids, "days_off": [1, 2, 3, 4, 5, 6, 7]}
     await call(client, me, "POST", "/api/plan/week/carry", every_day, 422)

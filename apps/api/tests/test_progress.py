@@ -14,7 +14,7 @@ TODAY = date(2026, 12, 19)
 
 
 def test_windows() -> None:
-    assert window("week", TODAY) == (date(2026, 12, 14), date(2026, 12, 20))
+    assert window("week", TODAY) == (date(2026, 12, 13), date(2026, 12, 19))
     assert window("month", TODAY) == (date(2026, 12, 1), date(2026, 12, 31))
     assert window("day", TODAY) == (TODAY, TODAY)
 
@@ -101,10 +101,10 @@ async def test_pomodoro_feeds_todo_goal_and_progress(client: AsyncClient, me: He
         {"title": "Deep work", "kind": "focus", "start_time": "09:00", "end_time": "11:00"},
     )
     week = (await client.get("/api/progress", headers=me, params={"period": "week"})).json()
-    assert (week["start"], week["end"]) == ("2026-12-14", "2026-12-20")
+    assert (week["start"], week["end"]) == ("2026-12-13", "2026-12-19")
     sat = next(b for b in week["bars"] if b["start"] == "2026-12-19")
     assert (sat["planned_minutes"], sat["achieved_minutes"], sat["percent"]) == (120, 90, 75)
-    assert next(b for b in week["bars"] if b["start"] == "2026-12-20")["future"] is True
+    assert not any(b["future"] for b in week["bars"])  # Saturday is the week's last day
     keys = {a["key"]: a for a in week["areas"]}
     assert keys["focus"]["done"] == 90 and keys["focus"]["planned"] == 120
     assert keys[f"goal:{goal['id']}"]["done"] == 1.5

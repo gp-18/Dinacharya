@@ -57,12 +57,6 @@ export function isoWeek(iso: IsoDate): number {
   return Math.floor((thursday.getTime() - yearStart) / DAY_MS / 7) + 1;
 }
 
-export function periodEnd(period: Period, start: IsoDate): IsoDate {
-  if (period === "month") return monthEnd(start);
-  if (period === "week") return addDays(start, 6);
-  return start;
-}
-
 export function daysBetween(from: IsoDate, to: IsoDate): number {
   return Math.round((parseDate(to).getTime() - parseDate(from).getTime()) / DAY_MS);
 }
@@ -80,6 +74,17 @@ export function formatLongDay(iso: IsoDate): string {
   return `${fmt(iso, { weekday: "long" })} · ${fmt(iso, { day: "numeric", month: "long", year: "numeric" })}`;
 }
 
+/** "3/01/2027" */
+export function formatSlash(iso: IsoDate): string {
+  const [y, m, d] = iso.split("-");
+  return `${Number(d)}/${m}/${y}`;
+}
+
+/** "Saturday" */
+export function formatWeekday(iso: IsoDate, weekday: "long" | "short" = "long"): string {
+  return fmt(iso, { weekday });
+}
+
 /** "December 2026" */
 export function formatMonth(iso: IsoDate): string {
   return fmt(iso, { month: "long", year: "numeric" });
@@ -91,17 +96,17 @@ export function formatRange(start: IsoDate, end: IsoDate): string {
   return `${fmt(start, { day: "numeric", month: "short" })} – ${fmt(end, { day: "numeric", month: "short" })}`;
 }
 
-/** The chip on a goal: "Month · December", "Week 51 · 14–20 Dec", "Today" or "Sat 19 Dec". */
+/** The chip on a goal: "Month · December", "Week · 13–19 Dec", "Today" or "Sat 19 Dec". */
 export function periodLabel(period: Period, start: IsoDate, today: IsoDate): string {
   if (period === "month") return `Month · ${fmt(start, { month: "long" })}`;
-  if (period === "week") return `Week ${isoWeek(start)} · ${formatRange(start, addDays(start, 6))}`;
+  if (period === "week") return `Week · ${formatRange(start, addDays(start, 6))}`;
   return start === today ? "Today" : formatDay(start);
 }
 
-/** The short level name in a goal chain: "Month", "Week 51", "Today" or "Sat 19 Dec". */
+/** The short level name in a goal chain: "Month", "13–19 Dec", "Today" or "Sat 19 Dec". */
 export function levelLabel(period: Period, start: IsoDate, today: IsoDate): string {
   if (period === "month") return "Month";
-  if (period === "week") return `Week ${isoWeek(start)}`;
+  if (period === "week") return formatRange(start, addDays(start, 6));
   return start === today ? "Today" : formatDay(start);
 }
 

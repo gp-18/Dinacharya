@@ -116,7 +116,7 @@ function PickStep({ draft, day, starred, onStar, onNext }: { draft: DayPlanDraft
       {draft.candidates.length === 0 ? (
         <div className="mt-4">
           <EmptyState icon={CalendarCheck} title="Nothing to plan">
-            No open to-dos and an empty Inbox. Add a to-do on Today or capture something first.
+            No open to-dos, nothing from your goals and an empty Inbox. Add a to-do on Today or plan the day on Plans first.
           </EmptyState>
         </div>
       ) : (
@@ -229,7 +229,7 @@ function LoadStep({ draft, starred, keep, onKeep, onBack, onPlan, saving }: Load
           );
         })}
       </ul>
-      <p className="mt-2 text-[12px] text-muted">Unticked to-dos move to tomorrow; unticked Inbox items stay in the Inbox.</p>
+      <p className="mt-2 text-[12px] text-muted">Unticked to-dos move to tomorrow. Unticked goal work stays with its goal, and Inbox items stay in the Inbox.</p>
 
       <div className="mt-5 flex flex-wrap justify-between gap-3">
         <button type="button" className="btn btn-ghost" onClick={onBack}>

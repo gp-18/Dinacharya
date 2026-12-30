@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { components } from "@/lib/api/schema";
 import { type ProgressPeriod, useProgress } from "@/lib/api/progress";
-import { addDays, addMonths, formatLongDay, formatMonth, formatRange, isoWeek } from "@/lib/format";
+import { addDays, addMonths, formatLongDay, formatMonth, formatRange } from "@/lib/format";
 import { areaText, areaTone, hours } from "@/lib/progress";
 import { useQueryParams } from "@/lib/use-query-params";
 import { useToday } from "@/lib/use-today";
@@ -95,7 +95,7 @@ export function ProgressView() {
 
 function periodTitle(r: Report): string {
   if (r.period === "day") return formatLongDay(r.start);
-  if (r.period === "week") return `Week ${isoWeek(r.start)} · ${formatRange(r.start, r.end)}`;
+  if (r.period === "week") return `Week · ${formatRange(r.start, r.end)}`;
   return formatMonth(r.start);
 }
 
@@ -166,7 +166,7 @@ function ReportBody({ report }: { report: Report }) {
       <section className="card" aria-labelledby="commit-heading">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="commit-heading" className="heading text-[25px]">
-            {report.period === "day" ? "Today’s goals" : report.period === "week" ? `Week ${isoWeek(report.start)} goals` : `${formatMonth(report.start).split(" ")[0]} goals`}
+            {report.period === "day" ? "Today’s goals" : report.period === "week" ? `Goals for ${formatRange(report.start, report.end)}` : `${formatMonth(report.start).split(" ")[0]} goals`}
           </h2>
           <span className="text-[12.5px] text-muted">What you said you’d do, and what happened</span>
         </div>

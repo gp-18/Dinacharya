@@ -40,7 +40,7 @@ class NotifySettings(Schema):
     habits: bool = Field(default=True, description="Habit reminders and streak at risk")
     planning: bool = Field(
         default=True,
-        description="Plan my day, focus blocks, the midday top-three check, Sunday planning",
+        description="Plan my day, focus blocks, the midday top-three check, weekly planning",
     )
     health: bool = Field(default=True, description="Water")
     evening: bool = Field(default=True, description="Bedtime / Close the day, tonight's journal")

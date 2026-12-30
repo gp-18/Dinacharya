@@ -4,7 +4,7 @@
 - Plan my day: an hour after wake-up, if today isn't planned yet.
 - Midday: at 1 pm, if today's top three aren't all done ("1 of 3 done · next: ...").
 - Streak at risk: at 8 pm, for streaks of 7+ days still open today.
-- Sunday planning: Sunday at 6 pm, if next week isn't locked in.
+- Weekly planning: Saturday at 6 pm (weeks start on Sunday), if next week isn't locked in.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -184,11 +184,11 @@ async def streaks_at_risk(tick: Tick) -> list[Due]:
 
 
 @reminder_source
-async def sunday_planning(tick: Tick) -> list[Due]:
+async def week_planning(tick: Tick) -> list[Due]:
     out = []
     for day in _days(tick):
         at = _at(tick, day, WEEK_PLAN_AT)
-        if day.isoweekday() != 7 or not tick.lo < at <= tick.hi:
+        if day.isoweekday() != 6 or not tick.lo < at <= tick.hi:
             continue
         next_week = report_window("week", day)[0] + timedelta(days=7)
         locked = await tick.session.scalar(

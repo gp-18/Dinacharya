@@ -15,6 +15,7 @@ const c = (key: string, kind: Candidate["kind"], minutes: number, area: string |
   hard: kind === "goal",
   dont_miss_twice: false,
   starred: false,
+  picked: kind !== "inbox",
   fixed_time: null,
 });
 
@@ -31,6 +32,8 @@ describe("plan my day", () => {
   it("keeps to-dos and starred inbox items by default", () => {
     expect([...initialKept(items, new Set())]).toEqual(["todo:a", "todo:b"]);
     expect(initialKept(items, new Set(["inbox:c"])).has("inbox:c")).toBe(true);
+    const offered = { ...c("planned:step:d", "goal", 30), picked: false };
+    expect([...initialKept([...items, offered], new Set())]).toEqual(["todo:a", "todo:b"]);
   });
 
   it("sums kept and starred estimates plus habits", () => {

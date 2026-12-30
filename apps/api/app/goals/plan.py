@@ -1,7 +1,7 @@
 """The goal breakdown view (SPEC 3.4): weeks, days, chart, target edits, re-plan, carry."""
 
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
@@ -14,7 +14,7 @@ from app.core.db import get_session
 from app.core.errors import invalid
 from app.goals.breakdown import TargetRow, day_status, spread, week_status, working
 from app.goals.models import GoalLogRow, GoalRow, GoalTargetRow
-from app.goals.periods import days, month_weeks, period_end, period_start
+from app.goals.periods import days, month_weeks, next_period, period_start, span
 from app.goals.rollup import weekly_feeds
 from app.goals.schemas import (
     Breakdown,
@@ -35,7 +35,7 @@ ZERO = Decimal(0)
 class PlanService(GoalService):
     async def breakdown(self, goal_id: UUID) -> Breakdown:
         row = await self._target_goal(goal_id)
-        start, end = row.period_start, period_end(row.period, row.period_start)  # type: ignore[arg-type]
+        start, end = self._span(row)
         week_targets, day_targets = await self._targets(row.id)
         done_by_day = await self._done_by_day(row)
 
@@ -108,31 +108,45 @@ class PlanService(GoalService):
         else:
             if data.date not in weeks:
                 raise invalid("Pick the first day of one of the goal's weeks")
-            week_end = weeks[data.date]
-            _, day_targets = await self._targets(row.id)
-            fixed = sum((v for d, v in day_targets.items() if data.date <= d < self.today), ZERO)
-            open_days = [
-                d
-                for d in working(days(max(data.date, self.today), week_end), set(row.work_days))
-                if d not in skip
-            ]
-            if open_days:
-                # From the first open day on (or today, so a day switched off loses its share).
-                await self._replace_days(
-                    row.id,
-                    min(open_days[0], max(data.date, self.today)),
-                    week_end,
-                    spread(data.value - fixed, open_days),
-                )
+            await self._spread_over(row, data.date, weeks[data.date], data.value, skip)
             await self._put([TargetRow("week", data.date, data.value)], row.id)
         await self.session.flush()
         return await self.breakdown(goal_id)
 
+    async def set_week(
+        self, goal_id: UUID, day: date, value: Decimal, skip: frozenset[date] = frozenset()
+    ) -> Breakdown:
+        """What to do in the week `day` is in."""
+        row = await self._target_goal(goal_id)
+        start = period_start("week", day)
+        end = dict(self._weeks(row)).get(start)
+        if end is None:
+            raise invalid("That week isn't in the goal's period")
+        if end < self.today:
+            raise invalid("That week is over")
+        await self._spread_over(row, start, end, value, skip)
+        await self._sum_week(row.id, start, end)
+        await self.session.flush()
+        return await self.breakdown(goal_id)
+
+    async def _spread_over(
+        self, row: GoalRow, start: date, end: date, value: Decimal, skip: frozenset[date]
+    ) -> None:
+        """Share `value` out over the working days from today on; days gone by keep theirs."""
+        _, day_targets = await self._targets(row.id)
+        fixed = sum((v for d, v in day_targets.items() if start <= d < self.today), ZERO)
+        first = max(start, self.today)
+        open_days = [d for d in working(days(first, end), set(row.work_days)) if d not in skip]
+        if open_days:
+            # From the first open day on (or today, so a day switched off loses its share).
+            shares = spread(value - fixed, open_days)
+            await self._replace_days(row.id, min(open_days[0], first), end, shares)
+
     async def replan(self, goal_id: UUID) -> Breakdown:
         """Spread what's left of the target over the working days from today on."""
         row = await self._target_goal(goal_id)
-        end = period_end(row.period, row.period_start)  # type: ignore[arg-type]
-        open_days = working(days(max(row.period_start, self.today), end), set(row.work_days))
+        start, end = self._span(row)
+        open_days = working(days(max(start, self.today), end), set(row.work_days))
         if not open_days:
             raise invalid("There are no working days left in this goal's period")
         done_before = sum(
@@ -153,7 +167,7 @@ class PlanService(GoalService):
         carrying twice does nothing.
         """
         start = period_start(data.period, data.period_start)
-        next_start = period_end(data.period, start) + timedelta(days=1)
+        next_start = next_period(data.period, start)
         rows = list(
             await self.session.scalars(
                 select(GoalRow).where(
@@ -201,7 +215,10 @@ class PlanService(GoalService):
     def _weeks(self, row: GoalRow) -> list[tuple[date, date]]:
         if row.period == "month":
             return month_weeks(row.period_start)
-        return [(row.period_start, period_end("week", row.period_start))]
+        return [self._span(row)]
+
+    def _span(self, row: GoalRow) -> tuple[date, date]:
+        return span(row.period, row.period_start)  # type: ignore[arg-type]
 
     async def _targets(self, goal_id: UUID) -> tuple[dict[date, Decimal], dict[date, Decimal]]:
         weeks: dict[date, Decimal] = {}

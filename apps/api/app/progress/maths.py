@@ -4,15 +4,18 @@ import calendar
 from datetime import date, timedelta
 from decimal import Decimal
 
-from app.goals.periods import month_weeks, period_end, period_start
+from app.goals.periods import period_start, span
 from app.progress.schemas import CommitmentStatus, Period
 
 DAY_HOURS = (6, 23)  # the day chart's default hours; widened to fit what happened
 
 
 def window(period: Period, anchor: date) -> tuple[date, date]:
+    """The days a report covers. A month's is the calendar month, 1st to last."""
     start = period_start(period, anchor)
-    return start, period_end(period, start)
+    if period == "month":
+        return start, start.replace(day=calendar.monthrange(start.year, start.month)[1])
+    return span(period, start)
 
 
 def percent(done: Decimal | int, planned: Decimal | int) -> int | None:
@@ -51,7 +54,11 @@ def week_buckets(start: date) -> list[tuple[str, date, date]]:
 
 
 def month_buckets(start: date) -> list[tuple[str, date, date]]:
-    return [(f"Week {i + 1}", s, e) for i, (s, e) in enumerate(month_weeks(start))]
+    """Week 1 = days 1-7, week 2 = 8-14, week 3 = 15-21, week 4 = 22 to month end."""
+    end = window("month", start)[1]
+    starts = [start.replace(day=d) for d in (1, 8, 15, 22)]
+    ends = [s + timedelta(days=6) for s in starts[:3]] + [end]
+    return [(f"Week {i + 1}", s, e) for i, (s, e) in enumerate(zip(starts, ends, strict=True))]
 
 
 def hour_label(hour: int) -> str:

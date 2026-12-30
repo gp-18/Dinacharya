@@ -14,9 +14,9 @@ export function toggleStar(starred: ReadonlySet<string>, key: string): ReadonlyS
   return next;
 }
 
-/** Kept by default: every to-do and anything starred. Inbox items wait to be ticked. */
+/** Kept by default: every to-do and anything starred. Inbox items and goal work wait to be ticked. */
 export function initialKept(candidates: readonly Candidate[], starred: ReadonlySet<string>): Set<string> {
-  return new Set(candidates.filter((c) => c.kind !== "inbox" || starred.has(c.key)).map((c) => c.key));
+  return new Set(candidates.filter((c) => c.picked || starred.has(c.key)).map((c) => c.key));
 }
 
 /** Planned load: the kept (and starred) items' estimates plus habits still due. */

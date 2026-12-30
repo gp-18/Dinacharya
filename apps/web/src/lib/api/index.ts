@@ -140,6 +140,9 @@ export const api = createApiClient({
     }
   },
 });
+export type MonthPlan = Schemas["MonthPlan"];
+export type MonthWeek = Schemas["MonthWeek"];
+export type MonthDay = Schemas["MonthDay"];
 export type Candidate = Schemas["Candidate"];
 export type DayPlanDraft = Schemas["DayPlanDraft"];
 export type DayPlanSave = Schemas["DayPlanSave"];

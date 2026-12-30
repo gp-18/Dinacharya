@@ -39,7 +39,7 @@ type Notify = ProfileSettings["notify"];
 const NOTIFY_KINDS: { key: keyof Notify; label: string; hint: string }[] = [
   { key: "todos", label: "Timed to-dos", hint: "10 minutes before" },
   { key: "habits", label: "Habits", hint: "10 minutes before, and a streak of 7+ days at risk at 8 pm" },
-  { key: "planning", label: "Planning", hint: "Plan my day, time blocks, the 1 pm top-three check, Sunday 6 pm planning" },
+  { key: "planning", label: "Planning", hint: "Plan my day, time blocks, the 1 pm top-three check, planning the week on Saturday at 6 pm" },
   { key: "brief", label: "Morning brief", hint: "At wake-up" },
   { key: "manifest", label: "3-6-9", hint: "30 minutes after wake-up, 2 pm and 7 pm, while that session isn’t written" },
   { key: "backup", label: "Weekly backup", hint: "Sundays at 9 pm, all your data as a file on Telegram" },

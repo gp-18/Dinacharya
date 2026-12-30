@@ -9,7 +9,7 @@ from httpx import AsyncClient
 
 from app.goals.rollup import empty_weeks, extra_amount
 from app.goals.units import same_unit
-from tests.conftest import Headers, NewUser
+from tests.conftest import Headers, NewUser, pick_all
 
 DEC = "2026-12-01"
 pytestmark_api = pytest.mark.anyio
@@ -23,13 +23,13 @@ def test_units() -> None:
 
 def test_empty_weeks() -> None:
     dec = date(2026, 12, 1)
-    first = date(2026, 11, 30)  # December's weeks start 30 Nov, 7, 14, 21 and 28 Dec
+    first = date(2026, 11, 29)  # December's weeks start 29 Nov, 6, 13, 20 and 27 Dec
     assert empty_weeks(dec, first=first, taken={first}) == 4
-    assert empty_weeks(dec, first=first, taken={first, date(2026, 12, 14)}) == 3
-    last = date(2026, 12, 28)
+    assert empty_weeks(dec, first=first, taken={first, date(2026, 12, 13)}) == 3
+    last = date(2026, 12, 27)
     assert empty_weeks(dec, first=last, taken={last}) == 0
-    # January's first Thursday is the 7th; the week of 28 December is December's.
-    jan = date(2027, 1, 4)
+    # The week of 27 December is December's; January's first is 3 January.
+    jan = date(2027, 1, 3)
     assert empty_weeks(date(2027, 1, 1), first=last, taken={last}) == 4
     assert empty_weeks(date(2027, 1, 1), first=jan, taken={jan}) == 3
 
@@ -164,9 +164,9 @@ async def test_a_finished_week_adds_its_amount_everywhere(client: AsyncClient, m
 @pytestmark_api
 async def test_ticking_both_shares_counts_the_work_once(client: AsyncClient, me: Headers) -> None:
     number = {"progress_mode": "target", "unit": "problems"}
-    month = await month_goal(client, me, title="DSA", target_value=62, **number)
+    month = await month_goal(client, me, title="DSA", target_value=70, **number)
     week = await week_goal(client, me, month, "2026-12-14", target_value=21, **number)
-    todos = (await call(client, me, "GET", "/api/todos"))["items"]
+    todos = await pick_all(client, me)
     assert {t["goal_id"]: t["share"]["value"] for t in todos} == {month["id"]: 2, week["id"]: 3}
     for t in todos:
         await call(client, me, "PATCH", f"/api/todos/{t['id']}", done=True)

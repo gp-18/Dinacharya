@@ -44,7 +44,7 @@ async def collect(
 
 @calendar_source
 async def goals(session: AsyncSession, user_id: UUID, start: date, end: date) -> list[CalendarItem]:
-    """Weekly goals as one "Week goals" chip on their Monday; daily goals on their day."""
+    """Weekly goals as one "Week goals" chip on their first day; daily goals on their day."""
     rows = await session.scalars(
         select(GoalRow).where(
             GoalRow.user_id == user_id,
@@ -64,12 +64,11 @@ async def goals(session: AsyncSession, user_id: UUID, start: date, end: date) ->
             )
         elif r.period_start not in weeks:
             weeks.add(r.period_start)
-            week = r.period_start.isocalendar().week
             items.append(
                 CalendarItem(
                     kind="goal",
                     ref_id=r.id,
-                    title=f"Week {week} goals",
+                    title="Goals for the week",
                     date=r.period_start,
                     href="/plans",
                 )
@@ -110,7 +109,7 @@ async def goal_todos(
     session: AsyncSession, user_id: UUID, start: date, end: date
 ) -> list[CalendarItem]:
     """The rest of a day's goal work as one chip ("4 from your goals", or its title when there's
-    one): its to-dos and, for the days ahead, what the goals will ask for."""
+    one): its to-dos and, from today on, what the goals offer."""
     first: dict[date, tuple[UUID, str]] = {}
     open_: Counter[date] = Counter()
     total: Counter[date] = Counter()
@@ -139,9 +138,9 @@ async def goal_todos(
         total[day] += 1
         open_[day] += done_at is None
     zone = await session.scalar(select(ProfileRow.timezone).where(ProfileRow.user_id == user_id))
-    tomorrow = datetime.now(ZoneInfo(zone or "UTC")).date() + timedelta(days=1)
-    if end >= tomorrow:
-        for work in await planned_work(session, user_id, max(start, tomorrow), end):
+    today = datetime.now(ZoneInfo(zone or "UTC")).date()
+    if end >= today:
+        for work in await planned_work(session, user_id, max(start, today), end, today):
             if work.kind == "goal":
                 continue  # the day goal has its own chip
             first.setdefault(work.date, (work.id, work.title))

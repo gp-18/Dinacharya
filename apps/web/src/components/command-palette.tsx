@@ -22,6 +22,7 @@ import { Dialog } from "@/components/ui/dialog";
 import type { SearchHit } from "@/lib/api";
 import { MIN_SEARCH, useSearch } from "@/lib/api/search";
 import { formatDay } from "@/lib/format";
+import { planMonth } from "@/lib/goal-tree";
 import { EXTRA_PAGES, hrefFor, SECTIONS } from "@/lib/nav";
 import { useDebounced } from "@/lib/use-debounced";
 import { useTheme } from "@/lib/use-theme";
@@ -67,7 +68,7 @@ const HIT_GROUP: Record<SearchHit["kind"], string> = {
 
 function hitHref(hit: SearchHit): string {
   if (hit.kind === "goal")
-    return hit.date ? `/plans?month=${hit.date.slice(0, 7)}` : "/plans";
+    return hit.date ? `/plans?month=${(hit.date.endsWith("-01") ? hit.date : planMonth(hit.date)).slice(0, 7)}` : "/plans";
   if (hit.kind === "note") return `/notes?page=${hit.id}`;
   if (hit.kind === "entry") return "/money?view=entries";
   if (hit.kind === "person") return "/money";

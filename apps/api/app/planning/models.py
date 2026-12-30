@@ -1,4 +1,4 @@
-"""Plan my day and Sunday weekly planning (SPEC 3.14, 6)."""
+"""Plan my day and weekly planning (SPEC 3.14, 6)."""
 
 import datetime as dt
 from uuid import UUID

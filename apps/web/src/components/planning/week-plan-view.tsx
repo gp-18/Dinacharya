@@ -7,18 +7,23 @@ import { type ReactNode, useState } from "react";
 
 import { EmptyState } from "@/components/empty-state";
 import { CarryOver, WeekHabits } from "@/components/planning/week-review";
+import { Because } from "@/components/plans/tree/parts";
+import { AddWeekGoal, WeekGoals } from "@/components/plans/tree/week-panel";
 import { Confetti } from "@/components/ui/confetti";
 import { toast } from "@/components/ui/toast";
 import { StepSlide } from "@/components/ui/step-slide";
 import type { WeekPlanDraft } from "@/lib/api";
 import { useSaveWeekPlan, useWeekPlan } from "@/lib/api/planning";
-import { formatAmount, formatDay, formatRange, isoWeek } from "@/lib/format";
+import { useMonthPlan } from "@/lib/api/plans";
+import { formatAmount, formatDay, formatRange } from "@/lib/format";
+import { monthGoals, planMonth, weekGoals, weekName } from "@/lib/goal-tree";
+import { useToday } from "@/lib/use-today";
 import { focusLine, moodVersus, nudge, toggleDay, versusBefore, weekDays } from "@/lib/week-plan";
 
-const STEPS = ["Review", "Targets", "Days", "Done"] as const;
+const STEPS = ["Review", "Goals", "Days", "Done"] as const;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Sunday weekly planning (SPEC 3.14): review, targets, days, lock in. */
+/** Weekly planning (SPEC 3.14): review, this week's goals, days, lock in. */
 export function WeekPlanView() {
   const raw = useSearchParams().get("start");
   const start = raw && ISO_DATE.test(raw) ? raw : null;
@@ -78,7 +83,7 @@ function Planner({ draft, start }: { draft: WeekPlanDraft; start: string | null 
       <StepSlide step={step} className="card relative overflow-hidden" labelledBy="week-step-h">
         <Confetti burst={step === 3 ? burst : 0} />
         <p className="eyebrow text-muted">
-          Sunday ritual · about 20 minutes · {formatRange(draft.week_start, draft.week_end)}
+          Weekly plan · about 20 minutes · {formatRange(draft.week_start, draft.week_end)}
         </p>
         {step === 0 && <Review draft={draft} start={start} daysOff={daysOff} lesson={lesson} onLesson={setLesson} />}
         {step === 1 && (
@@ -89,7 +94,7 @@ function Planner({ draft, start }: { draft: WeekPlanDraft; start: string | null 
           />
         )}
         {step === 2 && <Days start={draft.week_start} daysOff={daysOff} onToggle={(d) => setDaysOff((off) => toggleDay(off, d))} />}
-        {step === 3 && <Done draft={draft} locked={burst > 0} saving={save.isPending} onLock={lockIn} />}
+        {step === 3 && <Done draft={draft} daysOff={daysOff} locked={burst > 0} saving={save.isPending} onLock={lockIn} />}
 
         {step < 3 && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
@@ -101,7 +106,7 @@ function Planner({ draft, start }: { draft: WeekPlanDraft; start: string | null 
               <span />
             )}
             <button type="button" className="btn btn-primary" onClick={() => setStep(step + 1)}>
-              {["Next: set this week’s targets", "Next: split into days", "Next: lock it in"][step]}
+              {["Next: this week’s goals", "Next: split into days", "Next: lock it in"][step]}
             </button>
           </div>
         )}
@@ -152,9 +157,11 @@ function Review({ draft, start, daysOff, lesson, onLesson }: ReviewProps) {
   const focusChange = versusBefore(r.focus_done_minutes, r.focus_before_minutes);
   const moodChange = moodVersus(r.mood, r.mood_before);
   const focus = focusLine(r.focus_done_minutes, r.focus_planned_minutes);
+  const today = useToday();
+  const name = today ? weekName(r.start, today) : "the week";
   return (
     <>
-      <Heading>How did week {isoWeek(r.start)} go?</Heading>
+      <Heading>How did {name} go?</Heading>
       <p className="mt-1 text-[13px] text-muted">{formatRange(r.start, r.end)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat tone="bg-navy text-on-navy ring-1 ring-navy-border ring-inset" valueTone="text-amber" value={r.achievement == null ? "–" : `${r.achievement}%`} note={r.todos_total ? `of the plan · ${r.todos_done} of ${r.todos_total} to-dos` : "of what you planned"} />
@@ -210,44 +217,59 @@ function Bullets({ title, tone, items, empty }: { title: string; tone: string; i
 
 type TargetsProps = { draft: WeekPlanDraft; values: Record<string, number>; onChange: (goalId: string, value: number) => void };
 
+/** What each monthly goal gets this week: an amount for a number, words for the others. */
 function Targets({ draft, values, onChange }: TargetsProps) {
+  const { data: plan } = useMonthPlan(useToday(), planMonth(draft.week_start));
+  const goals = plan ? monthGoals(plan).filter((g) => g.status === "active") : [];
+  const words = goals.filter((g) => g.progress_mode !== "target");
   return (
     <>
-      <Heading>This week’s targets</Heading>
-      <p className="mt-1 text-[13px] text-ink-2">Suggested as what’s left of each monthly goal, divided by the weeks left. Adjust with − and +.</p>
-      {draft.targets.length === 0 ? (
+      <Heading>To get there, what will you achieve this week?</Heading>
+      {!plan ? (
+        <div className="mt-4 h-40 animate-pulse rounded-tile bg-surface-2" aria-hidden />
+      ) : !goals.length && !draft.targets.length ? (
         <div className="mt-4">
-          <EmptyState icon={Target} title="No monthly targets" action={<Link href="/plans" className="btn btn-primary">Add a goal with a target</Link>}>
-            Give a monthly goal a number target (hours, problems, pages) and it shows up here.
+          <EmptyState icon={Target} title="No monthly goals yet" action={<Link href="/plans?open=month" className="btn btn-primary">Add a monthly goal</Link>}>
+            Start with what you want to achieve this month. Then this step asks what the week does for it.
           </EmptyState>
         </div>
       ) : (
         <ul className="mt-4">
-          {draft.targets.map((t) => {
-            const value = values[t.goal_id] ?? 0;
-            return (
-              <li key={t.goal_id} className="flex flex-wrap items-center gap-3 border-t border-border py-3 first:border-t-0">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[14.5px] font-medium break-words text-ink">{t.title}</p>
-                  <p className="text-xs text-muted">
-                    {formatAmount(Number(t.remaining), t.unit)} left · {t.weeks_left} {t.weeks_left === 1 ? "week" : "weeks"} left · suggested{" "}
-                    {formatAmount(Number(t.suggested), t.unit)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1" role="group" aria-label={`${t.title} this week`}>
-                  <StepButton label={`Less for ${t.title}`} onClick={() => onChange(t.goal_id, nudge(value, -1))} disabled={value <= 0}>
-                    <Minus size={16} aria-hidden />
-                  </StepButton>
-                  <output className="min-w-16 text-center font-mono text-[15px] font-medium text-ink tabular-nums" aria-live="polite">
-                    {formatAmount(value, t.unit)}
-                  </output>
-                  <StepButton label={`More for ${t.title}`} onClick={() => onChange(t.goal_id, nudge(value, 1))}>
-                    <Plus size={16} aria-hidden />
-                  </StepButton>
-                </div>
-              </li>
-            );
-          })}
+            {draft.targets.map((t) => {
+              const value = values[t.goal_id] ?? 0;
+              return (
+                <li key={t.goal_id} className="flex flex-wrap items-center gap-3 border-t border-border py-3 first:border-t-0">
+                  <div className="min-w-0 flex-1 basis-52">
+                    <Because label="Your monthly goal:">{t.title}</Because>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {formatAmount(Number(t.remaining), t.unit)} left · {t.weeks_left} {t.weeks_left === 1 ? "week" : "weeks"} left · suggested{" "}
+                      {formatAmount(Number(t.suggested), t.unit)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1" role="group" aria-label={`${t.title} this week`}>
+                    <StepButton label={`Less for ${t.title}`} onClick={() => onChange(t.goal_id, nudge(value, -1))} disabled={value <= 0}>
+                      <Minus size={16} aria-hidden />
+                    </StepButton>
+                    <output className="min-w-16 text-center font-mono text-[15px] font-medium text-ink tabular-nums" aria-live="polite">
+                      {formatAmount(value, t.unit)}
+                    </output>
+                    <StepButton label={`More for ${t.title}`} onClick={() => onChange(t.goal_id, nudge(value, 1))}>
+                      <Plus size={16} aria-hidden />
+                    </StepButton>
+                  </div>
+                </li>
+              );
+            })}
+            {words.map((goal) => {
+              const mine = weekGoals(plan, draft.week_start, goal.id);
+              return (
+                <li key={goal.id} className="border-t border-border py-3 first:border-t-0">
+                  <Because label="Your monthly goal:">{goal.title}</Because>
+                  <WeekGoals goals={mine} />
+                  <AddWeekGoal goal={goal} week={{ start: draft.week_start }} first={mine.length === 0} />
+                </li>
+              );
+            })}
         </ul>
       )}
     </>
@@ -301,11 +323,11 @@ function Days({ start, daysOff, onToggle }: { start: string; daysOff: number[]; 
   );
 }
 
-function Done({ draft, locked, saving, onLock }: { draft: WeekPlanDraft; locked: boolean; saving: boolean; onLock: () => void }) {
+function Done({ draft, daysOff, locked, saving, onLock }: { draft: WeekPlanDraft; daysOff: number[]; locked: boolean; saving: boolean; onLock: () => void }) {
   return locked ? (
     <>
       <Heading>Week locked in</Heading>
-      <p className="mt-1 text-[13px] text-ink-2">Your targets are spread over the days that are on. Each morning’s to-dos come from them.</p>
+      <p className="mt-1 text-[13px] text-ink-2">Your numbers are spread over the days that are on. Open a day on Plans to pick what you’ll do.</p>
       <div className="mt-5 flex flex-wrap gap-2">
         <Link href="/plans" className="btn btn-primary">
           See Plans
@@ -319,7 +341,7 @@ function Done({ draft, locked, saving, onLock }: { draft: WeekPlanDraft; locked:
     <>
       <Heading>Lock in the week</Heading>
       <p className="mt-1 text-[13px] text-ink-2">
-        {draft.targets.length} {draft.targets.length === 1 ? "target" : "targets"} for {formatRange(draft.week_start, draft.week_end)}.
+        Your goals for {formatRange(draft.week_start, draft.week_end)}, spread over {7 - daysOff.length} {daysOff.length === 6 ? "day" : "days"}.
       </p>
       {draft.locked_at && (
         <p className="mt-2 text-[13px] text-muted">

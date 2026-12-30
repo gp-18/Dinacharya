@@ -27,6 +27,9 @@ class GoalCreate(Schema):
     unit: Label | None = None
     color: Label | None = None
     work_days: WorkDays = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6])
+    from_today: bool = Field(
+        default=False, description="Share a number out over the days left, not the days gone by"
+    )
 
     @model_validator(mode="after")
     def _target_needs_value(self) -> Self:
@@ -84,8 +87,8 @@ class Goal(Schema):
     id: UUID
     title: str
     period: Period
-    period_start: date
-    period_end: date
+    period_start: date = Field(description="The month's 1st, the week's Sunday or the day")
+    period_end: date = Field(description="The last day it plans: a month ends on a Saturday")
     parent_id: UUID | None
     progress_mode: ProgressMode
     target_value: Amount | None
@@ -112,6 +115,11 @@ class LogCreate(Schema):
 class TargetEdit(Schema):
     level: Literal["week", "day"]
     date: dt.date = Field(description="The day, or the week's first day")
+    value: Amount = Field(ge=0)
+
+
+class WeekAmount(Schema):
+    date: dt.date = Field(description="Any day in the week")
     value: Amount = Field(ge=0)
 
 
@@ -149,6 +157,40 @@ class Breakdown(Schema):
     work_days: list[int]
     weeks: list[WeekCard]
     chart: list[ChartPoint]
+
+
+class MonthDay(Schema):
+    """How much goal work a day has. Days gone by offer nothing."""
+
+    date: dt.date
+    offered: int = Field(description="Goal work not picked yet")
+    picked: int = Field(description="To-dos that belong to a goal, done or not")
+    done: int
+
+
+class MonthAmount(Schema):
+    """What a monthly number goal asks of one week."""
+
+    goal_id: UUID
+    target: Amount
+    done: Amount
+
+
+class MonthWeek(Schema):
+    start: dt.date
+    end: dt.date
+    amounts: list[MonthAmount]
+    days: list[MonthDay]
+
+
+class MonthPlan(Schema):
+    """The goals tree (SPEC 3.4): a month, its 4 or 5 weeks and their days."""
+
+    month: dt.date = Field(description="The 1st of the month")
+    start: dt.date = Field(description="The first week's Sunday")
+    end: dt.date = Field(description="The last week's Saturday")
+    goals: list[Goal] = Field(description="Every goal in those weeks, month before week before day")
+    weeks: list[MonthWeek]
 
 
 class CarryRequest(Schema):

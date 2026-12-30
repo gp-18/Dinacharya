@@ -11,6 +11,7 @@ from app.habits.service import rule_of
 from app.reminders.registry import Due, Tick, reminder_source
 from app.today.weather import todays_weather
 from app.todos.models import TodoRow
+from app.todos.service import planned_work
 
 
 def wake_time(targets: dict[str, object]) -> time:
@@ -45,14 +46,19 @@ async def _todo_line(tick: Tick, day: date) -> str:
             .order_by(TodoRow.pinned.desc(), TodoRow.time.asc().nulls_last(), TodoRow.title)
         )
     ).all()
+    offered = len(await planned_work(tick.session, tick.user_id, day, day, day))
     if not titles:
+        if offered:
+            return f"Nothing picked yet: {offered} from your goals to choose from."
         return "Nothing planned yet: open Today to plan your day."
     more = "…" if len(titles) > 3 else ""
-    return f"{len(titles)} to-do{'s' if len(titles) != 1 else ''}: {', '.join(titles[:3])}{more}"
+    line = f"{len(titles)} to-do{'s' if len(titles) != 1 else ''}: {', '.join(titles[:3])}{more}"
+    return f"{line} · {offered} more from your goals" if offered else line
 
 
 async def _dont_miss_line(tick: Tick, day: date) -> str | None:
-    """Yesterday's missed goal to-dos come back smaller today (Don't miss twice)."""
+    """Yesterday's missed goal to-dos are offered again today, smaller (Don't miss twice)."""
+    offered = await planned_work(tick.session, tick.user_id, day, day, day)
     titles = (
         await tick.session.scalars(
             select(TodoRow.title).where(
@@ -64,7 +70,8 @@ async def _dont_miss_line(tick: Tick, day: date) -> str | None:
             )
         )
     ).all()
-    return f"Don't miss twice: {', '.join(titles[:2])}" if titles else None
+    names = [*titles, *(w.title for w in offered if w.kind == "missed")]
+    return f"Don't miss twice: {', '.join(names[:2])}" if names else None
 
 
 async def _first_line(tick: Tick, day: date) -> str | None:

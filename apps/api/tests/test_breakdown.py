@@ -1,10 +1,10 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
 
 from app.goals.breakdown import allocate, breakdown
-from app.goals.periods import month_weeks, overlaps, period_end, period_start
+from app.goals.periods import month_weeks, next_period, overlaps, period_start, plan_month, span
 from app.goals.progress import Counts, compute_progress
 
 
@@ -30,32 +30,56 @@ def test_allocate_rejects_empty_weights() -> None:
         allocate(Decimal(1), [])
 
 
-def test_month_splits_into_four_weeks_then_days() -> None:
+def test_month_splits_into_whole_weeks_then_days() -> None:
     rows = breakdown("month", date(2026, 12, 1), Decimal(60))
     weeks = [r for r in rows if r.level == "week"]
     days = [r for r in rows if r.level == "day"]
-    assert [w.date.day for w in weeks] == [1, 8, 15, 22]
+    # Sunday 29 November to Saturday 2 January.
+    assert [str(w.date) for w in weeks] == [
+        "2026-11-29",
+        "2026-12-06",
+        "2026-12-13",
+        "2026-12-20",
+        "2026-12-27",
+    ]
     assert sum(w.value for w in weeks) == 60
-    assert len(days) == 31
+    assert len(days) == 35
     assert sum(d.value for d in days) == 60
     # Each week's days add up to that week's target.
     for week in weeks:
-        end = week.date.day + (6 if week.date.day < 22 else 9)
-        assert sum(d.value for d in days if week.date.day <= d.date.day <= end) == week.value
+        end = week.date + timedelta(days=6)
+        assert sum(d.value for d in days if week.date <= d.date <= end) == week.value
 
 
 def test_week_and_day_breakdowns() -> None:
-    week = breakdown("week", date(2026, 12, 14), Decimal(5))
+    week = breakdown("week", date(2026, 12, 13), Decimal(5))
     assert [r.value for r in week] == [1, 1, 1, 1, 1, 0, 0]
     assert breakdown("day", date(2026, 12, 19), Decimal(3))[0].value == 3
 
 
 def test_periods() -> None:
-    assert period_start("week", date(2026, 12, 19)) == date(2026, 12, 14)  # Monday
+    assert period_start("week", date(2026, 12, 19)) == date(2026, 12, 13)  # Sunday
+    assert period_start("week", date(2026, 12, 20)) == date(2026, 12, 20)
     assert period_start("month", date(2026, 12, 19)) == date(2026, 12, 1)
-    assert period_end("month", date(2027, 2, 1)) == date(2027, 2, 28)
-    assert month_weeks(date(2027, 2, 1))[-1] == (date(2027, 2, 22), date(2027, 2, 28))
-    assert overlaps(date(2026, 12, 28), date(2027, 1, 3), date(2026, 12, 1), date(2026, 12, 31))
+    assert span("month", date(2027, 1, 1)) == (date(2027, 1, 3), date(2027, 1, 30))
+    assert span("month", date(2027, 2, 1)) == (date(2027, 1, 31), date(2027, 2, 27))
+    assert next_period("month", date(2027, 1, 1)) == date(2027, 2, 1)
+    assert next_period("week", date(2027, 1, 3)) == date(2027, 1, 10)
+    january = span("month", date(2027, 1, 1))
+    assert overlaps(january, (date(2027, 1, 30), date(2027, 2, 2)))
+    assert not overlaps(january, span("month", date(2027, 2, 1)))
+
+
+def test_every_day_is_in_one_months_plan() -> None:
+    day = date(2026, 1, 1)
+    while day.year < 2031:
+        month = plan_month(day)
+        weeks = month_weeks(month)
+        assert len(weeks) in (4, 5)
+        assert weeks[0][0] <= day <= weeks[-1][1]
+        # The month's plan runs straight on into the next one's.
+        assert month_weeks(next_period("month", month))[0][0] == weeks[-1][1] + timedelta(days=1)
+        day += timedelta(days=1)
 
 
 @pytest.mark.parametrize(

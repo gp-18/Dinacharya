@@ -11,103 +11,67 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "@/components/ui/toast";
-import type { Goal, GoalCreate } from "@/lib/api";
-import { useAddStep, useDeleteGoal, useDeleteStep, useGoals, useLogProgress, useSaveGoal, useUpdateStep } from "@/lib/api/goals";
-import { formatAmount, formatDay, type IsoDate, monthStart, type Period, periodEnd, periodLabel, weekStart } from "@/lib/format";
-import { feedHint, parentOptions, progressText, weeksText } from "@/lib/goals";
+import type { Goal, GoalUpdate } from "@/lib/api";
+import { useAddStep, useDeleteGoal, useDeleteStep, useLogProgress, useSaveGoal, useUpdateStep } from "@/lib/api/goals";
+import { formatAmount, formatDay, type IsoDate, periodLabel } from "@/lib/format";
+import { monthProgress, planStart } from "@/lib/goal-tree";
+import { progressText, weeksText } from "@/lib/goals";
 
 import { LEVEL_STYLE } from "./level";
 
-type Props = {
-  open: boolean;
-  onClose: () => void;
-  /** The goal to edit; none to create one. */
-  goal: Goal | null;
-  today: IsoDate;
-  /** For a new goal: the month the Plans page shows. */
-  month: IsoDate;
-};
+type Props = { goal: Goal | null; onClose: () => void; today: IsoDate };
 
-/** Create or edit a goal; editing also manages its steps, logs and status. */
-export function GoalDialog({ open, onClose, goal, today, month }: Props) {
+/** Edit a goal: its words, how it's counted, its tasks and logs. New goals are typed into the tree on Plans. */
+export function GoalDialog({ goal, onClose, today }: Props) {
   return (
     <Dialog
-      open={open}
+      open={goal !== null}
       onClose={onClose}
-      title={goal ? "Edit goal" : "New goal"}
+      title={goal ? `${LEVEL_NAME[goal.period]} goal` : "Goal"}
       aside={goal && <span className={`chip ${LEVEL_STYLE[goal.period].chip}`}>{periodLabel(goal.period, goal.period_start, today)}</span>}
     >
-      <GoalForm key={goal?.id ?? "new"} goal={goal} today={today} month={month} onDone={onClose} />
-      {goal && <GoalExtras goal={goal} onDeleted={onClose} />}
+      {goal && (
+        <>
+          <GoalForm key={goal.id} goal={goal} onDone={onClose} />
+          <GoalExtras goal={goal} onDeleted={onClose} />
+        </>
+      )}
     </Dialog>
   );
 }
 
-const PERIODS: { value: Period; label: string }[] = [
-  { value: "month", label: "Month" },
-  { value: "week", label: "Week" },
-  { value: "day", label: "Day" },
-];
+const LEVEL_NAME = { month: "Monthly", week: "Weekly", day: "Daily" } as const;
 
 const MODES: { value: Goal["progress_mode"]; label: string; hint: string }[] = [
-  { value: "tasks", label: "Steps and to-dos", hint: "Done when its steps are ticked" },
+  { value: "tasks", label: "Its weeks", hint: "Moves when you finish a week or a task" },
   { value: "target", label: "A number", hint: "40 hours, 60 problems, ₹10,000" },
   { value: "manual", label: "I’ll set it", hint: "Move a slider yourself" },
 ];
 
-/** Where a new goal of `period` starts by default: this month, this week or today if inside `month`. */
-function defaultStart(period: Period, today: IsoDate, month: IsoDate): IsoDate {
-  const inMonth = today.slice(0, 7) === month.slice(0, 7);
-  const anchor = inMonth ? today : month;
-  if (period === "month") return monthStart(anchor);
-  return period === "week" ? weekStart(anchor) : anchor;
-}
-
-function normalise(period: Period, day: IsoDate): IsoDate {
-  if (period === "month") return monthStart(day);
-  return period === "week" ? weekStart(day) : day;
-}
-
-function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: IsoDate; month: IsoDate; onDone: () => void }) {
-  const [title, setTitle] = useState(goal?.title ?? "");
-  const [period, setPeriod] = useState<Period>(goal?.period ?? "month");
-  const [start, setStart] = useState<IsoDate>(goal?.period_start ?? defaultStart("month", today, month));
-  const [parentId, setParentId] = useState(goal?.parent_id ?? "");
-  const [mode, setMode] = useState<Goal["progress_mode"]>(goal?.progress_mode ?? "tasks");
-  const [target, setTarget] = useState(goal?.target_value?.toString() ?? "");
-  const [unit, setUnit] = useState(goal?.unit ?? "");
-  const [manual, setManual] = useState(goal?.manual_progress ?? 0);
-  const [status, setStatus] = useState<Goal["status"]>(goal?.status ?? "active");
+function GoalForm({ goal, onDone }: { goal: Goal; onDone: () => void }) {
+  const monthly = goal.period === "month";
+  const [title, setTitle] = useState(goal.title);
+  const [start, setStart] = useState<IsoDate>(goal.period_start);
+  const [mode, setMode] = useState<Goal["progress_mode"]>(goal.progress_mode);
+  const [target, setTarget] = useState(goal.target_value?.toString() ?? "");
+  const [unit, setUnit] = useState(goal.unit ?? "");
+  const [manual, setManual] = useState(goal.manual_progress);
+  const [status, setStatus] = useState<Goal["status"]>(goal.status);
   const save = useSaveGoal();
-
-  const end = periodEnd(period, start);
-  const { data: around } = useGoals(start, end);
-  const parents = parentOptions(around ?? [], period, start, end, goal?.id);
-  const parent = parents.find((p) => p.id === parentId);
-  const parentValue = parent?.id ?? "";
-
-  const changePeriod = (next: Period) => {
-    setPeriod(next);
-    setStart(goal?.period === next ? goal.period_start : defaultStart(next, today, month));
-  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const body: GoalCreate & { status?: Goal["status"]; manual_progress?: number } = {
-      title: title.trim(),
-      period,
-      period_start: start,
-      parent_id: parentValue || null,
-      progress_mode: mode,
-      target_value: mode === "target" ? Number(target) : null,
-      unit: mode === "target" ? unit.trim() || null : null,
-    };
-    if (goal) Object.assign(body, { status, manual_progress: manual });
+    const amount = mode === "target" ? Number(target) : null;
+    const body: GoalUpdate = { title: title.trim(), unit: mode === "target" ? unit.trim() || null : null, status, manual_progress: manual };
+    // These share the number out again, so they're only sent when they change.
+    if (mode !== goal.progress_mode) body.progress_mode = mode;
+    if (amount !== goal.target_value) body.target_value = amount;
+    if (start !== goal.period_start) body.period_start = start;
     save.mutate(
-      { id: goal?.id, body },
+      { id: goal.id, body },
       {
         onSuccess: () => {
-          toast(goal ? "Goal saved" : "Goal added");
+          toast("Goal saved");
           onDone();
         },
       },
@@ -117,66 +81,25 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <Field label="Goal">
-        <input
-          className="field"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Ship my planner v1 and use it every day"
-          maxLength={300}
-          required
-          autoFocus={!goal} data-autofocus={!goal || undefined}
-        />
+        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} required />
       </Field>
 
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium text-ink-2">Level</legend>
-        <Segmented name="period" options={PERIODS} value={period} onChange={changePeriod} />
-      </fieldset>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={period === "month" ? "Month" : period === "week" ? "Any day in the week" : "Day"}>
-          {period === "month" ? (
-            <DateField
-              by="month"
-              value={start.slice(0, 7)}
-              onChange={(v) => v && setStart(`${v}-01`)}
-              required
-            />
-          ) : (
-            <DateField
-              value={start}
-              onChange={(v) => v && setStart(normalise(period, v))}
-              required
-            />
-          )}
-          <span className="text-xs text-muted">{periodLabel(period, start, today)}</span>
-        </Field>
-        {period !== "month" && (
-          <Field label={`Feeds (${period === "week" ? "a monthly" : "a weekly"} goal)`}>
-            <Select value={parentValue} onChange={setParentId}>
-              <option value="">Nothing</option>
-              {parents.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </Select>
-            {period === "week" && parent && (
-              <span className="text-xs text-muted">{feedHint(parent, mode, unit)}</span>
-            )}
+      {monthly && (
+        <>
+          <Field label="Month">
+            <DateField by="month" value={start.slice(0, 7)} onChange={(v) => v && setStart(`${v}-01`)} required />
           </Field>
-        )}
-      </div>
-
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium text-ink-2">Progress comes from</legend>
-        <Segmented name="mode" options={MODES} value={mode} onChange={setMode} />
-        <span className="text-xs text-muted">{MODES.find((m) => m.value === mode)?.hint}</span>
-      </fieldset>
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="mb-1.5 text-sm font-medium text-ink-2">Progress comes from</legend>
+            <Segmented name="mode" options={MODES} value={mode} onChange={setMode} />
+            <span className="text-xs text-muted">{MODES.find((m) => m.value === mode)?.hint}</span>
+          </fieldset>
+        </>
+      )}
 
       {mode === "target" && (
         <div className="grid grid-cols-[1fr_1fr] gap-4">
-          <Field label="Target">
+          <Field label={monthly ? "How many in the month" : "How many"}>
             <input
               type="number"
               inputMode="decimal"
@@ -189,32 +112,25 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
               required
             />
           </Field>
-          <Field label="Unit">
+          <Field label="Of what">
             <input className="field" value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="h, problems, ₹" maxLength={30} />
           </Field>
         </div>
       )}
-      {mode === "target" && !goal && period !== "day" && (
-        <p className="-mt-2 text-xs text-muted">
-          The target is split into {period === "month" ? "4 weeks, then days" : "days"}; each day’s share becomes a to-do.
-        </p>
-      )}
 
-      {goal && mode === "manual" && (
+      {monthly && mode === "manual" && (
         <Field label={`Progress: ${manual}%`}>
           <Slider min={0} max={100} step={5} value={manual} onChange={setManual} />
         </Field>
       )}
 
-      {goal && (
-        <Field label="Status">
-          <Select value={status} onChange={(v) => setStatus(v as Goal["status"])}>
-            <option value="active">Active</option>
-            <option value="done">Done</option>
-            <option value="dropped">Dropped</option>
-          </Select>
-        </Field>
-      )}
+      <Field label="Status">
+        <Select value={status} onChange={(v) => setStatus(v as Goal["status"])}>
+          <option value="active">Active</option>
+          <option value="done">Done</option>
+          <option value="dropped">Dropped</option>
+        </Select>
+      </Field>
 
       {save.error && (
         <p role="alert" className="text-sm text-danger">
@@ -222,28 +138,32 @@ function GoalForm({ goal, today, month, onDone }: { goal: Goal | null; today: Is
         </p>
       )}
       <button type="submit" className="btn btn-primary self-end" disabled={save.isPending || !title.trim()}>
-        {save.isPending ? "Saving…" : goal ? "Save goal" : "Add goal"}
+        {save.isPending ? "Saving…" : "Save goal"}
       </button>
     </form>
   );
 }
 
-/** Steps, progress logging and delete: only for a goal that exists. */
+/** Tasks, progress logging and delete: only for a goal that exists. */
 function GoalExtras({ goal, onDeleted }: { goal: Goal; onDeleted: () => void }) {
   const weeks = weeksText(goal);
+  // A weekly goal without a number is simply finished or not: its status says so.
+  const counted = goal.period === "month" || goal.progress_mode !== "manual";
   return (
     <div className="flex flex-col gap-5 border-t border-border pt-4">
-      <div>
-        <div className="flex items-baseline justify-between">
-          <h3 className="eyebrow text-muted">Progress</h3>
-          <span className="text-xs text-muted">{progressText(goal)}</span>
+      {counted && (
+        <div>
+          <div className="flex items-baseline justify-between">
+            <h3 className="eyebrow text-muted">Progress</h3>
+            <span className="text-xs text-muted">{goal.period === "month" ? monthProgress(goal) : progressText(goal)}</span>
+          </div>
+          <div className="mt-2">
+            <ProgressBar percent={goal.progress.percent} fill={LEVEL_STYLE[goal.period].fill} label={`${goal.title} progress`} />
+          </div>
+          {weeks && <p className="mt-1.5 text-xs text-muted">{weeks}</p>}
+          {goal.progress_mode === "target" && <LogForm goal={goal} />}
         </div>
-        <div className="mt-2">
-          <ProgressBar percent={goal.progress.percent} fill={LEVEL_STYLE[goal.period].fill} label={`${goal.title} progress`} />
-        </div>
-        {weeks && <p className="mt-1.5 text-xs text-muted">{weeks}</p>}
-        {goal.progress_mode === "target" && <LogForm goal={goal} />}
-      </div>
+      )}
       <Steps goal={goal} />
       <DeleteGoal goal={goal} onDeleted={onDeleted} />
     </div>
@@ -314,8 +234,8 @@ function Steps({ goal }: { goal: Goal }) {
 
   return (
     <div>
-      <h3 className="eyebrow text-muted">Steps</h3>
-      <p className="mt-1 text-xs text-muted">A step with a day becomes a to-do on that day.</p>
+      <h3 className="eyebrow text-muted">Tasks</h3>
+      <p className="mt-1 text-xs text-muted">Give one a day and it waits there until you pick it. Without one, any day can take it.</p>
       <ul className="mt-1">
         {goal.steps.map((step) => (
           <li key={step.id} className="flex items-center gap-1 border-t border-border first:border-t-0">
@@ -329,7 +249,7 @@ function Steps({ goal }: { goal: Goal }) {
             <button
               type="button"
               onClick={() => remove.mutate({ goalId: goal.id, stepId: step.id }, { onError })}
-              aria-label={`Delete step ${step.title}`}
+              aria-label={`Delete ${step.title}`}
               className="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:text-danger"
             >
               <Trash2 size={16} aria-hidden />
@@ -339,14 +259,14 @@ function Steps({ goal }: { goal: Goal }) {
       </ul>
       <form onSubmit={submit} className="mt-2 flex flex-wrap gap-2">
         <label className="min-w-[180px] flex-[2]">
-          <span className="sr-only">New step</span>
-          <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Add a step" maxLength={300} />
+          <span className="sr-only">New task</span>
+          <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Add a task" maxLength={300} />
         </label>
         <label className="min-w-[140px] flex-1">
-          <span className="sr-only">Planned day (optional)</span>
+          <span className="sr-only">Its day (optional)</span>
           <DateField
             value={date}
-            min={goal.period_start}
+            min={goal.period === "month" ? planStart(goal.period_start) : goal.period_start}
             max={goal.period_end}
             onChange={setDate}
           />

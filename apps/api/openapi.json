@@ -270,6 +270,64 @@
         }
       }
     },
+    "/api/goals/month": {
+      "get": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Get Month",
+        "description": "A month's goals with its weeks and days: the tree on Plans.",
+        "operationId": "getGoalMonth",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Any day in the month. Default: the month whose plan has today",
+              "title": "Month"
+            },
+            "description": "Any day in the month. Default: the month whose plan has today"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthPlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/goals/{goal_id}": {
       "get": {
         "tags": [
@@ -812,6 +870,65 @@
         }
       }
     },
+    "/api/goals/{goal_id}/week": {
+      "put": {
+        "tags": [
+          "goals"
+        ],
+        "summary": "Set Week",
+        "description": "How much of a number goal to do in a week.",
+        "operationId": "setGoalWeek",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Goal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeekAmount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breakdown"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/goals/{goal_id}/replan": {
       "post": {
         "tags": [
@@ -1059,7 +1176,7 @@
           "todos"
         ],
         "summary": "List Todos",
-        "description": "A day's to-dos. Reading today makes today's to-dos from your goals first.",
+        "description": "A day's to-dos, and what your goals offer that day.",
         "operationId": "listTodos",
         "security": [
           {
@@ -1161,7 +1278,7 @@
           "todos"
         ],
         "summary": "Make Planned",
-        "description": "Make a later day's goal to-do now, optionally at a time.",
+        "description": "Pick goal work: put it in its day's to-dos, optionally at a time.",
         "operationId": "makePlannedTodo",
         "requestBody": {
           "content": {
@@ -10316,7 +10433,7 @@
           "planning"
         ],
         "summary": "Week Plan",
-        "description": "Sunday planning: last week's review and suggested targets for the week.",
+        "description": "Weekly planning: last week's review and suggested targets for the week.",
         "operationId": "weekPlan",
         "security": [
           {
@@ -12410,7 +12527,7 @@
           "key": {
             "type": "string",
             "title": "Key",
-            "description": "\"todo:<id>\" or \"inbox:<id>\""
+            "description": "\"todo:<id>\", \"inbox:<id>\" or \"planned:<kind>:<id>\""
           },
           "kind": {
             "type": "string",
@@ -12465,6 +12582,11 @@
             "type": "boolean",
             "title": "Starred"
           },
+          "picked": {
+            "type": "boolean",
+            "title": "Picked",
+            "description": "Already in the day's to-dos"
+          },
           "fixed_time": {
             "anyOf": [
               {
@@ -12491,6 +12613,7 @@
           "hard",
           "dont_miss_twice",
           "starred",
+          "picked",
           "fixed_time"
         ],
         "title": "Candidate"
@@ -14682,12 +14805,14 @@
           "period_start": {
             "type": "string",
             "format": "date",
-            "title": "Period Start"
+            "title": "Period Start",
+            "description": "The month's 1st, the week's Sunday or the day"
           },
           "period_end": {
             "type": "string",
             "format": "date",
-            "title": "Period End"
+            "title": "Period End",
+            "description": "The last day it plans: a month ends on a Saturday"
           },
           "parent_id": {
             "anyOf": [
@@ -14890,6 +15015,12 @@
             "maxItems": 7,
             "title": "Work Days",
             "description": "Days the daily targets fall on, 0 = Monday"
+          },
+          "from_today": {
+            "type": "boolean",
+            "title": "From Today",
+            "description": "Share a number out over the days left, not the days gone by",
+            "default": false
           }
         },
         "type": "object",
@@ -18326,6 +18457,110 @@
         ],
         "title": "MockInterview"
       },
+      "MonthAmount": {
+        "properties": {
+          "goal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Goal Id"
+          },
+          "target": {
+            "type": "number",
+            "title": "Target"
+          },
+          "done": {
+            "type": "number",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goal_id",
+          "target",
+          "done"
+        ],
+        "title": "MonthAmount",
+        "description": "What a monthly number goal asks of one week."
+      },
+      "MonthDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "offered": {
+            "type": "integer",
+            "title": "Offered",
+            "description": "Goal work not picked yet"
+          },
+          "picked": {
+            "type": "integer",
+            "title": "Picked",
+            "description": "To-dos that belong to a goal, done or not"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "offered",
+          "picked",
+          "done"
+        ],
+        "title": "MonthDay",
+        "description": "How much goal work a day has. Days gone by offer nothing."
+      },
+      "MonthPlan": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month",
+            "description": "The 1st of the month"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start",
+            "description": "The first week's Sunday"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End",
+            "description": "The last week's Saturday"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/Goal"
+            },
+            "type": "array",
+            "title": "Goals",
+            "description": "Every goal in those weeks, month before week before day"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/MonthWeek"
+            },
+            "type": "array",
+            "title": "Weeks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "start",
+          "end",
+          "goals",
+          "weeks"
+        ],
+        "title": "MonthPlan",
+        "description": "The goals tree (SPEC 3.4): a month, its 4 or 5 weeks and their days."
+      },
       "MonthSummary": {
         "properties": {
           "month": {
@@ -18462,6 +18697,42 @@
           "expenses"
         ],
         "title": "MonthTotals"
+      },
+      "MonthWeek": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "amounts": {
+            "items": {
+              "$ref": "#/components/schemas/MonthAmount"
+            },
+            "type": "array",
+            "title": "Amounts"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/MonthDay"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "amounts",
+          "days"
+        ],
+        "title": "MonthWeek"
       },
       "MoodOverview": {
         "properties": {
@@ -18663,7 +18934,7 @@
           "planning": {
             "type": "boolean",
             "title": "Planning",
-            "description": "Plan my day, focus blocks, the midday top-three check, Sunday planning",
+            "description": "Plan my day, focus blocks, the midday top-three check, weekly planning",
             "default": true
           },
           "health": {
@@ -18742,7 +19013,7 @@
           "planning": {
             "type": "boolean",
             "title": "Planning",
-            "description": "Plan my day, focus blocks, the midday top-three check, Sunday planning",
+            "description": "Plan my day, focus blocks, the midday top-three check, weekly planning",
             "default": true
           },
           "health": {
@@ -19600,7 +19871,8 @@
             "enum": [
               "target",
               "step",
-              "goal"
+              "goal",
+              "missed"
             ],
             "title": "Kind"
           },
@@ -19620,6 +19892,19 @@
               }
             ],
             "title": "Time"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "Steps only: do it on this day"
           }
         },
         "type": "object",
@@ -19636,7 +19921,8 @@
             "enum": [
               "target",
               "step",
-              "goal"
+              "goal",
+              "missed"
             ],
             "title": "Kind"
           },
@@ -19644,7 +19930,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Id",
-            "description": "The day target's, the step's or the day goal's id"
+            "description": "The day target's, step's, day goal's or missed to-do's id"
           },
           "title": {
             "type": "string",
@@ -19666,6 +19952,11 @@
             },
             "type": "array",
             "title": "Chain"
+          },
+          "dont_miss_twice": {
+            "type": "boolean",
+            "title": "Dont Miss Twice",
+            "description": "A smaller version of yesterday's missed share"
           }
         },
         "type": "object",
@@ -19674,10 +19965,11 @@
           "id",
           "title",
           "share",
-          "chain"
+          "chain",
+          "dont_miss_twice"
         ],
         "title": "PlannedTodo",
-        "description": "Goal work on a later day. It becomes a to-do that morning, or sooner with\nPOST /api/todos/planned."
+        "description": "Goal work offered for a day. It becomes a to-do when it's picked, with\nPOST /api/todos/planned."
       },
       "Plant": {
         "properties": {
@@ -23071,6 +23363,19 @@
             ],
             "title": "Goal Id"
           },
+          "work_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Id",
+            "description": "The target, step or missed to-do it was picked from"
+          },
           "est_minutes": {
             "anyOf": [
               {
@@ -23160,6 +23465,7 @@
           "time",
           "source",
           "goal_id",
+          "work_id",
           "est_minutes",
           "actual_minutes",
           "priority",
@@ -23296,7 +23602,7 @@
             },
             "type": "array",
             "title": "Planned",
-            "description": "Only on later days: what goals will add"
+            "description": "What goals offer that day and isn't picked; none on past days"
           }
         },
         "type": "object",
@@ -23992,6 +24298,34 @@
         ],
         "title": "Weather",
         "description": "Today's weather in the profile's city, in whole degrees Celsius."
+      },
+      "WeekAmount": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Any day in the week"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "WeekAmount"
       },
       "WeekCard": {
         "properties": {

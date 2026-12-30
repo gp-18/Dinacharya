@@ -36,6 +36,7 @@ class Todo(Schema):
     time: dt.time | None
     source: Literal["goal", "own"]
     goal_id: UUID | None
+    work_id: UUID | None = Field(description="The target, step or missed to-do it was picked from")
     est_minutes: int | None
     actual_minutes: int
     priority: int
@@ -50,30 +51,34 @@ class Todo(Schema):
     chain: list[GoalRef] = Field(description="The goal it comes from, then its parents")
 
 
-PlannedKind = Literal["target", "step", "goal"]
+PlannedKind = Literal["target", "step", "goal", "missed"]
 
 
 class PlannedTodo(Schema):
-    """Goal work on a later day. It becomes a to-do that morning, or sooner with
+    """Goal work offered for a day. It becomes a to-do when it's picked, with
     POST /api/todos/planned."""
 
     kind: PlannedKind
-    id: UUID = Field(description="The day target's, the step's or the day goal's id")
+    id: UUID = Field(description="The day target's, step's, day goal's or missed to-do's id")
     title: str
     share: Share | None
     chain: list[GoalRef]
+    dont_miss_twice: bool = Field(description="A smaller version of yesterday's missed share")
 
 
 class PlannedCreate(Schema):
     kind: PlannedKind
     id: UUID
     time: dt.time | None = None
+    date: dt.date | None = Field(default=None, description="Steps only: do it on this day")
 
 
 class TodoDay(Schema):
     date: dt.date
     items: list[Todo]
-    planned: list[PlannedTodo] = Field(description="Only on later days: what goals will add")
+    planned: list[PlannedTodo] = Field(
+        description="What goals offer that day and isn't picked; none on past days"
+    )
 
 
 class TodoCreate(Schema):

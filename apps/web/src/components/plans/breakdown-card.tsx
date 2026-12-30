@@ -29,12 +29,20 @@ const WEEK_STATUS: Record<WeekCard["status"], { text: string; tone: string }> = 
   coming: { text: "Coming up", tone: "text-muted" },
 };
 
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
-const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+/** Sunday first, as the weeks run; the API counts from 0 = Monday. */
+const WEEKDAYS = [
+  { day: 6, name: "Sunday" },
+  { day: 0, name: "Monday" },
+  { day: 1, name: "Tuesday" },
+  { day: 2, name: "Wednesday" },
+  { day: 3, name: "Thursday" },
+  { day: 4, name: "Friday" },
+  { day: 5, name: "Saturday" },
+];
 
 type Editing = { level: "week" | "day"; date: IsoDate; value: number; label: string } | null;
 
-/** Goal breakdown (SPEC 3.4): month → 4 weeks → days, editable, with re-plan and the chart. */
+/** Goal breakdown (SPEC 3.4): a number goal day by day, editable, with re-plan and the chart. */
 export function BreakdownCard({ goals, today }: { goals: Goal[]; today: IsoDate }) {
   const candidates = goals.filter((g) => g.progress_mode === "target" && g.period !== "day" && g.status !== "dropped");
   const [picked, setPicked] = useState<string | null>(null);
@@ -48,9 +56,9 @@ export function BreakdownCard({ goals, today }: { goals: Goal[]; today: IsoDate 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="breakdown-heading" className="heading text-[25px]">
-            Goal breakdown: month → 4 weeks → days
+            Numbers, day by day
           </h2>
-          <p className="text-[12.5px] text-muted">Pick a goal with a number target. It splits into weekly targets, then daily ones.</p>
+          <p className="text-[12.5px] text-muted">How a goal with a number is shared out over its weeks and days, and how it’s going.</p>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Goal">
           {candidates.map((g) => (
@@ -103,7 +111,7 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="eyebrow text-violet-ink">
-            {formatMonth(data.period_start)} {goal.period === "week" ? "· weekly goal" : "goal"}
+            {goal.period === "week" ? `Weekly goal · ${formatRange(data.period_start, data.period_end)}` : `${formatMonth(goal.period_start)} goal`}
           </p>
           <p className="mt-1 text-[16px] font-semibold">{data.title}</p>
         </div>
@@ -140,19 +148,19 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-[12.5px] text-ink-2">Working days</span>
           <div className="flex flex-wrap gap-0.5 md:gap-1" role="group" aria-label="Working days">
-            {WEEKDAYS.map((label, day) => (
+            {WEEKDAYS.map(({ day, name }) => (
               <button
                 key={day}
                 type="button"
                 aria-pressed={data.work_days.includes(day)}
-                aria-label={WEEKDAY_NAMES[day]}
+                aria-label={name}
                 disabled={saveGoal.isPending}
                 onClick={() => toggleDay(day)}
                 className={`grid size-11 place-items-center rounded-full text-[12.5px] font-semibold md:size-9 ${
                   data.work_days.includes(day) ? "bg-primary text-on-primary" : "bg-surface-2 text-muted hover:text-ink"
                 }`}
               >
-                {label}
+                {name[0]}
               </button>
             ))}
           </div>
@@ -174,7 +182,7 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
       </div>
 
       <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
-        {data.weeks.map((week, i) => {
+        {data.weeks.map((week) => {
           const status = WEEK_STATUS[week.status];
           return (
             <div
@@ -182,15 +190,14 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
               className={`rounded-[16px] border p-3.5 ${week.status === "in_progress" ? "border-primary/40 bg-tint-sky/40" : "border-border"}`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[13.5px] font-semibold">Week {i + 1}</h3>
-                <span className="text-xs text-muted">{formatRange(week.start, week.end)}</span>
+                <h3 className="text-[13.5px] font-semibold">{formatRange(week.start, week.end)}</h3>
               </div>
               <div className="mt-1 flex items-center justify-between gap-2 text-xs">
                 <button
                   type="button"
                   className="-ml-1.5 min-h-11 rounded-[10px] px-1.5 text-ink-2 hover:bg-surface-2"
                   onClick={() =>
-                    setEditing({ level: "week", date: week.start, value: week.target, label: `Week ${i + 1} (${formatRange(week.start, week.end)})` })
+                    setEditing({ level: "week", date: week.start, value: week.target, label: formatRange(week.start, week.end) })
                   }
                 >
                   Target <b className="text-ink">{amount(week.target)}</b>
@@ -206,7 +213,6 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
                     <button
                       type="button"
                       onClick={() => setEditing({ level: "day", date: cell.date, value: cell.target ?? 0, label: formatDay(cell.date) })}
-                      aria-label={`${formatDay(cell.date)}: ${formatNumber(cell.done)} of ${cell.target === null ? "no target" : formatNumber(cell.target)}. Edit target`}
                       className={`flex min-h-11 w-full flex-col items-center justify-center rounded-[8px] px-0.5 py-1 text-[10.5px] leading-tight ${CELL[cell.status]}`}
                     >
                       <span className="font-medium whitespace-nowrap">{formatDay(cell.date).split(" ").slice(0, 2).join(" ")}</span>
@@ -217,6 +223,7 @@ function BreakdownBody({ data, goal, today }: { data: Breakdown; goal: Goal; tod
                             : formatNumber(cell.target)
                           : `${formatNumber(cell.done)}/${formatNumber(cell.target ?? 0)}`}
                       </span>
+                      <span className="sr-only">{cell.status === "coming" || cell.status === "off" ? "planned" : "done of planned"}. Edit target</span>
                     </button>
                   </li>
                 ))}

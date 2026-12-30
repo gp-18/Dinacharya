@@ -9,12 +9,13 @@ import {
   formatDay,
   formatMinutes,
   formatRange,
+  formatSlash,
   formatTime,
+  formatWeekday,
   isoWeek,
   minutesBefore,
   levelLabel,
   monthEnd,
-  periodEnd,
   periodLabel,
   shiftTime,
   todayIn,
@@ -40,8 +41,6 @@ describe("calendar days", () => {
     expect(isoWeek(TODAY)).toBe(51);
     expect(isoWeek("2027-01-01")).toBe(53); // belongs to 2026's last week
     expect(isoWeek("2025-12-29")).toBe(1); // belongs to 2026's first week
-    expect(periodEnd("week", "2026-12-28")).toBe("2027-01-03");
-    expect(periodEnd("month", "2026-12-01")).toBe("2026-12-31");
   });
 
   it("reads today in a timezone, not the browser's", () => {
@@ -55,10 +54,12 @@ describe("calendar days", () => {
 describe("labels", () => {
   it("labels goal periods like the mockups", () => {
     expect(periodLabel("month", "2026-12-01", TODAY)).toBe("Month · December");
-    expect(periodLabel("week", "2026-12-14", TODAY)).toBe("Week 51 · 14–20 Dec");
+    expect(periodLabel("week", "2026-12-13", TODAY)).toBe("Week · 13–19 Dec");
     expect(periodLabel("day", TODAY, TODAY)).toBe("Today");
     expect(periodLabel("day", "2026-12-21", TODAY)).toBe("Mon 21 Dec");
-    expect(levelLabel("week", "2026-12-14", TODAY)).toBe("Week 51");
+    expect(levelLabel("week", "2026-12-13", TODAY)).toBe("13–19 Dec");
+    expect(formatSlash("2027-01-03")).toBe("3/01/2027");
+    expect(formatWeekday(TODAY)).toBe("Saturday");
     expect(formatRange("2026-12-28", "2027-01-03")).toBe("28 Dec – 3 Jan");
     expect(formatDay(TODAY)).toBe("Sat 19 Dec");
   });

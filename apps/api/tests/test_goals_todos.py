@@ -8,7 +8,7 @@ import pytest
 from httpx import AsyncClient
 
 from app.goals.breakdown import breakdown
-from tests.conftest import TODAY, Headers, NewUser
+from tests.conftest import TODAY, Headers, NewUser, pick_all
 
 pytestmark = pytest.mark.anyio
 
@@ -52,13 +52,14 @@ async def me(new_user: NewUser) -> Headers:
 async def test_goal_is_stored_by_period_start(client: AsyncClient, me: Headers) -> None:
     goal = await create_goal(client, me, **DSA)
     assert goal["period_start"] == "2026-12-01"
-    assert goal["period_end"] == "2026-12-31"
+    assert goal["period_end"] == "2027-01-02"
     progress = goal["progress"]
     assert (progress["done"], progress["total"], progress["percent"]) == (0, 60, 0)
 
     listed = (await client.get("/api/goals", headers=me)).json()
     assert [g["id"] for g in listed] == [goal["id"]]
-    january = (await client.get("/api/goals?start=2027-01-01&end=2027-01-31", headers=me)).json()
+    # December's plan runs to Saturday 2 January, so January's starts on the 3rd.
+    january = (await client.get("/api/goals?start=2027-01-03&end=2027-01-30", headers=me)).json()
     assert january == []
 
 
@@ -110,23 +111,35 @@ async def test_manual_logs_feed_target_goals_only(client: AsyncClient, me: Heade
 # ---------- goal-derived to-dos ----------
 
 
-async def test_todays_share_becomes_a_todo_once(client: AsyncClient, me: Headers) -> None:
+async def offered(client: AsyncClient, headers: Headers, day: date = TODAY) -> list[Any]:
+    response = await client.get("/api/todos", headers=headers, params={"date": day.isoformat()})
+    planned: list[Any] = response.json()["planned"]
+    return planned
+
+
+async def test_todays_share_is_a_todo_only_when_picked(client: AsyncClient, me: Headers) -> None:
     goal = await create_goal(client, me, **DSA)
-    items = await todos(client, me)
-    assert len(items) == 1
+    [work] = await offered(client, me)
+    assert (work["kind"], work["title"]) == ("target", DSA["title"])
+    assert await todos(client, me) == []  # looking adds nothing
+    items = await pick_all(client, me)
+    assert len(items) == 1 and await offered(client, me) == []
+    assert items[0]["work_id"] == work["id"]
     todo = items[0]
     assert (todo["source"], todo["title"], todo["date"]) == ("goal", DSA["title"], "2026-12-19")
     assert todo["share"] == {"value": share_on(60, TODAY), "unit": "problems"}
     assert [g["id"] for g in todo["chain"]] == [goal["id"]]
-    # Opening the day again makes nothing new.
-    assert [t["id"] for t in await todos(client, me)] == [todo["id"]]
+    # Picking it again makes nothing new.
+    body = {"kind": "target", "id": work["id"]}
+    again = await client.post("/api/todos/planned", headers=me, json=body)
+    assert again.json()["id"] == todo["id"]
 
 
 async def test_ticking_logs_progress_and_unticking_undoes_it(
     client: AsyncClient, me: Headers
 ) -> None:
     goal = await create_goal(client, me, **DSA)
-    [todo] = await todos(client, me)
+    [todo] = await pick_all(client, me)
     share = todo["share"]["value"]
 
     ticked = await client.patch(f"/api/todos/{todo['id']}", headers=me, json={"done": True})
@@ -139,18 +152,28 @@ async def test_ticking_logs_progress_and_unticking_undoes_it(
     assert progress["done"] == 0
 
 
-async def test_dismissed_goal_todo_is_not_made_again(client: AsyncClient, me: Headers) -> None:
-    await create_goal(client, me, **DSA)
-    [todo] = await todos(client, me)
+async def test_unpicking_offers_it_again(client: AsyncClient, me: Headers) -> None:
+    goal = await create_goal(client, me, **DSA)
+    [work] = await offered(client, me)
+    [todo] = await pick_all(client, me)
     assert (await client.delete(f"/api/todos/{todo['id']}", headers=me)).status_code == 204
     assert await todos(client, me) == []
+    assert await offered(client, me) == [work]
+
+    # Done work that's cleared away isn't offered again, and its progress stays.
+    [todo] = await pick_all(client, me)
+    await client.patch(f"/api/todos/{todo['id']}", headers=me, json={"done": True})
+    assert (await client.delete(f"/api/todos/{todo['id']}", headers=me)).status_code == 204
+    assert (await todos(client, me), await offered(client, me)) == ([], [])
+    progress = (await client.get(f"/api/goals/{goal['id']}", headers=me)).json()["progress"]
+    assert progress["done"] == todo["share"]["value"]
 
 
 async def test_changing_a_target_only_changes_future_days(
     client: AsyncClient, me: Headers, today: list[date]
 ) -> None:
     goal = await create_goal(client, me, **DSA)
-    [todays] = await todos(client, me)
+    [todays] = await pick_all(client, me)
     await client.patch(f"/api/goals/{goal['id']}", headers=me, json={"target_value": 120})
 
     # Today's to-do keeps the share it was made with ...
@@ -159,14 +182,33 @@ async def test_changing_a_target_only_changes_future_days(
     # ... and tomorrow uses the new target.
     tomorrow = TODAY + timedelta(days=1)
     today[0] = tomorrow
-    # (yesterday's unfinished to-do also brings a smaller version: don't miss twice)
-    [next_day] = [t for t in await todos(client, me) if not t["dont_miss_twice"]]
+    # (yesterday's unfinished to-do is also offered smaller: don't miss twice)
+    [next_day] = [w for w in await offered(client, me, tomorrow) if not w["dont_miss_twice"]]
     assert next_day["share"]["value"] == share_on(120, tomorrow)
 
 
-async def test_only_today_is_generated(client: AsyncClient, me: Headers) -> None:
-    await create_goal(client, me, **DSA)
-    assert await todos(client, me, TODAY + timedelta(days=1)) == []
+async def test_a_step_can_be_done_on_another_day(
+    client: AsyncClient, me: Headers, new_user: NewUser
+) -> None:
+    week = await create_goal(client, me, title="Week", period="week", period_start="2026-12-14")
+    added = await client.post(
+        f"/api/goals/{week['id']}/steps",
+        headers=me,
+        json={"title": "Sketch it", "planned_date": "2026-12-20"},
+    )
+    step_id = added.json()["steps"][0]["id"]
+    assert await offered(client, me) == []
+    body = {"kind": "step", "id": step_id, "date": TODAY.isoformat()}
+    other = await new_user()
+    assert (await client.post("/api/todos/planned", headers=other, json=body)).status_code == 404
+    made = await client.post("/api/todos/planned", headers=me, json=body)
+    assert (made.json()["title"], made.json()["date"]) == ("Sketch it", TODAY.isoformat())
+    assert await offered(client, me, TODAY + timedelta(days=1)) == []
+    # Picked already, then moved: the same to-do goes along.
+    body["date"] = "2026-12-20"
+    moved = await client.post("/api/todos/planned", headers=me, json=body)
+    assert (moved.json()["id"], moved.json()["date"]) == (made.json()["id"], "2026-12-20")
+    assert await todos(client, me) == []
 
 
 async def test_steps_and_day_goals_become_todos(client: AsyncClient, me: Headers) -> None:
@@ -186,7 +228,7 @@ async def test_steps_and_day_goals_become_todos(client: AsyncClient, me: Headers
     await client.post(f"/api/goals/{week['id']}/steps", headers=me, json=step)
     await create_goal(client, me, title="Inbox zero", period="day", period_start=TODAY.isoformat())
 
-    items = {t["title"]: t for t in await todos(client, me)}
+    items = {t["title"]: t for t in await pick_all(client, me)}
     assert set(items) == {"Finish the recurring-task form", "Inbox zero"}
     from_step = items["Finish the recurring-task form"]
     assert [g["title"] for g in from_step["chain"]] == ["Calendar and reminders", "Ship planner v1"]
@@ -207,7 +249,7 @@ async def test_ticking_a_step_ticks_its_todo(client: AsyncClient, me: Headers) -
         json={"title": "Step", "planned_date": TODAY.isoformat()},
     )
     step_id = added.json()["steps"][0]["id"]
-    [todo] = await todos(client, me)
+    [todo] = await pick_all(client, me)
     await client.patch(f"/api/goals/{week['id']}/steps/{step_id}", headers=me, json={"done": True})
     assert (await todos(client, me))[0]["id"] == todo["id"]
     assert (await todos(client, me))[0]["done"] is True
@@ -217,7 +259,7 @@ async def test_deleting_a_goal_removes_its_unfinished_todos(
     client: AsyncClient, me: Headers
 ) -> None:
     goal = await create_goal(client, me, **DSA)
-    await todos(client, me)
+    assert len(await pick_all(client, me)) == 1
     assert (await client.delete(f"/api/goals/{goal['id']}", headers=me)).status_code == 204
     assert await todos(client, me) == []
 
@@ -335,8 +377,8 @@ async def test_search(client: AsyncClient, me: Headers, new_user: NewUser) -> No
     ).json() == []
 
 
-async def test_first_open_makes_every_goal_todo(client: AsyncClient, me: Headers) -> None:
-    """Several targets and steps on one day are all made by the first open, not one per open."""
+async def test_every_goal_offers_its_work(client: AsyncClient, me: Headers) -> None:
+    """Several targets and steps on one day are all offered, and picked one by one."""
     for title, total in (("60 DSA problems", 60), ("Save", 10000)):
         await create_goal(
             client,
@@ -354,9 +396,12 @@ async def test_first_open_makes_every_goal_todo(client: AsyncClient, me: Headers
             headers=me,
             json={"title": title, "planned_date": str(TODAY)},
         )
-    first = sorted(t["title"] for t in await todos(client, me))
-    assert first == ["60 DSA problems", "Save", "Step one", "Step two"]
-    assert sorted(t["title"] for t in await todos(client, me)) == first
+    work = await offered(client, me)
+    assert sorted(w["title"] for w in work) == ["60 DSA problems", "Save", "Step one", "Step two"]
+    body = {"kind": work[0]["kind"], "id": work[0]["id"]}
+    await client.post("/api/todos/planned", headers=me, json=body)
+    assert [t["title"] for t in await todos(client, me)] == [work[0]["title"]]
+    assert len(await offered(client, me)) == 3
 
 
 async def test_a_todos_time_and_its_block_stay_the_same(client: AsyncClient, me: Headers) -> None:

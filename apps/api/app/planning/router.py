@@ -92,7 +92,7 @@ async def week_plan(
         default=None, description="Any day of the week; defaults to the next week"
     ),
 ) -> WeekPlanDraft:
-    """Sunday planning: last week's review and suggested targets for the week."""
+    """Weekly planning: last week's review and suggested targets for the week."""
     return await planning.week_draft(start or planning.default_week())
 
 

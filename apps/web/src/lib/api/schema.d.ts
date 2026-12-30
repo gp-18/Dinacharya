@@ -86,6 +86,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Month
+         * @description A month's goals with its weeks and days: the tree on Plans.
+         */
+        get: operations["getGoalMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/goals/{goal_id}": {
         parameters: {
             query?: never;
@@ -217,6 +237,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/goals/{goal_id}/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Week
+         * @description How much of a number goal to do in a week.
+         */
+        put: operations["setGoalWeek"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/goals/{goal_id}/replan": {
         parameters: {
             query?: never;
@@ -288,7 +328,7 @@ export interface paths {
         };
         /**
          * List Todos
-         * @description A day's to-dos. Reading today makes today's to-dos from your goals first.
+         * @description A day's to-dos, and what your goals offer that day.
          */
         get: operations["listTodos"];
         put?: never;
@@ -311,7 +351,7 @@ export interface paths {
         put?: never;
         /**
          * Make Planned
-         * @description Make a later day's goal to-do now, optionally at a time.
+         * @description Pick goal work: put it in its day's to-dos, optionally at a time.
          */
         post: operations["makePlannedTodo"];
         delete?: never;
@@ -3035,7 +3075,7 @@ export interface paths {
         };
         /**
          * Week Plan
-         * @description Sunday planning: last week's review and suggested targets for the week.
+         * @description Weekly planning: last week's review and suggested targets for the week.
          */
         get: operations["weekPlan"];
         /**
@@ -3841,7 +3881,7 @@ export interface components {
         Candidate: {
             /**
              * Key
-             * @description "todo:<id>" or "inbox:<id>"
+             * @description "todo:<id>", "inbox:<id>" or "planned:<kind>:<id>"
              */
             key: string;
             /**
@@ -3878,6 +3918,11 @@ export interface components {
             dont_miss_twice: boolean;
             /** Starred */
             starred: boolean;
+            /**
+             * Picked
+             * @description Already in the day's to-dos
+             */
+            picked: boolean;
             /**
              * Fixed Time
              * @description Already has a time, so it isn't moved
@@ -4694,11 +4739,13 @@ export interface components {
             /**
              * Period Start
              * Format: date
+             * @description The month's 1st, the week's Sunday or the day
              */
             period_start: string;
             /**
              * Period End
              * Format: date
+             * @description The last day it plans: a month ends on a Saturday
              */
             period_end: string;
             /** Parent Id */
@@ -4761,6 +4808,12 @@ export interface components {
              * @description Days the daily targets fall on, 0 = Monday
              */
             work_days?: number[];
+            /**
+             * From Today
+             * @description Share a number out over the days left, not the days gone by
+             * @default false
+             */
+            from_today?: boolean;
         };
         /** GoalRef */
         GoalRef: {
@@ -6040,6 +6093,75 @@ export interface components {
             /** Notes */
             notes: string;
         };
+        /**
+         * MonthAmount
+         * @description What a monthly number goal asks of one week.
+         */
+        MonthAmount: {
+            /**
+             * Goal Id
+             * Format: uuid
+             */
+            goal_id: string;
+            /** Target */
+            target: number;
+            /** Done */
+            done: number;
+        };
+        /**
+         * MonthDay
+         * @description How much goal work a day has. Days gone by offer nothing.
+         */
+        MonthDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Offered
+             * @description Goal work not picked yet
+             */
+            offered: number;
+            /**
+             * Picked
+             * @description To-dos that belong to a goal, done or not
+             */
+            picked: number;
+            /** Done */
+            done: number;
+        };
+        /**
+         * MonthPlan
+         * @description The goals tree (SPEC 3.4): a month, its 4 or 5 weeks and their days.
+         */
+        MonthPlan: {
+            /**
+             * Month
+             * Format: date
+             * @description The 1st of the month
+             */
+            month: string;
+            /**
+             * Start
+             * Format: date
+             * @description The first week's Sunday
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             * @description The last week's Saturday
+             */
+            end: string;
+            /**
+             * Goals
+             * @description Every goal in those weeks, month before week before day
+             */
+            goals: components["schemas"]["Goal"][];
+            /** Weeks */
+            weeks: components["schemas"]["MonthWeek"][];
+        };
         /** MonthSummary */
         MonthSummary: {
             /**
@@ -6086,6 +6208,23 @@ export interface components {
             income: number;
             /** Expenses */
             expenses: number;
+        };
+        /** MonthWeek */
+        MonthWeek: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Amounts */
+            amounts: components["schemas"]["MonthAmount"][];
+            /** Days */
+            days: components["schemas"]["MonthDay"][];
         };
         /** MoodOverview */
         MoodOverview: {
@@ -6178,7 +6317,7 @@ export interface components {
             habits?: boolean;
             /**
              * Planning
-             * @description Plan my day, focus blocks, the midday top-three check, Sunday planning
+             * @description Plan my day, focus blocks, the midday top-three check, weekly planning
              * @default true
              */
             planning?: boolean;
@@ -6256,7 +6395,7 @@ export interface components {
             habits: boolean;
             /**
              * Planning
-             * @description Plan my day, focus blocks, the midday top-three check, Sunday planning
+             * @description Plan my day, focus blocks, the midday top-three check, weekly planning
              * @default true
              */
             planning: boolean;
@@ -6611,7 +6750,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "target" | "step" | "goal";
+            kind: "target" | "step" | "goal" | "missed";
             /**
              * Id
              * Format: uuid
@@ -6619,10 +6758,15 @@ export interface components {
             id: string;
             /** Time */
             time?: string | null;
+            /**
+             * Date
+             * @description Steps only: do it on this day
+             */
+            date?: string | null;
         };
         /**
          * PlannedTodo
-         * @description Goal work on a later day. It becomes a to-do that morning, or sooner with
+         * @description Goal work offered for a day. It becomes a to-do when it's picked, with
          *     POST /api/todos/planned.
          */
         PlannedTodo: {
@@ -6630,11 +6774,11 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "target" | "step" | "goal";
+            kind: "target" | "step" | "goal" | "missed";
             /**
              * Id
              * Format: uuid
-             * @description The day target's, the step's or the day goal's id
+             * @description The day target's, step's, day goal's or missed to-do's id
              */
             id: string;
             /** Title */
@@ -6642,6 +6786,11 @@ export interface components {
             share: components["schemas"]["app__todos__schemas__Share"] | null;
             /** Chain */
             chain: components["schemas"]["GoalRef"][];
+            /**
+             * Dont Miss Twice
+             * @description A smaller version of yesterday's missed share
+             */
+            dont_miss_twice: boolean;
         };
         /** Plant */
         Plant: {
@@ -8071,6 +8220,11 @@ export interface components {
             source: "goal" | "own";
             /** Goal Id */
             goal_id: string | null;
+            /**
+             * Work Id
+             * @description The target, step or missed to-do it was picked from
+             */
+            work_id: string | null;
             /** Est Minutes */
             est_minutes: number | null;
             /** Actual Minutes */
@@ -8155,7 +8309,7 @@ export interface components {
             items: components["schemas"]["Todo"][];
             /**
              * Planned
-             * @description Only on later days: what goals will add
+             * @description What goals offer that day and isn't picked; none on past days
              */
             planned: components["schemas"]["PlannedTodo"][];
         };
@@ -8360,6 +8514,17 @@ export interface components {
              * @description In words, e.g. "Partly cloudy"
              */
             label: string;
+        };
+        /** WeekAmount */
+        WeekAmount: {
+            /**
+             * Date
+             * Format: date
+             * @description Any day in the week
+             */
+            date: string;
+            /** Value */
+            value: number | string;
         };
         /** WeekCard */
         WeekCard: {
@@ -8858,6 +9023,38 @@ export interface operations {
             };
         };
     };
+    getGoalMonth: {
+        parameters: {
+            query?: {
+                /** @description Any day in the month. Default: the month whose plan has today */
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getGoal: {
         parameters: {
             query?: never;
@@ -9167,6 +9364,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TargetEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breakdown"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setGoalWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                goal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeekAmount"];
             };
         };
         responses: {
