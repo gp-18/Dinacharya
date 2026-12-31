@@ -31,6 +31,10 @@ class ManifestationUpdate(Schema):
     manifested: bool | None = Field(default=None, description="Mark it as come true, or undo")
 
 
+class ManifestationOrder(Schema):
+    ids: list[UUID] = Field(max_length=500)
+
+
 class ManifestDay(Schema):
     """One day's 3-6-9."""
 

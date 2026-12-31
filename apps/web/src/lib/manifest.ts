@@ -35,3 +35,9 @@ export function toLines(values: readonly string[]): string[] {
   while (out.length && !out[out.length - 1]) out.pop();
   return out;
 }
+
+/** The list in the order of `ids`; anything not in `ids` (just written elsewhere) comes first. */
+export function inOrder<T extends { id: string }>(list: readonly T[], ids: readonly string[]): T[] {
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  return [...list].sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
+}

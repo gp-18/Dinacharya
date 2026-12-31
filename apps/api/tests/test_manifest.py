@@ -112,6 +112,37 @@ async def test_three_six_nine_counts_lines_and_keeps_places(
     assert past["editable"] is False and past["written"] == 0
 
 
+async def test_manifestations_keep_my_order(
+    client: AsyncClient, me: Headers, new_user: NewUser
+) -> None:
+    async def add(body: str, who: Headers = me) -> str:
+        made = await client.post("/api/manifest/entries", headers=who, json={"body": body})
+        return str(made.json()["id"])
+
+    async def listed() -> list[str]:
+        rows = (await client.get("/api/manifest/entries", headers=me)).json()
+        return [r["body"] for r in rows]
+
+    a, b, c = [await add(x) for x in "abc"]
+    assert await listed() == ["c", "b", "a"]
+    url = "/api/manifest/entries/order"
+    moved = await client.put(url, headers=me, json={"ids": [a, c, b]})
+    assert moved.status_code == 200, moved.text
+    assert [r["body"] for r in moved.json()] == ["a", "c", "b"] == await listed()
+    # A new one goes on top; the rest keep my order, also after an edit.
+    await add("d")
+    await add("e")
+    await client.patch(f"/api/manifest/entries/{c}", headers=me, json={"manifested": True})
+    assert await listed() == ["e", "d", "a", "c", "b"]
+    # Ids left out keep their order after the given ones; unknown and others' ids do nothing.
+    other = await new_user()
+    theirs = await add("x", other)
+    await client.put(url, headers=me, json={"ids": [theirs, b]})
+    assert await listed() == ["b", "e", "d", "a", "c"]
+    await client.put(url, headers=other, json={"ids": [c, b]})
+    assert await listed() == ["b", "e", "d", "a", "c"]
+
+
 async def test_all_eighteen_lines_complete_the_day_and_build_a_streak(
     client: AsyncClient, me: Headers
 ) -> None:

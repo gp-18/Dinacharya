@@ -1,18 +1,22 @@
 """Accounts, categories, balances and categorise rules."""
 
 from collections.abc import Iterable
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import case, func, select
+from sqlalchemy import case, func, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.crud import Owned
 from app.core.errors import invalid
+from app.money import maths
 from app.money.models import AccountRow, CategoryRow, RuleRow, TransactionRow
 from app.money.schemas import (
     Account,
     AccountCreate,
+    AccountMonth,
     AccountUpdate,
     Category,
     CategoryCreate,
@@ -71,9 +75,54 @@ class Ledger:
             return {k: v for k, v in moves.items() if k in wanted}
         return moves
 
-    async def list_accounts(self, include_archived: bool = True) -> list[Account]:
-        where = [] if include_archived else [AccountRow.archived.is_(False)]
-        rows = await self.accounts.all(*where, order_by=[AccountRow.sort_order])
+    async def month_balances(self, month: date, today: date, tz: ZoneInfo) -> list[AccountMonth]:
+        """What each account brought into `month`, what moved, and what it closed with."""
+        start, end = maths.month_start(month), maths.month_end(month)
+        t = TransactionRow
+        signed = case((t.kind == "income", t.amount), else_=-t.amount)
+        moves = union_all(
+            select(t.account_id.label("account_id"), t.date.label("day"), signed.label("amount"))
+            .select_from(t)
+            .where(t.user_id == self.user_id),
+            select(t.to_account_id, t.date, t.amount).where(
+                t.user_id == self.user_id, t.kind == "transfer"
+            ),
+        ).subquery()
+        day, amount = moves.c.day, moves.c.amount
+        in_month = day.between(start, end)
+        rows = await self.session.execute(
+            select(
+                moves.c.account_id,
+                func.min(day),
+                func.sum(amount).filter(day < start),
+                func.sum(amount).filter(in_month, amount > 0),
+                func.sum(amount).filter(in_month, amount < 0),
+            ).group_by(moves.c.account_id)
+        )
+        by_account = {account_id: rest for account_id, *rest in rows}
+        out = []
+        for row in await self.accounts.all(
+            AccountRow.archived.is_(False), order_by=[AccountRow.sort_order]
+        ):
+            first_entry, before, money_in, money_out = by_account.get(row.id, (None,) * 4)
+            first = min(row.created_at.astimezone(tz).date(), today, first_entry or today)
+            tracked = maths.month_start(first) <= start
+            brought = row.opening_balance + (before or 0) if tracked else Decimal(0)
+            money_in, money_out = Decimal(money_in or 0), -Decimal(money_out or 0)
+            out.append(
+                AccountMonth(
+                    account_id=row.id,
+                    first_month=maths.month_start(first),
+                    brought_forward=brought,
+                    money_in=money_in,
+                    money_out=money_out,
+                    closing=brought + money_in - money_out,
+                )
+            )
+        return out
+
+    async def list_accounts(self) -> list[Account]:
+        rows = await self.accounts.all(order_by=[AccountRow.sort_order])
         moves = await self.balances()
         return [self._account(r, *moves.get(r.id, (Decimal(0), 0))) for r in rows]
 

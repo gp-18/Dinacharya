@@ -1,6 +1,7 @@
 /** Small pure helpers for the Money page. */
 
-import type { Entry } from "@/lib/api";
+import type { Entry, MonthSummary } from "@/lib/api";
+import { formatMonth, type IsoDate, monthStart } from "@/lib/format";
 
 /** "₹14,860", "₹845.50", "-₹340". Indian grouping. */
 export function rupees(value: number, { sign = false } = {}): string {
@@ -37,3 +38,21 @@ export function parseAmount(text: string): number | null {
   const value = Number(clean);
   return value > 0 ? value : null;
 }
+
+type AccountMonth = MonthSummary["accounts"][number];
+
+/** What an account's balance is called in the month on screen. */
+export function balanceLabel(month: IsoDate, today: IsoDate): string {
+  const now = monthStart(today);
+  return month < now ? "Closing balance" : month === now ? "Balance now" : "Balance so far";
+}
+
+/** Where the month's balance started: "Brought forward ₹1,000", or "Opening ₹5,000" in the
+ *  account's first month. Null before that: there was nothing to bring forward. */
+export function startedWith(account: Pick<AccountMonth, "first_month" | "brought_forward">, month: IsoDate): string | null {
+  if (month < account.first_month) return null;
+  return `${month === account.first_month ? "Opening" : "Brought forward"} ${rupees(account.brought_forward)}`;
+}
+
+/** "Added in January 2027", for a month before the account was there. */
+export const addedIn = (account: Pick<AccountMonth, "first_month">) => `Added in ${formatMonth(account.first_month)}`;

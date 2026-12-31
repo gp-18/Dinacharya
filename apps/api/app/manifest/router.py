@@ -14,6 +14,7 @@ from app.core.rate_limit import WRITE
 from app.manifest.schemas import (
     Manifestation,
     ManifestationCreate,
+    ManifestationOrder,
     ManifestationUpdate,
     ManifestDay,
     ManifestDayWrite,
@@ -57,7 +58,7 @@ async def write_day(day: date, body: ManifestDayWrite, manifest: Manifest) -> Ma
 
 @router.get("/entries", response_model=list[Manifestation], operation_id="listManifestations")
 async def entries(manifest: Manifest) -> list[Manifestation]:
-    """Everything written, newest first."""
+    """Everything written, in my order; a new one goes on top."""
     return await manifest.entries()
 
 
@@ -70,6 +71,16 @@ async def entries(manifest: Manifest) -> list[Manifestation]:
 )
 async def create(body: ManifestationCreate, manifest: Manifest) -> Manifestation:
     return await manifest.create(body)
+
+
+@router.put(
+    "/entries/order",
+    response_model=list[Manifestation],
+    operation_id="orderManifestations",
+    dependencies=WRITE,
+)
+async def order(body: ManifestationOrder, manifest: Manifest) -> list[Manifestation]:
+    return await manifest.reorder(body.ids)
 
 
 @router.patch(

@@ -2,6 +2,20 @@
 
 Newest first. One entry per decision: what, why, and what was rejected.
 
+## 2026-12-31: Each month shows what was brought forward and its closing balance
+- **What:** the month summary has `accounts` (brought forward, in, out, closing) and a total `brought_forward`. Its `total_balance` is now the balance at the end of that month; it was always today's, so opening December in January showed January's money.
+- **Worked out, not stored:** closing balances are added up from the entries each time, so correcting an old entry corrects every later month. *Rejected:* a saved closing balance per month, which would go stale.
+- **An account's first month** is the month it was added, or of its oldest entry if that is earlier. That month says "Opening" instead of "Brought forward"; earlier months say when it was added and count as zero.
+- **An entry dated next month** counts in next month's balance, not this one's.
+- **In and Out include transfers**, so a card always adds up; the income and expenses band still leaves them out.
+- **Archived accounts** are left out of every month's total, as they are from the cards.
+- **Add an entry** starts again when the month on screen changes, so its date is in that month (it kept the first month's date).
+
+## 2026-12-31: Manifestations in my own order
+- **What:** "Reorder" folds the list to short numbered rows with a drag handle and up and down arrows. Each move saves the whole order (`PUT /api/manifest/entries/order`).
+- **`position` starts at 0 for everything, and ties go newest first** (migration 0026). So the order doesn't change until the first move, and a new one always lands on top.
+- **`@dnd-kit/sortable`** is added: part of dnd-kit (SPEC section 2), which gives touch, keyboard and screen reader support. *Rejected:* dragging the full cards, which are too tall to move past each other on a phone.
+
 ## 2026-12-30: Phone pass at 412 and 360 px (OnePlus Nord CE 2 Lite)
 - **What was checked:** every page at 412 and 360 px wide, light and dark, plus landscape and a short screen (keyboard open): sideways scroll, squeezed or cut text, touch size, text size, contrast, and which font draws each letter.
 - **Touch size:** chips and small icon buttons keep their look, and on a touch screen an invisible `::after` makes them answer to 44px (one rule in `globals.css`). *Rejected:* making every chip 44px tall.

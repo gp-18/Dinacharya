@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 from decimal import Decimal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -112,18 +113,20 @@ async def by_category(
 
 
 async def build_summary(
-    session: AsyncSession, user_id: UUID, month: date, today: date
+    session: AsyncSession, user_id: UUID, month: date, today: date, tz: ZoneInfo
 ) -> MonthSummary:
     start, end = maths.month_start(month), maths.month_end(month)
     totals = await month_totals(session, user_id, start, end)
     income, expenses = totals.get("income", Decimal(0)), totals.get("expense", Decimal(0))
     budget = await budget_for(session, user_id, start)
     left = maths.days_left(start, today)
-    accounts = await Ledger(session, user_id).list_accounts(include_archived=False)
+    accounts = await Ledger(session, user_id).month_balances(start, today, tz)
     in_month = start <= today <= end
     return MonthSummary(
         month=start,
-        total_balance=sum((a.balance for a in accounts), Decimal(0)),
+        total_balance=sum((a.closing for a in accounts), Decimal(0)),
+        brought_forward=sum((a.brought_forward for a in accounts), Decimal(0)),
+        accounts=accounts,
         income=income,
         expenses=expenses,
         saved=income - expenses,

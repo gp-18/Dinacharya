@@ -84,7 +84,7 @@ export function MoneyView() {
         <div>
           <p className="eyebrow">
             {month ? formatMonth(month) : ""}
-            {summary ? ` · total balance ${rupees(summary.total_balance)}` : ""}
+            {summary && today ? ` · ${summary.month < monthStart(today) ? "closing" : "total"} balance ${rupees(summary.total_balance)}` : ""}
           </p>
           <h1 className="heading text-4xl leading-tight md:text-[44px]">Money</h1>
         </div>
@@ -139,7 +139,7 @@ export function MoneyView() {
         <ReportsView report={report} />
       ) : (
         <>
-          <AccountsRow accounts={accounts} />
+          <AccountsRow accounts={accounts} summary={summary} today={today} />
           <SummaryBand summary={summary} today={today} />
           <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div className="flex min-w-0 flex-col gap-[18px]">
@@ -147,7 +147,8 @@ export function MoneyView() {
                 <h2 id="add-heading" className="heading mb-3 text-[25px]">
                   Add an entry
                 </h2>
-                <EntryForm accounts={accounts} categories={categories} today={entryDay(today, range)} />
+                {/* Keyed by month, so its date follows the month on screen. */}
+                <EntryForm key={month} accounts={accounts} categories={categories} today={entryDay(today, range)} />
               </section>
               <CategoriesCard categories={categories} />
             </div>

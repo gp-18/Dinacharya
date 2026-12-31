@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { barShare, entryAmount, entryMeta, parseAmount, rupees } from "./money";
+import { addedIn, balanceLabel, barShare, entryAmount, entryMeta, parseAmount, rupees, startedWith } from "./money";
 
 describe("rupees", () => {
   it("uses Indian grouping and keeps paise only when present", () => {
@@ -38,5 +38,21 @@ describe("helpers", () => {
     expect(parseAmount("0")).toBeNull();
     expect(parseAmount("12abc")).toBeNull();
     expect(parseAmount("1.234")).toBeNull();
+  });
+});
+
+describe("an account's month", () => {
+  const account = { first_month: "2026-12-01", brought_forward: 1000 };
+
+  it("opens in its first month and brings the balance forward after that", () => {
+    expect(startedWith(account, "2026-12-01")).toBe("Opening ₹1,000");
+    expect(startedWith(account, "2027-01-01")).toBe("Brought forward ₹1,000");
+    expect(startedWith(account, "2026-11-01")).toBeNull();
+    expect(addedIn(account)).toBe("Added in December 2026");
+  });
+
+  it("names the balance for a past, the current and a coming month", () => {
+    const label = (month: string) => balanceLabel(month, "2027-01-05");
+    expect([label("2026-12-01"), label("2027-01-01"), label("2027-02-01")]).toEqual(["Closing balance", "Balance now", "Balance so far"]);
   });
 });

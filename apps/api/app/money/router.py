@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 from pydantic import ValidationError
@@ -56,13 +57,21 @@ from app.money.schemas import (
 )
 from app.money.subscriptions import find_subscriptions
 from app.money.summary import build_report, build_summary, set_budget
-from app.profiles.deps import get_today
+from app.profiles.deps import get_profile, get_today
+from app.profiles.schemas import Profile
 
 router = APIRouter(prefix="/api/money", tags=["money"])
 
 Session = Annotated[AsyncSession, Depends(get_session)]
 User = Annotated[CurrentUser, Depends(get_current_user)]
 Today = Annotated[date, Depends(get_today)]
+
+
+def get_tz(profile: Annotated[Profile, Depends(get_profile)]) -> ZoneInfo:
+    return ZoneInfo(profile.timezone)
+
+
+Tz = Annotated[ZoneInfo, Depends(get_tz)]
 
 
 def _no_content() -> Response:
@@ -74,16 +83,18 @@ def _no_content() -> Response:
 
 @router.get("/summary", response_model=MonthSummary, operation_id="getMoneySummary")
 async def summary(
-    session: Session, user: User, today: Today, month: date | None = None
+    session: Session, user: User, today: Today, tz: Tz, month: date | None = None
 ) -> MonthSummary:
     await Ledger(session, user.id).ensure_defaults()
-    return await build_summary(session, user.id, month or today, today)
+    return await build_summary(session, user.id, month or today, today, tz)
 
 
 @router.put("/budget", response_model=MonthSummary, operation_id="setBudget", dependencies=WRITE)
-async def put_budget(body: BudgetSet, session: Session, user: User, today: Today) -> MonthSummary:
+async def put_budget(
+    body: BudgetSet, session: Session, user: User, today: Today, tz: Tz
+) -> MonthSummary:
     await set_budget(session, user.id, body.month, body.amount)
-    return await build_summary(session, user.id, body.month, today)
+    return await build_summary(session, user.id, body.month, today, tz)
 
 
 @router.get("/reports", response_model=Report, operation_id="getMoneyReport")

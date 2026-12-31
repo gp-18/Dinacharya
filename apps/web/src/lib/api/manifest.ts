@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { inOrder } from "@/lib/manifest";
 import { isQueued, orQueue } from "@/lib/outbox";
 
 import { api } from ".";
@@ -51,6 +52,26 @@ export const useUpdateManifestation = () =>
   useEntriesMutation(({ id, ...body }: { id: string; body?: string; manifested?: boolean }) =>
     api.request("patch", "/api/manifest/entries/{entry_id}", { params: { entry_id: id }, body }),
   );
+
+/** Saves my order. The list changes at once; quick moves are sent one after another, so the
+ *  last one wins. */
+export function useOrderManifestations() {
+  const queryClient = useQueryClient();
+  const entries = [...KEY, "entries"];
+  const mutationKey = [...KEY, "order"];
+  return useMutation({
+    mutationKey,
+    scope: { id: "manifest-order" },
+    mutationFn: (ids: string[]) => api.request("put", "/api/manifest/entries/order", { body: { ids } }),
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey: entries });
+      queryClient.setQueryData<Manifestation[]>(entries, (old) => old && inOrder(old, ids));
+    },
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey }) === 1) return queryClient.invalidateQueries({ queryKey: entries });
+    },
+  });
+}
 
 export const useDeleteManifestation = () =>
   useEntriesMutation((id: string) => api.request("delete", "/api/manifest/entries/{entry_id}", { params: { entry_id: id } }));

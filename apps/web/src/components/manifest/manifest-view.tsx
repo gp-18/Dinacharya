@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Flame, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { ArrowUpDown, Check, ChevronDown, Flame, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -12,6 +12,7 @@ import {
   useDeleteManifestation,
   useManifest,
   useManifestations,
+  useOrderManifestations,
   useUpdateManifestation,
   useWriteManifestDay,
 } from "@/lib/api/manifest";
@@ -20,6 +21,8 @@ import { matches, type Part, partAt, PARTS, slots, TOTAL, toLines, writtenCount 
 import { isQueued } from "@/lib/outbox";
 import { useMedia, WIDE } from "@/lib/use-media";
 import { useNow } from "@/lib/use-now";
+
+import { OrderList } from "./order-list";
 
 const TINT: Record<Part, string> = { morning: "bg-tint-sand", afternoon: "bg-tint-sky", evening: "bg-tint-lavender" };
 type SaveState = "idle" | "saving" | "saved" | "offline" | "error";
@@ -318,7 +321,9 @@ function RecentDots({ recent, today, todayWritten }: { recent: { date: string; w
 function Manifestations() {
   const entries = useManifestations();
   const add = useAddManifestation();
+  const order = useOrderManifestations();
   const [text, setText] = useState("");
+  const [arranging, setArranging] = useState(false);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -328,11 +333,12 @@ function Manifestations() {
   };
   const list = entries.data ?? [];
   const came = list.filter((m) => m.manifested_at).length;
+  const ordering = arranging && list.length > 1;
 
   return (
     <section className="card flex flex-col gap-4" aria-labelledby="mlist">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="mlist" className="heading text-[25px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 id="mlist" className="heading mr-auto text-[25px]">
           What I’m manifesting
         </h2>
         {list.length > 0 && (
@@ -340,22 +346,31 @@ function Manifestations() {
             {came} of {list.length} came true
           </span>
         )}
+        {list.length > 1 && (
+          <button type="button" className={`btn min-h-11 ${ordering ? "btn-primary" : "btn-ghost"}`} onClick={() => setArranging(!ordering)}>
+            {ordering ? <Check size={15} aria-hidden /> : <ArrowUpDown size={15} aria-hidden />} {ordering ? "Done" : "Reorder"}
+          </button>
+        )}
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-2">
-        <label className="flex flex-col gap-1.5">
-          <span className="sr-only">Write a manifestation</span>
-          <textarea
-            className="field min-h-28 py-2.5 text-[15px]"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Write anything: the life, the work, the person you’re becoming. As if it’s already here."
-            maxLength={4000}
-          />
-        </label>
-        <button type="submit" className="btn btn-primary self-end" disabled={!text.trim() || add.isPending}>
-          <Sparkles size={15} aria-hidden /> {add.isPending ? "Saving…" : "Add"}
-        </button>
-      </form>
+      {ordering ? (
+        <p className="text-[13px] text-ink-2">Drag the dots, or use the arrows. Each move is saved.</p>
+      ) : (
+        <form onSubmit={submit} className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1.5">
+            <span className="sr-only">Write a manifestation</span>
+            <textarea
+              className="field min-h-28 py-2.5 text-[15px]"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Write anything: the life, the work, the person you’re becoming. As if it’s already here."
+              maxLength={4000}
+            />
+          </label>
+          <button type="submit" className="btn btn-primary self-end" disabled={!text.trim() || add.isPending}>
+            <Sparkles size={15} aria-hidden /> {add.isPending ? "Saving…" : "Add"}
+          </button>
+        </form>
+      )}
 
       {entries.isError ? (
         <p className="text-sm text-danger">Couldn’t load what you wrote. Try reloading.</p>
@@ -363,6 +378,18 @@ function Manifestations() {
         <div className="h-24 animate-pulse rounded-[16px] bg-surface-2" aria-hidden />
       ) : list.length === 0 ? (
         <p className="text-sm text-ink-2">Nothing yet. Start with one thing you want, written as if it’s already true.</p>
+      ) : ordering ? (
+        <OrderList
+          entries={list}
+          onOrder={(ids, undo) =>
+            order.mutate(ids, {
+              onError: (error) => {
+                undo();
+                toast(error.message, "error");
+              },
+            })
+          }
+        />
       ) : (
         <ul className="flex flex-col gap-2.5">
           {list.map((m) => (

@@ -7643,7 +7643,7 @@
           "manifest"
         ],
         "summary": "Entries",
-        "description": "Everything written, newest first.",
+        "description": "Everything written, in my order; a new one goes on top.",
         "operationId": "listManifestations",
         "responses": {
           "200": {
@@ -7690,6 +7690,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Manifestation"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/manifest/entries/order": {
+      "put": {
+        "tags": [
+          "manifest"
+        ],
+        "summary": "Order",
+        "operationId": "orderManifestations",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestationOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Manifestation"
+                  },
+                  "type": "array",
+                  "title": "Response Ordermanifestations"
                 }
               }
             }
@@ -11109,6 +11159,52 @@
           "name"
         ],
         "title": "AccountCreate"
+      },
+      "AccountMonth": {
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "first_month": {
+            "type": "string",
+            "format": "date",
+            "title": "First Month",
+            "description": "The month it was added, or of its first entry"
+          },
+          "brought_forward": {
+            "type": "number",
+            "title": "Brought Forward",
+            "description": "Last month's closing balance; the opening amount in `first_month`"
+          },
+          "money_in": {
+            "type": "number",
+            "title": "Money In",
+            "description": "Income and transfers in"
+          },
+          "money_out": {
+            "type": "number",
+            "title": "Money Out",
+            "description": "Expenses and transfers out"
+          },
+          "closing": {
+            "type": "number",
+            "title": "Closing",
+            "description": "At the end of the month, or so far"
+          }
+        },
+        "type": "object",
+        "required": [
+          "account_id",
+          "first_month",
+          "brought_forward",
+          "money_in",
+          "money_out",
+          "closing"
+        ],
+        "title": "AccountMonth",
+        "description": "One account over one month. Before `first_month` it wasn't tracked: all zeros."
       },
       "AccountUpdate": {
         "properties": {
@@ -18204,6 +18300,24 @@
         ],
         "title": "ManifestationCreate"
       },
+      "ManifestationOrder": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "ManifestationOrder"
+      },
       "ManifestationUpdate": {
         "properties": {
           "body": {
@@ -18595,7 +18709,21 @@
           },
           "total_balance": {
             "type": "number",
-            "title": "Total Balance"
+            "title": "Total Balance",
+            "description": "At the end of the month, or so far"
+          },
+          "brought_forward": {
+            "type": "number",
+            "title": "Brought Forward",
+            "description": "What all accounts started the month with"
+          },
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountMonth"
+            },
+            "type": "array",
+            "title": "Accounts",
+            "description": "Every account that isn't archived"
           },
           "income": {
             "type": "number",
@@ -18685,6 +18813,8 @@
         "required": [
           "month",
           "total_balance",
+          "brought_forward",
+          "accounts",
           "income",
           "expenses",
           "saved",

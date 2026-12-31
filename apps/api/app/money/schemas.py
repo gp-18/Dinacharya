@@ -180,9 +180,24 @@ class CategorySpend(Schema):
     limit: Amount | None
 
 
+class AccountMonth(Schema):
+    """One account over one month. Before `first_month` it wasn't tracked: all zeros."""
+
+    account_id: UUID
+    first_month: dt.date = Field(description="The month it was added, or of its first entry")
+    brought_forward: Amount = Field(
+        description="Last month's closing balance; the opening amount in `first_month`"
+    )
+    money_in: Amount = Field(description="Income and transfers in")
+    money_out: Amount = Field(description="Expenses and transfers out")
+    closing: Amount = Field(description="At the end of the month, or so far")
+
+
 class MonthSummary(Schema):
     month: dt.date
-    total_balance: Amount
+    total_balance: Amount = Field(description="At the end of the month, or so far")
+    brought_forward: Amount = Field(description="What all accounts started the month with")
+    accounts: list[AccountMonth] = Field(description="Every account that isn't archived")
     income: Amount
     expenses: Amount
     saved: Amount

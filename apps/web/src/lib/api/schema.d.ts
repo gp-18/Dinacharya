@@ -2224,12 +2224,29 @@ export interface paths {
         };
         /**
          * Entries
-         * @description Everything written, newest first.
+         * @description Everything written, in my order; a new one goes on top.
          */
         get: operations["listManifestations"];
         put?: never;
         /** Create */
         post: operations["createManifestation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/manifest/entries/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Order */
+        put: operations["orderManifestations"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3327,6 +3344,43 @@ export interface components {
              * @description Cards: the bill's due day
              */
             due_day?: number | null;
+        };
+        /**
+         * AccountMonth
+         * @description One account over one month. Before `first_month` it wasn't tracked: all zeros.
+         */
+        AccountMonth: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /**
+             * First Month
+             * Format: date
+             * @description The month it was added, or of its first entry
+             */
+            first_month: string;
+            /**
+             * Brought Forward
+             * @description Last month's closing balance; the opening amount in `first_month`
+             */
+            brought_forward: number;
+            /**
+             * Money In
+             * @description Income and transfers in
+             */
+            money_in: number;
+            /**
+             * Money Out
+             * @description Expenses and transfers out
+             */
+            money_out: number;
+            /**
+             * Closing
+             * @description At the end of the month, or so far
+             */
+            closing: number;
         };
         /** AccountUpdate */
         AccountUpdate: {
@@ -5968,6 +6022,11 @@ export interface components {
             /** Body */
             body: string;
         };
+        /** ManifestationOrder */
+        ManifestationOrder: {
+            /** Ids */
+            ids: string[];
+        };
         /**
          * ManifestationUpdate
          * @description Only the fields sent change.
@@ -6176,8 +6235,21 @@ export interface components {
              * Format: date
              */
             month: string;
-            /** Total Balance */
+            /**
+             * Total Balance
+             * @description At the end of the month, or so far
+             */
             total_balance: number;
+            /**
+             * Brought Forward
+             * @description What all accounts started the month with
+             */
+            brought_forward: number;
+            /**
+             * Accounts
+             * @description Every account that isn't archived
+             */
+            accounts: components["schemas"]["AccountMonth"][];
             /** Income */
             income: number;
             /** Expenses */
@@ -13671,6 +13743,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Manifestation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orderManifestations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManifestationOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifestation"][];
                 };
             };
             /** @description Validation Error */

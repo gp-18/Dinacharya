@@ -2,7 +2,7 @@
 
 import datetime as dt
 
-from sqlalchemy import DateTime, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -13,6 +13,8 @@ class ManifestationRow(UserOwned, Base):
     __tablename__ = "manifestations"
 
     body: Mapped[str] = mapped_column(Text)
+    # Mine to order: lowest first. A new one gets 0 too, and being the newest it goes on top.
+    position: Mapped[int] = mapped_column(Integer, default=0)
     manifested_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
 
 

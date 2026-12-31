@@ -26,6 +26,7 @@ MAX_ENTRIES = 500
 RECENT_DAYS = 14
 STREAK_LOOKBACK = 400
 PARTS = tuple(GOALS)
+ORDER = (ManifestationRow.position, ManifestationRow.created_at.desc(), ManifestationRow.id)
 
 
 def written(lines: list[str] | None) -> int:
@@ -146,7 +147,7 @@ class ManifestService:
         rows = await self.session.scalars(
             select(ManifestationRow)
             .where(ManifestationRow.user_id == self.user_id)
-            .order_by(ManifestationRow.created_at.desc(), ManifestationRow.id)
+            .order_by(*ORDER)
             .limit(MAX_ENTRIES)
         )
         return [Manifestation.model_validate(r, from_attributes=True) for r in rows]
@@ -157,6 +158,19 @@ class ManifestService:
         await self.session.flush()
         await self.session.refresh(row)
         return Manifestation.model_validate(row, from_attributes=True)
+
+    async def reorder(self, ids: list[UUID]) -> list[Manifestation]:
+        """The given ids first, in that order; any others keep their order after them."""
+        rows = await self.session.scalars(
+            select(ManifestationRow)
+            .where(ManifestationRow.user_id == self.user_id)
+            .order_by(*ORDER)
+        )
+        rank = {entry_id: i for i, entry_id in enumerate(ids)}
+        for i, row in enumerate(sorted(rows, key=lambda r: rank.get(r.id, len(rank)))):
+            row.position = i
+        await self.session.flush()
+        return await self.entries()
 
     async def _entry(self, entry_id: UUID) -> ManifestationRow:
         row = await self.session.scalar(

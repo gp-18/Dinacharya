@@ -9,8 +9,8 @@ import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import type { Account, Category, Entry, MonthSummary } from "@/lib/api";
 import { useDeleteAccount, useSaveAccount, useSetBudget } from "@/lib/api/money";
-import { formatDay, formatTime, type IsoDate, monthEnd } from "@/lib/format";
-import { barShare, entryAmount, entryMeta, parseAmount, rupees } from "@/lib/money";
+import { formatDay, formatMonth, formatTime, type IsoDate, monthEnd } from "@/lib/format";
+import { addedIn, balanceLabel, barShare, entryAmount, entryMeta, parseAmount, rupees, startedWith } from "@/lib/money";
 
 import { EntryForm } from "./entry-form";
 
@@ -19,16 +19,23 @@ const KIND_LABEL: Record<Account["kind"], string> = { bank: "Bank", cash: "Cash"
 
 // ---------- accounts ----------
 
-export function AccountsRow({ accounts }: { accounts: Account[] }) {
+/** Each account over the month on screen: what it brought in from last month, what moved, and
+ *  what it closed with. */
+export function AccountsRow({ accounts, summary, today }: { accounts: Account[]; summary: MonthSummary | undefined; today: IsoDate }) {
   const [editing, setEditing] = useState<Account | null>(null);
   const shown = accounts.filter((a) => !a.archived);
+  const months = new Map(summary?.accounts?.map((m) => [m.account_id, m]));
   return (
     <section aria-labelledby="accounts-heading">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="accounts-heading" className="heading text-[25px]">
           Accounts
         </h2>
-        <span className="text-xs text-muted">Balance = opening amount + income − expenses ± transfers</span>
+        {summary && months.size > 1 && (
+          <span className="text-xs text-muted">
+            Started {formatMonth(summary.month)} with {rupees(summary.brought_forward)} in all
+          </span>
+        )}
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3">
         {shown.map((a, i) => (
@@ -39,10 +46,7 @@ export function AccountsRow({ accounts }: { accounts: Account[] }) {
               </span>
               {a.name}
             </span>
-            <span className={`heading text-[30px] leading-tight ${a.balance < 0 ? "text-danger" : ""}`}>{rupees(a.balance)}</span>
-            <span className="text-xs text-muted">
-              Opening {rupees(a.opening_balance)} · {a.entries} {a.entries === 1 ? "entry" : "entries"}
-            </span>
+            <AccountBalance account={a} moved={months.get(a.id)} month={summary?.month} today={today} />
           </button>
         ))}
         <AddAccount />
@@ -52,6 +56,42 @@ export function AccountsRow({ accounts }: { accounts: Account[] }) {
       </Dialog>
     </section>
   );
+}
+
+function AccountBalance({ account, moved, month, today }: { account: Account; moved: MonthSummary["accounts"][number] | undefined; month: IsoDate | undefined; today: IsoDate }) {
+  // The month's figures are still loading (or the account was added a moment ago).
+  if (!moved || !month) return <Balance value={account.balance} />;
+  const started = startedWith(moved, month);
+  if (started === null)
+    return (
+      <>
+        <span className="heading text-[30px] leading-tight text-muted" aria-hidden>
+          –
+        </span>
+        <span className="text-xs text-muted">{addedIn(moved)}</span>
+      </>
+    );
+  return (
+    <>
+      <Balance value={moved.closing} />
+      <span className="text-xs font-medium text-ink-2">{balanceLabel(month, today)}</span>
+      <span className="mt-1.5 flex w-full flex-col gap-0.5 border-t border-border pt-2 text-xs text-muted">
+        <span>{started}</span>
+        <span className="flex flex-wrap gap-x-2">
+          <span>
+            In <span className="font-medium text-green-ink">+{rupees(moved.money_in)}</span>
+          </span>
+          <span>
+            Out <span className="font-medium text-danger">−{rupees(moved.money_out)}</span>
+          </span>
+        </span>
+      </span>
+    </>
+  );
+}
+
+function Balance({ value }: { value: number }) {
+  return <span className={`heading text-[30px] leading-tight ${value < 0 ? "text-danger" : ""}`}>{rupees(value)}</span>;
 }
 
 function AddAccount() {

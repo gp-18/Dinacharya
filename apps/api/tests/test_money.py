@@ -212,6 +212,56 @@ async def test_balances_with_transfers_and_privacy(client: AsyncClient, new_user
 
 
 @pytest.mark.anyio
+async def test_balances_carry_into_the_next_month(client: AsyncClient, new_user: NewUser) -> None:
+    me = await new_user()
+    sbi = (await post(client, me, "/accounts", {"name": "SBI", "opening_balance": 5000}))["id"]
+    cash = (await post(client, me, "/accounts", {"name": "Cash", "kind": "cash"}))["id"]
+
+    async def entry(kind: str, amount: int, day: str, **more: Any) -> None:
+        body = {"kind": kind, "amount": amount, "account_id": sbi, "date": day, **more}
+        await post(client, me, "/entries", body)
+
+    async def month(day: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+        s = (await client.get("/api/money/summary", params={"month": day}, headers=me)).json()
+        by = {a.pop("account_id"): a for a in s["accounts"]}
+        return s, by[sbi], by[cash]
+
+    await entry("expense", 3500, "2026-12-31")
+    await entry("transfer", 500, "2026-12-20", to_account_id=cash)
+    await entry("income", 15000, "2027-01-01")
+
+    dec, bank, wallet = await month("2026-12-01")
+    assert bank == {
+        "first_month": "2026-12-01",
+        "brought_forward": 5000,
+        "money_in": 0,
+        "money_out": 4000,
+        "closing": 1000,  # January's income isn't in it
+    }
+    assert (wallet["brought_forward"], wallet["money_in"], wallet["closing"]) == (0, 500, 500)
+    assert (dec["brought_forward"], dec["total_balance"]) == (5000, 1500)
+
+    jan, bank, wallet = await month("2027-01-15")
+    assert (bank["brought_forward"], bank["money_in"], bank["closing"]) == (1000, 15000, 16000)
+    assert (wallet["brought_forward"], wallet["closing"]) == (500, 500)
+    assert (jan["brought_forward"], jan["total_balance"]) == (1500, 16500)
+    assert (jan["income"], jan["expenses"]) == (15000, 0)
+
+    # Before the account was added there is nothing to show...
+    nov, bank, _ = await month("2026-11-01")
+    assert (bank["first_month"], bank["closing"], nov["total_balance"]) == ("2026-12-01", 0, 0)
+    # ...unless an older entry is added: then it opens in that month.
+    await entry("expense", 200, "2026-11-10")
+    _, bank, _ = await month("2026-11-01")
+    assert (bank["first_month"], bank["brought_forward"], bank["closing"]) == (
+        "2026-11-01",
+        5000,
+        4800,
+    )
+    assert (await month("2026-12-01"))[1]["brought_forward"] == 4800
+
+
+@pytest.mark.anyio
 async def test_summary_budget_and_filters(client: AsyncClient, new_user: NewUser) -> None:
     me = await new_user()
     ids = await setup(client, me)
